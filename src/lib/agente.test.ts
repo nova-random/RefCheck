@@ -158,3 +158,17 @@ test("after the critical claims, every stage's title and dates go before employe
   const perfil = { checks: Object.fromEntries(ids.map((id) => [id, check({ critical: id === "logro-0" ? "x" : undefined })])), checkOrder: ids } as unknown as Perfil;
   assert.deepEqual(lineasParaAgente(perfil), ["logro-0", "e0-role", "e1-dates", "e0-co", "e1-co", "edu-0"]);
 });
+
+test("the queue counts only live sessions of other candidates, and forgets stale ones", async () => {
+  const { sesionesEnCurso } = await import("./agente");
+  const ahora = new Date().toISOString();
+  const viejo = new Date(Date.now() - 60 * 60_000).toISOString();
+  const cand = (id: string, estado: EstadoAgente["estado"], creado = ahora, sesion: string | null = "s") =>
+    ({ id, agente: { sesion, estado, lineas: [], creado } }) as unknown as CandidatoPos;
+  const ps = [
+    { candidatos: [cand("a", "corriendo"), cand("b", "corriendo", viejo), cand("c", "en_cola", ahora, null), cand("d", "listo")] },
+    { candidatos: [cand("e", "corriendo")] },
+  ] as unknown as Parameters<typeof sesionesEnCurso>[0];
+  assert.equal(sesionesEnCurso(ps), 2);
+  assert.equal(sesionesEnCurso(ps, "a"), 1);
+});

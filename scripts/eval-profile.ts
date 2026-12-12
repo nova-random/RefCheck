@@ -48,8 +48,9 @@ function afectadas(d: Distorsion, perfil: Perfil, claims: CvClaims): string[] {
       return ids.filter((id) => id.startsWith("edu"));
     case "empresa_inventada":
     case "etapa_en_empresa_real":
-    case "empresa_abreviada":
       return [...deEtapa("co"), ...deEtapa("role"), ...deEtapa("dates")];
+    case "empresa_abreviada": // only the name is shortened: only the employer claim is about it
+      return deEtapa("co");
     case "anos_redondeados":
     case "anos_inflados":
     case "solo_anos":

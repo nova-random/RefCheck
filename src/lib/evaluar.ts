@@ -3,7 +3,7 @@
 import type { Check, Source, Status } from "../app/candidate-profile/data";
 import { trocear, type Afirmacion, type TipoAfirmacion } from "./afirmaciones";
 import { aMeses, rangoPuesto, verificar } from "./checks";
-import { buscarEmpresa, normalizar, personaPorId } from "./data";
+import { empresaDeEtapa, normalizar, personaPorId } from "./data";
 import { empleadoEn, periodoPara, registroDe, type EmpleadoRegistro, type PeriodoRegistro } from "./registros";
 import type { Codigo, CvClaims, Hallazgo } from "./types";
 
@@ -60,7 +60,7 @@ export async function evaluarCv(
 
   // Per stage: the company, the employee record and the period that matches the stage.
   const etapas = claims.experiencias.map((x) => {
-    const empresa = buscarEmpresa(x.empresa);
+    const empresa = empresaDeEtapa(x, personaId);
     const empleado = empresa && personaId ? empleadoEn(empresa.empresa_id, personaId) : null;
     const periodo = empleado ? periodoPara(empleado, x.inicio, x.fin) : null;
     return { empresa, empleado, periodo };

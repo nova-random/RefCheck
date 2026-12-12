@@ -110,15 +110,16 @@ export async function recalcularResultado(c: CandidatoPos, pos: Posicion, empres
 
 /**
  * One shot on upload: as soon as a CV is checked, the verification agent starts on what's left, so the
- * recruiter finds it working (or done) when they open the profile. Then the overall verdict is
+ * recruiter finds it working (or done) when they open the profile; with `enCurso` sessions already
+ * running it is queued, and starts when its profile asks again. Then the overall verdict is
  * recomputed from the full profile (with a saved run, that already includes the agent). Never fails the upload.
  */
-export async function arrancarAgente(c: CandidatoPos, pos: Posicion, empresa: string): Promise<void> {
+export async function arrancarAgente(c: CandidatoPos, pos: Posicion, empresa: string, enCurso = 0): Promise<void> {
   if (c.estado !== "listo") return;
   if (puedeAgente(c) && !c.agente) {
     try {
       const perfil = await perfilCompleto(c, pos, empresa);
-      if (perfil) c.agente = await iniciarAgente(c, pos, perfil);
+      if (perfil) c.agente = await iniciarAgente(c, pos, perfil, enCurso);
     } catch (error) {
       console.error("Couldn't start the verification agent on upload:", error);
     }

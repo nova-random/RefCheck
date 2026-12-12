@@ -60,7 +60,7 @@ function h(s: string): number {
 function nivelEstudios(t: string): number {
   const n = normalizar(t);
   if (/doctor|phd/.test(n)) return 4;
-  if (/master|mba|posgrado|postgraduate/.test(n)) return 3;
+  if (/master|mba|posgrado|postgraduate|programa de desarrollo directivo|\bpdd\b|\bpdg\b|executive program/.test(n)) return 3;
   if (/grado|licenciatura|ingenieria|arquitectura|universitari|diplomatura|carrera|bachelor|degree|engineering|university/.test(n)) return 2;
   if (/\bfp\b|ciclo|formacion profesional|tecnico superior|bootcamp|vocational/.test(n)) return 1;
   return 0;
@@ -92,9 +92,12 @@ function estudios(formacion: string[], regs: Registro[]): Antecedentes["estudios
   const todos = conTitulos.flatMap((r) => partesDe(r.titulos).map((t) => ({ t, empresa: r.empresa })));
   const lista = [...new Set(todos.map((x) => x.t))].join(", ");
   const quien = [...new Set(conTitulos.map((r) => r.empresa))].join(" and ");
-  const ok = todos.find((x) => respalda(titulo, x.t));
-  if (ok) return { titulo, estado: "acreditado", detalle: `${ok.empresa} has it on record: ${ok.t}.` };
-  return { titulo, estado: "no_coincide", detalle: `The CV says "${titulo}", but ${quien} only has on record: ${lista}.` };
+  // Every degree the CV claims, highest first: a made-up master's next to a real bachelor's is still made up.
+  const titulos = [...new Set(partes)].filter((t) => nivelEstudios(t) >= 1).sort((a, b) => nivelEstudios(b) - nivelEstudios(a));
+  const sinRespaldo = titulos.find((t) => !todos.some((x) => respalda(t, x.t)));
+  if (sinRespaldo) return { titulo: sinRespaldo, estado: "no_coincide", detalle: `The CV says "${sinRespaldo}", but ${quien} only has on record: ${lista}.` };
+  const ok = todos.find((x) => respalda(titulo, x.t))!;
+  return { titulo, estado: "acreditado", detalle: `${ok.empresa} has it on record: ${ok.t}.` };
 }
 
 // —— languages ——

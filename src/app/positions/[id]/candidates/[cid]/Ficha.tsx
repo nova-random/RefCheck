@@ -5,6 +5,7 @@
 import { useEffect, useRef, useState } from "react";
 import { CandidateProfile, type Miga } from "@/app/candidate-profile/CandidateProfile";
 import type { Perfil } from "@/app/candidate-profile/data";
+import { AgentPanel } from "@/components/fc/AgentPanel";
 import { Aviso, btn1, btn2, campo, Chip, Etiqueta, etiquetaSeccion, Spinner, tarjeta, type Tono } from "@/components/ui";
 import { guardarCandidatos } from "@/lib/copy";
 import { cuerpoConEnlace } from "@/lib/correo";
@@ -22,6 +23,7 @@ const FUENTE_EMAIL: Record<NonNullable<ContactoRef["email"]>["fuente"], string> 
   nova: "Nova Recruiter",
   web: "the web",
   deducido: "deduced",
+  manual: "you",
 };
 
 const ENVIO: Record<NonNullable<ContactoRef["envio"]>["estado"], { texto: (a?: string) => string; tono: Tono }> = {
@@ -55,9 +57,14 @@ export function Ficha({
   const [quitar, setQuitar] = useState<string[]>([]);
 
   async function enviar(
-    cuerpo: { accion: "preguntar" } | { accion: "aprobar"; quitar: string[] } | { accion: "responder"; contactoId: string; texto?: string },
+    cuerpo:
+      | { accion: "preguntar" }
+      | { accion: "aprobar"; quitar: string[] }
+      | { accion: "responder"; contactoId: string; texto?: string }
+      | { accion: "reintentar"; contactoId: string }
+      | { accion: "email"; contactoId: string; direccion: string },
   ) {
-    setOcupado(cuerpo.accion === "responder" ? cuerpo.contactoId : cuerpo.accion);
+    setOcupado("contactoId" in cuerpo ? cuerpo.contactoId : cuerpo.accion);
     setError(null);
     try {
       const r = await fetch(`/api/positions/${posId}/candidates/${candidato.id}/referees`, {
@@ -84,7 +91,7 @@ export function Ficha({
   }, [candidato]);
   const [sinAgente, setSinAgente] = useState(false);
   const agente = candidato.agente;
-  const pendiente = !sinAgente && (!agente || agente.estado === "corriendo");
+  const pendiente = !sinAgente && (!agente || agente.estado === "corriendo" || agente.estado === "en_cola");
   useEffect(() => {
     if (!pendiente) return;
     let vivo = true;
@@ -178,7 +185,7 @@ export function Ficha({
 
   return (
     <>
-      <EstadoAgente agente={agente} sinAgente={sinAgente} />
+      <AgentPanel agente={agente} perfil={perfil} sinAgente={sinAgente} />
       <CandidateProfile
         perfil={perfil}
         migas={migas}
@@ -256,6 +263,9 @@ export function Ficha({
                   quitado={quitar.includes(ct.id)}
                   onQuitar={() => setQuitar((q) => (q.includes(ct.id) ? q.filter((x) => x !== ct.id) : [...q, ct.id]))}
                   onResponder={(texto) => enviar({ accion: "responder", contactoId: ct.id, texto })}
+                  onReintentar={() => enviar({ accion: "reintentar", contactoId: ct.id })}
+                  onEmail={(direccion) => enviar({ accion: "email", contactoId: ct.id, direccion })}
+                  buscandoEmail={buscandoEmails}
                 />
               ))}
             </ul>
@@ -268,26 +278,6 @@ export function Ficha({
   );
 }
 
-function EstadoAgente({ agente, sinAgente }: { agente: CandidatoPos["agente"]; sinAgente: boolean }) {
-  if (sinAgente && !agente) return null;
-  const n = agente?.lineas.length ?? 0;
-  const hechas = agente?.resultados?.filter((r) => r.status !== "unverified" && r.sources.length).length ?? 0;
-  const texto =
-    !agente || agente.estado === "corriendo"
-      ? `Verification agent: checking ${n ? `${n} claims` : "the claims"} our data couldn't settle on the web and in Nova Recruiter…`
-      : agente.estado === "error"
-        ? `Verification agent: ${agente.error ?? "it failed"}. The profile shows what our data found.`
-        : n === 0
-          ? "Verification agent: nothing left to check, our data settled every claim."
-          : `Verification agent: done. It found evidence for ${hechas} of ${n} claims.`;
-  return (
-    <div className="mx-auto mt-4 flex w-full max-w-6xl items-center gap-2 px-6 text-sm text-muted" role="status">
-      {(!agente || agente.estado === "corriendo") && <Spinner />}
-      {texto}
-    </div>
-  );
-}
-
 function Mensaje({
   ct,
   ocupado,
@@ -295,6 +285,9 @@ function Mensaje({
   quitado,
   onQuitar,
   onResponder,
+  onReintentar,
+  onEmail,
+  buscandoEmail,
 }: {
   ct: ContactoRef;
   ocupado: boolean;
@@ -302,6 +295,9 @@ function Mensaje({
   quitado: boolean;
   onQuitar: () => void;
   onResponder: (texto?: string) => void;
+  onReintentar: () => void;
+  onEmail: (direccion: string) => void;
+  buscandoEmail: boolean;
 }) {
   const [texto, setTexto] = useState("");
   return (
@@ -322,7 +318,9 @@ function Mensaje({
         </div>
       </div>
 
-      {ct.estado !== "borrador" && (ct.envio || ct.email || ct.enlace) && <Entrega ct={ct} />}
+      {ct.estado !== "borrador" && (ct.envio || ct.email || ct.enlace) && (
+        <Entrega ct={ct} ocupado={ocupado} bloqueado={bloqueado} buscandoEmail={buscandoEmail} onReintentar={onReintentar} onEmail={onEmail} />
+      )}
 
       <details className="text-sm text-ink">
         <summary className="cursor-pointer font-medium text-ink">{ct.asunto}</summary>
@@ -382,10 +380,34 @@ function Mensaje({
   );
 }
 
-/** How the approved message is being delivered, and the address it goes to with where it came from. */
-function Entrega({ ct }: { ct: ContactoRef }) {
+/**
+ * How the approved message is being delivered, and the address it goes to with where it came from. A failed
+ * or outboxed message can be tried again, and one with no address (or a wrong one) can get one typed in.
+ */
+function Entrega({
+  ct,
+  ocupado,
+  bloqueado,
+  buscandoEmail,
+  onReintentar,
+  onEmail,
+}: {
+  ct: ContactoRef;
+  ocupado: boolean;
+  bloqueado: boolean;
+  buscandoEmail: boolean;
+  onReintentar: () => void;
+  onEmail: (direccion: string) => void;
+}) {
   const e = ct.envio && ENVIO[ct.envio.estado];
+  const [direccion, setDireccion] = useState("");
+  const [editando, setEditando] = useState(false);
+  const respondido = ct.estado === "respondido";
+  const puedeReintentar = !respondido && (ct.envio?.estado === "fallido" || ct.envio?.estado === "en_bandeja");
+  const sinDireccion = !respondido && !buscandoEmail && ct.envio?.estado === "esperando_email" && !ct.email?.direccion;
+  const pedirDireccion = sinDireccion || (editando && !respondido && ct.envio?.estado !== "enviado");
   return (
+    <div className="flex flex-col gap-2">
     <div className="flex flex-wrap items-center gap-2 text-sm text-muted">
       {e && <Chip tono={e.tono}>{e.texto(ct.envio!.a)}</Chip>}
       {ct.enlace && ct.estado === "enviado" && (
@@ -408,6 +430,46 @@ function Entrega({ ct }: { ct: ContactoRef }) {
         ct.envio?.estado === "esperando_email" && <span>Looking up the referee&apos;s address…</span>
       )}
       {ct.envio?.error && <span className={ct.envio.estado === "fallido" ? "text-risk" : ""}>{ct.envio.error}</span>}
+      {puedeReintentar && (
+        <button type="button" className={btn2} disabled={bloqueado} onClick={onReintentar}>
+          {ocupado && <Spinner />}
+          Try again
+        </button>
+      )}
+      {!pedirDireccion && !respondido && ct.envio?.estado !== "enviado" && ct.email?.direccion && (
+        <button type="button" className="text-sm font-medium text-accent underline underline-offset-2" onClick={() => setEditando(true)}>
+          Change address
+        </button>
+      )}
+    </div>
+      {pedirDireccion && (
+        <form
+          className="flex flex-wrap items-center gap-2 text-sm"
+          onSubmit={(ev) => {
+            ev.preventDefault();
+            if (!direccion.trim()) return;
+            onEmail(direccion);
+            setEditando(false);
+            setDireccion("");
+          }}
+        >
+          <label className="text-muted" htmlFor={`email-${ct.id}`}>
+            {sinDireccion ? `We couldn't find ${ct.referente.nombre.split(" ")[0]}'s address. Add it:` : "Send it to:"}
+          </label>
+          <input
+            id={`email-${ct.id}`}
+            type="email"
+            className={`${campo} w-64`}
+            placeholder="name@company.com"
+            value={direccion}
+            onChange={(ev) => setDireccion(ev.target.value)}
+          />
+          <button type="submit" className={btn2} disabled={bloqueado || !direccion.trim()}>
+            {ocupado && <Spinner />}
+            Use this address
+          </button>
+        </form>
+      )}
     </div>
   );
 }

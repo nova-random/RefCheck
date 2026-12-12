@@ -2,6 +2,7 @@
 // No LLM here, so every finding points at the dataset rows behind it.
 import {
   buscarEmpresa,
+  empresaDeEtapa,
   enIngles,
   historialPorEmpresa,
   historialPorPersona,
@@ -196,7 +197,7 @@ export function verificar(claims: CvClaims, personaId?: string | null, sinIdenti
   claims.experiencias.forEach((x, i) => {
     const ini = aMeses(x.inicio);
     const fin = finMeses(x.fin);
-    const empresa = buscarEmpresa(x.empresa);
+    const empresa = empresaDeEtapa(x, candidato?.persona_id);
     const quien = `${x.puesto} at ${x.empresa}`;
     let estado: EtapaResultado["estado"] = "no_verificable";
 
