@@ -78,10 +78,15 @@ export async function evaluarCv(
   const logros = afirmaciones.filter((a) => a.tipo === "logro");
   let veredictos: Record<string, VeredictoLogro> = {};
   if (logros.length > 0 && registrados.length > 0 && opciones.juez) {
-    veredictos = await opciones.juez(
-      logros.map((a) => ({ id: a.id, texto: a.claimed })),
-      registrados,
-    );
+    try {
+      veredictos = await opciones.juez(
+        logros.map((a) => ({ id: a.id, texto: a.claimed })),
+        registrados,
+      );
+    } catch (error) {
+      // A judge failure must not break the profile: achievements fall back to unverified.
+      console.error("El juez de logros ha fallado:", error);
+    }
   }
 
   const evaluar = (a: Afirmacion): Resultado => {

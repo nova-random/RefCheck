@@ -128,7 +128,7 @@ const VeredictosSchema = z.object({
       status: z
         .enum(["verified", "partial", "false", "unverified"])
         .describe(
-          "verified: un logro registrado lo respalda tal cual; partial: lo respalda pero el CV exagera la cifra o el papel; false: un logro registrado lo contradice; unverified: ningún logro registrado tiene que ver con él",
+          "verified: un logro registrado lo respalda tal cual; partial: lo respalda pero el CV exagera la cifra o el papel (mismo logro y misma dirección con una cifra mayor que la registrada); false: un logro registrado dice otro resultado, lo contrario, o que no ocurrió; unverified: ningún logro registrado tiene que ver con él",
         ),
       found: z
         .string()
@@ -142,6 +142,7 @@ const VeredictosSchema = z.object({
 const SYSTEM_LOGROS = `Comparas los logros que se atribuye un CV con los logros que las empresas donde trabajó tienen registrados de esa persona (con el papel que tuvo en cada uno).
 - Los logros registrados son la verdad. Juzga cada logro del CV solo contra ellos: no uses conocimiento propio ni supongas nada.
 - Mismo hecho con otras palabras cuenta como el mismo logro. Fíjate en cifras, plazos, alcance y en el papel: "lideré" frente a "participé" o "colaboré" es una exageración (partial).
+- Mismo logro y misma dirección, pero con una cifra del CV mayor que la registrada: partial. false solo si el resultado es distinto, la dirección es la contraria, o el registro dice que el logro no ocurrió. Ejemplo: el CV dice "de 8,1 a 9,2 en satisfacción" y el registro "de 8,1 a 8,6": partial.
 - Que un logro no aparezca registrado no lo hace falso: es unverified. Solo es false si un registro dice algo incompatible.
 - Devuelve un veredicto por cada id que recibas. Escribe en español.`;
 
@@ -168,7 +169,7 @@ export const juzgarLogros: JuezLogros = async (logros, registrados) => {
   if (!res.parsed_output) throw new Error("No se han podido juzgar los logros.");
   const ids = new Set(logros.map((l) => l.id));
   const salida: Record<string, VeredictoLogro> = {};
-  for (const { id, ...v } of res.parsed_output.veredictos) if (ids.has(id)) salida[id] = v;
+  for (const { id, ...v } of res.parsed_output.veredictos) if (ids.has(id)) salida[id] = { ...v, confidence: Math.min(100, Math.max(0, Math.round(v.confidence))) };
   return salida;
 };
 

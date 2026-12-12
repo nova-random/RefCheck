@@ -148,3 +148,23 @@ test("pregunta: no se antepone 'El registro dice' si found ya empieza por 'El CV
     for (const c of perfil.checks) assert.ok(!c.question?.includes("El registro dice El CV dice"), `${e.id} ${c.id}`);
   }
 });
+
+test("juez que falla: evaluarCv no se rompe y los logros quedan sin verificar", async () => {
+  const e = demo("demo-adornado");
+  const juezRoto: JuezLogros = async () => {
+    throw new Error("API caída");
+  };
+  const original = console.error;
+  console.error = () => {};
+  let perfil;
+  try {
+    perfil = await evaluarCv(e.claims, { personaId: e.persona_id, juez: juezRoto });
+  } finally {
+    console.error = original;
+  }
+  const logros = perfil.checks.filter((c) => c.tipo === "logro");
+  assert.ok(logros.length > 0);
+  assert.ok(logros.every((c) => c.status === "unverified"));
+  const e3 = perfil.checks.find((c) => c.id === "e3-puesto")!;
+  assert.ok(["partial", "false"].includes(e3.status), e3.status);
+});
