@@ -56,6 +56,8 @@ export interface CandidatoPos {
   personaId: string | null;
   fuente: "pdf" | "texto" | "ejemplo" | "ats";
   fichero: string | null;
+  /** Hash of the uploaded document, so the same file or text isn't added twice (lib/dedup.ts). */
+  huella?: string | null;
   /** Where an applicant pulled from an ATS came from, and whether it came from a simulated connector. */
   origen?: { plataforma: string; externalId: string; simulado: boolean } | null;
   estado: "pendiente" | "comprobando" | "listo" | "error";

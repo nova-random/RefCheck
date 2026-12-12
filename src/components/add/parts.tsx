@@ -32,7 +32,8 @@ export function FilaEnvio({ e, posId, requisitos }: { e: Envio; posId: string; r
         </span>
         {e.estado === "enviando" && <span className="text-[13px] text-muted">Reading their history and looking for who worked with this person…</span>}
         {e.estado === "error" && <span className="text-[13px] text-risk">{e.error}</span>}
-        {pr && <span className="text-[13px] text-muted">{pr.titular}</span>}
+        {e.aviso && <span className="text-[13px] text-muted">{e.aviso}</span>}
+        {!e.aviso && pr && <span className="text-[13px] text-muted">{pr.titular}</span>}
         {c && e.estado === "listo" && (
           <Link href={`/positions/${posId}/candidates/${c.id}`} className={`${enlace} min-h-0 self-start py-1 text-[13px]`}>
             View profile

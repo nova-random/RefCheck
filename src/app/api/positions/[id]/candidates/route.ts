@@ -8,6 +8,7 @@ import { construirCv } from "@/lib/demo";
 import { nuevoId, type CandidatoPos } from "@/lib/positions";
 import { buscar, comprobar, documentoDe, ErrorUsuario, mensajeError, respuestaError } from "@/lib/server";
 import { conAntecedentes } from "@/lib/background";
+import { duplicadoDe, huellaDe } from "@/lib/dedup";
 
 export async function POST(request: Request, ctx: RouteContext<"/api/positions/[id]/candidates">) {
   const { id } = await ctx.params;
@@ -44,7 +45,13 @@ export async function POST(request: Request, ctx: RouteContext<"/api/positions/[
       c.fichero = doc.nombre === "Pasted text" ? null : doc.nombre;
       c.nombre = c.fichero ?? "Pasted CV";
       cv = { texto: doc.texto, pdfBase64: doc.pdfBase64 };
+      c.huella = huellaDe(cv);
     }
+
+    // Already in this position (the same file or text, the same person of the network): not added again,
+    // and no Claude call spent on it.
+    const antes = duplicadoDe((await obtener(id))?.candidatos ?? [], c);
+    if (antes) return Response.json({ candidato: conAntecedentes(antes), duplicado: true });
 
     await modificar((ps) => {
       buscar(ps, id).candidatos.unshift(c);
@@ -56,6 +63,15 @@ export async function POST(request: Request, ctx: RouteContext<"/api/positions/[
       c.error = mensajeError(e);
     }
     const pos = await obtener(id);
+    // Once read, the same person with another version of their CV is caught too: the new one is dropped.
+    const mismo = pos ? duplicadoDe(pos.candidatos, c) : null;
+    if (mismo) {
+      await modificar((ps) => {
+        const p = buscar(ps, id);
+        p.candidatos = p.candidatos.filter((x) => x.id !== c.id);
+      });
+      return Response.json({ candidato: conAntecedentes(mismo), duplicado: true });
+    }
     if (pos) await arrancarAgente(c, pos, (await empresa()).nombre, sesionesEnCurso(await listar(), c.id));
     const guardado = await modificar((ps) => {
       const p = buscar(ps, id);

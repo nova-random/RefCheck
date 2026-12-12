@@ -12,8 +12,11 @@ export interface Envio {
   estado: "enviando" | "listo" | "error";
   candidato?: CandidatoPos;
   error?: string;
+  /** Set when it was already in the position: not added again (lib/dedup.ts). */
+  aviso?: string;
 }
 
+const YA_ESTA = "Already in this position: not added again.";
 const EN_PARALELO = 3;
 export const ACEPTA = ".pdf,.txt,.md,application/pdf,text/plain";
 const valido = (f: File) => /\.(pdf|txt|md)$/i.test(f.name) || f.type === "application/pdf" || f.type.startsWith("text/");
@@ -29,9 +32,10 @@ export function useAdd(posId: string, alTerminar?: () => void) {
   const enviar = useCallback(
     async (clave: string, body: FormData) => {
       try {
-        const d = await api<{ candidato: CandidatoPos }>(`/api/positions/${posId}/candidates`, { method: "POST", body });
+        const d = await api<{ candidato: CandidatoPos; duplicado?: boolean }>(`/api/positions/${posId}/candidates`, { method: "POST", body });
         const c = d.candidato;
-        poner(clave, c.estado === "error" ? { estado: "error", error: c.error ?? undefined, candidato: c } : { estado: "listo", candidato: c, nombre: c.nombre });
+        if (d.duplicado) poner(clave, { estado: "listo", candidato: c, nombre: c.nombre, aviso: YA_ESTA });
+        else poner(clave, c.estado === "error" ? { estado: "error", error: c.error ?? undefined, candidato: c } : { estado: "listo", candidato: c, nombre: c.nombre });
       } catch (e) {
         poner(clave, { estado: "error", error: (e as Error).message });
       }
@@ -108,6 +112,9 @@ export function useAdd(posId: string, alTerminar?: () => void) {
         });
         for (const c of d.candidatos)
           poner(clave(c.origen!.externalId), c.estado === "error" ? { estado: "error", error: c.error ?? undefined, candidato: c } : { estado: "listo", candidato: c });
+        // The ones the server left out were already in the position.
+        const traidos = new Set(d.candidatos.map((c) => c.origen!.externalId));
+        for (const i of inscritos) if (!traidos.has(i.externalId)) poner(clave(i.externalId), { estado: "listo", aviso: YA_ESTA });
       } catch (e) {
         for (const i of inscritos) poner(clave(i.externalId), { estado: "error", error: (e as Error).message });
       }

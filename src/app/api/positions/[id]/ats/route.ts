@@ -6,7 +6,8 @@ import { sesionesEnCurso } from "@/lib/agente";
 import { bandeja, comoActivar, conector, listaConectores, traer, usadas } from "@/lib/ats";
 import { empresa } from "@/lib/company";
 import { arrancarAgente } from "@/lib/perfil-verificado";
-import type { Posicion } from "@/lib/positions";
+import { duplicadoDe } from "@/lib/dedup";
+import type { CandidatoPos, Posicion } from "@/lib/positions";
 import { buscar, ErrorUsuario, respuestaError } from "@/lib/server";
 
 async function posicion(id: string) {
@@ -52,7 +53,11 @@ export async function POST(request: Request, ctx: RouteContext<"/api/positions/[
     const elegidos = b.inscritos.filter((i) => ids.includes(i.externalId));
     if (!elegidos.length) throw new ErrorUsuario("Those applicants are already in this position.");
     const con = conector(plataforma);
-    const candidatos = await Promise.all(elegidos.map((i) => traer(i, con, b.modo === "simulado")));
+    const traidos = await Promise.all(elegidos.map((i) => traer(i, con, b.modo === "simulado")));
+    // Someone already in the position (uploaded by hand, or from another platform) isn't added twice.
+    const candidatos: CandidatoPos[] = [];
+    for (const c of traidos) if (!duplicadoDe([...pos.candidatos, ...candidatos], c)) candidatos.push(c);
+    const repetidos = traidos.length - candidatos.length;
     // Same as an upload: the verification agent starts (or queues) and the verdict comes from the full profile.
     const nombreEmpresa = (await empresa()).nombre;
     let enCurso = sesionesEnCurso(await listar());
@@ -63,7 +68,7 @@ export async function POST(request: Request, ctx: RouteContext<"/api/positions/[
     await modificar((ps) => {
       buscar(ps, id).candidatos.unshift(...candidatos);
     });
-    return Response.json({ candidatos });
+    return Response.json({ candidatos, repetidos });
   } catch (e) {
     return respuestaError(e);
   }
