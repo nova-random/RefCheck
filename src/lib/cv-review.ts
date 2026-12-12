@@ -216,8 +216,8 @@ export function revisarCvCandidato(claims: CvClaims, vida: VidaLaboral | null): 
       titulo: f,
       detalle: "Education",
       estado: "pendiente",
-      nota: "Not confirmed yet.",
-      sugerencia: "The work-life report doesn't cover studies. A copy of the certificate is enough.",
+      nota: "Studies don't appear on the work-life report.",
+      sugerencia: "A copy of the certificate is enough to confirm it.",
       fuentes: [],
     }),
   );
@@ -234,7 +234,7 @@ export function revisarCvCandidato(claims: CvClaims, vida: VidaLaboral | null): 
     if (declarados > total + 1 && !notas.some((n) => n.titulo === "Years of experience"))
       notas.push({
         titulo: "Years of experience",
-        texto: `Your CV mentions ${declarados} years and your work-life report adds up to about ${Math.round(total)}. Work abroad or as a freelancer abroad doesn't appear on it, so a note on where the rest comes from makes it easy to follow.`,
+        texto: `Your CV mentions ${declarados} years and your work-life report adds up to about ${Math.round(total)}. Internships, work abroad and some freelance work don't appear on it, so a note on where the rest comes from makes it easy to follow.`,
       });
   }
 
@@ -254,7 +254,9 @@ export function revisarCvCandidato(claims: CvClaims, vida: VidaLaboral | null): 
   };
 }
 
-const motivoDe = (r: Referente, empresa: string) => `${r.rol_actual ? `Now ${r.rol_actual}. ` : ""}At ${empresa} at the same time as you (${r.coincidencia})`;
+/** "2025-09 – present" as "Sep 2025 – today". */
+const coincidencia = (s: string) => s.replace(/(\d{4})-(\d{2})/g, (_, y, m) => `${MES[Number(m) - 1]} ${y}`).replace(/present/i, "today");
+const motivoDe = (r: Referente, empresa: string) => `Overlapped with you at ${empresa}, ${coincidencia(r.coincidencia)}.${r.rol_actual ? ` Now ${r.rol_actual}.` : ""}`;
 
 /** Reports write the name as "FERRER MOLINA, LUCIA": any shared word is enough. */
 function nombresCoinciden(a: string, b: string): boolean {
