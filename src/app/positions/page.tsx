@@ -44,11 +44,11 @@ export default function Posiciones() {
     <main className="mx-auto flex w-full max-w-6xl flex-col gap-6 px-6 pb-14 pt-8">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div className="flex min-w-72 flex-1 flex-col gap-1.5">
-          <h1 className="text-3xl font-bold tracking-[-0.02em]">Jobs</h1>
+          <h1 className="text-3xl font-bold tracking-[-0.02em]">My jobs</h1>
           <p className="text-[15px] text-muted">
             {posiciones
-              ? `${posiciones.length} ${posiciones.length === 1 ? "position" : "positions"} · ${tot.total} ${tot.total === 1 ? "candidate" : "candidates"} · every CV checked against the network before the interview`
-              : "Every CV checked against the network before the interview"}
+              ? `The ${posiciones.length} ${posiciones.length === 1 ? "job" : "jobs"} you are hiring for, with ${tot.total} ${tot.total === 1 ? "applicant" : "applicants"} in all. Open a job to see who applied and how their CV checks out.`
+              : "The jobs you are hiring for. Open one to see who applied and how their CV checks out."}
           </p>
         </div>
         <div className="flex flex-wrap gap-2.5">
@@ -59,7 +59,7 @@ export default function Posiciones() {
             <svg aria-hidden width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
               <path d="M8 2v8M5 7l3 3 3-3M3 10v3h10v-3" />
             </svg>
-            Import positions
+            Import jobs
           </Link>
         </div>
       </div>
@@ -70,7 +70,7 @@ export default function Posiciones() {
       {posiciones && (
         <>
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
-            <Cifra titulo="Candidates checked" valor={tot.comprobados} de={tot.total} />
+            <Cifra titulo="Applicants checked" valor={tot.comprobados} de={tot.total} />
             <Cifra
               titulo="Validate first"
               valor={tot.primero}
@@ -92,12 +92,12 @@ export default function Posiciones() {
             </div>
           ) : (
             <>
-              <div className="hidden overflow-hidden rounded-panel border border-rule bg-surface md:block">
+              <div className="hidden overflow-hidden rounded-panel border border-rule bg-surface shadow-soft md:block">
                 <table className="w-full border-separate border-spacing-0 text-left">
                   <thead>
                     <tr className="text-[13px] font-semibold text-muted">
-                      <th scope="col" className="border-b border-rule px-4 py-3.5">Position</th>
-                      <th scope="col" className="border-b border-rule px-4 py-3.5 text-right">Candidates</th>
+                      <th scope="col" className="border-b border-rule px-4 py-3.5">Job</th>
+                      <th scope="col" className="border-b border-rule px-4 py-3.5 text-right">Applicants</th>
                       <th scope="col" className="border-b border-rule px-4 py-3.5">Checked</th>
                       <th scope="col" className="border-b border-rule px-4 py-3.5">Waiting on you</th>
                     </tr>

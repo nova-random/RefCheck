@@ -179,7 +179,11 @@ export function Ficha({
   return (
     <>
       <EstadoAgente agente={agente} sinAgente={sinAgente} />
-      <CandidateProfile perfil={perfil} migas={migas} />
+      <CandidateProfile
+        perfil={perfil}
+        migas={migas}
+        referencias={contactos.some((ct) => ct.estado === "respondido") ? "replied" : contactos.some((ct) => ct.estado !== "borrador") ? "asked" : "none"}
+      />
       <section className="mx-auto w-full max-w-6xl px-6 pb-16" aria-labelledby="referees">
         <div className={`${tarjeta} flex flex-col gap-4 p-5`}>
           <div className="flex flex-wrap items-start justify-between gap-3">
@@ -188,9 +192,9 @@ export function Ficha({
                 Reference check
               </h2>
               <p className="text-sm text-muted">
-                The critical claims the data and the agent couldn&apos;t confirm, asked to the 2 closest ex-colleagues from that period, at most 2
-                open questions each. Nobody at {actual ? <strong>{actual}</strong> : "their current company"} is ever contacted.
-                The message says who asks, not for which role.
+                We invite the 2 closest ex-colleagues from each period to a short conversation with our assistant, which asks about the
+                claims the data couldn&apos;t confirm. Nobody at {actual ? <strong>{actual}</strong> : "their current company"} is ever contacted,
+                and the invitation never says which company or role is hiring.
               </p>
             </div>
             <button
