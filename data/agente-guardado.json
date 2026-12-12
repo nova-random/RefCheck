@@ -1,1 +1,410 @@
-{}
+{
+  "rafael c|helixmont advisory@2013-06|diario tipuris@2017-02|restaurante memiris@2022-01|indarta@2022-09|indarta@2024-09": {
+    "nombre": "Rafael C.",
+    "guardado": "2026-12-12T17:15:14.426Z",
+    "agente": {
+      "sesion": "sesn_01DEn96WvKmRYRwdSR5RpZPW",
+      "estado": "listo",
+      "lineas": [
+        "e0-role",
+        "e0-dates",
+        "cert-1"
+      ],
+      "etapas": [
+        3,
+        0
+      ],
+      "creado": "2026-12-12T17:08:36.995Z",
+      "huella": "rafael c|helixmont advisory@2013-06|diario tipuris@2017-02|restaurante memiris@2022-01|indarta@2022-09|indarta@2024-09",
+      "resultados": [
+        {
+          "id": "e0-role",
+          "status": "unverified",
+          "found": "No Nova profile or web source mentions a company called Helixmont Advisory or a Rafael working there as a senior consultant, so the title can neither be confirmed nor contradicted.",
+          "confidence": 10,
+          "method": [
+            "Nova search for people named Rafael with Helixmont Advisory in their past or current jobs: 0 results",
+            "Nova search for anyone at 'Helixmont' in any period: 0 results",
+            "Web search for \"Helixmont Advisory\" Madrid: no results",
+            "General web search 'Helixmont Advisory' found only unrelated firms with similar names (Helix Advisory, a US healthcare revenue-recovery firm, and Helix Advisory Group, US litigation support), which were not used as evidence"
+          ],
+          "sources": []
+        },
+        {
+          "id": "e0-dates",
+          "status": "unverified",
+          "found": "No public profile or web page shows the candidate's employment at Helixmont Advisory, so the claimed dates (Jun 2013 – Sep 2015) cannot be checked.",
+          "confidence": 10,
+          "method": [
+            "Nova search for people named Rafael with Helixmont Advisory in their past or current jobs: 0 results",
+            "Nova search for anyone at 'Helixmont': 0 results",
+            "Web search for \"Helixmont Advisory\" Madrid: no results"
+          ],
+          "sources": []
+        },
+        {
+          "id": "cert-1",
+          "status": "unverified",
+          "found": "Our own registry check found no AWS Solutions Architect – Associate certificate under the candidate's name, and there is no Nova profile or web evidence either way; not being listed is not proof the claim is false.",
+          "confidence": 15,
+          "method": [
+            "Reviewed our own data: the simulated AWS Certification (Credly) registry check found no listing under the candidate's name",
+            "Looked for a public Nova profile for the candidate (Rafael, Indarta, Madrid) where a certification might appear: none found",
+            "No LinkedIn or other link in the CV to check a credential page"
+          ],
+          "sources": []
+        }
+      ],
+      "colegas": [],
+      "terminado": "2026-12-12T17:13:27.249Z"
+    }
+  },
+  "alvaro n|indarta@2025-02|indarta@2025-07": {
+    "nombre": "Álvaro N.",
+    "guardado": "2026-12-12T17:15:14.426Z",
+    "agente": {
+      "sesion": "sesn_01V3XUaPcny4WkBuznvEBY4k",
+      "estado": "listo",
+      "lineas": [
+        "e1-dates",
+        "cert-0"
+      ],
+      "etapas": [
+        0
+      ],
+      "creado": "2026-12-12T17:08:35.779Z",
+      "huella": "alvaro n|indarta@2025-02|indarta@2025-07",
+      "resultados": [
+        {
+          "id": "e1-dates",
+          "status": "unverified",
+          "found": "No independent source confirms or contradicts Jul 2025 – present at Indarta: Nova has no profile for this candidate and no one listed under Indarta, and a web search found no trace of the company (results were only Indra and unrelated businesses), so all that backs it is Indarta's own HR record, which matches the CV's start date for the junior role (the Feb–Jul 2025 internship is a separate role).",
+          "confidence": 30,
+          "method": [
+            "Searched Nova for anyone at Indarta, current or past, by company name; the company is not in Nova's company taxonomy (0 results)",
+            "Searched Nova for 'Indarta' or 'backend' in Granada and checked every Álvaro: the only one found is Álvaro E., a hardware support technician at Productos RUCA, so not the candidate",
+            "Web searches for 'Indarta empresa software' and 'Indarta Granada': no company page, press or registry entry for Indarta"
+          ],
+          "sources": []
+        },
+        {
+          "id": "cert-0",
+          "status": "unverified",
+          "found": "Couldn't confirm the Professional Scrum Master I certificate: the CV gives only a shortened name (Álvaro N.) and no links, so the Scrum.org registry can't be searched reliably, and no public profile or web page mentions it.",
+          "confidence": 20,
+          "method": [
+            "Looked for a public profile in Nova to find a full name or a listed certification: none found",
+            "The Scrum.org registry needs the full name, which the CV does not give"
+          ],
+          "sources": []
+        }
+      ],
+      "colegas": [],
+      "terminado": "2026-12-12T17:13:41.716Z"
+    }
+  },
+  "andrea s|crenbasa@2024-09|crenbasa@2025-02": {
+    "nombre": "Andrea S.",
+    "guardado": "2026-12-12T17:15:14.426Z",
+    "agente": {
+      "sesion": "sesn_01FThMobKvcfFacu5qju4jnj",
+      "estado": "listo",
+      "lineas": [
+        "edu-0"
+      ],
+      "etapas": [],
+      "creado": "2026-12-12T17:08:36.024Z",
+      "huella": "andrea s|crenbasa@2024-09|crenbasa@2025-02",
+      "resultados": [
+        {
+          "id": "edu-0",
+          "status": "unverified",
+          "found": "I found no public profile or web page for this candidate (Andrea S., Valencia, Crenbasa), so nothing confirms or contradicts the Mathematics degree, and the CV gives no university or graduation year to check against.",
+          "confidence": 10,
+          "method": [
+            "Nova search for profile name 'Andrea' in Valencia with past or current company Crenbasa: 0 results",
+            "Nova company taxonomy lookup for 'Crenbasa': no matching company (only similar names such as Crevasa, Cebasa, Creobase)",
+            "Nova search for anyone who has worked at Crenbasa: the run timed out, and the results fetched afterwards were empty (0)",
+            "Web search for 'Crenbasa Valencia' and '\"Crenbasa\"': no page about this company or the candidate, only unrelated businesses (Crevasa medical centre, Crensa restaurant)",
+            "No LinkedIn link in the CV, so no Nova profile could be fetched directly"
+          ],
+          "sources": []
+        }
+      ],
+      "colegas": [],
+      "terminado": "2026-12-12T17:11:24.384Z"
+    }
+  },
+  "elisa c|centro de investigacion publico madrid@2018-09|gildania@2020-09|indarta@2021-09|curtasa@2023-01|aulea@2023-02|cellelia@2024-11": {
+    "nombre": "Elisa C.",
+    "guardado": "2026-12-12T17:15:14.426Z",
+    "agente": {
+      "sesion": "sesn_01UoCg43oG8wvWYZMxFVAxNm",
+      "estado": "listo",
+      "lineas": [
+        "cert-0"
+      ],
+      "etapas": [],
+      "creado": "2026-12-12T17:08:36.640Z",
+      "huella": "elisa c|centro de investigacion publico madrid@2018-09|gildania@2020-09|indarta@2021-09|curtasa@2023-01|aulea@2023-02|cellelia@2024-11",
+      "resultados": [
+        {
+          "id": "cert-0",
+          "status": "unverified",
+          "found": "I found no evidence for or against the 'Certificado en gestión sanitaria': the CV doesn't name the issuer, the candidate has no LinkedIn link, Nova had no matching profile, and the web search turned up nothing about this person, Cellelia or the certificate.",
+          "confidence": 15,
+          "method": [
+            "Started from our own data: the issuer's registry (simulated in the demo) does not list the certificate under her name",
+            "Asked Nova's search agent for 'Elisa', Data Science Team Lead at Cellelia in Valencia, previously at Curtasa, Indarta and Gildania: no matching profile",
+            "Looked up 'Cellelia' in Nova's company list: no match (only unrelated companies such as Cellera Farma)",
+            "Ran a web search for Cellelia, Valencia and data science: only university degree pages came back, nothing about the company, the candidate or the certificate",
+            "No issuer is named on the CV, so there was no other issuer registry to check"
+          ],
+          "sources": []
+        }
+      ],
+      "colegas": [],
+      "terminado": "2026-12-12T17:09:38.445Z"
+    }
+  },
+  "beatriz v|sendaverde gestion@2007-01|agencia quolloris@2008-12|tornal@2010-03|nubeca@2014-04|lumio@2017-01|cimenta global@2020-01|motoria@2026-04|por cuenta propia@2026-10": {
+    "nombre": "Beatriz V.",
+    "guardado": "2026-12-12T17:15:14.426Z",
+    "agente": {
+      "sesion": "sesn_01UBPfkCF7iSrreNHdQdXPBs",
+      "estado": "listo",
+      "lineas": [
+        "e1-role",
+        "e1-dates",
+        "e0-role",
+        "e0-dates"
+      ],
+      "etapas": [
+        6
+      ],
+      "creado": "2026-12-12T17:08:37.644Z",
+      "huella": "beatriz v|sendaverde gestion@2007-01|agencia quolloris@2008-12|tornal@2010-03|nubeca@2014-04|lumio@2017-01|cimenta global@2020-01|motoria@2026-04|por cuenta propia@2026-10",
+      "resultados": [
+        {
+          "id": "e1-role",
+          "status": "unverified",
+          "found": "I could not find a public profile for Beatriz V. or any public record of 'Agencia Quolloris', so nothing confirms or contradicts the title 'Técnica de selección'.",
+          "confidence": 10,
+          "method": [
+            "The CV has no LinkedIn link, so I searched Nova by first name 'Beatriz', Madrid and HR/recruiter roles or keywords; none of those searches found her",
+            "Looked up 'Quolloris' in Nova's company list: no results",
+            "Web search for 'Agencia Quolloris': only unrelated agencies with similar names (Agencia Quorum, Agencia Quiroz)"
+          ],
+          "sources": []
+        },
+        {
+          "id": "e1-dates",
+          "status": "unverified",
+          "found": "With no profile for the candidate and no record of Agencia Quolloris, I could not check the dates Dec 2008 – Feb 2010.",
+          "confidence": 10,
+          "method": [
+            "Searched Nova by name, city, role and the companies on her CV: no matching profile",
+            "Looked up 'Quolloris' in Nova's company list and on the web: nothing matched"
+          ],
+          "sources": []
+        },
+        {
+          "id": "e0-role",
+          "status": "unverified",
+          "found": "I could not find a public profile for the candidate, and 'Sendaverde Gestión' only brought up unrelated organisations, so the title 'Técnica de selección' could not be checked.",
+          "confidence": 10,
+          "method": [
+            "Searched Nova for current or past employees of 'Sendaverde' in Spain: one result, Carla T. at Club Sendaverde in Málaga, who is a different person",
+            "Looked up 'Sendaverde' in Nova's company list: only Santaverde GmbH, La Senda Verde Animal Refuge and SINDIVERDE, none of them a match",
+            "Web search for 'Sendaverde Gestión': only Senda Gestión (a training and consulting firm) and the Senda Verde wildlife sanctuary, neither confirmed as this employer"
+          ],
+          "sources": []
+        },
+        {
+          "id": "e0-dates",
+          "status": "unverified",
+          "found": "With no profile for the candidate and no confirmed record of Sendaverde Gestión as her employer, I could not check the dates Jan 2007 – Oct 2008.",
+          "confidence": 10,
+          "method": [
+            "Searched Nova by name, city, role and the companies on her CV: no matching profile",
+            "Looked up Sendaverde in Nova's company list and on the web: no matching employer"
+          ],
+          "sources": []
+        }
+      ],
+      "colegas": [],
+      "terminado": "2026-12-12T17:15:14.424Z"
+    }
+  },
+  "daniela c|marenta hoteles@2013-12|marenta hoteles@2018-01|marenta hoteles@2021-01|hotel pinfalia@2024-10|hotel pinfalia@2026-03": {
+    "nombre": "Daniela C.",
+    "guardado": "2026-12-12T17:15:14.426Z",
+    "agente": {
+      "sesion": "sesn_013rTfDXdmESgF7fwva65nxZ",
+      "estado": "listo",
+      "lineas": [
+        "e3-role"
+      ],
+      "etapas": [
+        3
+      ],
+      "creado": "2026-12-12T17:08:38.512Z",
+      "huella": "daniela c|marenta hoteles@2013-12|marenta hoteles@2018-01|marenta hoteles@2021-01|hotel pinfalia@2024-10|hotel pinfalia@2026-03",
+      "resultados": [
+        {
+          "id": "e3-role",
+          "status": "unverified",
+          "found": "I found no public source that confirms or contradicts the title 'Subdirectora de hotel senior' at Hotel Pinfalia: neither Nova nor the web returned any profile or page for this candidate or company, and nothing I found shows analyst or SQL work. The only evidence is your own HR record, which says 'Subdirectora de hotel' (2024-10 to 2026-02), one level below the CV title.",
+          "confidence": 20,
+          "method": [
+            "Looked up 'Pinfalia' in Nova's company list: no such company (nearest matches were unrelated, e.g. PENTALIA, Pinflag)",
+            "Ran a Nova search for past and current Hotel Pinfalia staff around Palma (search 4277): 500 results, none at Hotel Pinfalia or even in hospitality in Palma",
+            "Ran a Nova search for a hotel director or deputy director named Daniela in Palma with past experience at Marenta Hoteles: no matching profile; the only Daniela was Daniela B., a growth marketer in Barcelona, so not her",
+            "Web search for \"Hotel Pinfalia\" Palma: no results",
+            "Web search for \"Marenta Hoteles\": no results",
+            "No LinkedIn link on the CV, so I could not open her Nova profile directly"
+          ],
+          "sources": []
+        }
+      ],
+      "colegas": [],
+      "terminado": "2026-12-12T17:11:57.160Z"
+    }
+  },
+  "iryna d|venmemar@2012-09|venmemar@2015-01|crarsana@2017-01|tunduris@2022-05|varnaris@2024-06": {
+    "nombre": "Iryna D.",
+    "guardado": "2026-12-12T17:15:14.426Z",
+    "agente": {
+      "sesion": "sesn_011khqmd7yFYfMbv1ha9ppE9",
+      "estado": "listo",
+      "lineas": [
+        "edu-0"
+      ],
+      "etapas": [],
+      "creado": "2026-12-12T17:08:35.477Z",
+      "huella": "iryna d|venmemar@2012-09|venmemar@2015-01|crarsana@2017-01|tunduris@2022-05|varnaris@2024-06",
+      "resultados": [
+        {
+          "id": "edu-0",
+          "status": "unverified",
+          "found": "I found no independent evidence for or against the Máster en gestión turística: the CV names no school or year, there is no LinkedIn link, and two Nova searches for 'Iryna' found no matching profile (one limited to Barcelona, one worldwide, both favouring her employers), so her public education history couldn't be read; this also means her product manager titles at Crarsana, Tunduris and Varnaris could not be checked against another source.",
+          "confidence": 15,
+          "method": [
+            "Searched Nova for profiles named 'Iryna' within 50 km of Barcelona, favouring Varnaris, Tunduris, Crarsana and Venmemar: 0 results",
+            "Ran the same search again worldwide without the location filter: 0 results",
+            "Looked up Varnaris, Tunduris, Crarsana and Venmemar in Nova's company list: only different companies with similar names came back",
+            "Searched the web for Varnaris and Crarsana: nothing relevant; the master's could not be searched directly because the CV names no school"
+          ],
+          "sources": []
+        }
+      ],
+      "colegas": [],
+      "terminado": "2026-12-12T17:11:54.399Z"
+    }
+  },
+  "pol v|hospital publico barcelona@2019-09|estudio relporo@2022-01|dolemar@2023-05|quolsedia@2026-05": {
+    "nombre": "Pol V.",
+    "guardado": "2026-12-12T17:15:14.426Z",
+    "agente": {
+      "sesion": "sesn_01BszjDdtPfwiPEkQaaLwFAX",
+      "estado": "listo",
+      "lineas": [
+        "edu-0"
+      ],
+      "etapas": [],
+      "creado": "2026-12-12T17:08:36.093Z",
+      "huella": "pol v|hospital publico barcelona@2019-09|estudio relporo@2022-01|dolemar@2023-05|quolsedia@2026-05",
+      "resultados": [
+        {
+          "id": "edu-0",
+          "status": "unverified",
+          "found": "I found no public profile or web source for this candidate, and the CV doesn't name the university or country of the master's, so I couldn't confirm or contradict it; the product manager titles the recruiter asked about also remain unchecked.",
+          "confidence": 10,
+          "method": [
+            "Asked Nova's search agent to find a profile for 'Pol', a senior product manager at Quolsedia in Barcelona who was previously at Dolemar; it found none",
+            "Ran a Nova search for profiles in Barcelona that mention Quolsedia, Dolemar or Relporo; it returned no results",
+            "Searched the web for Quolsedia, Estudio Relporo and Dolemar; nothing came up about these companies or the candidate",
+            "The CV has no LinkedIn link and doesn't name the institution or country of the master's, so there was nothing more to search on"
+          ],
+          "sources": []
+        }
+      ],
+      "colegas": [],
+      "terminado": "2026-12-12T17:11:24.342Z"
+    }
+  },
+  "asier b|autonomo a@2014-09|fogon@2014-09|teselia@2021-06": {
+    "nombre": "Asier B.",
+    "guardado": "2026-12-12T17:15:14.426Z",
+    "agente": {
+      "sesion": "sesn_01WtxVVxJEFzZUPr3QPQj1x8",
+      "estado": "listo",
+      "lineas": [
+        "edu-0",
+        "cert-0"
+      ],
+      "etapas": [
+        1
+      ],
+      "creado": "2026-12-12T17:08:36.610Z",
+      "huella": "asier b|autonomo a@2014-09|fogon@2014-09|teselia@2021-06",
+      "resultados": [
+        {
+          "id": "edu-0",
+          "status": "unverified",
+          "found": "I couldn't find the candidate's public profile in Nova, and no public source confirms or contradicts the Bachillerato or the web development and testing courses, so the only QA training they list is still unconfirmed.",
+          "confidence": 10,
+          "method": [
+            "Searched Nova for people named Asier in Bilbao with QA, QA automation or test automation roles: 0 results",
+            "Looked up the company Teselia in Nova's company list: no match",
+            "Web search for Teselia QA Bilbao: no relevant results"
+          ],
+          "sources": []
+        },
+        {
+          "id": "cert-0",
+          "status": "unverified",
+          "found": "No public profile or web page links this candidate to a Professional Scrum Master I certification, and our own Scrum.org registry check (simulated) didn't list them either.",
+          "confidence": 10,
+          "method": [
+            "Searched Nova for the candidate's profile: not found",
+            "Reviewed our own data: the Scrum.org registry check (simulated) did not list them"
+          ],
+          "sources": []
+        }
+      ],
+      "colegas": [],
+      "terminado": "2026-12-12T17:12:10.536Z"
+    }
+  },
+  "enrique l|donlalo consultores@2006-09|mennelena consultores@2012-05|cirgeta@2014-09|taldeta@2017-03|flardisol@2020-05|flardisol@2023-09": {
+    "nombre": "Enrique L.",
+    "guardado": "2026-12-12T17:15:14.426Z",
+    "agente": {
+      "sesion": "sesn_01NsRRVr2aYyeTR4QRYA1GjU",
+      "estado": "listo",
+      "lineas": [
+        "edu-0"
+      ],
+      "etapas": [],
+      "creado": "2026-12-12T17:08:35.150Z",
+      "huella": "enrique l|donlalo consultores@2006-09|mennelena consultores@2012-05|cirgeta@2014-09|taldeta@2017-03|flardisol@2020-05|flardisol@2023-09",
+      "resultados": [
+        {
+          "id": "edu-0",
+          "status": "unverified",
+          "found": "No independent evidence was found for or against the degree: the Nova search for an Enrique at Flardisol could not run because of repeated rate limits (429), and web searches turned up nothing about this candidate or his education.",
+          "confidence": 10,
+          "method": [
+            "Created a Nova draft search for people named Enrique who currently or previously worked at Flardisol (search 4272), since the CV has no LinkedIn link",
+            "Tried to run the search 4 times; every attempt was refused with 429 ER42900, so there are no results",
+            "Web searches for 'Flardisol Staff SRE Zaragoza' and 'Flardisol empresa' returned only unrelated companies (adidas Zaragoza, Florisol&CO Ecuador)"
+          ],
+          "sources": []
+        }
+      ],
+      "colegas": [],
+      "terminado": "2026-12-12T17:09:37.270Z"
+    }
+  }
+}
