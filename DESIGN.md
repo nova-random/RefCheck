@@ -156,14 +156,14 @@ Rules:
 
 **Focus.** 2px `--accent` outline, 2px offset, on every interactive element. Never removed.
 
-**Sample CV check** (sign-in page only, `src/app/login/CvCheckDemo.tsx`). A white panel with a fictional CV: name and role, the 2px ink rule, five lines in the findings grid (dates in mono · role + company · status), then the sources list. Each line moves from Not checked yet (`--none` square) to Checking (hollow square) to its result (Confirmed, Refuted, Corrected) and gains its note and footnote marker; the refuted role is struck through in `--risk`. Labelled "Sample check · fictional candidate" so it is never read as real data. Screen readers get one sentence describing the whole run; the moving part is hidden from them.
+**Sign-in layout** (`src/app/login/page.tsx`). From 1024px the page is split: sign-in on the left third, and what Fast check is on the right two thirds, a white pane with a 1px rule on its left: the h1, two sentences, then the flow scene. Below 1024px the sign-in comes first. The footer lists, standing still, what Fast check runs on (Claude, ElevenLabs, Supabase, Nova, Next.js) and where postings and CVs come from, as logo plus name, then the consent line.
 
-**Witness quote card** (inside the sample check). A small white panel with a 1px rule and the 1px popover shadow, for the one line no record settles: "Witness · voice call · 0:42", the person's name, how they know the candidate (years in mono) and their answer in quotes. Beside the CV from 1240px wide; over the bottom of the CV below that. No avatar.
+**Flow scene** (sign-in page only, `src/app/login/Escena.tsx`). The job posting card sits in the middle (megaphone icon, title, place) with its applications queued under it as PDF files. One CV at a time leaves the queue, flies out to the right, and opens as a page with a 1px `--ink` border: name, role, the 2px ink rule, then its lines. Each line is read (it gets `--accent-tint`, the selected-row colour), the icon of how it is settled appears (code, web, Nova network, voice call) with that method in meta text, then its status. A line no record settles is marked "Needs a witness", and a card under the page connects you with someone who worked with the candidate (name, how they know them, years in mono); they answer by voice call (shown as a quote with the call length) or by chat (your question and their reply as two messages), and the line takes their answer as its status, with the call or chat icon. The verdict shows at the top of the page and is written back next to the file in the queue. Then the next CV goes out. Labelled "Sample run · fictional position and candidates".
 
 ## 8. Not decided yet (left open on purpose)
 
 - **Logo.** Until designed, the product name in Plex Sans 700 is the mark. Do not invent an icon.
-- **Icons.** None needed today: square markers and text carry state. If an icon becomes necessary, choose a set deliberately and record why here.
+- **Icons.** The app still needs none: square markers and text carry state. The sign-in flow scene uses a small set drawn for it (`src/app/login/iconos.tsx`): 24px grid, 1.5px stroke in the current colour, square caps and mitred corners, so they match the square markers and ruled lines instead of a library's rounded look. Always next to text that says the same thing. Reuse these before adding any other set.
 - **Marketing pages.** Out of scope; would need their own rhythm (likely RHYTHM 2).
 
 ## 9. Theme
@@ -183,12 +183,12 @@ Hover, press and focus transitions only, 120ms ease-out, colour and background o
 
 ### Sign-in page (the exception, MOTION 3)
 
-The sign-in page runs the sample CV check (§7) as a loop, because it is what the jury sees first and it shows the product's promise: each line is checked against a record, the network or the web, and a person settles what no record can.
+The sign-in page runs the flow scene (§7) as a loop, because it is what the jury sees first and it shows the product's promise: a posting brings in CVs, each CV is opened and each line is checked by code against a record or by an agent on the web or the network, and a person settles what no record can.
 
-- **One run, about 13 s:** lines 1 to 4 are checked and settled one after another (about 1.25 s each), line 5 finds no record and the witness card arrives, the line becomes Corrected, the finished report holds for 3.5 s, then fades out and the run starts again.
-- **What moves:** opacity and a few pixels of position (300ms ease-out), the status text and colour, and the strike-through drawn across the refuted role. No glow, blur, scale, bounce or typing effects.
-- **Pause:** a "Pause / Play" button above the sample (WCAG 2.2.2). It also stops on its own while the tab is hidden and while focus is in the sign-in form.
-- **Reduced motion:** the finished report is shown at once, with nothing moving and no pause button.
+- **What moves:** the flying file (position, a slight tilt), the page opening (opacity and a small scale), the reading highlight, and status text and colour (300ms ease-out). No glow, blur, bounce or typing effects.
+- **One CV, about 7 s, or 9 s with a witness:** it leaves the queue and flies right (900 ms), the page opens (300 ms), its four lines are read, checked and settled one after another (900 ms each); if a line needs a witness, the witness card appears, the call or message goes out, the answer arrives and settles the line (about 2 s); the verdict holds, the page closes and the next CV goes out. Three candidates in turn: one by phone, one with no witness, one by chat.
+- **No pause button**, by the owner's decision on 2026-12-12, although it runs past 5 s (WCAG 2.2.2). It stops on its own while the tab is hidden and while focus is in the sign-in form.
+- **Reduced motion:** one finished CV is shown open, with its verdict in the queue, and nothing moves.
 - Everything else on the page follows the app's MOTION 1 rules.
 
 ## 12. Responsive
