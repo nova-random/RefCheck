@@ -116,6 +116,33 @@ export function Ficha({
     };
   }, [pendiente, agente, posId]);
 
+  // After approving, the referees' addresses are looked up (contacts agent): keep reading until it's done.
+  const buscandoEmails = candidato.emails?.estado === "corriendo";
+  useEffect(() => {
+    if (!buscandoEmails) return;
+    let vivo = true;
+    const t = setTimeout(async () => {
+      try {
+        const r = await fetch(`/api/positions/${posId}/candidates/${ultimo.current.id}/referees`, {
+          method: "POST",
+          headers: { "content-type": "application/json" },
+          body: JSON.stringify({ accion: "emails", candidato: ultimo.current }),
+        });
+        const d = (await r.json()) as { candidato?: CandidatoPos; perfil?: Perfil | null };
+        if (!vivo || !r.ok || !d.candidato) return;
+        setCandidato(d.candidato);
+        if (d.perfil) setPerfil(d.perfil);
+        guardarCandidatos(posId, [d.candidato]);
+      } catch {
+        // try again on the next round
+      }
+    }, 6000);
+    return () => {
+      vivo = false;
+      clearTimeout(t);
+    };
+  }, [buscandoEmails, candidato.emails, posId]);
+
   const contactos = candidato.referentes ?? [];
   const borradores = contactos.filter((ct) => ct.estado === "borrador");
   const actual = candidato.claims?.experiencias.find((x) => !x.fin)?.empresa;
@@ -138,13 +165,25 @@ export function Ficha({
                 The message says who asks, not for which role.
               </p>
             </div>
-            <button type="button" className={btn1} disabled={!!ocupado} onClick={() => enviar({ accion: "preguntar" })}>
+            <button
+              type="button"
+              className={btn1}
+              disabled={!!ocupado || pendiente}
+              title={pendiente ? "Wait for the agent: it is also finding ex-colleagues in Nova." : undefined}
+              onClick={() => enviar({ accion: "preguntar" })}
+            >
               {ocupado === "preguntar" && <Spinner />}
               {contactos.length ? "Ask again" : "Ask referees"}
             </button>
           </div>
 
           {error && <Aviso>{error}</Aviso>}
+
+          {buscandoEmails && (
+            <p className="flex items-center gap-2 text-sm text-zinc-600">
+              <Spinner /> Looking up the approved referees&apos; email addresses in Nova…
+            </p>
+          )}
 
           {candidato.referentes && !contactos.length && (
             <p className="text-sm text-zinc-600">

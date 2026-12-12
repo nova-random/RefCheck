@@ -1,5 +1,6 @@
 // Server side of the reference check (lib/referentes.ts): prepares the messages and reads the replies,
 // with Claude when there is a key and with the deterministic fallbacks when there isn't or it fails.
+import { consultarBusquedaEmails, deducirEmail, hayAgenteContactos, iniciarBusquedaEmails } from "./agente";
 import { clasificarRespuestas, hayClave, responderComoReferente } from "./claude";
 import { perfilCompleto } from "./perfil-verificado";
 import type { CandidatoPos, Posicion } from "./positions";
@@ -22,7 +23,7 @@ export async function preguntarReferentes(c: CandidatoPos, pos: Posicion, empres
   const sinRefs = { ...c, referentes: null };
   const perfil = await perfilCompleto(sinRefs, pos, empresaCliente);
   if (!perfil) throw new ErrorUsuario(c.error ?? "This CV hasn't been checked yet.", 409);
-  return { ...c, referentes: prepararContactos(c, perfil, empresaCliente) };
+  return { ...c, referentes: prepararContactos(c, perfil, empresaCliente), emails: null };
 }
 
 /** The recruiter approved the drafts (minus the ones they removed): they go out now. */
@@ -34,6 +35,59 @@ export function aprobarReferentes(c: CandidatoPos, quitar: string[] = []): Candi
     referentes: (c.referentes ?? [])
       .filter((ct) => !(ct.estado === "borrador" && fuera.has(ct.id)))
       .map((ct) => (ct.estado === "borrador" ? { ...ct, estado: "enviado" as const, enviado: ahora } : ct)),
+  };
+}
+
+/**
+ * The approved messages need an address. Referees found in Nova (persona_id "nova:…") go to the contacts
+ * agent, which may reveal their email; nobody else is revealed. The rest, or all of them without the
+ * agent, get the usual-pattern guess, labelled as a guess.
+ */
+export async function buscarEmails(c: CandidatoPos): Promise<CandidatoPos> {
+  if (c.emails?.estado === "corriendo") return c;
+  const sinEmail = (c.referentes ?? []).filter((ct) => ct.estado !== "borrador" && !ct.email);
+  if (!sinEmail.length) return c;
+  const enNova = hayAgenteContactos() ? sinEmail.filter((ct) => ct.referente.persona_id.startsWith("nova:")) : [];
+  const aAgente = new Set(enNova.map((ct) => ct.id));
+  let emails = c.emails ?? null;
+  if (enNova.length) {
+    try {
+      emails = await iniciarBusquedaEmails(
+        enNova.map((ct) => ({
+          id: ct.id,
+          nombre: ct.referente.nombre,
+          empresa: ct.empresa,
+          rol_actual: ct.referente.rol_actual,
+          nova_id: ct.referente.persona_id.slice("nova:".length) || null,
+        })),
+        `Emails · ${c.claims?.nombre || c.nombre}`,
+      );
+    } catch (error) {
+      console.error("Couldn't start the contacts agent; guessing the addresses:", error);
+      aAgente.clear();
+    }
+  }
+  return {
+    ...c,
+    emails,
+    referentes: c.referentes!.map((ct) =>
+      ct.estado !== "borrador" && !ct.email && !aAgente.has(ct.id) ? { ...ct, email: deducirEmail(ct.referente.nombre, ct.empresa) } : ct,
+    ),
+  };
+}
+
+/** How the email lookup is going; when it's over, every approved message has an address or says why not. */
+export async function actualizarEmails(c: CandidatoPos): Promise<CandidatoPos> {
+  if (!c.emails || c.emails.estado !== "corriendo") return c;
+  const emails = await consultarBusquedaEmails(c.emails);
+  if (emails.estado === "corriendo") return c;
+  const ids = new Set(emails.ids);
+  return {
+    ...c,
+    emails,
+    referentes: (c.referentes ?? []).map((ct) =>
+      ids.has(ct.id) && !ct.email ? { ...ct, email: emails.resultados?.[ct.id] ?? deducirEmail(ct.referente.nombre, ct.empresa) } : ct,
+    ),
   };
 }
 
