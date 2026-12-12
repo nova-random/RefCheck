@@ -7,7 +7,7 @@
 // the left third, and on the right two thirds what Fast check is, in two sentences and the flow scene
 // (Escena). The logos of what it runs on and where CVs come from sit still in the footer (DESIGN.md §7, §11).
 import { olvidar } from "@/lib/copy";
-import { useState, type FocusEvent, type FormEvent } from "react";
+import { useEffect, useRef, useState, type FocusEvent, type FormEvent } from "react";
 import { btn1 } from "@/components/ui";
 import { PlatformLogo } from "@/components/PlatformLogo";
 import { Escena } from "./Escena";
@@ -65,6 +65,45 @@ export default function Login() {
   const { quieto, oculta } = useMovimiento();
   const registro = modo === "registro";
 
+  // No scrolling on a wide screen: the right-hand block is scaled to the height left between header and footer.
+  const derecha = useRef<HTMLElement>(null);
+  const contenido = useRef<HTMLDivElement>(null);
+  const [escala, setEscala] = useState(1);
+  useEffect(() => {
+    const ajustar = () => {
+      const caja = derecha.current;
+      const dentro = contenido.current;
+      if (!caja || !dentro) return;
+      if (!window.matchMedia("(min-width: 1024px)").matches) return setEscala(1);
+      // The block reflows as it scales (it gets relatively wider), so the size is searched, not computed:
+      // the largest zoom at which the section doesn't overflow.
+      const cabe = (z: number) => {
+        dentro.style.zoom = String(z);
+        return caja.scrollHeight <= caja.clientHeight + 1;
+      };
+      let nueva = 1;
+      if (!cabe(1)) {
+        let [menor, mayor] = [0.55, 1];
+        for (let k = 0; k < 7; k++) {
+          const medio = (menor + mayor) / 2;
+          if (cabe(medio)) menor = medio;
+          else mayor = medio;
+        }
+        nueva = Math.floor(menor * 100) / 100;
+      }
+      dentro.style.zoom = String(nueva);
+      setEscala(nueva);
+    };
+    ajustar();
+    const ro = new ResizeObserver(ajustar);
+    if (derecha.current) ro.observe(derecha.current);
+    window.addEventListener("resize", ajustar);
+    return () => {
+      ro.disconnect();
+      window.removeEventListener("resize", ajustar);
+    };
+  }, []);
+
   async function enviar(ruta: string, cuerpo: unknown) {
     setError(null);
     setEntrando(true);
@@ -96,15 +135,15 @@ export default function Login() {
   };
 
   return (
-    <div className="fixed inset-0 z-50 overflow-y-auto bg-paper text-ink">
+    <div className="fixed inset-0 z-50 overflow-y-auto bg-paper text-ink lg:flex lg:flex-col">
       <header className="sticky top-0 z-10 border-b border-rule bg-surface">
         <div className="flex h-[60px] items-center justify-between px-4 sm:px-7">
           <p className="text-[17px] font-bold tracking-[-0.01em]">Fast check</p>
         </div>
       </header>
 
-      <main className="lg:grid lg:min-h-[calc(100vh-60px)] lg:grid-cols-3">
-        <section aria-labelledby="login-titulo" className="relative flex items-center overflow-hidden px-4 py-16 sm:px-7 lg:col-span-1 lg:py-12">
+      <main className="lg:grid lg:min-h-0 lg:flex-1 lg:grid-cols-3">
+        <section aria-labelledby="login-titulo" className="relative flex items-center overflow-hidden px-4 py-16 sm:px-7 lg:col-span-1 lg:py-6">
           <div className="relative mx-auto w-full max-w-[420px] rounded-panel border border-rule bg-surface px-6 py-8 sm:px-9 sm:py-10">
             <h2 id="login-titulo" className="text-[28px] font-bold leading-tight tracking-[-0.025em]">
               {registro ? "Create your account" : "Sign in"}
@@ -182,7 +221,9 @@ export default function Login() {
           </div>
         </section>
 
-        <section aria-labelledby="que-es" className="border-t border-rule bg-surface px-4 py-12 sm:px-7 lg:col-span-2 lg:flex lg:flex-col lg:justify-center lg:border-l lg:border-t-0 lg:px-10 lg:py-8 xl:px-14">
+        <section ref={derecha} aria-labelledby="que-es" className="border-t border-rule bg-surface px-4 py-12 sm:px-7 lg:col-span-2 lg:flex lg:min-h-0 lg:flex-col lg:justify-center lg:overflow-hidden lg:border-l lg:border-t-0 lg:px-10 lg:py-5 xl:px-14">
+          {/* On a wide screen the whole page fits the window: this block shrinks to the height that is left. */}
+          <div ref={contenido} style={{ zoom: escala }}>
           <div className="max-w-[720px]">
             <h1 id="que-es" className="text-[30px] font-bold leading-[1.08] tracking-[-0.03em] sm:text-[40px]" style={{ textWrap: "balance" }}>
               Know which CV lines hold up, and who can confirm the rest.
@@ -196,15 +237,16 @@ export default function Login() {
             <p className="mb-3 text-[13px] text-muted">Sample run · fictional position and candidates</p>
             <Escena parado={escribiendo} quieto={quieto} oculta={oculta} />
           </div>
+          </div>
         </section>
       </main>
 
-      <footer className="border-t border-rule bg-surface px-4 py-6 sm:px-7 lg:px-10">
+      <footer className="border-t border-rule bg-surface px-4 py-6 sm:px-7 lg:flex lg:shrink-0 lg:items-center lg:justify-between lg:gap-10 lg:px-10 lg:py-3">
         <div className="flex flex-col gap-4 lg:flex-row lg:items-start lg:gap-12">
           {LOGOS.map((g) => (
             <div key={g.titulo}>
               <p className="text-[12px] text-muted">{g.titulo}</p>
-              <ul className="mt-2 flex flex-wrap gap-x-5 gap-y-2">
+              <ul className="mt-2 flex flex-wrap gap-x-5 gap-y-2 lg:mt-1">
                 {g.logos.map((l) => (
                   <li key={l.id} className="flex items-center gap-2 text-[13px] font-medium text-ink">
                     <PlatformLogo id={l.id} nombre={l.nombre} tam={18} />
@@ -215,7 +257,7 @@ export default function Login() {
             </div>
           ))}
         </div>
-        <p className="mt-5 border-t border-rule pt-4 text-[13px] leading-relaxed text-muted">
+        <p className="mt-5 border-t border-rule pt-4 text-[13px] leading-relaxed text-muted lg:mt-0 lg:max-w-[340px] lg:border-0 lg:pt-0 lg:text-right">
           Every finding cites its source. Employers and witnesses are only contacted with the candidate’s consent.
         </p>
       </footer>

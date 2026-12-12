@@ -2,24 +2,24 @@
 
 /* Design tokens from DESIGN.md §14. Use these utilities, never raw Tailwind palette colours. */
 @theme {
-  /* Soft and warm: white surfaces on a warm off-white, plum ink, one raspberry accent. */
-  --color-paper: #FAFAF9;
+  /* The palette agreed in DESIGN.md §4: paper, ink, one teal accent, and the three state colours. */
+  --color-paper: #FAF9F6;
   --color-surface: #FFFFFF;
-  --color-ink: #221B2B;
-  --color-muted: #6E6677;
-  --color-rule: #ECEBE8;
-  --color-control-border: #B5ADB9;
-  --color-accent: #D92B5C;
-  --color-accent-hover: #B81E4A;
-  --color-accent-tint: #FDECF1;
+  --color-ink: #111316;
+  --color-muted: #5D6168;
+  --color-rule: #E4E2DC;
+  --color-control-border: #8A8D93;
+  --color-accent: #0F4C5C;
+  --color-accent-hover: #0B3A47;
+  --color-accent-tint: #E6EFF1;
   --color-risk: #B42318;
-  --color-risk-tint: #FCECEA;
-  --color-review: #B8560B;
-  --color-review-tint: #FDF2E3;
-  --color-ok: #17804F;
-  --color-ok-tint: #E6F5EC;
-  --color-none: #6E6677;
-  --color-none-tint: #F4F3F1;
+  --color-risk-tint: #FBEAE8;
+  --color-review: #B54708;
+  --color-review-tint: #FDF1E4;
+  --color-ok: #1E7A46;
+  --color-ok-tint: #E8F3EC;
+  --color-none: #5D6168;
+  --color-none-tint: #F3F2EE;
 
   --font-sans: var(--font-figtree), system-ui, sans-serif;
   /* Figures use the same face with tabular numerals (see .font-mono below), not a typewriter face. */
@@ -28,7 +28,7 @@
   --radius-control: 10px;
   --radius-panel: 18px;
 
-  --shadow-soft: 0 1px 2px rgb(34 27 43 / 0.04), 0 8px 24px -12px rgb(34 27 43 / 0.12);
+  --shadow-soft: 0 1px 2px rgb(17 19 22 / 0.04), 0 8px 24px -12px rgb(17 19 22 / 0.12);
 }
 
 @layer base {
@@ -101,30 +101,10 @@
   }
 }
 
-/* The sign-in page (app/login/layout.tsx) keeps the original evidence-report tokens. */
+/* The sign-in page (app/login/layout.tsx) keeps its squarer shapes; colours and typeface are the app's. */
 .portada {
-  --color-paper: #FAF9F6;
-  --color-surface: #FFFFFF;
-  --color-ink: #111316;
-  --color-muted: #5D6168;
-  --color-rule: #E4E2DC;
-  --color-control-border: #8A8D93;
-  --color-accent: #0F4C5C;
-  --color-accent-hover: #0B3A47;
-  --color-accent-tint: #E6EFF1;
-  --color-risk: #B42318;
-  --color-risk-tint: #FBEAE8;
-  --color-review: #B54708;
-  --color-review-tint: #FDF1E4;
-  --color-ok: #1E7A46;
-  --color-ok-tint: #E8F3EC;
-  --color-none: #5D6168;
-  --color-none-tint: #F3F2EE;
-  --font-sans: var(--font-plex-sans), system-ui, sans-serif;
-  --font-mono: var(--font-plex-mono), ui-monospace, monospace;
   --radius-control: 4px;
   --radius-panel: 8px;
-  font-family: var(--font-sans);
 }
 .portada .fc-marca {
   border-radius: 1px;
