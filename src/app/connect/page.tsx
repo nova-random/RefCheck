@@ -1,7 +1,9 @@
 "use client";
-// Connect Claude: personal keys for the Fast check MCP server (/api/mcp), and how to add it to Claude Code
-// or Claude Desktop. A key is shown once, when it is created; after that only its first characters.
+// Connect AI: personal keys for the Fast check MCP server (/api/mcp), and how to add it to any MCP client
+// (Claude, Cursor, VS Code, Gemini CLI, Codex…). A key is shown once, when it is created; after that only its
+// first characters.
 import { useEffect, useState, useSyncExternalStore } from "react";
+import { LogoMcp } from "@/components/LogoMcp";
 import { Aviso, btn1, btn2, campo, num, tarjeta, tFila, tMeta, tSeccion, tTitulo } from "@/components/ui";
 import { api } from "@/lib/client";
 
@@ -14,6 +16,68 @@ interface Clave {
 }
 
 const fecha = new Intl.DateTimeFormat("en-GB", { day: "2-digit", month: "short", hour: "2-digit", minute: "2-digit" });
+
+interface Cliente {
+  id: string;
+  nombre: string;
+  /** Where the snippet goes. */
+  donde: string;
+  config: (url: string, clave: string) => string;
+}
+
+const json = (x: unknown) => JSON.stringify(x, null, 2);
+const cabecera = (clave: string) => ({ Authorization: `Bearer ${clave}` });
+
+// Every client gets the same server: an HTTP address and the key in an Authorization header.
+const CLIENTES: Cliente[] = [
+  {
+    id: "claude-code",
+    nombre: "Claude Code",
+    donde: "Run this in a terminal",
+    config: (url, clave) => `claude mcp add --transport http fast-check ${url} --header "Authorization: Bearer ${clave}"`,
+  },
+  {
+    id: "cursor",
+    nombre: "Cursor",
+    donde: "Add to ~/.cursor/mcp.json",
+    config: (url, clave) => json({ mcpServers: { "fast-check": { url, headers: cabecera(clave) } } }),
+  },
+  {
+    id: "vscode",
+    nombre: "VS Code (Copilot)",
+    donde: "Add to .vscode/mcp.json in your workspace",
+    config: (url, clave) => json({ servers: { "fast-check": { type: "http", url, headers: cabecera(clave) } } }),
+  },
+  {
+    id: "gemini",
+    nombre: "Gemini CLI",
+    donde: "Add to ~/.gemini/settings.json",
+    config: (url, clave) => json({ mcpServers: { "fast-check": { httpUrl: url, headers: cabecera(clave) } } }),
+  },
+  {
+    id: "codex",
+    nombre: "Codex CLI",
+    donde: "Add to ~/.codex/config.toml, and set the variable in your shell",
+    config: (url, clave) => `[mcp_servers.fast-check]\nurl = "${url}"\nbearer_token_env_var = "FAST_CHECK_KEY"\n\n# in your shell:\nexport FAST_CHECK_KEY=${clave}`,
+  },
+  {
+    id: "stdio",
+    nombre: "Claude Desktop and other apps",
+    donde: "For apps that only run local servers: add to their MCP config (claude_desktop_config.json for Claude Desktop), then restart the app",
+    config: (url, clave) =>
+      json({
+        mcpServers: {
+          "fast-check": { command: "npx", args: ["-y", "mcp-remote", url, "--header", "Authorization:${AUTH_HEADER}"], env: { AUTH_HEADER: `Bearer ${clave}` } },
+        },
+      }),
+  },
+  {
+    id: "otro",
+    nombre: "Any other client",
+    donde: "Any MCP client that speaks Streamable HTTP: give it this address and header",
+    config: (url, clave) => `URL      ${url}\nHeader   Authorization: Bearer ${clave}`,
+  },
+];
 
 const PREGUNTAS = [
   "Which candidates should I validate first this week, and why?",
@@ -47,7 +111,8 @@ function Copiable({ etiqueta, valor }: { etiqueta: string; valor: string }) {
 
 export default function Connect() {
   const [claves, setClaves] = useState<Clave[] | null>(null);
-  const [nombre, setNombre] = useState("Claude Code");
+  const [cliente, setCliente] = useState(CLIENTES[0]);
+  const [nombre, setNombre] = useState(CLIENTES[0].nombre);
   const [nueva, setNueva] = useState<string | null>(null);
   const [ocupado, setOcupado] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -90,29 +155,17 @@ export default function Connect() {
 
   const url = `${origen}/api/mcp`;
   const clave = nueva ?? "fc_YOUR_KEY";
-  const claudeCode = `claude mcp add --transport http fast-check ${url} --header "Authorization: Bearer ${clave}"`;
-  const claudeDesktop = JSON.stringify(
-    {
-      mcpServers: {
-        "fast-check": {
-          command: "npx",
-          args: ["-y", "mcp-remote", url, "--header", "Authorization:${AUTH_HEADER}"],
-          env: { AUTH_HEADER: `Bearer ${clave}` },
-        },
-      },
-    },
-    null,
-    2,
-  );
-
   return (
     <main className="mx-auto flex w-full max-w-3xl flex-col gap-7 px-7 pb-16 pt-8 max-[699px]:px-4">
       <header className="flex flex-col gap-2">
-        <h1 className={tTitulo}>Connect Claude</h1>
+        <h1 className={`${tTitulo} flex items-center gap-3`}>
+          <LogoMcp size={30} grosor={13} />
+          Connect AI
+        </h1>
         <p className="max-w-[70ch] text-sm leading-relaxed text-muted">
-          Ask Claude about your jobs and candidates in your own words: who to validate first, what a CV&apos;s records contradict, who could
-          confirm a job. Claude reads them through Fast check&apos;s MCP server, with your access and nothing more: only your company&apos;s data,
-          and it can&apos;t change anything.
+          Ask your AI assistant about your jobs and candidates in your own words: who to validate first, what a CV&apos;s records contradict, who
+          could confirm a job. Fast check is an MCP server, so it works with any assistant that supports the Model Context Protocol. It gets
+          your access and nothing more: only your company&apos;s data, and it can&apos;t change anything.
         </p>
       </header>
 
@@ -145,12 +198,32 @@ export default function Connect() {
       <section aria-labelledby="anadir" className={`${tarjeta} flex flex-col gap-5 p-5`}>
         <div className="flex flex-col gap-1">
           <h2 id="anadir" className={tSeccion}>
-            2. Add Fast check to Claude
+            2. Add Fast check to your assistant
           </h2>
-          <p className={tMeta}>{nueva ? "Your key is already in the commands below." : "Create a key first; it goes where it says fc_YOUR_KEY."}</p>
+          <p className={tMeta}>{nueva ? "Your key is already in the setup below." : "Create a key first; it goes where it says fc_YOUR_KEY."}</p>
         </div>
-        <Copiable etiqueta="Claude Code: run this in a terminal" valor={claudeCode} />
-        <Copiable etiqueta="Claude Desktop: add this to claude_desktop_config.json, then restart Claude" valor={claudeDesktop} />
+        <div role="group" aria-label="Your assistant" className="flex flex-wrap gap-2">
+          {CLIENTES.map((c) => (
+            <button
+              key={c.id}
+              type="button"
+              aria-pressed={cliente.id === c.id}
+              onClick={() => {
+                setCliente(c);
+                if (!nueva) setNombre(c.nombre);
+              }}
+              className={`min-h-11 rounded-control border px-3 text-sm font-semibold transition-colors duration-[120ms] ${
+                cliente.id === c.id ? "border-accent bg-accent-tint text-accent" : "border-rule bg-surface text-ink hover:bg-none-tint"
+              }`}
+            >
+              {c.nombre}
+            </button>
+          ))}
+        </div>
+        <Copiable etiqueta={cliente.donde} valor={cliente.config(url, clave)} />
+        <p className={tMeta}>
+          Web apps that only take connectors with a sign-in page (ChatGPT, Claude.ai) need OAuth, which this server doesn&apos;t offer yet.
+        </p>
         <p className={tMeta}>
           Server address: <span className={`${num} text-ink`}>{url}</span>
         </p>

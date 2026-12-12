@@ -6,6 +6,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Suspense, useEffect, useState, type ReactNode } from "react";
 import type { Rol } from "@/lib/auth";
+import { LogoMcp } from "./LogoMcp";
 
 interface Entrada {
   href: string;
@@ -71,13 +72,9 @@ const SECCIONES: { titulo: string; rol: Rol; entradas: Entrada[] }[] = [
       },
       {
         href: "/connect",
-        texto: "Connect Claude",
+        texto: "Connect AI",
         activa: (r) => r.startsWith("/connect"),
-        icono: (
-          <Icono>
-            <path d="M7 3v3.5M13 3v3.5M5 6.5h10v3a5 5 0 0 1-10 0zM10 14.5V17" />
-          </Icono>
-        ),
+        icono: <LogoMcp size={18} grosor={15} />,
       },
     ],
   },

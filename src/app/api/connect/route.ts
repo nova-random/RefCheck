@@ -30,7 +30,7 @@ export async function POST(request: Request) {
   const clave = nuevaClave();
   const res = await bd("mcp_keys?select=id,nombre,prefijo,creada,usada", {
     method: "POST",
-    body: JSON.stringify({ nombre: nombre?.trim().slice(0, 60) || "Claude", hash: hashClave(clave), prefijo: prefijoClave(clave) }),
+    body: JSON.stringify({ nombre: nombre?.trim().slice(0, 60) || "AI assistant", hash: hashClave(clave), prefijo: prefijoClave(clave) }),
   });
   if (!res) return sinSesion();
   if (!res.ok) return fallo(res);

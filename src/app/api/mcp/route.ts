@@ -1,5 +1,5 @@
 // /api/mcp — the Fast check MCP server (Streamable HTTP, stateless: one server per request).
-// Authorization: Bearer fc_… — a personal key made in "Connect Claude" (/connect). The request runs with
+// Authorization: Bearer fc_… — a personal key made in "Connect AI" (/connect). The request runs with
 // a session of the key's owner, so RLS shows it only that person's company. See lib/mcp-server.ts.
 import { WebStandardStreamableHTTPServerTransport } from "@modelcontextprotocol/sdk/server/webStandardStreamableHttp.js";
 import { conToken, hayCuentas } from "@/lib/auth";
@@ -17,14 +17,14 @@ const rechazo = (status: number, mensaje: string) =>
 async function manejar(request: Request) {
   if (!hayCuentas) return rechazo(503, "This Fast check has no accounts configured.");
   const clave = request.headers.get("authorization")?.match(/^Bearer\s+(\S+)$/i)?.[1];
-  if (!clave) return rechazo(401, "Missing key. Create one in Fast check → Connect Claude and send it as 'Authorization: Bearer fc_…'.");
+  if (!clave) return rechazo(401, "Missing key. Create one in Fast check → Connect AI and send it as 'Authorization: Bearer fc_…'.");
   let token: string | null;
   try {
     token = await sesionDeClave(clave);
   } catch {
     return rechazo(502, "Couldn't open a session for this key. Try again in a moment.");
   }
-  if (!token) return rechazo(401, "That key isn't valid or was revoked. Create a new one in Fast check → Connect Claude.");
+  if (!token) return rechazo(401, "That key isn't valid or was revoked. Create a new one in Fast check → Connect AI.");
 
   const origen = new URL(request.url).origin;
   return conToken(token, async () => {

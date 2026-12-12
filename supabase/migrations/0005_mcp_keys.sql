@@ -1,5 +1,5 @@
--- Personal keys for the Fast check MCP server (/api/mcp). A recruiter creates one in "Connect Claude"
--- and pastes it into their MCP client. Only a SHA-256 hash is stored; the key itself is shown once.
+-- Personal keys for the Fast check MCP server (/api/mcp). A recruiter creates one in "Connect AI"
+-- (/connect) and pastes it into their MCP client (any AI assistant that supports MCP). Only a SHA-256 hash is stored; the key itself is shown once.
 -- The server looks the hash up with the service role and then works with a session of that same user,
 -- so RLS keeps each company's rows apart exactly as in the web app.
 create table public.mcp_keys (

@@ -1,4 +1,4 @@
-// The Fast check MCP server: what a recruiter can ask Claude (or any MCP client) about their own jobs and
+// The Fast check MCP server: what a recruiter can ask any AI assistant that speaks MCP about their own jobs and
 // candidates. Read-only over the company's data, plus check_cv, which checks a CV without saving it.
 // Every tool reads through the same store as the web app, with the session of the key's owner (see
 // app/api/mcp/route.ts), so RLS keeps each company's data apart. Replies are short plain text with links
