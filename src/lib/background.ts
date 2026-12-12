@@ -65,25 +65,36 @@ function nivelEstudios(t: string): number {
   if (/\bfp\b|ciclo|formacion profesional|tecnico superior|bootcamp/.test(n)) return 1;
   return 0;
 }
-const NOMBRE_NIVEL = ["", "formación profesional", "grado", "máster", "doctorado"];
+
+// Words that say what kind of degree it is, not what it is about.
+const GENERICAS = new Set(
+  "grado master licenciatura licenciado diplomatura doctorado posgrado postgrado universitario universitaria universidad ciclo formacion superior tecnico tecnica curso estudios titulo intensiva ingenieria ciencias aplicada aplicadas homologada homologado proceso curso".split(" "),
+);
+const materia = (t: string) => normalizar(t).split(" ").filter((w) => w.length >= 4 && !GENERICAS.has(w));
+const partesDe = (ts: string[]) => ts.flatMap((f) => f.split(/\s\+\s|,\s*/)).map((x) => x.trim()).filter(Boolean);
+
+/** Same kind of degree (or higher) and about the same thing. */
+function respalda(cv: string, acreditado: string): boolean {
+  if (nivelEstudios(acreditado) < nivelEstudios(cv)) return false;
+  const a = materia(cv);
+  const b = new Set(materia(acreditado));
+  return a.length ? a.some((w) => b.has(w)) : normalizar(acreditado).includes(normalizar(cv));
+}
 
 function estudios(formacion: string[], regs: Registro[]): Antecedentes["estudios"] {
   // The CV line with the highest degree; the dataset writes several in one line ("Grado + máster").
-  const partes = formacion.flatMap((f) => f.split(/\s\+\s/)).map((x) => x.trim()).filter(Boolean);
+  const partes = partesDe(formacion);
   if (!partes.length) return null;
   const titulo = partes.reduce((a, b) => (nivelEstudios(b) > nivelEstudios(a) ? b : a));
-  const declarado = Math.max(...partes.map(nivelEstudios));
   const conTitulos = regs.filter((r) => r.titulos.length);
-  if (!conTitulos.length || !declarado)
+  if (!conTitulos.length || !nivelEstudios(titulo))
     return { titulo, estado: "declarado", detalle: "Ninguna empresa donde ha trabajado tiene sus títulos registrados." };
-  const acreditado = Math.max(...conTitulos.flatMap((r) => r.titulos.map(nivelEstudios)));
-  const quien = conTitulos.map((r) => r.empresa).join(" y ");
-  if (acreditado >= declarado) return { titulo, estado: "acreditado", detalle: `${quien} lo tiene acreditado: ${conTitulos[0].titulos.join(", ")}.` };
-  return {
-    titulo,
-    estado: "no_coincide",
-    detalle: `El CV dice ${NOMBRE_NIVEL[declarado]}, pero ${quien} solo tiene acreditado ${NOMBRE_NIVEL[acreditado] || "otra titulación"}: ${conTitulos[0].titulos.join(", ")}.`,
-  };
+  const todos = conTitulos.flatMap((r) => partesDe(r.titulos).map((t) => ({ t, empresa: r.empresa })));
+  const lista = [...new Set(todos.map((x) => x.t))].join(", ");
+  const quien = [...new Set(conTitulos.map((r) => r.empresa))].join(" y ");
+  const ok = todos.find((x) => respalda(titulo, x.t));
+  if (ok) return { titulo, estado: "acreditado", detalle: `${ok.empresa} lo tiene acreditado: ${ok.t}.` };
+  return { titulo, estado: "no_coincide", detalle: `El CV dice «${titulo}», pero ${quien} solo tiene acreditado: ${lista}.` };
 }
 
 // —— languages ——
@@ -184,11 +195,13 @@ export function antecedentes(c: CandidatoPos): Antecedentes | null {
   const primerAnio = anios.length ? Math.min(...anios) : 2018;
   const personaId = c.personaId ?? c.resultado?.candidato?.persona_id ?? null;
   const regs = personaId ? registrosDe(personaId) : [];
+  const enCv = new Set(c.claims.experiencias.map((e) => normalizar(e.empresa)));
   return {
     estudios: estudios(c.claims.formacion, regs),
     certificaciones: certificaciones(c.claims.certificaciones ?? [], personaId ?? c.nombre, primerAnio),
     idiomas: idiomas(c.claims.idiomas ?? [], regs),
-    publico: personaId ? publico(personaId) : [],
+    // Only what backs a job the CV claims: a public trace of a job left off the CV isn't a claim to check.
+    publico: personaId ? publico(personaId).filter((p) => p.empresa && enCv.has(normalizar(p.empresa))) : [],
   };
 }
 

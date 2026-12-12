@@ -118,6 +118,7 @@ export async function comprobar(c: CandidatoPos, cv?: { texto?: string; pdfBase6
   c.estado = "listo";
   c.error = null;
   c.texto = null;
+  c.comprobado = new Date().toISOString();
   return c;
 }
 

@@ -400,7 +400,8 @@
           }
         ],
         "autorizacion": "no",
-        "creado": "2026-12-10T09:00:00.000Z"
+        "creado": "2026-12-10T09:00:00.000Z",
+        "comprobado": "2026-12-10T09:00:00.000Z"
       },
       {
         "id": "r190",
@@ -566,7 +567,8 @@
         "texto": null,
         "mentiras": null,
         "autorizacion": "si",
-        "creado": "2026-12-10T09:00:00.000Z"
+        "creado": "2026-12-10T09:00:00.000Z",
+        "comprobado": "2026-12-10T09:00:00.000Z"
       },
       {
         "id": "r006",
@@ -700,7 +702,8 @@
         "texto": null,
         "mentiras": null,
         "autorizacion": "no",
-        "creado": "2026-12-10T09:00:00.000Z"
+        "creado": "2026-12-10T09:00:00.000Z",
+        "comprobado": "2026-12-10T09:00:00.000Z"
       },
       {
         "id": "r005",
@@ -994,7 +997,8 @@
         "texto": null,
         "mentiras": null,
         "autorizacion": "si",
-        "creado": "2026-12-10T09:00:00.000Z"
+        "creado": "2026-12-10T09:00:00.000Z",
+        "comprobado": "2026-12-10T09:00:00.000Z"
       },
       {
         "id": "r009",
@@ -1121,7 +1125,8 @@
         "texto": null,
         "mentiras": null,
         "autorizacion": "no",
-        "creado": "2026-12-10T09:00:00.000Z"
+        "creado": "2026-12-10T09:00:00.000Z",
+        "comprobado": "2026-12-10T09:00:00.000Z"
       },
       {
         "id": "r011",
@@ -1263,7 +1268,8 @@
         "texto": null,
         "mentiras": null,
         "autorizacion": "no",
-        "creado": "2026-12-10T09:00:00.000Z"
+        "creado": "2026-12-10T09:00:00.000Z",
+        "comprobado": "2026-12-10T09:00:00.000Z"
       },
       {
         "id": "r075",
@@ -1551,7 +1557,8 @@
         "texto": null,
         "mentiras": null,
         "autorizacion": "no",
-        "creado": "2026-12-10T09:00:00.000Z"
+        "creado": "2026-12-10T09:00:00.000Z",
+        "comprobado": "2026-12-10T09:00:00.000Z"
       }
     ],
     "creada": "2026-12-10T09:00:00.000Z"
@@ -1919,7 +1926,8 @@
         "texto": null,
         "mentiras": null,
         "autorizacion": "no",
-        "creado": "2026-12-10T09:00:00.000Z"
+        "creado": "2026-12-10T09:00:00.000Z",
+        "comprobado": "2026-12-10T09:00:00.000Z"
       },
       {
         "id": "r020",
@@ -2123,7 +2131,8 @@
         "texto": null,
         "mentiras": null,
         "autorizacion": "si",
-        "creado": "2026-12-10T09:00:00.000Z"
+        "creado": "2026-12-10T09:00:00.000Z",
+        "comprobado": "2026-12-10T09:00:00.000Z"
       }
     ],
     "creada": "2026-12-10T09:00:00.000Z"
@@ -2404,7 +2413,8 @@
         "texto": null,
         "mentiras": null,
         "autorizacion": "si",
-        "creado": "2026-12-10T09:00:00.000Z"
+        "creado": "2026-12-10T09:00:00.000Z",
+        "comprobado": "2026-12-10T09:00:00.000Z"
       },
       {
         "id": "r008",
@@ -2612,7 +2622,8 @@
         "texto": null,
         "mentiras": null,
         "autorizacion": "no",
-        "creado": "2026-12-10T09:00:00.000Z"
+        "creado": "2026-12-10T09:00:00.000Z",
+        "comprobado": "2026-12-10T09:00:00.000Z"
       }
     ],
     "creada": "2026-12-10T09:00:00.000Z"
@@ -2817,7 +2828,8 @@
         "texto": null,
         "mentiras": null,
         "autorizacion": "si",
-        "creado": "2026-12-10T09:00:00.000Z"
+        "creado": "2026-12-10T09:00:00.000Z",
+        "comprobado": "2026-12-10T09:00:00.000Z"
       },
       {
         "id": "r025",
@@ -2998,7 +3010,8 @@
         "texto": null,
         "mentiras": null,
         "autorizacion": "no",
-        "creado": "2026-12-10T09:00:00.000Z"
+        "creado": "2026-12-10T09:00:00.000Z",
+        "comprobado": "2026-12-10T09:00:00.000Z"
       }
     ],
     "creada": "2026-12-10T09:00:00.000Z"
@@ -3296,7 +3309,8 @@
         "texto": null,
         "mentiras": null,
         "autorizacion": "no",
-        "creado": "2026-12-10T09:00:00.000Z"
+        "creado": "2026-12-10T09:00:00.000Z",
+        "comprobado": "2026-12-10T09:00:00.000Z"
       },
       {
         "id": "r015",
@@ -3489,7 +3503,8 @@
         "texto": null,
         "mentiras": null,
         "autorizacion": "si",
-        "creado": "2026-12-10T09:00:00.000Z"
+        "creado": "2026-12-10T09:00:00.000Z",
+        "comprobado": "2026-12-10T09:00:00.000Z"
       }
     ],
     "creada": "2026-12-10T09:00:00.000Z"

@@ -177,6 +177,7 @@ function candidato(codigo: string): CandidatoPos | null {
     // Some have already said yes to being checked with their references.
     autorizacion: ["R190", "R010", "R020", "R007", "R024", "R015"].includes(id) ? "si" : "no",
     creado: CREADA,
+    comprobado: pendiente ? undefined : CREADA,
   };
 }
 

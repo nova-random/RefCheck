@@ -1,24 +1,31 @@
 "use client";
 
-// Candidate profile as Company A sees it once the CV has been verified.
+// Candidate profile as the hiring company sees it once the CV has been verified. Takes a Perfil: the
+// demo one at /candidate-profile, or a real candidate's from src/lib/profile.ts.
 //   · The CV itself, with every checked phrase highlighted by status; click one to see how we checked it.
 //   · A compact timeline of the career as claimed vs as verified, sticky under the header, with outside
 //     events (e.g. "Model S production starts") pinned in time.
 //   · Suggested interview questions next to each finding, collected into an interview guide drawer.
 
-import { useEffect, useState } from "react";
-import { candidate, type Check, checkItem, checkOrder, checks, counts, events, itemLabel, job, sections, type Seg, stages, STATUS, type Status, statusOrder } from "./data";
+import Link from "next/link";
+import { createContext, useContext, useEffect, useState } from "react";
+import { type Check, counts, demo, type Perfil, type Seg, STATUS, type Status, statusOrder } from "./data";
 
-const byRisk = (a: string, b: string) => statusOrder.indexOf(checks[a].status) - statusOrder.indexOf(checks[b].status);
-const withQuestion = checkOrder.filter((id) => checks[id].question).sort(byRisk);
-const issueIds = checkOrder.filter((id) => checks[id].status !== "verified").sort(byRisk);
+const PerfilCtx = createContext<Perfil>(demo);
+const usePerfil = () => useContext(PerfilCtx);
+
+function byRisk(checks: Perfil["checks"]) {
+  return (a: string, b: string) => statusOrder.indexOf(checks[a].status) - statusOrder.indexOf(checks[b].status);
+}
+const withQuestion = ({ checks, checkOrder }: Perfil) => checkOrder.filter((id) => checks[id].question).sort(byRisk(checks));
+const issueIds = ({ checks, checkOrder }: Perfil) => checkOrder.filter((id) => checks[id].status !== "verified").sort(byRisk(checks));
 const edge: Record<Status, string> = { false: "border-l-red-500", partial: "border-l-amber-400", unverified: "border-l-zinc-300", verified: "border-l-emerald-500" };
 const focusRing = "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500";
 
 type Mode = "all" | "issues" | "off";
 
-function useGuide() {
-  const [picked, setPicked] = useState<string[]>(["t-models", "t-proj", "t-team"]);
+function useGuide(initial: string[]) {
+  const [picked, setPicked] = useState<string[]>(initial);
   const toggle = (id: string) => setPicked((p) => (p.includes(id) ? p.filter((x) => x !== id) : [...p, id]));
   return { picked, toggle, has: (id: string) => picked.includes(id) };
 }
@@ -28,13 +35,28 @@ function scrollToItem(item: string) {
   document.getElementById(`cv-${item}`)?.scrollIntoView({ behavior: "smooth", block: "center" });
 }
 
-export function CandidateProfile() {
+/** Breadcrumb back into the app, e.g. Posiciones › Backend › Rafael C. */
+export interface Miga {
+  href?: string;
+  texto: string;
+}
+
+export function CandidateProfile({ perfil = demo, migas }: { perfil?: Perfil; migas?: Miga[] }) {
+  return (
+    <PerfilCtx.Provider value={perfil}>
+      <Profile migas={migas} />
+    </PerfilCtx.Provider>
+  );
+}
+
+function Profile({ migas }: { migas?: Miga[] }) {
+  const { candidate, sections, checks, checkItem, stages, guide: initialGuide } = usePerfil();
   const [sel, setSel] = useState<string | null>(null);
   const [mode, setMode] = useState<Mode>("all");
   const [tab, setTab] = useState<"overview" | "evidence">("overview");
   const [active, setActive] = useState<string | null>(null);
   const [drawer, setDrawer] = useState(false);
-  const guide = useGuide();
+  const guide = useGuide(initialGuide);
 
   const select = (id: string) => {
     setSel(id);
@@ -49,8 +71,9 @@ export function CandidateProfile() {
   const text = (segs: Seg[]) => <AnnotatedText segs={segs} mode={mode} sel={sel} onSelect={select} />;
 
   return (
-    <div className="min-h-screen bg-zinc-50 pb-24 text-zinc-900">
-      <AppHeader />
+    // The timeline is sticky and grows with the number of stages: the side panel and scroll targets sit below it.
+    <div className="min-h-screen bg-zinc-50 pb-24 text-zinc-900" style={{ "--tl": `${54 + 32 * stages.length}px` } as React.CSSProperties}>
+      <AppHeader migas={migas} />
 
       <div className="sticky top-0 z-20 overflow-x-auto border-b border-zinc-200 bg-white/95 px-6 py-2 backdrop-blur">
         <div className="mx-auto max-w-7xl min-w-[760px]">
@@ -73,17 +96,15 @@ export function CandidateProfile() {
           </div>
           <article className="rounded-sm bg-white px-6 py-8 font-serif leading-relaxed shadow-md ring-1 ring-zinc-200 sm:px-14 sm:py-12">
             <h2 className="font-sans text-3xl font-semibold tracking-tight">{candidate.name}</h2>
-            <p className="mt-1 font-sans text-sm text-zinc-500">
-              {candidate.location} · {candidate.email}
-            </p>
-            <p id="cv-summary" className="mt-5 scroll-mt-48 text-[15px]">
+            <p className="mt-1 font-sans text-sm text-zinc-500">{[candidate.location, candidate.email].filter(Boolean).join(" · ")}</p>
+            <p id="cv-summary" className="mt-5 scroll-mt-[calc(var(--tl)+40px)] text-[15px]">
               {text(candidate.headline)}
             </p>
             {sections.map((sec) => (
               <section key={sec.title} className="mt-8">
                 <h3 className="mb-3 border-b border-zinc-300 pb-1 font-sans text-xs font-semibold tracking-widest text-zinc-500 uppercase">{sec.title}</h3>
                 {sec.items.map((it) => (
-                  <div key={it.id} id={`cv-${it.id}`} className={`-mx-4 mb-3 scroll-mt-48 rounded-lg px-4 py-2 transition-colors ${active === it.id ? "bg-indigo-50/60 ring-1 ring-indigo-200" : ""}`}>
+                  <div key={it.id} id={`cv-${it.id}`} className={`-mx-4 mb-3 scroll-mt-[calc(var(--tl)+40px)] rounded-lg px-4 py-2 transition-colors ${active === it.id ? "bg-indigo-50/60 ring-1 ring-indigo-200" : ""}`}>
                     <div className="flex items-baseline justify-between gap-4">
                       <div className="text-[15px] font-semibold">
                         {text(it.heading)}
@@ -110,12 +131,12 @@ export function CandidateProfile() {
           </article>
         </div>
 
-        <aside className="h-fit rounded-xl bg-white shadow-sm ring-1 ring-zinc-200 lg:sticky lg:top-[150px] lg:max-h-[calc(100vh-170px)] lg:overflow-y-auto">
+        <aside className="h-fit rounded-xl bg-white shadow-sm ring-1 ring-zinc-200 lg:sticky lg:top-[var(--tl)] lg:max-h-[calc(100vh-var(--tl)-20px)] lg:overflow-y-auto">
           <div className="sticky top-0 z-10 flex border-b border-zinc-200 bg-white text-sm" role="tablist">
             {(
               [
-                ["overview", "Overview"],
-                ["evidence", "Evidence"],
+                ["overview", "Resumen"],
+                ["evidence", "Pruebas"],
               ] as const
             ).map(([k, l]) => (
               <button
@@ -135,13 +156,13 @@ export function CandidateProfile() {
             ) : sel ? (
               <div>
                 <button onClick={() => setTab("overview")} className={`mb-3 rounded text-xs text-zinc-500 hover:text-zinc-900 ${focusRing}`}>
-                  ← Back to overview
+                  ← Volver al resumen
                 </button>
                 <HowWeChecked check={checks[sel]} />
                 <AskRow id={sel} guide={guide} />
               </div>
             ) : (
-              <p className="text-sm text-zinc-500">Click a highlighted phrase in the CV, a stage, or a marker on the timeline to see how we checked it.</p>
+              <p className="text-sm text-zinc-500">Pulsa una frase marcada del CV, una etapa o una marca de la línea de tiempo para ver cómo lo hemos comprobado.</p>
             )}
           </div>
         </aside>
@@ -154,29 +175,48 @@ export function CandidateProfile() {
 
 /* ───────────────────────── header ───────────────────────── */
 
-function AppHeader() {
+function AppHeader({ migas }: { migas?: Miga[] }) {
+  const { job, candidate } = usePerfil();
   return (
     <header className="border-b border-zinc-200 bg-white">
-      <div className="flex items-center gap-3 border-b border-zinc-100 px-6 py-2 text-xs text-zinc-500">
-        <span className="flex h-6 w-6 items-center justify-center rounded bg-indigo-600 text-[10px] font-bold text-white">A</span>
-        <span className="font-semibold text-zinc-800">{job.company}</span>
-        <span>·</span>
-        <span>Hiring</span>
-        <span>›</span>
-        <span>{job.role}</span>
-        <span>›</span>
-        <span className="text-zinc-800">{candidate.name}</span>
-      </div>
+      <nav aria-label="Migas" className="flex items-center gap-2 border-b border-zinc-100 px-6 py-2 text-xs text-zinc-500">
+        {migas ? (
+          migas.map((m, i) => (
+            <span key={i} className="flex items-center gap-2">
+              {i > 0 && <span aria-hidden>›</span>}
+              {m.href ? (
+                <Link href={m.href} className={`rounded hover:text-zinc-900 hover:underline ${focusRing}`}>
+                  {m.texto}
+                </Link>
+              ) : (
+                <span className="text-zinc-800">{m.texto}</span>
+              )}
+            </span>
+          ))
+        ) : (
+          <>
+            <span className="flex h-6 w-6 items-center justify-center rounded bg-indigo-600 text-[10px] font-bold text-white">A</span>
+            <span className="font-semibold text-zinc-800">{job.company}</span>
+            <span>·</span>
+            <span>Selección</span>
+            <span>›</span>
+            <span>{job.role}</span>
+            <span>›</span>
+            <span className="text-zinc-800">{candidate.name}</span>
+          </>
+        )}
+      </nav>
       <div className="mx-auto flex max-w-7xl flex-wrap items-center gap-4 px-6 py-4">
         <div className="flex h-12 w-12 items-center justify-center rounded-full bg-indigo-100 font-semibold text-indigo-700">{candidate.initials}</div>
         <div className="flex-1">
           <h1 className="text-xl font-semibold">{candidate.name}</h1>
           <p className="text-sm text-zinc-500">
-            Applied for <b className="font-medium text-zinc-700">{job.role}</b> on {job.appliedOn} · {candidate.location}
+            Candidato/a a <b className="font-medium text-zinc-700">{job.role}</b> desde el {job.appliedOn}
+            {candidate.location && ` · ${candidate.location}`}
           </p>
         </div>
-        <span className="rounded-full bg-indigo-50 px-3 py-1 text-xs font-medium text-indigo-700 ring-1 ring-indigo-200">Stage: {job.stage}</span>
-        <span className="rounded-full bg-zinc-100 px-3 py-1 text-xs text-zinc-600">CV checked {candidate.checkedOn}</span>
+        <span className="rounded-full bg-indigo-50 px-3 py-1 text-xs font-medium text-indigo-700 ring-1 ring-indigo-200">Fase: {job.stage}</span>
+        <span className="rounded-full bg-zinc-100 px-3 py-1 text-xs text-zinc-600">CV comprobado el {candidate.checkedOn}</span>
       </div>
     </header>
   );
@@ -184,11 +224,14 @@ function AppHeader() {
 
 /* ───────────────────────── timeline ───────────────────────── */
 
-const T0 = 2011;
-const T1 = 2027.2;
-const pct = (y: number) => ((y - T0) / (T1 - T0)) * 100;
-
 function Timeline({ active, onStage, onEvent }: { active: string | null; onStage: (id: string) => void; onEvent: (checkId: string) => void }) {
+  const { events, checks, stages, checkOrder, checkItem } = usePerfil();
+  // The span of the career (and its events), with a little room on both sides.
+  const years = [...stages.flatMap((s) => [...s.claimed, ...(s.found ?? [])]), ...events.map((e) => e.at)];
+  const T0 = Math.floor(Math.min(...years, 2025));
+  const T1 = Math.max(...years, 2026.95) + 0.25;
+  const pct = (y: number) => ((y - T0) / (T1 - T0)) * 100;
+  const step = T1 - T0 > 24 ? 4 : 2;
   return (
     <div className="flex items-start gap-4">
       <div className="relative mt-6 ml-36 flex-1">
@@ -196,7 +239,7 @@ function Timeline({ active, onStage, onEvent }: { active: string | null; onStage
           const bad = checks[e.check].status === "false";
           return (
             <button
-              key={e.label}
+              key={`${e.check}-${e.at}`}
               onClick={() => onEvent(e.check)}
               title={checks[e.check].label}
               className={`absolute -top-6 bottom-0 z-10 -translate-x-1/2 ${focusRing}`}
@@ -232,8 +275,8 @@ function Timeline({ active, onStage, onEvent }: { active: string | null; onStage
           );
         })}
         <div className="relative mt-1 h-4 border-t border-zinc-200 text-[10px] text-zinc-400">
-          {Array.from({ length: 17 }, (_, i) => T0 + i)
-            .filter((y) => y % 2 === 1)
+          {Array.from({ length: Math.ceil(T1 - T0) }, (_, i) => T0 + i)
+            .filter((y) => y % step === 1)
             .map((y) => (
               <span key={y} className="absolute -translate-x-1/2 pt-0.5" style={{ left: `${pct(y)}%` }}>
                 {y}
@@ -243,13 +286,13 @@ function Timeline({ active, onStage, onEvent }: { active: string | null; onStage
       </div>
       <div className="mt-6 w-28 shrink-0 space-y-1 text-[10px] text-zinc-500">
         <div className="flex items-center gap-1.5">
-          <span className="h-2.5 w-5 rounded-sm border-2 border-dashed border-zinc-400" /> As claimed
+          <span className="h-2.5 w-5 rounded-sm border-2 border-dashed border-zinc-400" /> Según el CV
         </div>
         <div className="flex items-center gap-1.5">
-          <span className="h-2.5 w-5 rounded-sm bg-emerald-500" /> Verified
+          <span className="h-2.5 w-5 rounded-sm bg-emerald-500" /> Comprobado
         </div>
         <div className="flex items-center gap-1.5">
-          <span className="h-2.5 w-5 rounded-sm bg-amber-400" /> Not verified
+          <span className="h-2.5 w-5 rounded-sm bg-amber-400" /> No comprobado
         </div>
       </div>
     </div>
@@ -259,6 +302,7 @@ function Timeline({ active, onStage, onEvent }: { active: string | null; onStage
 /* ───────────────────────── CV ───────────────────────── */
 
 function AnnotatedText({ segs, mode, sel, onSelect }: { segs: Seg[]; mode: Mode; sel: string | null; onSelect: (id: string) => void }) {
+  const { checks } = usePerfil();
   return (
     <>
       {segs.map((s, i) => {
@@ -272,7 +316,7 @@ function AnnotatedText({ segs, mode, sel, onSelect }: { segs: Seg[]; mode: Mode;
           <button
             key={i}
             onClick={() => onSelect(id)}
-            aria-label={`${s.t} — ${st.label}. Show how we checked.`}
+            aria-label={`${s.t}: ${st.label}. Ver cómo lo hemos comprobado.`}
             className={`rounded-sm px-0.5 text-left underline decoration-2 underline-offset-4 transition ${st.mark} ${focusRing} ${sel === id ? "ring-2 ring-indigo-500" : "hover:ring-1 hover:ring-zinc-300"}`}
           >
             {s.t}
@@ -289,7 +333,7 @@ function ModeToggle({ mode, setMode }: { mode: Mode; setMode: (m: Mode) => void 
     <div className="flex rounded-lg bg-white p-0.5 text-xs ring-1 ring-zinc-200">
       {(["all", "issues", "off"] as const).map((m) => (
         <button key={m} onClick={() => setMode(m)} aria-pressed={mode === m} className={`rounded-md px-2.5 py-1 ${focusRing} ${mode === m ? "bg-zinc-900 text-white" : "text-zinc-600 hover:text-zinc-900"}`}>
-          {m === "all" ? "All checks" : m === "issues" ? "Only issues" : "Original CV"}
+          {m === "all" ? "Todo" : m === "issues" ? "Solo problemas" : "CV original"}
         </button>
       ))}
     </div>
@@ -311,12 +355,14 @@ function Legend() {
 /* ───────────────────────── side panel ───────────────────────── */
 
 function Overview({ guide, onOpen }: { guide: Guide; onOpen: (id: string) => void }) {
-  const c = counts();
+  const perfil = usePerfil();
+  const { checks, checkOrder, checkItem, itemLabel } = perfil;
+  const c = counts(perfil);
   return (
     <>
       <div className="text-3xl font-semibold">
         {c.verified}
-        <span className="text-base font-normal text-zinc-400"> / {checkOrder.length} claims verified</span>
+        <span className="text-base font-normal text-zinc-400"> / {checkOrder.length} afirmaciones comprobadas</span>
       </div>
       <StackedBar className="mt-3" />
       <div className="mt-2 grid grid-cols-4 gap-1 text-center text-xs">
@@ -327,9 +373,29 @@ function Overview({ guide, onOpen }: { guide: Guide; onOpen: (id: string) => voi
           </div>
         ))}
       </div>
-      <div className="mt-5 mb-2 text-xs font-semibold tracking-wide text-zinc-500 uppercase">Needs your attention</div>
+      {perfil.requisitos && perfil.requisitos.length > 0 && (
+        <>
+          <div className="mt-5 mb-2 text-xs font-semibold tracking-wide text-zinc-500 uppercase">Lo que pide la posición</div>
+          <ul className="space-y-1.5">
+            {perfil.requisitos.map((r) => (
+              <li key={r.texto} className="flex items-start gap-2 text-sm">
+                <StatusDot status={r.status} size={14} />
+                <span className="flex-1">
+                  <span className="font-medium">{r.texto}</span>
+                  {!r.critico && <span className="text-zinc-400"> · valorable</span>}
+                  <span className="block text-xs text-zinc-600">
+                    {r.estado}: {r.motivo}
+                  </span>
+                  {r.quien && <span className="block text-xs text-indigo-700">{r.quien}</span>}
+                </span>
+              </li>
+            ))}
+          </ul>
+        </>
+      )}
+      <div className="mt-5 mb-2 text-xs font-semibold tracking-wide text-zinc-500 uppercase">Requiere tu atención</div>
       <ul className="space-y-2">
-        {issueIds.map((id) => {
+        {issueIds(perfil).map((id) => {
           const ch = checks[id];
           return (
             <li key={id} className={`rounded-lg border-l-4 bg-white p-3 text-sm ring-1 ring-zinc-200 ${edge[ch.status]}`}>
@@ -339,7 +405,7 @@ function Overview({ guide, onOpen }: { guide: Guide; onOpen: (id: string) => voi
                   <span className="flex-1 font-medium">{ch.label}</span>
                   <span className="text-[11px] text-zinc-400">{itemLabel[checkItem[id]]}</span>
                 </div>
-                <div className="mt-0.5 text-xs text-zinc-600">{ch.found ?? "No evidence either way."}</div>
+                <div className="mt-0.5 text-xs text-zinc-600">{ch.found ?? "No hay pruebas ni a favor ni en contra."}</div>
               </button>
               <AskRow id={id} guide={guide} />
             </li>
@@ -359,18 +425,18 @@ function HowWeChecked({ check }: { check: Check }) {
       </div>
       <div className="grid grid-cols-2 gap-2">
         <div className="rounded-lg bg-zinc-100 p-3">
-          <div className="mb-1 text-[11px] font-semibold tracking-wide text-zinc-500 uppercase">CV says</div>
+          <div className="mb-1 text-[11px] font-semibold tracking-wide text-zinc-500 uppercase">El CV dice</div>
           <div>“{check.claimed}”</div>
         </div>
         <div className={`rounded-lg p-3 ${STATUS[check.status].bg}`}>
-          <div className="mb-1 text-[11px] font-semibold tracking-wide text-zinc-500 uppercase">We found</div>
-          <div className={STATUS[check.status].text}>{check.found ?? "No evidence either way."}</div>
+          <div className="mb-1 text-[11px] font-semibold tracking-wide text-zinc-500 uppercase">Hemos encontrado</div>
+          <div className={STATUS[check.status].text}>{check.found ?? "No hay pruebas ni a favor ni en contra."}</div>
         </div>
       </div>
       <div>
         <div className="mb-1 flex items-center justify-between text-[11px] font-semibold tracking-wide text-zinc-500 uppercase">
-          <span>How we checked</span>
-          {check.confidence > 0 && <span className="normal-case">confidence {check.confidence}%</span>}
+          <span>Cómo lo hemos comprobado</span>
+          {check.confidence > 0 && <span className="normal-case">confianza {check.confidence}%</span>}
         </div>
         <ol className="space-y-1.5">
           {check.method.map((m, i) => (
@@ -383,7 +449,7 @@ function HowWeChecked({ check }: { check: Check }) {
       </div>
       {check.sources.length > 0 && (
         <div>
-          <div className="mb-1 text-[11px] font-semibold tracking-wide text-zinc-500 uppercase">Sources</div>
+          <div className="mb-1 text-[11px] font-semibold tracking-wide text-zinc-500 uppercase">Fuentes</div>
           <ul className="space-y-1.5">
             {check.sources.map((s, i) => (
               <li key={i} className="rounded-md border border-zinc-200 bg-white px-2.5 py-1.5">
@@ -404,20 +470,21 @@ function HowWeChecked({ check }: { check: Check }) {
 /* ───────────────────────── interview guide ───────────────────────── */
 
 function AskRow({ id, guide }: { id: string; guide: Guide }) {
+  const { checks } = usePerfil();
   const q = checks[id].question;
   if (!q) return null;
   const on = guide.has(id);
   return (
     <div className="mt-2 flex items-start gap-2 border-t border-dashed border-zinc-200 pt-2 text-xs">
       <span className="flex-1 text-zinc-700">
-        <span className="font-semibold text-indigo-600">Ask: </span>
+        <span className="font-semibold text-indigo-600">Pregunta: </span>
         {q}
       </span>
       <button
         onClick={() => guide.toggle(id)}
         aria-pressed={on}
-        aria-label={on ? "Remove from interview guide" : "Add to interview guide"}
-        title={on ? "In your interview guide — click to remove" : "Add to interview guide"}
+        aria-label={on ? "Quitar de la guía de entrevista" : "Añadir a la guía de entrevista"}
+        title={on ? "En tu guía de entrevista: pulsa para quitarla" : "Añadir a la guía de entrevista"}
         className={`shrink-0 rounded px-1.5 py-0.5 font-medium ${focusRing} ${on ? "bg-indigo-600 text-white" : "text-indigo-600 ring-1 ring-indigo-200 hover:bg-indigo-50"}`}
       >
         {on ? "✓" : "+"}
@@ -427,9 +494,11 @@ function AskRow({ id, guide }: { id: string; guide: Guide }) {
 }
 
 function GuideDrawer({ guide, open, setOpen, onOpen }: { guide: Guide; open: boolean; setOpen: (o: boolean) => void; onOpen: (id: string) => void }) {
+  const perfil = usePerfil();
+  const { candidate, job, checks, checkItem, itemLabel } = perfil;
   const [copied, setCopied] = useState(false);
-  const inGuide = withQuestion.filter(guide.has);
-  const rest = withQuestion.filter((id) => !guide.has(id));
+  const inGuide = withQuestion(perfil).filter(guide.has);
+  const rest = withQuestion(perfil).filter((id) => !guide.has(id));
 
   useEffect(() => {
     if (!open) return;
@@ -439,7 +508,7 @@ function GuideDrawer({ guide, open, setOpen, onOpen }: { guide: Guide; open: boo
   }, [open, setOpen]);
 
   async function copy() {
-    const body = [`Interview guide — ${candidate.name}, ${job.role}`, "", ...inGuide.map((id, i) => `${i + 1}. ${checks[id].question}`)].join("\n");
+    const body = [`Guía de entrevista: ${candidate.name}, ${job.role}`, "", ...inGuide.map((id, i) => `${i + 1}. ${checks[id].question}`)].join("\n");
     await navigator.clipboard.writeText(body);
     setCopied(true);
     setTimeout(() => setCopied(false), 2000);
@@ -451,32 +520,32 @@ function GuideDrawer({ guide, open, setOpen, onOpen }: { guide: Guide; open: boo
         onClick={() => setOpen(true)}
         className={`fixed right-5 bottom-5 z-30 flex items-center gap-2 rounded-full bg-indigo-600 px-4 py-2.5 text-sm font-medium text-white shadow-lg hover:bg-indigo-700 ${focusRing} focus-visible:ring-offset-2`}
       >
-        Interview guide <span className="rounded-full bg-white/25 px-2 text-xs">{inGuide.length}</span>
+        Guía de entrevista <span className="rounded-full bg-white/25 px-2 text-xs">{inGuide.length}</span>
       </button>
 
       <div className={`fixed inset-0 z-40 bg-zinc-900/20 transition-opacity ${open ? "opacity-100" : "pointer-events-none opacity-0"}`} onClick={() => setOpen(false)} />
       <section
         role="dialog"
-        aria-label="Interview guide"
+        aria-label="Guía de entrevista"
         inert={!open}
         className={`fixed top-0 right-0 z-50 flex h-full w-full max-w-md flex-col bg-white shadow-2xl transition-transform duration-200 ${open ? "translate-x-0" : "translate-x-full"}`}
       >
         <div className="flex items-center justify-between border-b border-zinc-200 px-5 py-4">
           <div>
-            <h2 className="font-semibold">Interview guide</h2>
+            <h2 className="font-semibold">Guía de entrevista</h2>
             <p className="text-xs text-zinc-500">
               {candidate.name} · {job.role}
             </p>
           </div>
-          <button onClick={() => setOpen(false)} className={`rounded px-2 py-1 text-zinc-400 hover:text-zinc-800 ${focusRing}`} aria-label="Close">
+          <button onClick={() => setOpen(false)} className={`rounded px-2 py-1 text-zinc-400 hover:text-zinc-800 ${focusRing}`} aria-label="Cerrar">
             ✕
           </button>
         </div>
 
         <div className="flex-1 space-y-5 overflow-y-auto px-5 py-4 text-sm">
           <div>
-            <div className="mb-1.5 text-[11px] font-semibold tracking-wide text-zinc-500 uppercase">In your guide · {inGuide.length}</div>
-            {inGuide.length === 0 && <p className="text-zinc-400">Nothing yet. Add questions from the suggestions below, or from any finding.</p>}
+            <div className="mb-1.5 text-[11px] font-semibold tracking-wide text-zinc-500 uppercase">En tu guía · {inGuide.length}</div>
+            {inGuide.length === 0 && <p className="text-zinc-400">Aún nada. Añade preguntas de las sugerencias de abajo o de cualquier hallazgo.</p>}
             <ol className="space-y-1.5">
               {inGuide.map((id, i) => (
                 <li key={id} className="flex gap-2 rounded-lg bg-indigo-50 p-2.5 text-indigo-950">
@@ -487,7 +556,7 @@ function GuideDrawer({ guide, open, setOpen, onOpen }: { guide: Guide; open: boo
                       <StatusDot status={checks[id].status} size={11} /> {checks[id].label} · {itemLabel[checkItem[id]]}
                     </span>
                   </button>
-                  <button onClick={() => guide.toggle(id)} className={`self-start rounded px-1 text-indigo-300 hover:text-indigo-700 ${focusRing}`} aria-label="Remove from guide">
+                  <button onClick={() => guide.toggle(id)} className={`self-start rounded px-1 text-indigo-300 hover:text-indigo-700 ${focusRing}`} aria-label="Quitar de la guía">
                     ✕
                   </button>
                 </li>
@@ -496,7 +565,7 @@ function GuideDrawer({ guide, open, setOpen, onOpen }: { guide: Guide; open: boo
           </div>
           {rest.length > 0 && (
             <div>
-              <div className="mb-1.5 text-[11px] font-semibold tracking-wide text-zinc-500 uppercase">Suggested · {rest.length}</div>
+              <div className="mb-1.5 text-[11px] font-semibold tracking-wide text-zinc-500 uppercase">Sugeridas · {rest.length}</div>
               <ul className="space-y-1">
                 {rest.map((id) => (
                   <li key={id} className="flex items-start gap-2 rounded-lg p-1.5 hover:bg-zinc-50">
@@ -505,7 +574,7 @@ function GuideDrawer({ guide, open, setOpen, onOpen }: { guide: Guide; open: boo
                       {checks[id].question}
                     </button>
                     <button onClick={() => guide.toggle(id)} className={`shrink-0 rounded px-1.5 text-xs text-indigo-600 ring-1 ring-indigo-200 hover:bg-indigo-50 ${focusRing}`}>
-                      + Add
+                      + Añadir
                     </button>
                   </li>
                 ))}
@@ -520,7 +589,7 @@ function GuideDrawer({ guide, open, setOpen, onOpen }: { guide: Guide; open: boo
             disabled={inGuide.length === 0}
             className={`w-full rounded-lg bg-zinc-900 py-2.5 text-sm font-medium text-white hover:bg-zinc-800 disabled:opacity-40 ${focusRing}`}
           >
-            {copied ? "✓ Copied to clipboard" : `Copy ${inGuide.length} question${inGuide.length === 1 ? "" : "s"}`}
+            {copied ? "✓ Copiado" : `Copiar ${inGuide.length} ${inGuide.length === 1 ? "pregunta" : "preguntas"}`}
           </button>
         </div>
       </section>
@@ -549,7 +618,9 @@ function StatusDot({ status, size = 18 }: { status: Status; size?: number }) {
 }
 
 function StackedBar({ className = "" }: { className?: string }) {
-  const c = counts();
+  const perfil = usePerfil();
+  const { checkOrder } = perfil;
+  const c = counts(perfil);
   return (
     <div className={`flex h-2 overflow-hidden rounded-full bg-zinc-100 ${className}`}>
       {(["verified", "partial", "unverified", "false"] as Status[]).map((s) => (

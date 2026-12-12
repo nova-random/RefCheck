@@ -67,6 +67,8 @@ export interface CandidatoPos {
   /** Consent to contact the people who can confirm the CV. */
   autorizacion: "no" | "pedida" | "si";
   creado: string;
+  /** When the CV was last checked. */
+  comprobado?: string;
 }
 
 export interface Posicion {

@@ -245,7 +245,7 @@ function Certificaciones({ a }: { a: Antecedentes }) {
         {cs.length > 1 && <span className="text-zinc-500"> +{cs.length - 1}</span>}
       </span>
       {malas ? (
-        <Marca tono="rojo">{malas === 1 ? "1 no encontrada" : `${malas} no encontradas`}</Marca>
+        <Marca tono="ambar">{malas === 1 ? "1 no encontrada" : `${malas} no encontradas`}</Marca>
       ) : caducadas ? (
         <Marca tono="ambar">{caducadas === 1 ? "1 caducada" : `${caducadas} caducadas`}</Marca>
       ) : (

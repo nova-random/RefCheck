@@ -1,10 +1,12 @@
 // Mock data for the candidate profile demo: one candidate, his CV, and the result of every check on it.
-// Not wired to the check engine yet. Real companies appear only as the candidate's claimed employers.
+// Real companies appear only as the candidate's claimed employers. Real candidates get the same shape
+// (Perfil) from src/lib/profile.ts, built from the check engine.
 
 export type Status = "verified" | "partial" | "unverified" | "false";
 
 export interface Source {
-  kind: "Employment record" | "Reference" | "Public registry" | "Network overlap" | "Public fact" | "Self-reported";
+  /** e.g. "Employment record", "Reference", "Public registry", "Network overlap", "Public fact", "Self-reported". */
+  kind: string;
   name: string;
   detail: string;
 }
@@ -356,30 +358,75 @@ export const itemLabel: Record<string, string> = {
 };
 
 /** Timeline data, in decimal years. */
-export const stages = [
-  { id: "ferrovial", label: "Ferrovial · Asst. PM", claimed: [2011.67, 2014.08], found: [2011.67, 2014.08] as [number, number] | null },
-  { id: "tesla", label: "Tesla · Project Manager", claimed: [2014.17, 2020.42], found: [2014.33, 2020.42] as [number, number] | null },
-  { id: "voltia", label: "Voltia · Head of Projects", claimed: [2020.67, 2026.95], found: [2020.67, 2026.95] as [number, number] | null },
+export const stages: Stage[] = [
+  { id: "ferrovial", label: "Ferrovial · Asst. PM", claimed: [2011.67, 2014.08], found: [2011.67, 2014.08] },
+  { id: "tesla", label: "Tesla · Project Manager", claimed: [2014.17, 2020.42], found: [2014.33, 2020.42] },
+  { id: "voltia", label: "Voltia · Head of Projects", claimed: [2020.67, 2026.95], found: [2020.67, 2026.95] },
 ];
 
-export const events = [
+export const events: TimelineEvent[] = [
   { at: 2012.45, label: "Model S production starts", check: "t-models" },
   { at: 2016.3, label: "PMP granted", check: "c-pmp" },
   { at: 2022.3, label: "PMP lapses", check: "c-pmp" },
 ];
 
+export interface Stage {
+  id: string;
+  label: string;
+  /** In decimal years. */
+  claimed: [number, number];
+  found: [number, number] | null;
+}
+
+export interface TimelineEvent {
+  at: number;
+  label: string;
+  check: string;
+}
+
+/** Everything the profile screen shows about one candidate. */
+export interface Perfil {
+  job: { company: string; role: string; appliedOn: string; stage: string };
+  candidate: { name: string; initials: string; location: string; email?: string; headline: Seg[]; checkedOn: string };
+  sections: CvSection[];
+  checks: Record<string, Check>;
+  checkOrder: string[];
+  /** Which CV item each check belongs to (for grouping). */
+  checkItem: Record<string, string>;
+  itemLabel: Record<string, string>;
+  stages: Stage[];
+  events: TimelineEvent[];
+  /** Questions already in the interview guide when the page opens. */
+  guide: string[];
+  /** What the position needs, against this CV (real candidates only). */
+  requisitos?: { texto: string; critico: boolean; status: Status; estado: string; motivo: string; quien: string | null }[];
+}
+
 export const STATUS: Record<Status, { label: string; short: string; icon: string; text: string; bg: string; ring: string; mark: string; bar: string }> = {
-  verified: { label: "Verified", short: "Verified", icon: "✓", text: "text-emerald-800", bg: "bg-emerald-50", ring: "ring-emerald-200", mark: "decoration-emerald-500 bg-emerald-50/70", bar: "bg-emerald-500" },
-  partial: { label: "Partly true", short: "Discrepancy", icon: "≈", text: "text-amber-800", bg: "bg-amber-50", ring: "ring-amber-200", mark: "decoration-amber-500 bg-amber-50/80", bar: "bg-amber-400" },
-  unverified: { label: "Couldn't verify", short: "Unverified", icon: "?", text: "text-zinc-600", bg: "bg-zinc-100", ring: "ring-zinc-200", mark: "decoration-zinc-400 decoration-dashed bg-zinc-100/80", bar: "bg-zinc-300" },
-  false: { label: "Likely false", short: "Likely false", icon: "✕", text: "text-red-800", bg: "bg-red-50", ring: "ring-red-200", mark: "decoration-red-500 decoration-wavy bg-red-50/80", bar: "bg-red-500" },
+  verified: { label: "Comprobado", short: "Comprobado", icon: "✓", text: "text-emerald-800", bg: "bg-emerald-50", ring: "ring-emerald-200", mark: "decoration-emerald-500 bg-emerald-50/70", bar: "bg-emerald-500" },
+  partial: { label: "Cierto a medias", short: "Discrepancia", icon: "≈", text: "text-amber-800", bg: "bg-amber-50", ring: "ring-amber-200", mark: "decoration-amber-500 bg-amber-50/80", bar: "bg-amber-400" },
+  unverified: { label: "Sin comprobar", short: "Sin comprobar", icon: "?", text: "text-zinc-600", bg: "bg-zinc-100", ring: "ring-zinc-200", mark: "decoration-zinc-400 decoration-dashed bg-zinc-100/80", bar: "bg-zinc-300" },
+  false: { label: "Probablemente falso", short: "Falso", icon: "✕", text: "text-red-800", bg: "bg-red-50", ring: "ring-red-200", mark: "decoration-red-500 decoration-wavy bg-red-50/80", bar: "bg-red-500" },
 };
 
 export const statusOrder: Status[] = ["false", "partial", "unverified", "verified"];
 
-export function counts() {
+export function counts(p: Pick<Perfil, "checks" | "checkOrder">) {
   const c: Record<Status, number> = { verified: 0, partial: 0, unverified: 0, false: 0 };
-  for (const id of checkOrder) c[checks[id].status]++;
+  for (const id of p.checkOrder) c[p.checks[id].status]++;
   return c;
 }
+
+export const demo: Perfil = {
+  job,
+  candidate,
+  sections,
+  checks,
+  checkOrder,
+  checkItem,
+  itemLabel,
+  stages,
+  events,
+  guide: ["t-models", "t-proj", "t-team"],
+};
 
