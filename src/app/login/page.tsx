@@ -295,12 +295,33 @@ export default function Login() {
             <button
               type="button"
               disabled={entrando}
-              onClick={() => void enviar("/api/auth/demo")}
+              onClick={() => void enviar("/api/auth/demo", { rol: "recruiter" })}
               className="font-semibold text-[#2743D6] underline decoration-[#2743D6]/40 underline-offset-4 hover:decoration-[#2743D6] focus-visible:outline-2 focus-visible:outline-[#2743D6]"
             >
               Use the demo account
             </button>{" "}
-            of Pablo R. at {DEMO.empresa}.
+            of Pablo R., recruiter at {DEMO.empresa}.
+          </p>
+          <p className="mt-2 text-[14px] text-[#555B69]">
+            Or see the demo as{" "}
+            <button
+              type="button"
+              disabled={entrando}
+              onClick={() => void enviar("/api/auth/demo", { rol: "empresa" })}
+              className="font-semibold text-[#2743D6] underline decoration-[#2743D6]/40 underline-offset-4 hover:decoration-[#2743D6] focus-visible:outline-2 focus-visible:outline-[#2743D6]"
+            >
+              a company answering validations
+            </button>{" "}
+            or as{" "}
+            <button
+              type="button"
+              disabled={entrando}
+              onClick={() => void enviar("/api/auth/demo", { rol: "candidato" })}
+              className="font-semibold text-[#2743D6] underline decoration-[#2743D6]/40 underline-offset-4 hover:decoration-[#2743D6] focus-visible:outline-2 focus-visible:outline-[#2743D6]"
+            >
+              a candidate
+            </button>
+            .
           </p>
         </div>
 

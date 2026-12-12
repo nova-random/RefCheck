@@ -6,7 +6,7 @@ import { verificar } from "./checks";
 import { historialPorPersona, normalizar } from "./data";
 import type { CandidatoPos, Posicion } from "./positions";
 import { clasificarDeterminista } from "./referentes";
-import { preguntarReferentes, responderReferente } from "./referentes-servidor";
+import { aprobarReferentes, preguntarReferentes, responderReferente } from "./referentes-servidor";
 
 const verdad = JSON.parse(readFileSync(path.join(process.cwd(), "data", "cvs", "verdad.json"), "utf8")) as {
   id: string;
@@ -26,7 +26,7 @@ function candidato(id: string): { c: CandidatoPos; pos: Posicion } {
 
 async function todoRespondido(id: string) {
   const { c: c0, pos } = candidato(id);
-  let c = await preguntarReferentes(c0, pos, "Acme");
+  let c = aprobarReferentes(await preguntarReferentes(c0, pos, "Acme"));
   for (const ct of c.referentes!) c = await responderReferente(c, ct.id);
   return c;
 }

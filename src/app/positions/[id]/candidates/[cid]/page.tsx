@@ -34,8 +34,8 @@ async function Ficha({ params }: Pick<PageProps<"/positions/[id]/candidates/[cid
         <Aviso tono={c ? "ambar" : undefined}>
           {!pos ? "That position doesn't exist." : !c ? "That candidate doesn't exist." : (c.error ?? "This CV hasn't been checked yet. Check it from the position.")}
         </Aviso>
-        <Link href={pos ? `/positions/${pos.id}` : "/"} className={enlace}>
-          {pos ? `Back to ${pos.titulo}` : "Back to positions"}
+        <Link href={pos ? `/positions/${pos.id}` : "/positions"} className={enlace}>
+          {pos ? `Back to ${pos.titulo}` : "Back to jobs"}
         </Link>
       </main>
     );
@@ -47,7 +47,7 @@ async function Ficha({ params }: Pick<PageProps<"/positions/[id]/candidates/[cid
       posId={pos.id}
       candidato={c}
       perfil={perfil}
-      migas={[{ href: "/", texto: "Positions" }, { href: `/positions/${pos.id}`, texto: pos.titulo }, { texto: perfil.candidate.name }]}
+      migas={[{ href: "/positions", texto: "Jobs" }, { href: `/positions/${pos.id}`, texto: pos.titulo }, { texto: perfil.candidate.name }]}
       />
     </>
   );

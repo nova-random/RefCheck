@@ -43,8 +43,8 @@ export function VistaPosicion() {
     return (
       <main className="mx-auto flex w-full max-w-6xl flex-col items-start gap-3 px-6 pt-8">
         <Aviso>{error}</Aviso>
-        <Link href="/" className={enlace}>
-          Back to positions
+        <Link href="/positions" className={enlace}>
+          Back to jobs
         </Link>
       </main>
     );
@@ -86,7 +86,7 @@ export function VistaPosicion() {
   return (
     <main className="mx-auto flex w-full max-w-[1440px] flex-col gap-5 px-4 pb-14 pt-5 sm:px-6">
       <div className="flex flex-col gap-2.5">
-        <Miga pasos={[{ href: "/", texto: "Positions" }, { texto: posicion.titulo }]} />
+        <Miga pasos={[{ href: "/positions", texto: "Jobs" }, { texto: posicion.titulo }]} />
         <div className="flex flex-wrap items-end justify-between gap-4">
           <div className="flex min-w-72 flex-1 flex-col gap-1.5">
             <h1 className="flex flex-wrap items-center gap-3 text-3xl font-bold tracking-tight">

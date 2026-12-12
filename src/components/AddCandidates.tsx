@@ -30,7 +30,7 @@ export function AnadirCandidatos() {
   return (
     <main className="mx-auto flex w-full max-w-6xl flex-col gap-5 px-4 pb-14 pt-5 sm:px-6">
       <div className="flex flex-col gap-2.5">
-        <Miga pasos={[{ href: "/", texto: "Positions" }, { href: `/positions/${id}`, texto: posicion.titulo }, { texto: "Add candidates" }]} />
+        <Miga pasos={[{ href: "/positions", texto: "Jobs" }, { href: `/positions/${id}`, texto: posicion.titulo }, { texto: "Add candidates" }]} />
         <h1 className="text-3xl font-bold tracking-tight">Add candidates</h1>
         <p className="text-[15px] text-zinc-500">Each CV is checked automatically as soon as it arrives, in a few seconds.</p>
       </div>

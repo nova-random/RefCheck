@@ -2,6 +2,7 @@
 // over the profile screen (profile.ts). Achievements go to the Claude judge when there is a key.
 // Never throws: on any failure the profile keeps the original engine's checks.
 import type { Perfil } from "@/app/candidate-profile/data";
+import { aplicarAgente } from "./agente";
 import { conCache } from "./cache-verificaciones";
 import { hayClave, juzgarLogros, revisarCv } from "./claude";
 import { evaluarCv, type CheckVerificado } from "./evaluar";
@@ -76,8 +77,10 @@ async function revisionDe(c: CandidatoPos, pos: Posicion, perfil: Perfil): Promi
  * critical claims. Null when the CV hasn't been read yet.
  */
 export async function perfilCompleto(c: CandidatoPos, pos: Posicion, empresa: string): Promise<Perfil | null> {
-  const perfil = perfilDe(c, pos, empresa, await evaluadosDe(c));
-  if (!perfil || !perfil.checkOrder.length || !c.claims) return perfil;
+  const base = perfilDe(c, pos, empresa, await evaluadosDe(c));
+  if (!base || !base.checkOrder.length || !c.claims) return base;
+  // The agent's verdicts first, so the cache stores them for other CVs of the same person.
+  const perfil = aplicarAgente(base, c.agente);
   const conPrevias = await conCache(perfil, c);
   try {
     return aplicarRevision(conPrevias, await revisionDe(c, pos, conPrevias));

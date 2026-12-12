@@ -35,8 +35,23 @@ export interface ContactoRef {
   cuerpo: string;
   preguntas: PreguntaRef[];
   enviado: string;
-  estado: "enviado" | "respondido";
+  /** A draft waits for the recruiter: nothing is sent until they approve it. */
+  estado: "borrador" | "enviado" | "respondido";
   respuesta?: { texto: string; origen: "simulada" | "manual"; en: string };
+  /** The referee's email address, looked up after approval (Nova contact_reveal, the web, or deduced). */
+  email?: { direccion: string | null; fuente: "nova" | "web" | "deducido"; nota: string };
+  /** Delivery of the approved message (lib/correo.ts). Once "enviado", it is never sent again. */
+  envio?: EnvioRef;
+}
+
+export interface EnvioRef {
+  estado: "esperando_email" | "en_bandeja" | "enviado" | "fallido";
+  /** Who it went (or would go) to: the referee's address, or the redirect address in the demo. */
+  a?: string;
+  en?: string;
+  id_proveedor?: string;
+  /** Why it failed, or why it stayed in the outbox. */
+  error?: string;
 }
 
 export const MAX_AFIRMACIONES = 3;
@@ -129,10 +144,14 @@ export function elegirObjetivos(c: CandidatoPos, perfil: Perfil): Objetivo[] {
     return !!x && !!x.fin && refs.some((r) => r.etapa === i);
   };
 
+  // Once the critical claims are marked (lib/revision.ts), only those go to referees, up to the same cap.
+  const conCriticas = perfil.checkOrder.some((id) => perfil.checks[id].critical);
+  const tope = conCriticas ? (perfil.revision?.tope ?? MAX_AFIRMACIONES) : MAX_AFIRMACIONES;
   const out: Objetivo[] = [];
   for (const id of perfil.checkOrder) {
     const ch = perfil.checks[id];
     if (ch.status === "verified") continue;
+    if (conCriticas && !ch.critical) continue;
     const m = /^e(\d+)-(co|role|dates)$/.exec(id);
     if (m) {
       const i = Number(m[1]);
@@ -146,7 +165,7 @@ export function elegirObjetivos(c: CandidatoPos, perfil: Perfil): Objetivo[] {
   }
   return out
     .sort((a, b) => RANGO[perfil.checks[a.checkId].status] - RANGO[perfil.checks[b.checkId].status])
-    .slice(0, MAX_AFIRMACIONES);
+    .slice(0, tope);
 }
 
 function preguntaPara(o: Objetivo, candidato: string, empresa: string): string {
@@ -187,7 +206,7 @@ export function prepararContactos(c: CandidatoPos, perfil: Perfil, empresaClient
           cuerpo: "",
           preguntas: [],
           enviado: ahora,
-          estado: "enviado",
+          estado: "borrador",
         };
         porPersona.set(r.persona_id, ct);
       }
