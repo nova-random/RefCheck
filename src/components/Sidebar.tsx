@@ -4,7 +4,7 @@
 // witnesses (/witness) have pages of their own, without the menu.
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect, useState, type ReactNode } from "react";
+import { Suspense, useEffect, useState, type ReactNode } from "react";
 import type { Rol } from "@/lib/auth";
 
 interface Entrada {
@@ -120,16 +120,33 @@ export function Menu({ rol }: { rol: Rol }) {
   );
 }
 
-/** Puts the menu beside every page except sign-in. On small screens it opens from a top bar. */
-export function AppShell({ menu, cuenta, children }: { menu: ReactNode; cuenta: ReactNode; children: ReactNode }) {
+/** Pages with a layout of their own: sign-in, the candidate's area and the witness conversation. */
+function sinMenu(ruta: string) {
+  return ["/login", "/me", "/witness"].some((b) => ruta === b || ruta.startsWith(`${b}/`));
+}
+
+const Marca = () => (
+  <Link href="/" className="px-3 text-[17px] font-bold tracking-[-0.02em]">
+    Fast check
+  </Link>
+);
+
+/** The menu on the left, from md up. */
+function BarraLateral({ menu, cuenta }: { menu: ReactNode; cuenta: ReactNode }) {
+  if (sinMenu(usePathname())) return null;
+  return (
+    <aside className="sticky top-0 hidden h-dvh w-60 shrink-0 flex-col gap-8 border-r border-rule bg-surface px-3 py-5 md:flex">
+      <Marca />
+      {menu}
+      <div className="mt-auto flex items-center gap-2.5 border-t border-rule px-1 pt-4">{cuenta}</div>
+    </aside>
+  );
+}
+
+/** Below md: a top bar whose button opens the menu as a drawer. */
+function BarraMovil({ menu, cuenta }: { menu: ReactNode; cuenta: ReactNode }) {
   const ruta = usePathname();
   const [abierto, setAbierto] = useState(false);
-  const [rutaAbierta, setRutaAbierta] = useState(ruta);
-  // Choosing a page in the drawer closes it.
-  if (rutaAbierta !== ruta) {
-    setRutaAbierta(ruta);
-    setAbierto(false);
-  }
 
   useEffect(() => {
     if (!abierto) return;
@@ -138,51 +155,62 @@ export function AppShell({ menu, cuenta, children }: { menu: ReactNode; cuenta: 
     return () => window.removeEventListener("keydown", cerrar);
   }, [abierto]);
 
-  if (["/login", "/me", "/witness"].some((b) => ruta === b || ruta.startsWith(`${b}/`))) return <>{children}</>;
-
-  const marca = (
-    <Link href="/" className="px-3 text-[17px] font-bold tracking-[-0.02em]">
-      Fast check
-    </Link>
-  );
-
+  if (sinMenu(ruta)) return null;
   return (
-    <div className="flex min-h-full flex-1">
-      <aside className="sticky top-0 hidden h-dvh w-60 shrink-0 flex-col gap-8 border-r border-rule bg-surface px-3 py-5 md:flex">
-        {marca}
-        {menu}
-        <div className="mt-auto flex items-center gap-2.5 border-t border-rule px-1 pt-4">{cuenta}</div>
-      </aside>
-
-      <div className="flex min-w-0 flex-1 flex-col">
-        <header className="sticky top-0 z-20 flex min-h-14 items-center justify-between border-b border-rule bg-surface px-3 md:hidden">
-          {marca}
-          <button
-            type="button"
-            onClick={() => setAbierto(true)}
-            aria-expanded={abierto}
-            aria-controls="menu-movil"
-            className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-panel text-ink hover:bg-none-tint"
-          >
-            <span className="sr-only">Open menu</span>
-            <svg aria-hidden width="20" height="20" viewBox="0 0 20 20" {...trazo}>
-              <path d="M3.5 6h13M3.5 10h13M3.5 14h13" />
-            </svg>
-          </button>
-        </header>
-        {children}
-      </div>
+    <>
+      <header className="sticky top-0 z-20 flex min-h-14 items-center justify-between border-b border-rule bg-surface px-3 md:hidden">
+        <Marca />
+        <button
+          type="button"
+          onClick={() => setAbierto(true)}
+          aria-expanded={abierto}
+          aria-controls="menu-movil"
+          className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-panel text-ink hover:bg-none-tint"
+        >
+          <span className="sr-only">Open menu</span>
+          <svg aria-hidden width="20" height="20" viewBox="0 0 20 20" {...trazo}>
+            <path d="M3.5 6h13M3.5 10h13M3.5 14h13" />
+          </svg>
+        </button>
+      </header>
 
       {abierto && (
         <div className="fixed inset-0 z-30 md:hidden">
           <button type="button" aria-label="Close menu" className="absolute inset-0 bg-ink/30" onClick={() => setAbierto(false)} />
-          <div id="menu-movil" role="dialog" aria-modal="true" aria-label="Menu" className="absolute inset-y-0 left-0 flex w-72 max-w-[85%] flex-col gap-8 bg-surface px-3 py-5">
-            {marca}
+          <div
+            id="menu-movil"
+            role="dialog"
+            aria-modal="true"
+            aria-label="Menu"
+            onClick={(e) => (e.target as HTMLElement).closest("a") && setAbierto(false)}
+            className="absolute inset-y-0 left-0 flex w-72 max-w-[85%] flex-col gap-8 bg-surface px-3 py-5"
+          >
+            <Marca />
             {menu}
             <div className="mt-auto flex items-center gap-2.5 border-t border-rule px-1 pt-4">{cuenta}</div>
           </div>
         </div>
       )}
+    </>
+  );
+}
+
+/**
+ * Puts the menu beside every page except the ones with a layout of their own. The menu depends on the URL,
+ * which is only known per request, so it streams in its own Suspense and the page itself still prerenders.
+ */
+export function AppShell({ menu, cuenta, children }: { menu: ReactNode; cuenta: ReactNode; children: ReactNode }) {
+  return (
+    <div className="flex min-h-full flex-1">
+      <Suspense>
+        <BarraLateral menu={menu} cuenta={cuenta} />
+      </Suspense>
+      <div className="flex min-w-0 flex-1 flex-col">
+        <Suspense>
+          <BarraMovil menu={menu} cuenta={cuenta} />
+        </Suspense>
+        {children}
+      </div>
     </div>
   );
 }

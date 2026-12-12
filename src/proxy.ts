@@ -5,7 +5,7 @@ import { NextResponse, type NextRequest } from "next/server";
 import { COOKIE_ACCESO, COOKIE_REFRESCO, COOKIE_ROL, INICIO, cookiesDeSesion, hayCuentas, leerToken, refrescar, rolDe, rutaPermitida } from "@/lib/auth";
 
 // The witness arrives from an e-mail link and has no account.
-const PUBLICAS = ["/login", "/api/auth/", "/witness/"];
+const PUBLICAS = ["/login", "/api/auth/", "/witness/", "/api/witness/"];
 
 export async function proxy(request: NextRequest) {
   if (!hayCuentas) return NextResponse.next();
@@ -34,7 +34,8 @@ export async function proxy(request: NextRequest) {
     if (pathname !== "/") login.searchParams.set("next", pathname + search);
     return NextResponse.redirect(login);
   }
-  // Each kind of user has its own part of the app: anything else sends them to their start page.
+  // Each kind of account has its own part of the app: anything else sends them to their start page.
+  // The witness page is left alone, signed in or not.
   let salida: NextResponse | null = null;
   if (conSesion && !pathname.startsWith("/api/") && !pathname.startsWith("/witness/")) {
     const rol = rolDe(nuevas?.find((c) => c.name === COOKIE_ACCESO)?.value ?? acceso, request.cookies.get(COOKIE_ROL)?.value);
