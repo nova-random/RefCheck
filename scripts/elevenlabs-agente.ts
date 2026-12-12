@@ -57,6 +57,12 @@ async function api<T>(ruta: string, cuerpo: unknown): Promise<T> {
 async function main() {
   const agente = (extra: Record<string, unknown>) => ({
     name: `Fast check · witness (${idioma})`,
+    // One agent for both ways of answering: a voice call, or a written chat (the page starts the session as
+    // text-only). Both need a signed URL, so nobody can talk to the agent without a witness link.
+    platform_settings: {
+      auth: { enable_auth: true },
+      overrides: { conversation_config_override: { conversation: { text_only: true } } },
+    },
     conversation_config: {
       agent: {
         first_message: PRIMER,
