@@ -55,7 +55,7 @@ export default function Importar() {
   return (
     <main className="mx-auto flex w-full max-w-6xl flex-col gap-5 px-6 pb-14 pt-5">
       <div className="flex flex-col gap-2.5">
-        <Miga pasos={[{ href: "/", texto: "Positions" }, { texto: "Import" }]} />
+        <Miga pasos={[{ href: "/positions", texto: "Jobs" }, { texto: "Import" }]} />
         <h1 className="text-3xl font-bold tracking-tight">Import positions</h1>
         <p className="text-[15px] text-zinc-500">
           Bring in your postings as they are published. Claude reads each one and works out what to validate first in the CVs.
@@ -158,7 +158,7 @@ function DesdePlataforma() {
         json: { posiciones: (ofertas ?? []).filter((o) => elegidas.has(o.externalId)) },
       });
       leerRequisitos(d.posiciones);
-      router.push("/");
+      router.push("/positions");
     } catch (e) {
       setError((e as Error).message);
       setImportando(false);
@@ -530,7 +530,7 @@ function AMano() {
           Create manually
         </button>
       </form>
-      <Link href="/" className={`${enlace} self-start text-zinc-600`}>
+      <Link href="/positions" className={`${enlace} self-start text-zinc-600`}>
         Cancel
       </Link>
     </section>
