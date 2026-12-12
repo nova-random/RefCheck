@@ -243,3 +243,77 @@ export async function leerOferta(doc: {
   if (!res.parsed_output) throw new Error("Couldn't read the posting.");
   return res.parsed_output;
 }
+
+// —— reference check (lib/referentes.ts) ——
+
+const RespuestaReferenteSchema = z.object({
+  respuesta: z.string().describe("The referee's reply email body, in English, first person, 40 to 120 words"),
+});
+
+/** A simulated referee: answers the questions as someone who worked with the candidate, from what really happened. */
+export async function responderComoReferente(d: {
+  referente: { nombre: string; rol_actual: string; coincidencia: string };
+  candidato: string;
+  empresa: string;
+  verdad: unknown;
+  preguntas: string[];
+}): Promise<string> {
+  const res = await client().beta.messages.parse({
+    model: MODEL,
+    max_tokens: 2000,
+    ...FALLBACK,
+    output_config: { effort: "low", format: betaZodOutputFormat(RespuestaReferenteSchema) },
+    system: `You play ${d.referente.nombre} (${d.referente.rol_actual}), who worked with ${d.candidato} at ${d.empresa} (${d.referente.coincidencia}). A hiring team emailed you some questions. Reply as a busy, honest ex-colleague: short, natural, plain English, no greeting fluff.
+- What really happened is in <verdad> (HR record or network history). Base every fact on it; never invent figures, titles or dates beyond it. Give concrete figures, titles and approximate dates when you know them.
+- If <verdad> says nothing about something, say you don't know or don't remember.
+- Speak about the candidate in the third person.`,
+    messages: [
+      {
+        role: "user",
+        content: `<verdad>\n${JSON.stringify(d.verdad, null, 2)}\n</verdad>\n\n<preguntas>\n${d.preguntas.map((p, k) => `${k + 1}. ${p}`).join("\n")}\n</preguntas>`,
+      },
+    ],
+  });
+  if (res.stop_reason === "refusal" || !res.parsed_output) throw new Error("Claude couldn't simulate the referee.");
+  return res.parsed_output.respuesta;
+}
+
+const ClasificacionesSchema = z.object({
+  clasificaciones: z.array(
+    z.object({
+      id: z.string().describe("The question's id, as given"),
+      clasificacion: z
+        .enum(["confirma", "matiza", "contradice", "no_sabe"])
+        .describe(
+          "confirma: the reply backs the CV claim; matiza: backs it but smaller (lower title, shorter dates, smaller figure or role); contradice: says something incompatible with it; no_sabe: doesn't say",
+        ),
+      cita: z.string().describe("The exact sentence of the reply this rests on, copied word for word"),
+    }),
+  ),
+});
+
+/** Reads a referee's reply: per question, whether it confirms, qualifies or contradicts the CV, with the quote. */
+export async function clasificarRespuestas(
+  preguntas: { id: string; afirmacion: string; pregunta: string }[],
+  respuesta: string,
+): Promise<Record<string, { clasificacion: "confirma" | "matiza" | "contradice" | "no_sabe"; cita: string }>> {
+  const res = await client().beta.messages.parse({
+    model: MODEL,
+    max_tokens: 2000,
+    ...FALLBACK,
+    output_config: { effort: "low", format: betaZodOutputFormat(ClasificacionesSchema) },
+    system:
+      "You compare an ex-colleague's reply with what a CV claims. For each question, classify the reply against the CV claim and quote the sentence it rests on, word for word from the reply. Judge only from the reply; small wording differences don't matter, figures, titles, dates and role do.",
+    messages: [
+      {
+        role: "user",
+        content: `<preguntas>\n${JSON.stringify(preguntas, null, 2)}\n</preguntas>\n\n<respuesta>\n${respuesta}\n</respuesta>`,
+      },
+    ],
+  });
+  if (res.stop_reason === "refusal" || !res.parsed_output) throw new Error("Claude couldn't read the reply.");
+  const ids = new Set(preguntas.map((p) => p.id));
+  return Object.fromEntries(
+    res.parsed_output.clasificaciones.filter((c) => ids.has(c.id)).map(({ id, ...v }) => [id, v]),
+  );
+}

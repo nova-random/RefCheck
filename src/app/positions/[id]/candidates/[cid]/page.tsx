@@ -1,12 +1,12 @@
 import Link from "next/link";
 import { connection } from "next/server";
 import { Suspense } from "react";
-import { CandidateProfile } from "@/app/candidate-profile/CandidateProfile";
 import { Aviso, Cargando, enlace } from "@/components/ui";
 import { empresa } from "@/lib/company";
 import { perfilDe } from "@/lib/profile";
 import { evaluadosDe } from "@/lib/perfil-verificado";
 import { obtener } from "@/lib/store";
+import { Ficha as FichaReferentes } from "./Ficha";
 import { FromBrowser } from "./FromBrowser";
 
 // A candidate's profile within a position: the teammate's profile screen, fed with this CV's check.
@@ -41,7 +41,9 @@ async function Ficha({ params }: Pick<PageProps<"/positions/[id]/candidates/[cid
     );
 
   return (
-    <CandidateProfile
+    <FichaReferentes
+      posId={pos.id}
+      candidato={c}
       perfil={perfil}
       migas={[{ href: "/", texto: "Positions" }, { href: `/positions/${pos.id}`, texto: pos.titulo }, { texto: perfil.candidate.name }]}
     />
