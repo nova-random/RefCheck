@@ -38,6 +38,12 @@ const I = {
       <path d="M7.5 6V4.5a1 1 0 0 1 1-1h3a1 1 0 0 1 1 1V6M3 10.5h14" />
     </Icono>
   ),
+  candidatos: (
+    <Icono>
+      <circle cx="8" cy="7" r="2.8" />
+      <path d="M3 16.5c.6-2.8 2.6-4.3 5-4.3s4.4 1.5 5 4.3M13 4.5a2.6 2.6 0 0 1 0 5M15 12.6c1 .7 1.7 2 2 3.9" />
+    </Icono>
+  ),
   validaciones: (
     <Icono>
       <path d="M10 2.5 16 5v4.5c0 3.8-2.6 6.6-6 8-3.4-1.4-6-4.2-6-8V5z" />
@@ -53,6 +59,7 @@ const ESPACIOS: Record<Exclude<Rol, "candidato">, { nombre: string; entradas: En
     entradas: [
       { href: "/", texto: "Overview", activa: (r) => r === "/", icono: I.resumen },
       { href: "/positions", texto: "My jobs", activa: (r) => r.startsWith("/positions") || r.startsWith("/import"), icono: I.trabajos },
+      { href: "/candidates", texto: "Candidates", activa: (r) => r.startsWith("/candidates"), icono: I.candidatos },
     ],
   },
   empresa: {
