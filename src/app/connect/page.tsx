@@ -22,7 +22,7 @@ const PREGUNTAS = [
   "Which candidates should I validate first this week, and why?",
   "Walk me through Rafael's CV: what do the records contradict, and who could confirm it?",
   "Write interview questions for the backend candidates based on what the check flagged.",
-  "Check this CV before I add it: …",
+  "Here are 4 CVs: which jobs do they fit? Add them and tell me who to validate first.",
 ];
 
 // —— one-click links ——
@@ -212,8 +212,8 @@ export default function Connect() {
         </h1>
         <p className="max-w-[70ch] text-sm leading-relaxed text-muted">
           Ask your AI assistant about your jobs and candidates in your own words. Fast check works with any assistant that supports MCP: add
-          it below, sign in to Fast check when the assistant asks, and that&apos;s it. It only sees your company&apos;s data and can&apos;t change
-          anything.
+          it below, sign in to Fast check when the assistant asks, and that&apos;s it. It only sees your company&apos;s data, and it can&apos;t delete
+          or send anything.
         </p>
       </header>
 

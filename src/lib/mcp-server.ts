@@ -1,16 +1,19 @@
 // The Fast check MCP server: what a recruiter can ask any AI assistant that speaks MCP about their own jobs and
-// candidates. Read-only over the company's data, plus check_cv, which checks a CV without saving it.
+// candidates. It reads the company's data, checks a CV without saving it (check_cv), and adds a CV to a job
+// (add_candidate, the same path as uploading it in the app). Nothing can be deleted or sent from here.
 // Every tool reads through the same store as the web app, with the session of the key's owner (see
 // app/api/mcp/route.ts), so RLS keeps each company's data apart. Replies are short plain text with links
 // back to the app; identifiers in them (job_id, candidate_id) feed the next call.
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { z } from "zod";
+import { POST as subirCandidato } from "@/app/api/positions/[id]/candidates/route";
 import { verificar } from "./checks";
 import { extraerClaims, hayClave } from "./claude";
 import { alertas, cifras, filasCandidatos, NOMBRE_HALLAZGO, type FilaCandidato } from "./dashboard";
 import { posicionSimulada } from "./positions";
 import type { Prioridad } from "./priority";
 import { listar } from "./store";
+import type { CandidatoPos } from "./positions";
 import type { ClaimedStage, EtapaResultado, Hallazgo, Referente, ResultadoCheck } from "./types";
 
 const PRIORIDAD: Record<Prioridad["nivel"], string> = {
@@ -27,7 +30,7 @@ const LINEA: Record<EtapaResultado["estado"], string> = {
   no_verificable: "Couldn't verify",
   contradicha: "Contradicted by the records",
 };
-const COBERTURA = { confirmado: "Confirmed", por_confirmar: "Someone can confirm", en_duda: "In doubt", sin_respaldo: "Not backed" } as const;
+const COBERTURA = { confirmado: "Confirmed", por_confirmar: "To confirm", en_duda: "In doubt", sin_respaldo: "Not backed" } as const;
 const VIA: Record<Referente["via"], string> = { directa: "direct contact", dos_saltos: "two hops away", sin_camino: "in the network, no path" };
 const ESTADOS = {
   validate_first: (f: FilaCandidato) => f.prioridad.nivel === "alta",
@@ -81,7 +84,20 @@ export function crearServidor({ origen }: { origen: string }) {
     { name: "fast-check", title: "Fast check", version: "1.0.0" },
     {
       instructions:
-        "Fast check verifies candidates' CVs line by line against a professional network: which jobs the records confirm, which they contradict, and who could confirm the rest. Start with get_overview or list_candidates; use get_candidate for one person's detail. Data marked 'simulated' is sample data for the demo. Never present a candidate as lying: say what the records show and suggest asking the person or a referee.",
+        [
+          "Fast check verifies candidates' CVs line by line against a professional network: which jobs the records confirm, which they contradict, and who could confirm the rest.",
+          "",
+          "Questions about hiring: start with get_overview or list_candidates; use get_candidate for one person's detail.",
+          "",
+          "When the user gives you CVs to evaluate (files or pasted text), add them to a job so they stay in Fast check:",
+          "1. Call list_jobs and, for each CV, propose the job that fits it best (title and requirements), with a one-line reason. If none fits, say so.",
+          "2. Wait for the user to confirm the job (or pick another) before adding anything. One confirmation can cover several CVs.",
+          "3. Call add_candidate once per CV with that job_id. Pass the CV as text when you can read it; pass the PDF as base64 only if you have the file but can't read it.",
+          "4. Report each result: verdict, what the records confirm or contradict, which must-have requirements are in doubt, and who could confirm. Close with the candidate's link.",
+          "Use check_cv instead only if the user doesn't want the CV saved.",
+          "",
+          "Data marked 'simulated' is sample data for the demo. Never present a candidate as lying: say what the records show and suggest asking the person or a referee.",
+        ].join("\n"),
     },
   );
   const enlace = (ruta: string) => `${origen}${ruta}`;
@@ -124,7 +140,8 @@ export function crearServidor({ origen }: { origen: string }) {
     "list_jobs",
     {
       title: "List jobs",
-      description: "The company's open positions with their requirements and how many candidates each has.",
+      description:
+        "The company's open positions with their requirements and how many candidates each has. Call it before add_candidate to propose which job a CV fits.",
       annotations: leer,
     },
     async () => {
@@ -243,7 +260,7 @@ export function crearServidor({ origen }: { origen: string }) {
     {
       title: "Check a CV",
       description:
-        "Check a CV that isn't in Fast check yet: reads the jobs from the text and compares each one with the network's records. Returns the verdict, each line's status, what was flagged and who could confirm. Nothing is saved.",
+        "Check a CV without saving it: reads the jobs from the text and compares each one with the network's records. Returns the verdict, each line's status, what was flagged and who could confirm. To evaluate a CV for a job and keep it, use add_candidate instead.",
       inputSchema: {
         cv_text: z.string().min(80).describe("The CV as plain text, with each job's company, title and dates."),
       },
@@ -267,9 +284,73 @@ export function crearServidor({ origen }: { origen: string }) {
           "Who could confirm:",
           ...referentesTexto(r.referentes),
           "",
-          `To keep it, add the CV to a job in Fast check: ${enlace("/positions")}`,
+          "To keep it, add it to a job with add_candidate (call list_jobs to pick one).",
         ].join("\n"),
       );
+    },
+  );
+
+  server.registerTool(
+    "add_candidate",
+    {
+      title: "Add a candidate to a job",
+      description:
+        "Adds a CV to one of the company's jobs as a new candidate and checks it right away, exactly as uploading it in the app: reads the jobs from the CV, compares each one with the network's records and scores it against the job's requirements. Returns the check and the candidate_id. Call list_jobs first and confirm the job with the user. Give the CV as cv_text (preferred) or as cv_pdf_base64.",
+      inputSchema: {
+        job_id: z.string().describe("The job to add the candidate to (job_id from list_jobs), confirmed with the user."),
+        cv_text: z.string().min(80).optional().describe("The CV as plain text, with each job's company, title and dates."),
+        cv_pdf_base64: z.string().optional().describe("The CV PDF, base64-encoded. Only when you can't pass the text."),
+        file_name: z.string().optional().describe("The CV's file name, shown in the app (e.g. 'Ana Ruiz CV.pdf')."),
+      },
+      annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: false, openWorldHint: true },
+    },
+    async ({ job_id, cv_text, cv_pdf_base64, file_name }) => {
+      if (!cv_text && !cv_pdf_base64) return error("Give the CV as cv_text or cv_pdf_base64.");
+      const posiciones = await listar();
+      const p = posiciones.find((x) => x.id === job_id);
+      if (!p) return error("No job with that job_id. Call list_jobs to get them.");
+
+      const form = new FormData();
+      if (cv_pdf_base64) {
+        const bytes = Buffer.from(cv_pdf_base64.replace(/^data:[^,]*,/, ""), "base64");
+        if (bytes.subarray(0, 4).toString() !== "%PDF") return error("cv_pdf_base64 isn't a PDF. Pass the CV as cv_text instead.");
+        form.set("fichero", new File([bytes], file_name?.trim() || "CV.pdf", { type: "application/pdf" }));
+      } else {
+        form.set("texto", cv_text!);
+        if (file_name?.trim()) form.set("nombre", file_name.trim());
+      }
+      // The same handler as the app's upload, so the candidate is stored, checked and followed up identically.
+      const res = await subirCandidato(new Request(enlace(`/api/positions/${job_id}/candidates`), { method: "POST", body: form }), {
+        params: Promise.resolve({ id: job_id }),
+      });
+      const d = (await res.json()) as { candidato?: CandidatoPos; error?: string };
+      const c = d.candidato;
+      if (!c) return error(d.error ?? `Couldn't add the CV (${res.status}).`);
+      const ficha = enlace(`/positions/${job_id}/candidates/${c.id}`);
+      if (c.estado === "error") return error(`Added ${c.nombre} to ${p.titulo}, but the check failed: ${c.error}. Open it to retry: ${ficha}`);
+
+      const { filas } = await filasOrdenadas();
+      const f = filas.find((x) => x.p.id === job_id && x.c.id === c.id);
+      const r = c.resultado;
+      const exp = c.claims?.experiencias ?? [];
+      const partes = [
+        `Added ${c.nombre}${c.titular ? `, ${c.titular}` : ""} to ${p.titulo} (job_id ${job_id}, candidate_id ${c.id}).`,
+        r ? `Verdict: ${VEREDICTO[r.veredicto]} · consistency score ${r.puntuacion}/100` : "Saved; the check against the records is off on this server.",
+        ...(f ? [`Priority: ${PRIORIDAD[f.prioridad.nivel]} — ${f.prioridad.titular}. Next step: ${f.prioridad.siguiente}.`] : []),
+        "",
+        "CV lines:",
+        ...(exp.length ? lineasTexto(exp, r) : ["- No jobs read from the CV."]),
+      ];
+      if (r) partes.push("", "What the check flagged:", ...hallazgosTexto(r.hallazgos, exp));
+      if (f?.prioridad.coberturas.length)
+        partes.push(
+          "",
+          "Job requirements:",
+          ...f.prioridad.coberturas.map((x) => `- ${x.requisito.critico ? "[must] " : ""}${x.requisito.texto}: ${COBERTURA[x.estado]} — ${frase(x.motivo)}`),
+        );
+      if (r) partes.push("", "Who could confirm:", ...referentesTexto(r.referentes, 3));
+      partes.push("", `Open in Fast check: ${ficha}`);
+      return texto(partes.join("\n"));
     },
   );
 

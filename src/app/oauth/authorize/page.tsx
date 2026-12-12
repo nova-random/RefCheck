@@ -10,9 +10,9 @@ import { btn1, btn2, tarjeta, tMeta } from "@/components/ui";
 const PUEDE = [
   "See your jobs and candidates, and how each CV checked out",
   "See who in the network could confirm a candidate's jobs",
-  "Check a CV you give it, without saving it",
+  "Check CVs you give it, and add them to a job when you say so",
 ];
-const NO_PUEDE = "It can't change, send or delete anything, and it only sees your company.";
+const NO_PUEDE = "It can't delete or send anything, and it only sees your company.";
 
 function Autorizar() {
   const q = useSearchParams();
