@@ -152,5 +152,5 @@ Si Node no está en el PATH, llama a `"C:\Program Files\nodejs\node.exe"` direct
 
 **Sigue pendiente (necesita la key de Vercel, admin o a Javier)**
 - 2, 3, 4, 9 y 11 de la sección 2. Al probar el agente en vivo, mirar en la ficha que las líneas pasan por «Checking now» y «Done»: si se quedan en «Waiting its turn» hasta el final, el agente no está escribiendo las líneas CHECKING/DONE.
-- 10 (agente de ElevenLabs) y 12 (migración `0004_verificaciones.sql`: en el proyecto `fast-check` de Supabase siguen faltando la tabla y por eso sale el PGRST205) y 13 (variables de Vercel, más `AGENTE_PARALELO` si se quiere otro tope).
+- 10 (agente de ElevenLabs) y 12 (migración `0004_verificaciones.sql`: en el proyecto `fast-check` de Supabase sigue faltando la tabla, y por eso sale el PGRST205) y 13 (variables de Vercel, más `AGENTE_PARALELO` si se quiere otro tope).
 - Decisiones abiertas: `contact_reveal` (visto bueno de Javier), idioma del agente de voz, contestar respondiendo al correo.
