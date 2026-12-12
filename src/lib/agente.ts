@@ -430,6 +430,11 @@ export function aplicarAgente(perfil: Perfil, e: EstadoAgente | null | undefined
     const prev: Check | undefined = checks[r.id];
     if (!prev || r.status === "unverified" || !r.sources.length) continue;
     const nombres = new Set(r.sources.map((s) => s.name));
+    // A referee who spoke to it already decided it (lib/referentes.ts): the agent adds its sources, it doesn't overrule.
+    if (prev.status !== "unverified" && prev.sources.some((s) => s.kind === "Reference")) {
+      checks[r.id] = { ...prev, sources: [...prev.sources, ...r.sources.filter((s) => !prev.sources.some((x) => x.name === s.name))] };
+      continue;
+    }
     checks[r.id] = {
       ...prev,
       status: r.status,
@@ -459,6 +464,7 @@ For each person:
 1. If you get a nova_id, use it. Otherwise find them in Nova Recruiter by name and company and make sure it's the same person (company and dates match).
 2. Reveal their contact with contact_reveal (check contact_reveal_status if it is not immediate). Use the email it gives.
 3. If Nova has none, look on the web for their address or the company's email pattern (e.g. name.surname@company.com) and say which.
+4. When you found them in Nova, read their languages (profile_details, detail "languages") and report the one they are most proficient in (native first) as "idioma", a two-letter code such as "es" or "en". If Nova doesn't say, leave it null.
 
 Rules:
 - Only the people you receive. Never reveal anyone else, never send messages or start campaigns.
@@ -466,12 +472,14 @@ Rules:
 - Don't ask questions: nobody will answer. Do what you can and finish.
 
 Finish with one message that is only a JSON object, no other text:
-{"emails":[{"id":"<id you received>","email":"<address or null>","fuente":"nova|web|patron","nota":"<how you got it, one sentence, English>"}]}`;
+{"emails":[{"id":"<id you received>","email":"<address or null>","fuente":"nova|web|patron","nota":"<how you got it, one sentence, English>","idioma":"<two-letter code or null>"}]}`;
 
 export interface EmailContacto {
   direccion: string | null;
   fuente: "nova" | "web" | "deducido" | "manual";
   nota: string;
+  /** Their main language, from their Nova profile, when the agent found it. */
+  idioma?: string | null;
 }
 
 export interface EstadoEmails {
@@ -530,7 +538,7 @@ export async function iniciarBusquedaEmails(personas: PersonaEmail[], titulo: st
 }
 
 const EmailsSchema = z.object({
-  emails: z.array(z.object({ id: z.string(), email: z.string().nullable().optional(), fuente: z.string().optional(), nota: z.string().optional() })),
+  emails: z.array(z.object({ id: z.string(), email: z.string().nullable().optional(), fuente: z.string().optional(), nota: z.string().optional(), idioma: z.string().nullable().optional() })),
 });
 
 /** The addresses in the contacts agent's answer; only for the ids it was given, and only well-formed ones. */
@@ -543,7 +551,7 @@ export function leerEmails(texto: string, ids: string[]): Record<string, EmailCo
     const direccion = x.email && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(x.email.trim()) ? x.email.trim().toLowerCase() : null;
     if (!direccion) continue;
     const fuente = x.fuente === "nova" ? "nova" : x.fuente === "web" ? "web" : "deducido";
-    out[x.id] = { direccion, fuente, nota: x.nota ?? "" };
+    out[x.id] = { direccion, fuente, nota: x.nota ?? "", idioma: x.idioma ?? null };
   }
   return out;
 }

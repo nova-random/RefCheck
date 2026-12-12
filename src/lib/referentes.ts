@@ -42,7 +42,7 @@ export interface ContactoRef {
   /** The referee's own link to answer by chat or voice (/witness/<signed token>), set on approval. */
   enlace?: string;
   /** The referee's email address, looked up after approval (Nova contact_reveal, the web, or deduced). */
-  email?: { direccion: string | null; fuente: "nova" | "web" | "deducido" | "manual"; nota: string };
+  email?: { direccion: string | null; fuente: "nova" | "web" | "deducido" | "manual"; nota: string; idioma?: string | null };
   /** Delivery of the approved message (lib/correo.ts). Once "enviado", it is never sent again. */
   envio?: EnvioRef;
 }

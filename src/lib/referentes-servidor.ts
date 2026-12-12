@@ -19,6 +19,8 @@ import { ErrorUsuario } from "./server";
  * sent until the recruiter approves them (aprobarReferentes).
  */
 export async function preguntarReferentes(c: CandidatoPos, pos: Posicion, empresaCliente: string): Promise<CandidatoPos> {
+  // One round only: referees are never asked twice (one message, one conversation).
+  if (c.referentes?.some((ct) => ct.estado !== "borrador")) throw new ErrorUsuario("The referees were already asked; we don't write to them twice.", 409);
   // Pick from what the data and the agent leave open (critical claims), not from earlier answers.
   const sinRefs = { ...c, referentes: null };
   const perfil = await perfilCompleto(sinRefs, pos, empresaCliente);

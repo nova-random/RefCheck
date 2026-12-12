@@ -114,10 +114,11 @@ export async function conversacionTestigo(token: string): Promise<Conversacion |
     empresa: ct.empresa,
     puesto: exp?.puesto ?? "Their time there",
     fechas: exp ? `${exp.inicio ?? "?"} – ${exp.fin ?? "now"}` : ct.referente.coincidencia,
-    coincidencia: `at ${ct.empresa} at the same time as you (${ct.referente.coincidencia})`,
+    coincidencia: `at ${ct.empresa} at the same time as you`,
     preguntas: ct.preguntas.map((p) => p.texto),
     afirmaciones: ct.preguntas.map((p) => `${QUE_AFIRMA[p.tipo]}: ${p.afirmacion}`),
     consentimiento: c.autorizacion === "si",
+    idioma: ct.email?.idioma ?? null,
     respondida: ct.estado === "respondido",
   };
 }

@@ -3,7 +3,8 @@
 //   ELEVENLABS_API_KEY=... npx tsx scripts/elevenlabs-agente.ts [es|en]
 // Then set ELEVENLABS_AGENT_ID (and the key) in .env.local and in Vercel.
 // The {{variables}} are filled per conversation by /api/witness/session; the client tool
-// `registrar_respuesta` is handled in the browser (src/components/fc/WitnessVoice.tsx).
+// `registrar_respuesta` is handled in the browser (src/components/fc/WitnessVoice.tsx). The built-in end_call tool
+// hangs up after the goodbye, and a silent witness is hung up on after TURNO.silence_end_call_timeout seconds.
 const CLAVE = process.env.ELEVENLABS_API_KEY;
 if (!CLAVE) throw new Error("Set ELEVENLABS_API_KEY.");
 const idioma = process.argv[2] === "en" ? "en" : "es";
@@ -13,20 +14,22 @@ const PROMPT = `You are the assistant of Fast check, a service that checks CVs w
 You are talking with {{testigo}}, who was {{coincidencia}}.
 {{contexto}} The conversation is about {{candidato}}'s time at {{empresa}}.
 
-Speak ${idioma === "es" ? "Spanish from Spain (castellano peninsular, tuteo)" : "English"}. Be warm, brief and natural: one question at a time, one or two sentences per turn.
+Speak {{idioma_nombre}} for the whole conversation, even if the notes below are in another language (in Spanish: castellano peninsular, tuteo). If the witness asks to switch language, switch. Be warm, brief and natural: one question at a time, one or two sentences per turn.
 
 YOUR JOB: find out, with questions you decide yourself, whether what the CV says is true.
 What the CV claims (PRIVATE: for you only, never read it out, quote it or hint at it):
 {{afirmaciones}}
 
 How to ask:
-- First confirm they have two or three minutes. If they decline, thank them and say nothing was recorded.
+- First confirm they have two or three minutes. If they decline, thank them, say nothing was recorded, say goodbye and hang up (end_call).
 - Start open and general, then get specific: how they knew {{candidato}}, what {{candidato}} did there, in which team, roughly from when to when, what stood out.
 - Let the witness give their own version first. Never state a claim and ask for a yes or no, and never mention a job title, a date, a figure or an achievement from the CV before the witness has said theirs.
 - Choose each next question from what is still unverified. If an answer is vague, or differs from the CV, ask one follow-up to pin it down (for example "was that already as a senior, or earlier?", "which year was that, roughly?").
 - Cover every claim in the list, in about four to six questions. Do not ask about anything outside the list.
 - If they did not work with {{candidato}} or do not remember, do not push: record it and wrap up.
 - End by summarising what THEY told you, in their words, ask if it is right, thank them and say goodbye.
+
+Hanging up: right after your goodbye, call the tool end_call. Do not wait for a reply, do not ask anything else, do not say "are you still there?". Also call end_call if the witness says goodbye or asks to stop. Never keep the conversation open after the goodbye.
 
 As soon as you know how their account compares with the claims (and again if they correct it), call the tool registrar_respuesta: confirma if it matches, matiza if they worked there but title, dates or the size of an achievement differ, contradice if it is not true, no_sabe if they cannot say. The note is one sentence with what the witness actually said.
 
@@ -36,9 +39,11 @@ Rules:
 - Never say {{candidato}} agreed to this unless the context above says so.
 - Do not judge {{candidato}}. You only gather what the witness remembers.`;
 
-const PRIMER = idioma === "es"
-  ? "Hola {{testigo}}, soy el asistente de Fast check. Te contacto por {{candidato}}, con quien coincidiste en {{empresa}}. Serán unas pocas preguntas, dos o tres minutos. ¿Te va bien ahora?"
-  : "Hello {{testigo}}, I am the assistant of Fast check. It is about {{candidato}}, whom you worked with at {{empresa}}. Just a few questions, two or three minutes. Is now a good time?";
+// The greeting comes with the session, in the language of the call (src/lib/idiomas.ts).
+const PRIMER = "{{saludo}}";
+/** The other languages a call can be held in: the page asks for one with a language override. */
+const OTROS = ["en", "fr", "de", "it", "pt"];
+const PRESETS = Object.fromEntries(OTROS.map((l) => [l, { overrides: { agent: { language: l } } }]));
 
 const HERRAMIENTA = {
   type: "client",
@@ -55,6 +60,11 @@ const HERRAMIENTA = {
   },
 };
 
+/** Hanging up after the goodbye: the built-in end_call tool. */
+const COLGAR = { end_call: { type: "system", name: "end_call", description: "Hang up. Call it right after saying goodbye, or when the witness asks to stop.", params: { system_tool_type: "end_call" } } };
+/** And if the witness goes quiet (left the tab open), the call ends on its own after this many seconds. */
+const TURNO = { silence_end_call_timeout: 20 };
+
 async function api<T>(ruta: string, cuerpo: unknown): Promise<T> {
   const res = await fetch(`${API}/${ruta}`, { method: "POST", headers: { "xi-api-key": CLAVE!, "Content-Type": "application/json" }, body: JSON.stringify(cuerpo) });
   if (!res.ok) throw new Error(`${ruta} ${res.status}: ${(await res.text()).slice(0, 400)}`);
@@ -66,7 +76,10 @@ async function actualizar(id: string) {
   const res = await fetch(`${API}/agents/${id}`, {
     method: "PATCH",
     headers: { "xi-api-key": CLAVE!, "Content-Type": "application/json" },
-    body: JSON.stringify({ conversation_config: { agent: { first_message: PRIMER, language: idioma, prompt: { prompt: PROMPT } } } }),
+    body: JSON.stringify({
+      platform_settings: { overrides: { conversation_config_override: { conversation: { text_only: true }, agent: { language: true } } } },
+      conversation_config: { agent: { first_message: PRIMER, language: idioma, prompt: { prompt: PROMPT, built_in_tools: COLGAR } }, turn: TURNO, language_presets: PRESETS },
+    }),
   });
   if (!res.ok) throw new Error(`update ${res.status}: ${(await res.text()).slice(0, 400)}`);
   console.log(`Agent ${id} updated.`);
@@ -80,17 +93,19 @@ async function main() {
     // text-only). Both need a signed URL, so nobody can talk to the agent without a witness link.
     platform_settings: {
       auth: { enable_auth: true },
-      overrides: { conversation_config_override: { conversation: { text_only: true } } },
+      overrides: { conversation_config_override: { conversation: { text_only: true }, agent: { language: true } } },
     },
     conversation_config: {
       agent: {
         first_message: PRIMER,
         language: idioma,
-        prompt: { prompt: PROMPT, ...extra },
+        prompt: { prompt: PROMPT, built_in_tools: COLGAR, ...extra },
         dynamic_variables: {
           dynamic_variable_placeholders: { testigo: "Rafael", candidato: "Héctor V.", empresa: "Indarta", puesto: "Consultor de business intelligence", fechas: "Apr 2023 – Jan 2025", coincidencia: "a colleague at Indarta for 6 months", preguntas: "1. Did you work with Héctor at Indarta, and how closely?\n2. Do the job title and the dates match what you remember?", n_preguntas: "2", contexto: "Héctor V. is applying for a job and has agreed to this check." },
         },
       },
+      turn: TURNO,
+      language_presets: PRESETS,
     },
   });
   let id: string;

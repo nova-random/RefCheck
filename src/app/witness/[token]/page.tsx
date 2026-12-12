@@ -23,10 +23,16 @@ async function Contenido({ params }: { params: Promise<{ token: string }> }) {
         </main>
       </Fuera>
     );
+  // With the ElevenLabs agent configured it is a call, on a screen of its own; otherwise the scripted text conversation.
+  if (hayVoz)
+    return (
+      <div className="fixed inset-0 z-50 flex flex-col overflow-y-auto bg-ink">
+        <WitnessVoice conversacion={c} token={token} />
+      </div>
+    );
   return (
     <Fuera quien={`Invited as ${c.testigo}`}>
-      {/* By voice when the ElevenLabs agent is configured; otherwise the scripted text conversation. */}
-      {hayVoz ? <WitnessVoice conversacion={c} token={token} /> : <WitnessChat conversacion={c} token={token} />}
+      <WitnessChat conversacion={c} token={token} />
     </Fuera>
   );
 }
