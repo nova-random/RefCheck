@@ -1,31 +1,19 @@
-// Storage without a database: positions and candidates live in store/positions.json, in the project.
-// Created from the example positions the first time. Writes go through one queue per process, so two
-// requests never interleave a read-modify-write.
-import { mkdir, readFile, rename, writeFile } from "node:fs/promises";
-import path from "node:path";
+// Storage without a database: positions and candidates are one JSON document (see kv.ts for where it
+// lives: store/positions.json locally, Redis on Vercel). Created from the example positions the first
+// time. Writes go through one queue per process, so two requests never interleave a read-modify-write.
+import { guardarJson, leerJson } from "./kv";
 import type { Posicion } from "./positions";
 import { posicionesEjemplo } from "./seed";
 
-const CARPETA = path.join(process.cwd(), "store");
-const FICHERO = path.join(CARPETA, "positions.json");
-
 async function leer(): Promise<Posicion[]> {
-  try {
-    return JSON.parse(await readFile(FICHERO, "utf8")) as Posicion[];
-  } catch (e) {
-    if ((e as NodeJS.ErrnoException).code !== "ENOENT") throw e;
-    const inicial = posicionesEjemplo();
-    await guardar(inicial);
-    return inicial;
-  }
+  const ps = await leerJson<Posicion[]>("positions");
+  if (ps) return ps;
+  const inicial = posicionesEjemplo();
+  await guardar(inicial);
+  return inicial;
 }
 
-async function guardar(posiciones: Posicion[]) {
-  await mkdir(CARPETA, { recursive: true });
-  const tmp = `${FICHERO}.${process.pid}.tmp`;
-  await writeFile(tmp, `${JSON.stringify(posiciones, null, 2)}\n`);
-  await rename(tmp, FICHERO); // atomic: a crash never leaves half a file
-}
+const guardar = (posiciones: Posicion[]) => guardarJson("positions", posiciones);
 
 let cola: Promise<unknown> = Promise.resolve();
 

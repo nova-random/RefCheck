@@ -1,7 +1,6 @@
 // The company using Fast check and the platforms it works with (ATS and job boards), in store/company.json.
 // Platforms it doesn't use are shown disabled. Importing postings from a platform adds it.
-import { mkdir, readFile, rename, writeFile } from "node:fs/promises";
-import path from "node:path";
+import { guardarJson, leerJson } from "./kv";
 
 export interface Empresa {
   nombre: string;
@@ -12,14 +11,7 @@ export interface Empresa {
 // The demo company: Greenhouse as ATS (as in the pitch), publishing on LinkedIn and InfoJobs.
 const INICIAL: Empresa = { nombre: "Derporis", plataformas: ["greenhouse", "linkedin", "infojobs"] };
 
-const FICHERO = path.join(process.cwd(), "store", "company.json");
-
-async function guardar(e: Empresa) {
-  await mkdir(path.dirname(FICHERO), { recursive: true });
-  const tmp = `${FICHERO}.${process.pid}.tmp`;
-  await writeFile(tmp, `${JSON.stringify(e, null, 2)}\n`);
-  await rename(tmp, FICHERO);
-}
+const guardar = (e: Empresa) => guardarJson("company", e);
 
 let cola: Promise<unknown> = Promise.resolve();
 function enCola<T>(fn: () => Promise<T>): Promise<T> {
@@ -29,13 +21,10 @@ function enCola<T>(fn: () => Promise<T>): Promise<T> {
 }
 
 async function leer(): Promise<Empresa> {
-  try {
-    return JSON.parse(await readFile(FICHERO, "utf8")) as Empresa;
-  } catch (e) {
-    if ((e as NodeJS.ErrnoException).code !== "ENOENT") throw e;
-    await guardar(INICIAL);
-    return structuredClone(INICIAL);
-  }
+  const e = await leerJson<Empresa>("company");
+  if (e) return e;
+  await guardar(INICIAL);
+  return structuredClone(INICIAL);
 }
 
 export function empresa(): Promise<Empresa> {
