@@ -8,6 +8,8 @@
 import Anthropic from "@anthropic-ai/sdk";
 import { z } from "zod";
 import type { Check, Perfil, Source, Status } from "@/app/candidate-profile/data";
+import guardadosJson from "../../data/agente-guardado.json";
+import { normalizar } from "./data";
 import type { CandidatoPos, Posicion } from "./positions";
 
 export const NOVA_MCP_URL = "https://staging-parallax.preview.novatalent.com/recruiter/mcp";
@@ -84,7 +86,40 @@ export interface EstadoAgente {
   error?: string;
   creado: string;
   terminado?: string;
+  /** The CV's fingerprint (huellaCv), to fall back on a saved run if the session fails. */
+  huella?: string;
+  /** Taken from a saved run (data/agente-guardado.json), not from a live session. */
+  guardado?: boolean;
 }
+
+// —— saved runs: the example CVs open with the agent already done, and Plan B if Nova fails ——
+// `npm run agente-guardar` runs the real agent on them and stores the finished result here.
+// AGENTE_SOLO_GUARDADO=1 never starts a session (Nova down): saved runs, or our data alone.
+
+interface Guardado {
+  nombre: string;
+  guardado: string;
+  agente: EstadoAgente;
+}
+const guardados = guardadosJson as unknown as Record<string, Guardado>;
+
+export const soloGuardado = () => process.env.AGENTE_SOLO_GUARDADO === "1";
+
+/** Same person, same companies, same start dates: the same CV for the saved runs. */
+export function huellaCv(c: Pick<CandidatoPos, "claims" | "nombre">): string {
+  const cl = c.claims;
+  if (!cl) return "";
+  return [normalizar(cl.nombre || c.nombre), ...cl.experiencias.map((e) => `${normalizar(e.empresa)}@${e.inicio ?? ""}`)].join("|");
+}
+
+export function agenteGuardado(c: Pick<CandidatoPos, "claims" | "nombre">): EstadoAgente | null {
+  const huella = huellaCv(c);
+  const g = huella ? guardados[huella] : undefined;
+  return g ? { ...g.agente, sesion: null, estado: "listo", huella, guardado: true } : null;
+}
+
+/** Whether this CV can show the agent's work: a live agent, or a saved run. */
+export const puedeAgente = (c: Pick<CandidatoPos, "claims" | "nombre">) => hayAgente() || !!agenteGuardado(c);
 
 const RespuestaSchema = z.object({
   lineas: z.array(
@@ -181,9 +216,12 @@ function mensaje(c: CandidatoPos, pos: Posicion, perfil: Perfil, ids: string[], 
 
 /** Starts a session for this CV. Returns the state to keep on the candidate. */
 export async function iniciarAgente(c: CandidatoPos, pos: Posicion, perfil: Perfil): Promise<EstadoAgente> {
+  const guardado = agenteGuardado(c);
+  if (guardado) return guardado;
   const creado = new Date().toISOString();
   const lineas = lineasParaAgente(perfil);
   const etapas = etapasParaColegas(c, perfil, lineas);
+  if (soloGuardado() || !hayAgente()) return { sesion: null, estado: "listo", lineas: [], etapas: [], resultados: [], colegas: [], creado, terminado: creado };
   if (!lineas.length && !etapas.length) return { sesion: null, estado: "listo", lineas, etapas, resultados: [], colegas: [], creado, terminado: creado };
   const sesion = await client().beta.sessions.create({
     agent: AGENTE_ID!,
@@ -195,7 +233,7 @@ export async function iniciarAgente(c: CandidatoPos, pos: Posicion, perfil: Perf
   await client().beta.sessions.events.send(sesion.id, {
     events: [{ type: "user.message", content: [{ type: "text", text: mensaje(c, pos, perfil, lineas, etapas) }] }],
   });
-  return { sesion: sesion.id, estado: "corriendo", lineas, etapas, creado };
+  return { sesion: sesion.id, estado: "corriendo", lineas, etapas, creado, huella: huellaCv(c) };
 }
 
 /** The JSON object at the end of the agent's last message, validated; null if there isn't one. */
@@ -268,9 +306,14 @@ export async function consultarAgente(e: EstadoAgente): Promise<EstadoAgente> {
   const l = await leerSesion(e.sesion);
   if (l.estado === "corriendo") return e;
   const terminado = new Date().toISOString();
-  if (l.estado === "error") return { ...e, estado: "error", error: l.error, terminado };
+  // Plan B: a failed session falls back on the saved run of this CV, when there is one.
+  const plB = e.huella ? guardados[e.huella] : undefined;
+  if (l.estado === "error") return plB ? { ...plB.agente, sesion: e.sesion, estado: "listo", huella: e.huella, guardado: true } : { ...e, estado: "error", error: l.error, terminado };
   const todo = leerTodo(l.texto, e.lineas, e.etapas ?? []);
-  if (!todo) return { ...e, estado: "error", error: "The agent's answer couldn't be read.", terminado };
+  if (!todo)
+    return plB
+      ? { ...plB.agente, sesion: e.sesion, estado: "listo", huella: e.huella, guardado: true }
+      : { ...e, estado: "error", error: "The agent's answer couldn't be read.", terminado };
   return { ...e, estado: "listo", ...todo, terminado };
 }
 

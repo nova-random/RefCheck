@@ -5,7 +5,7 @@
 // Optional body { candidato }: the browser's copy, for when this server never saw the candidate.
 // Returns { candidato, perfil }.
 import { empresa } from "@/lib/company";
-import { consultarAgente, hayAgente, iniciarAgente } from "@/lib/agente";
+import { consultarAgente, iniciarAgente, puedeAgente } from "@/lib/agente";
 import { perfilCompleto } from "@/lib/perfil-verificado";
 import type { CandidatoPos } from "@/lib/positions";
 import { ErrorUsuario, respuestaError } from "@/lib/server";
@@ -14,7 +14,6 @@ import { modificar, obtener } from "@/lib/store";
 export async function POST(request: Request, ctx: RouteContext<"/api/positions/[id]/candidates/[cid]/agente">) {
   const { id, cid } = await ctx.params;
   try {
-    if (!hayAgente()) throw new ErrorUsuario("The verification agent isn't set up (AGENTE_ID, AGENTE_ENV_ID).", 503);
     const body = (await request.json().catch(() => ({}))) as { candidato?: CandidatoPos };
     const pos = await obtener(id);
     if (!pos) throw new ErrorUsuario("That position doesn't exist.", 404);
@@ -23,6 +22,7 @@ export async function POST(request: Request, ctx: RouteContext<"/api/positions/[
     if (!actual) throw new ErrorUsuario("That candidate doesn't exist.", 404);
     // The browser may have a newer agent state than this server (Vercel without shared storage).
     const c: CandidatoPos = { ...actual, agente: actual.agente ?? body.candidato?.agente ?? null };
+    if (!puedeAgente(c)) throw new ErrorUsuario("The verification agent isn't set up (AGENTE_ID, AGENTE_ENV_ID).", 503);
     const nombreEmpresa = (await empresa()).nombre;
 
     if (!c.agente) {
