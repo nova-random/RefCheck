@@ -1,10 +1,11 @@
 # Handoff: motor de revisión de CVs (fact check)
 
-Repo: `C:\Users\jborr\dev\random`. Todo está en `main`: no hay PRs abiertos ni ramas vivas (`feat/correo-referentes` = `main` en `d491739`).
-Estado a 12-12-2026, 18:15, según tres hilos: verificación agéntica de líneas de CV (51fe5133), backend / perfil verificado (a02d1152) y correo a referentes (5aaf73a0).
+Repo: `C:\Users\jborr\dev\random`. Todo lo de este motor está en `main`; la rama `feat/verifier-agent` de mlaina entró con el PR #3.
+Primera versión: 12-12-2026, 18:15, según tres hilos: verificación agéntica de líneas de CV (51fe5133), backend / perfil verificado (a02d1152) y correo a referentes (5aaf73a0).
+Actualizado: 12-12-2026, 20:30 (mlaina), con lo que entró después en `main` y la prueba del agente en vivo, en local y en producción.
 
 > [!NOTE]
-> Último commit revisado: `45e5e3e` (merge de feat/mcp-jobs). El árbol de trabajo estaba limpio.
+> Último commit revisado: `9765234` (fix del PDF, Javier). Producción: https://random-rosy-five.vercel.app
 
 ---
 
@@ -15,8 +16,12 @@ Diseño: `flujo_verificacion.md`, `linea_base.md` y `docs/superpowers/plans/2026
 **Flujo por CV** (`perfilCompleto` en `src/lib/perfil-verificado.ts`): `perfilDe` → `aplicarAgente` → `conCache` → `aplicarRevision`.
 - Cuatro estados por línea: verified, partial, false y unverified. Un veredicto sin fuentes pasa a unverified (`exigirEvidencia` en `src/lib/revision.ts`).
 - Líneas críticas: salen del contexto del reclutador y se ajustan con Claude (`revisarCv`). Son 5, u 8 si el riesgo es alto.
-- Caché: `src/lib/cache-verificaciones.ts` (tabla de Supabase `verificaciones`; si no hay Supabase, usa kv).
+- Caché: `src/lib/cache-verificaciones.ts` (tabla de Supabase `verificaciones`, ya creada en el proyecto `fast-check`; si no hay Supabase, usa kv).
+- Veredicto global (`src/lib/resultado-combinado.ts`): puntuación y veredicto salen de los checks del perfil (motor + `evaluar` + agente + referentes) y se guardan en `c.resultado`; los números del motor antiguo quedan en `resultado.motor`. La lista, el dashboard y el MCP ven lo mismo que la ficha.
 - Agente verificador (Managed Agents, `src/lib/agente.ts`): una sesión por CV, con web_search, web_fetch y el MCP de Nova en solo lectura. Arranca al subir o volver a leer el CV; la ficha lo consulta cada 6 s (`.../candidates/[cid]/agente/route.ts`). Si el CV trae un enlace de LinkedIn, usa el slug para buscar el perfil en Nova.
+  - Las reglas de trabajo (`REGLAS_SESION`) van en el primer mensaje de cada sesión: cambiarlas no obliga a repetir `agente-setup`.
+  - Cola: como mucho `AGENTE_PARALELO` sesiones a la vez (3 por defecto); el resto queda «en_cola» y arranca solo. Más de 15 min pasa a plan B.
+  - Progreso (`src/lib/agente-progreso.ts`, `src/components/fc/AgentPanel.tsx`): el agente escribe `CHECKING <id>: …` y `DONE <id>: <veredicto> — …`; la ficha enseña, línea por línea, cada consulta a Nova, búsqueda web y página abierta, con su minuto, por qué falló si falló, el veredicto y las fuentes.
 - Referentes desde Nova: excompañeros con 6 meses o más de solape que no estén en la empresa actual; los 2 de mayor solape por etapa (`colegasComoReferentes`). Un segundo agente (el de contactos, el único con `contact_reveal`) busca sus emails. A los demás se les deduce un email `nombre.apellido@empresa.com`, marcado como deducido.
 
 ### Motor de verificación
@@ -25,7 +30,7 @@ Diseño: `flujo_verificacion.md`, `linea_base.md` y `docs/superpowers/plans/2026
 | Perfil verificado contra registros de RR. HH. | `5d8d343` | `src/lib/perfil-verificado.ts` (riesgo y líneas críticas), `src/lib/registros.ts` + `data/registros_empresas/` |
 | Juez de logros con Claude | `a744ecd`, arreglos en `33d65a7` | `src/lib/claude.ts` (`juzgarLogros` ~l.154, `revisarCv`). Si el juez falla, el perfil sigue. «Inflado» cuenta como partial y «no ocurrió» como false |
 | `evaluar.ts` en la ficha | `91267db` | Sus checks de empresa, puesto y fechas sustituyen a los de `profile.ts` cuando el registro tiene datos. Los logros se pueden pulsar en la ficha |
-| Agente de verificación + Nova | `84ee24f`, `f031723`, `f411fc9`, `22d65b1` y arreglos para CVs reales | Verifica cada línea con perfiles de Nova y propone referentes reales. La prioridad es: primero las líneas críticas, después puestos y fechas de todas las etapas. Tope de **20 líneas** |
+| Agente de verificación + Nova | `84ee24f`, `f031723`, `f411fc9`, `22d65b1` y arreglos para CVs reales | Verifica cada línea con perfiles de Nova y propone referentes reales. La prioridad es: primero las líneas críticas, después puestos y fechas de todas las etapas. Tope de **20 líneas**, o 36 si las de más son críticas o datos de etapa |
 | Ejecuciones guardadas (plan B) | `a476e3c` | `data/agente-guardado.json`, indexado por una huella del CV. Se usa si la sesión falla o con `AGENTE_SOLO_GUARDADO=1` |
 
 Motor antiguo de reglas: `src/lib/checks.ts` → `verificar()`.
@@ -46,31 +51,34 @@ Interfaz: `src/app/positions/[id]/candidates/[cid]/Ficha.tsx`, `src/components/f
 
 ## 2. Pendiente (por prioridad)
 
-### P0: necesario para que el fact check sea coherente
-1. **El veredicto y la puntuación globales salen solo del motor antiguo.** `c.resultado = verificar()` se calcula en `server.ts:125`, `seed.ts:174`, `mcp-server.ts:272`, `api/check/route.ts:43` y `agente-guardar.ts:49`. La lista, el dashboard y el MCP no ven lo que encuentran `evaluar` ni los referentes. Ejemplo: demo-falso tiene 5 false en la ficha, pero la lista solo cuenta 4. Hay que recalcular la puntuación con los checks combinados y guardarla en `c.resultado`. Unas 1-2 h; toca ficheros de otros.
-2. **Nada se ha probado con la API key real**: ni el juez de logros, ni el referente simulado, ni el clasificador, ni la revisión de riesgo. Lo esperado: en demo-adornado, el logro sale como partial («8,1 a 9,2» frente a «8,1 a 8,6»).
-3. **Comprobar el cambio de prioridad y el tope de 20 líneas con el CV de Irene.** Está en main pero sin comprobar: se interrumpió la prueba. En la prueba anterior, BTG Pactual y Quantiva (inventada) se quedaron sin revisar.
-4. **Comprobar que la búsqueda de emails sigue conectada** desde que `8b3a75d` quitó el paso de aprobación: `buscarEmails` y `aprobarReferentes` dependían de la aprobación.
-5. **Empresas inventadas** (como Quantiva): solo salen como false si el agente las recibe. Conviene pedirle en el prompt que marque como false una empresa que no aparece en el perfil cuando en esas mismas fechas aparece otra.
+### Resuelto desde la primera versión
+| Punto | Quién | Cómo |
+|---|---|---|
+| 1. Veredicto global solo del motor antiguo | mlaina | `resultado-combinado.ts` (ver sección 1). demo-falso: la lista ya cuenta 5 false, como la ficha |
+| 2. Probar con la key real (en parte) | mlaina, equipo | Juez de logros: demo-adornado sale partial y demo-falso con 5 false. Agente en vivo en local y en producción (sección 5). Clasificador de respuestas: probado en producción con el correo (`docs/email-status.md`) |
+| 5. Empresas inventadas | mlaina | Regla 4 del prompt: una empresa que no está en el historial de Nova, cuando en esas fechas aparece otra, es false |
+| 6. Alertas derivadas | mlaina | «Two jobs at once», «Gap in the career» y «Very fast promotion» pasan a verified cuando las fechas (y los cargos) de las dos etapas están verificados; si alguno es false, lo dice el método |
+| 8. Medir el motor nuevo | mlaina | `npm run eval:perfil` (`scripts/eval-profile.ts`). Sin key: 123 de 136 mentiras detectadas (90 %); 79 de 80 CV veraces sin ninguna línea marcada; 2 de 2434 líneas verdaderas marcadas |
+| 9. Correo y página del referente en real | equipo | Funciona de punta a punta en producción: Resend, enlace, chat o voz y respuesta en la ficha. Detalle y variables en `docs/email-status.md` |
+| 11. `agente-guardar` | Javier | Resultados guardados de los CV de ejemplo y demo en `74c7659` |
+| 12. Migración `0004_verificaciones` | mlaina | Aplicada en el proyecto `fast-check` de Supabase |
+| 13. Variables del agente en Vercel | mlaina | `AGENTE_ID`, `AGENTE_CONTACTOS_ID`, `AGENTE_ENV_ID` y `NOVA_VAULT_ID` puestas; el agente corre en producción. Las de correo, ver `docs/email-status.md` |
+| Reintentos y contactos sin dirección | mlaina | Botón «Try again» (hasta 3 intentos, con otra clave de idempotencia) y campo para escribir la dirección a mano |
+| Idioma del agente de voz | Luis | Una voz para español y otra para inglés y el resto de idiomas (`89b3696`, `02fdc28`) |
+| Referencias | Javier | Son un paso opcional tras verificar el CV (`4134138`); los claims críticos sin verificar las piden solos (`0fe032d`) |
 
-### P1: medir el motor y dejarlo listo para la demo
-6. **Alertas derivadas** (como «Two jobs at once»): ya no se mandan al agente y se quedan unverified. Falta decidir si se resuelven a partir de los veredictos de fechas.
-7. **Pieza 6 del plan**: falta el CV real del compañero para la demo y revisar los resultados guardados.
-8. **El motor nuevo no se mide.** `npm run eval` (`scripts/eval.ts`) solo prueba `verificar()`. Falta pasar `evaluar` y las líneas críticas por los 197 CV de `verdad.json`: aciertos por tipo de distorsión y falsos positivos en los CV veraces. Es la cifra para el pitch.
-9. **El correo y la página del referente no se han probado en real**: no ha salido ningún correo por Resend y nadie ha probado la voz ni el chat en un navegador. En Vercel no se ha probado nada. El servidor sí se probó de punta a punta contra el almacén local.
-10. **Volver a crear el agente de ElevenLabs** con el script actual y actualizar `ELEVENLABS_AGENT_ID`. El agente antiguo no conoce las variables `preguntas`, `n_preguntas`, `contexto` ni `afirmaciones`.
-11. `agente-guardar` se estaba ejecutando con la key de Vercel para rellenar `data/agente-guardado.json`. Comprobar que terminó y hacer commit del resultado.
-
-### Tareas de admin (infraestructura)
-12. Aplicar `supabase/migrations/0004_verificaciones.sql` en el SQL Editor de Supabase. Sin la tabla, la caché falla con PGRST205 y solo se usan los resultados de la ejecución en curso; el resto sigue funcionando.
-13. En Vercel: `NOVA_VAULT_ID`, `AGENTE_ID`, `AGENTE_CONTACTOS_ID`, `AGENTE_ENV_ID`, las variables de correo (`RESEND_API_KEY`, `CORREO_REMITENTE`, `CORREO_PERMITIDOS`, `CORREO_REDIRIGIR`) y `ELEVENLABS_AGENT_ID`.
+### Sigue pendiente
+1. **Probar con el CV de Irene** (antiguo punto 3): prioridad, tope de líneas y si Quantiva sale como false. No está en el repo; está en `C:\Users\jborr\nova_cvs\`.
+2. **Empresa inventada cuando el candidato no está en Nova**: con Kevin M. (Quantiva Consulting) y Andrés C. (Helixmont Advisory) el agente no encontró al candidato en Nova y dejó la etapa en unverified, no en false: sin su historial no puede ver dónde estaba en esas fechas. Decidir si basta con que la empresa no exista ni en Nova ni en la web.
+3. **Búsqueda de emails y `contact_reveal`** (antiguo punto 4): sin probar. Revela datos reales y gasta créditos: **necesita el visto bueno de Javier**.
+4. **Referente simulado y revisión de riesgo con la key**: sin comprobar.
+5. **Pieza 6 del plan** (antiguo punto 7): el CV real del compañero para la demo.
+6. **Agente de ElevenLabs** (antiguo punto 10): comprobar que `ELEVENLABS_AGENT_ID` apunta al agente que conoce `preguntas`, `n_preguntas`, `contexto` y `afirmaciones`.
+7. **El panel del agente al terminar**: Luis lo oculta cuando el agente termina (`e2ddf24`), así que lo que hizo línea por línea solo se ve mientras trabaja o si falló. Si se quiere ver después, basta con quitar esa línea: el panel ya sabe quedarse recogido («See what the agent did»).
 
 ### Decisiones abiertas
-- **Revelar emails en Nova** (el agente de contactos con `contact_reveal`) con los referentes de Irene o Carla: gasta créditos y saca datos de contacto reales. Nunca se ha probado y **necesita el visto bueno de Javier**.
-- **Idioma del agente de voz**: el script lo crea en español y la página está en inglés.
-- **Reintentos**: un envío `fallido` no se reintenta nunca y no hay botón para hacerlo a mano.
-- **Contactos sin dirección**: si la búsqueda no encuentra email, el contacto se queda en «Waiting for email» para siempre. Si se responde antes de tener dirección, el correo nunca se envía.
-- **Contestar respondiendo al correo**: ya no se ofrece; haría falta montar la recepción de correos entrantes.
+- **Contestar respondiendo al correo**: no se ofrece; haría falta montar la recepción de correos entrantes.
+- **Punto 2 de «Sigue pendiente»**: cuándo una empresa que nadie conoce cuenta como false.
 
 ### Fuera del MVP
 Recordatorio a las 24 h y caducidad a las 48 h para los referentes, Apollo, usar la JD para ordenar afirmaciones, quitar la ordenación por prioridad en `PositionView.tsx`, sacar `store/positions.json` de git y los 2 avisos de eslint en `scripts/cvs/generar.ts`.
@@ -83,10 +91,11 @@ Recordatorio a las 24 h y caducidad a las 48 h para los referentes, Apollo, usar
 npm install            # imprescindible: si no, faltan @elevenlabs/react y @modelcontextprotocol/sdk
 npx next typegen       # antes de tsc; si no, faltan RouteContext y PageProps
 npx tsc --noEmit
-npm test               # 58-62 tests según el hilo
+npm test               # 78 tests en src/lib a 12-12, 20:30
 npm run lint
 npm run build
 npm run perfil-demo    # demo-veraz / demo-adornado / demo-falso
+npm run eval:perfil    # el motor nuevo contra los 197 CV de verdad.json
 npm run agente-guardar -- demo-falso
 npm run agente-setup   # crea agentes nuevos: actualiza sus IDs en Vercel y repite npm run nova-oauth
 ```
@@ -94,7 +103,7 @@ npm run agente-setup   # crea agentes nuevos: actualiza sus IDs en Vercel y repi
 Si Node no está en el PATH, llama a `"C:\Program Files\nodejs\node.exe"` directamente.
 
 **Variables** (ver `.env.example`):
-- Agente: `ANTHROPIC_API_KEY`, `AGENTE_ID`, `AGENTE_CONTACTOS_ID`, `AGENTE_ENV_ID`, `NOVA_VAULT_ID`, `AGENTE_SOLO_GUARDADO`
+- Agente: `ANTHROPIC_API_KEY`, `AGENTE_ID`, `AGENTE_CONTACTOS_ID`, `AGENTE_ENV_ID`, `NOVA_VAULT_ID`, `AGENTE_SOLO_GUARDADO`, `AGENTE_PARALELO`
 - Correo: `RESEND_API_KEY`, `CORREO_REMITENTE`, `CORREO_PERMITIDOS`, `CORREO_REDIRIGIR`
 - Enlaces: `TESTIGO_SECRETO`, `APP_URL`
 - Voz: `ELEVENLABS_API_KEY`, `ELEVENLABS_AGENT_ID`
@@ -112,13 +121,14 @@ Si Node no está en el PATH, llama a `"C:\Program Files\nodejs\node.exe"` direct
 ---
 
 ## 4. Riesgos y gotchas
-- **La key de `.env.local` es de otra organización.** Con ella, los IDs del agente, del entorno y del vault de Nova dan 404. Usa la `ANTHROPIC_API_KEY` de Vercel, pasándola en el comando (`ANTHROPIC_API_KEY=... npm run ...`); pídesela a Javier y no la metas en git. Los IDs ya están en `.env.local`. Si se vuelve a crear el vault con otra key, hay que repetir `npm run nova-oauth`, y el login en el navegador lo hace Javier.
+- **La key de `.env.local` es de otra organización.** Con ella, los IDs del agente, del entorno y del vault de Nova dan 404. Usa la `ANTHROPIC_API_KEY` de Vercel, pasándola en el comando (`ANTHROPIC_API_KEY=... npm run ...`); pídesela a Javier y no la metas en git. Con la key buena, los IDs se pueden listar en la cuenta: «Verificador de CV» (`agent_01HvwP2Y6vv74BuswCLwgaqA`), «Contactos de referentes» (`agent_01SaHTLZqPBivUZa2rtoTPjr`), entorno `verificador-cv` (`env_01RASu554tA4GG6besLfQyyb`) y vault «Nova (hackathon)» (`vlt_011Chx3LNU89chR92SaDofNu`). Si se vuelve a crear el vault con otra key, hay que repetir `npm run nova-oauth`, y el login en el navegador lo hace Javier.
 - **El MCP de Nova solo admite OAuth**: `NOVA_API_KEY` da 401. El token está en el vault y se renueva solo.
 - **Seguridad**: el agente verificador no puede revelar contactos ni enviar nada. Solo revela el agente de contactos, y los correos reales solo van a `CORREO_PERMITIDOS`.
 - **CVs ficticios**: los 197 de `data/cvs` no están en Nova, así que con el agente casi todo sale unverified, con su motivo. Para probar el agente con datos reales, usa los CVs de Nova.
 - **`identificarCandidato`** ya no empareja solo por nombre: necesita al menos una empresa en común con el dataset.
 - **Sin key, todo degrada sin avisar**: los logros salen unverified, los referentes responden con plantillas y el clasificador usa reglas. Que funcione sin key no prueba que la IA funcione.
-- **Límite de peticiones de Nova**: varias sesiones en paralelo devuelven 429. El prompt pide reintentar, pero si se suben muchos CVs a la vez todo puede quedar unverified. Cada CV tarda unos 3-4 min.
+- **Límite de peticiones de Nova**: varias sesiones en paralelo devuelven 429. Ahora hay cola (`AGENTE_PARALELO`), y el prompt pide reintentar. Un CV tarda de 1 a 7 min.
+- **La búsqueda de Nova a veces se cae**: el 12-12 por la tarde `search_execute` daba timeouts de 2 min y errores 500/503. El agente reintenta y sigue por la web, pero la línea acaba en unverified. La ficha dice qué llamadas fallaron y por qué.
 - **Errores ya corregidos que conviene vigilar**:
   - Una persona real se emparejaba por nombre con una persona sintética de los datos.
   - Las certificaciones de gente real se daban por verificadas con un registro simulado.
@@ -134,30 +144,16 @@ Si Node no está en el PATH, llama a `"C:\Program Files\nodejs\node.exe"` direct
 
 ---
 
-## 5. Actualización: rama `feat/verifier-agent` (mlaina, 12-12-2026 noche)
+## 5. Cambios de `feat/verifier-agent` (mlaina, PR #3, en `main`)
 
-**Hecho, por número de la sección 2**
-- **1. Veredicto global combinado**: `lib/resultado-combinado.ts` recalcula puntuación y veredicto con los checks del perfil (motor + `evaluar` + agente + referentes) y lo guarda en `c.resultado`. Los números del motor antiguo quedan en `resultado.motor`. Se recalcula al comprobar, al importar del ATS, en cada consulta del agente y al llegar respuestas de referentes; los ejemplos del almacén salen ya combinados. demo-falso: la lista ya cuenta 5 false, como la ficha.
-- **5. Empresas inventadas**: regla 4 del prompt (`REGLAS_SESION` en `agente.ts`). Las reglas van en el primer mensaje de cada sesión: **no hace falta repetir `agente-setup`**.
-- **6. Alertas derivadas** («Two jobs at once», «Gap in the career», «Very fast promotion»): pasan a verified cuando las fechas (y los cargos) de las dos etapas están verificados; si alguno es false, se señala en el método.
-- **8. El motor nuevo se mide**: `npm run eval:perfil` (`scripts/eval-profile.ts`). Sin key: 90 % de las mentiras detectadas; 79 de 80 CV veraces sin ninguna línea marcada; 2 de 2434 líneas verdaderas marcadas.
-- **Reintentos** y **contactos sin dirección**: botón «Try again» (hasta 3 intentos, con otra clave de idempotencia) y campo para poner la dirección a mano.
-
-**Otros cambios**
-- **Cola del agente**: como mucho `AGENTE_PARALELO` sesiones a la vez (3 por defecto); el resto queda «en_cola» y arranca solo. Una sesión de más de 15 min pasa a Plan B.
-- **Progreso en la ficha** (`lib/agente-progreso.ts`, `components/fc/AgentPanel.tsx`): estado del agente y, línea por línea, cada consulta a Nova, búsqueda web y página abierta, con su minuto, veredicto y fuentes. Sale de los eventos de la sesión y de las líneas `CHECKING <id>: …` / `DONE <id>: <veredicto> — …` que el prompt pide escribir (regla 7).
-- **Menos falsas alarmas**: CV con solo años, años redondeados (+2 años como mucho = aviso), mes de traspaso entre empleos y nombres de empresa genéricos (`empresaDeEtapa` en `data.ts`). Se revisan todos los títulos del CV, no solo el más alto.
-- **Javier: toqué tu `evaluar.ts`**: el filtro de periodos solapados es `overlap > 0` (antes `>= 0`, que juntaba dos periodos que comparten el mes de traspaso, caso r190) y usa `empresaDeEtapa` para elegir la empresa de cada etapa.
+Lo que no está ya en las secciones 1 y 2:
+- **Javier: toqué tu `evaluar.ts`**: el filtro de periodos solapados es `overlap > 0` (antes `>= 0`, que juntaba dos periodos que comparten el mes de traspaso, caso r190) y usa `empresaDeEtapa` (`data.ts`) para elegir la empresa de cada etapa.
+- **Menos falsas alarmas**: CV con solo años, años redondeados (más de 2 años de diferencia es alerta; menos, aviso), mes de traspaso entre empleos y nombres de empresa genéricos. Se revisan todos los títulos del CV, no solo el más alto.
 - `app/layout.tsx` llama a `connection()` antes de leer cookies: quita el error de `Date.now()` al prerenderizar.
+- La duración del agente sale del último evento de la sesión, no de cuándo la app volvió a mirar.
 
-**Sigue pendiente (necesita la key de Vercel, admin o a Javier)**
-- 2, 3, 4, 9 y 11 de la sección 2. Al probar el agente en vivo, mirar en la ficha que las líneas pasan por «Checking now» y «Done»: si se quedan en «Waiting its turn» hasta el final, el agente no está escribiendo las líneas CHECKING/DONE.
-- 10 (agente de ElevenLabs) y 13 (variables de Vercel, más `AGENTE_PARALELO` si se quiere otro tope). La 12 ya está: `0004_verificaciones` aplicada en el proyecto `fast-check` de Supabase.
-- Decisiones abiertas: `contact_reveal` (visto bueno de Javier), idioma del agente de voz, contestar respondiendo al correo.
-
-**Probado en vivo con la key (12-12-2026, 19:15–19:25)**
-- Juez de logros (`npm run perfil-demo`): demo-adornado saca el logro como partial; demo-falso, 5 false.
-- Agente verificador, en local, con los IDs de la cuenta (verificador «Verificador de CV», entorno `verificador-cv`, vault «Nova (hackathon)»):
-  - Diego S. (PDF de demo pegado como texto): 2 logros, 9 consultas, 1 min. Escribe las líneas CHECKING/DONE y la ficha las enseña bien.
-  - Kevin M. (ejemplo de la red con mentiras): etapa crítica en Quantiva Consulting, 14 consultas, 7 min. La búsqueda de Nova (`search_execute`, `search_results`) daba timeouts y errores 500/503 en ese momento; el agente reintentó, siguió por la web y lo dejó en unverified explicando por qué. No marcó la empresa como false porque no pudo leer el historial.
-- Sin probar todavía: búsqueda de emails y `contact_reveal` (pendiente del OK de Javier), correo real por Resend y `agente-guardar`.
+**Probado en vivo con la key**
+- Local (12-12, 19:15–19:25):
+  - Diego S. (PDF de demo pegado como texto): 2 logros, 9 consultas, 1 min. Escribe las líneas CHECKING/DONE y la ficha las enseña.
+  - Kevin M. (ejemplo de la red con mentiras): etapa crítica en Quantiva Consulting, 14 consultas, 7 min. Nova fallaba (timeouts, 500/503); el agente reintentó, siguió por la web y lo dejó en unverified explicando por qué.
+- Producción (12-12, 20:15): Andrés C. (Backend developer): 2 líneas de Helixmont Advisory, 19 consultas, 1 min, sin errores de Nova. Unverified: no está en Nova y la empresa no deja rastro.
