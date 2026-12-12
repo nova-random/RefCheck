@@ -149,6 +149,7 @@ const OfertaSchema = z.object({
 const SYSTEM_OFERTA = `Lees ofertas de empleo y documentos de una posición (descripción del puesto, scorecard, notas del hiring manager) para decidir qué hay que validar antes en los CV de los candidatos.
 Solo te interesan los requisitos que se pueden comprobar con la trayectoria profesional: experiencia en un tipo de puesto, tecnologías o funciones que aparecen en el nombre de un puesto, sectores o tipos de empresa, años de experiencia. Ignora las habilidades blandas, los idiomas y los beneficios.
 En el enfoque, piensa en lo que un candidato tendería a inflar o adaptar con IA para encajar en esta oferta (años, seniority, la tecnología o el sector clave) y en lo que más le costaría a la empresa si resulta falso. Esa es la prioridad de la validación.
+El documento también pueden ser notas libres del recruiter (lo que dijo el hiring manager, qué falló en otra contratación, un requisito suelto): saca conclusiones de ellas para los requisitos y el enfoque.
 Si te dan requisitos previos, devuelve la lista completa actualizada: conserva los que siguen valiendo y ajusta o añade según el documento nuevo.
 No inventes nada que el texto no diga. Escribe en español.`;
 

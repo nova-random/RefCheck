@@ -439,13 +439,14 @@ function AMano() {
   const [titulo, setTitulo] = useState("");
   const [departamento, setDepartamento] = useState("");
   const [ubicacion, setUbicacion] = useState("");
+  const [notas, setNotas] = useState("");
   const [error, setError] = useState<string | null>(null);
   return (
     <section id="mano" aria-labelledby="mano-h" className={`${tarjeta} flex scroll-mt-6 flex-col gap-3 bg-stone-50 p-5`}>
       <h2 id="mano-h" className="text-[17px] font-bold">
         ¿No la tienes publicada?
       </h2>
-      <p className="text-sm text-zinc-700">Escribe el puesto y listo. Luego puedes subir la descripción o un scorecard para priorizar.</p>
+      <p className="text-sm text-zinc-700">Escribe el puesto y, si quieres, lo que buscas con tus palabras: Claude saca de ahí qué validar primero.</p>
       <form
         className="flex flex-col gap-2"
         onSubmit={async (e) => {
@@ -453,8 +454,9 @@ function AMano() {
           try {
             const d = await api<{ posiciones: Posicion[] }>("/api/positions", {
               method: "POST",
-              json: { fuente: "manual", posiciones: [{ titulo, departamento, ubicacion }] },
+              json: { fuente: "manual", posiciones: [{ titulo, departamento, ubicacion, descripcion: notas }] },
             });
+            leerRequisitos(d.posiciones);
             router.push(`/positions/${d.posiciones[0].id}`);
           } catch (err) {
             setError((err as Error).message);
@@ -475,6 +477,17 @@ function AMano() {
           </label>
           <input id="m-ubi" value={ubicacion} onChange={(e) => setUbicacion(e.target.value)} placeholder="Ubicación" className={campo} />
         </div>
+        <label htmlFor="m-notas" className="sr-only">
+          Qué buscas
+        </label>
+        <textarea
+          id="m-notas"
+          value={notas}
+          onChange={(e) => setNotas(e.target.value)}
+          rows={3}
+          placeholder="Qué buscas: experiencia, sector, lo que te preocupa… (opcional)"
+          className={`${campo} min-h-0 py-2.5 text-sm`}
+        />
         {error && <Aviso>{error}</Aviso>}
         <button type="submit" disabled={!titulo.trim()} className={`${btn2} self-start`}>
           Crear a mano

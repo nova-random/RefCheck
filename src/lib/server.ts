@@ -41,7 +41,7 @@ export async function documentoDe(form: FormData): Promise<Documento | null> {
   const texto = (form.get("texto") as string | null)?.trim();
   if (texto) {
     if (/^https?:\/\/\S+$/.test(texto)) return documentoDeUrl(texto);
-    return { nombre: "Texto pegado", texto };
+    return { nombre: (form.get("nombre") as string | null)?.trim() || "Texto pegado", texto };
   }
   return null;
 }

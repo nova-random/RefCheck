@@ -345,26 +345,10 @@ function PegarTexto({ onEnviar }: { onEnviar: (texto: string) => void }) {
 
 // —— Requirements of the position ——
 
-const VACIAS = new Set("de del la las el los en con para por y o a un una al años ano anos año experiencia mínimo minimo más mas como".split(" "));
-function palabrasDe(texto: string) {
-  return [
-    ...new Set(
-      texto
-        .toLowerCase()
-        .normalize("NFD")
-        .replace(/[̀-ͯ]/g, "")
-        .split(/[^a-z0-9+#.]+/)
-        .filter((w) => w.length >= 2 && !VACIAS.has(w) && !/^\d+\+?$/.test(w)),
-    ),
-  ];
-}
-
 function Requisitos({ posicion, onCambio }: { posicion: Posicion; onCambio: (p: Posicion) => void }) {
   const [subiendo, setSubiendo] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [modoTexto, setModoTexto] = useState(false);
   const [texto, setTexto] = useState("");
-  const [nuevo, setNuevo] = useState("");
   const input = useRef<HTMLInputElement>(null);
   const leyendo = subiendo || posicion.requisitosEstado === "leyendo";
 
@@ -385,7 +369,6 @@ function Requisitos({ posicion, onCambio }: { posicion: Posicion; onCambio: (p: 
       const d = await api<{ posicion: Posicion }>(`/api/positions/${posicion.id}/requirements`, { method: "POST", body });
       onCambio(d.posicion);
       setTexto("");
-      setModoTexto(false);
     } catch (e) {
       setError((e as Error).message);
     } finally {
@@ -430,9 +413,6 @@ function Requisitos({ posicion, onCambio }: { posicion: Posicion; onCambio: (p: 
           <button onClick={() => input.current?.click()} disabled={leyendo} className={btn2}>
             Subir documento
           </button>
-          <button onClick={() => setModoTexto((x) => !x)} disabled={leyendo} className={btn2}>
-            Pegar texto o enlace
-          </button>
         </div>
       </div>
 
@@ -445,41 +425,14 @@ function Requisitos({ posicion, onCambio }: { posicion: Posicion; onCambio: (p: 
 
       {leyendo && (
         <p className="inline-flex items-center gap-2 text-sm text-zinc-600">
-          <Spinner /> Claude está leyendo el documento y ajustando los requisitos…
+          <Spinner /> Claude está leyendo y ajustando los requisitos y la prioridad…
         </p>
       )}
       {error && <Aviso>{error}</Aviso>}
 
-      {modoTexto && !leyendo && (
-        <div className="flex flex-col gap-2">
-          <label htmlFor="doc-texto" className="text-sm font-semibold">
-            Oferta, scorecard o notas del hiring manager
-          </label>
-          <textarea
-            id="doc-texto"
-            value={texto}
-            onChange={(e) => setTexto(e.target.value)}
-            rows={5}
-            placeholder="Pega el texto o un enlace a la oferta (de LinkedIn, mejor el texto)"
-            className={campo}
-          />
-          <button
-            onClick={() => {
-              const body = new FormData();
-              body.append("texto", texto);
-              leer(body);
-            }}
-            disabled={!texto.trim()}
-            className={`${btn1} self-start`}
-          >
-            Leer y actualizar requisitos
-          </button>
-        </div>
-      )}
-
       {posicion.requisitos.length === 0 && !leyendo ? (
         <p className="text-sm text-zinc-500">
-          Aún no hay requisitos. Sube la oferta o un documento de la posición y Claude sacará lo que se puede comprobar
+          Aún no hay requisitos. Escribe abajo qué buscas, o sube la oferta, y Claude sacará lo que se puede comprobar
           con la trayectoria.
         </p>
       ) : (
@@ -509,37 +462,36 @@ function Requisitos({ posicion, onCambio }: { posicion: Posicion; onCambio: (p: 
       )}
 
       <form
-        className="flex flex-wrap gap-2"
+        className="flex flex-col gap-2 rounded-[10px] bg-stone-50 p-3.5"
         onSubmit={(e) => {
           e.preventDefault();
-          if (!nuevo.trim()) return;
-          const anos = /(\d+)\s*\+?\s*a[ñn]os?/i.exec(nuevo);
-          guardar([
-            ...posicion.requisitos,
-            {
-              id: `n${Date.now()}`,
-              texto: nuevo.trim(),
-              palabras: palabrasDe(nuevo),
-              anos_minimos: anos ? Number(anos[1]) : null,
-              critico: true,
-            },
-          ]);
-          setNuevo("");
+          const body = new FormData();
+          body.append("texto", texto);
+          body.append("nombre", "Tus notas");
+          leer(body);
         }}
       >
-        <label htmlFor="nuevo-req" className="sr-only">
-          Añadir requisito
+        <label htmlFor="notas-pos" className="text-sm font-semibold">
+          Escribe lo que sepas de la posición
         </label>
-        <input
-          id="nuevo-req"
-          value={nuevo}
-          onChange={(e) => setNuevo(e.target.value)}
-          placeholder="Añadir requisito, p. ej. «3+ años de backend en Java»"
-          className={`${campo} min-w-64 flex-1`}
+        <textarea
+          id="notas-pos"
+          value={texto}
+          onChange={(e) => setTexto(e.target.value)}
+          onKeyDown={(e) => {
+            if (e.key === "Enter" && (e.metaKey || e.ctrlKey) && texto.trim()) e.currentTarget.form?.requestSubmit();
+          }}
+          rows={3}
+          disabled={leyendo}
+          placeholder="Lo que te dijo el hiring manager, qué falló en la última contratación, un requisito («3+ años de backend en Java») o el enlace a la oferta"
+          className={`${campo} min-h-0 bg-white py-2.5 text-sm`}
         />
-        <button type="submit" disabled={!nuevo.trim()} className={btn2}>
-          Añadir
-        </button>
+        <div className="flex flex-wrap items-center gap-3">
+          <button type="submit" disabled={!texto.trim() || leyendo} className={btn1}>
+            {leyendo && <Spinner />} Sacar conclusiones
+          </button>
+          <span className="text-[13px] text-zinc-500">Claude ajusta los requisitos y la prioridad de validación con lo que escribas.</span>
+        </div>
       </form>
       <p className="text-xs text-zinc-500">
         Solo cuentan los requisitos que se ven en la trayectoria: puestos, tecnologías en el nombre del puesto, sectores y años.
