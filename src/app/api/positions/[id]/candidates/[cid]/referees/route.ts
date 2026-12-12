@@ -1,8 +1,8 @@
 // POST /api/positions/:id/candidates/:cid/referees — the reference check (lib/referentes.ts).
 // Body: { accion: "preguntar" } to draft the messages, { accion: "aprobar", quitar? } to approve them (their addresses are
 // looked up, then they go out by email or to the outbox: lib/correo.ts), { accion: "emails" } to see how that lookup goes,
-// or { accion: "responder", contactoId, texto? }
-// for a reply (typed, or simulated when texto is empty). Optional { candidato }: the browser's copy,
+// { accion: "responder", contactoId, texto? } for a reply (typed, or simulated when texto is empty), or { accion: "actualizar" }
+// to pick up the replies referees gave through their own link (lib/testigo.ts). Optional { candidato }: the browser's copy,
 // for when this server never saw the candidate (see lib/copy.ts). Returns { candidato, perfil }.
 import { empresa } from "@/lib/company";
 import { enviarPendientes } from "@/lib/correo";
@@ -11,9 +11,10 @@ import type { CandidatoPos } from "@/lib/positions";
 import { actualizarEmails, aprobarReferentes, buscarEmails, preguntarReferentes, responderReferente } from "@/lib/referentes-servidor";
 import { ErrorUsuario, respuestaError } from "@/lib/server";
 import { modificar, obtener } from "@/lib/store";
+import { baseUrl, fusionarRespuestas, ponerEnlaces } from "@/lib/testigo";
 
 interface Cuerpo {
-  accion?: "preguntar" | "aprobar" | "emails" | "responder";
+  accion?: "preguntar" | "aprobar" | "emails" | "responder" | "actualizar";
   /** With "aprobar": drafts the recruiter removed before approving. */
   quitar?: string[];
   contactoId?: string;
@@ -27,7 +28,9 @@ export async function POST(request: Request, ctx: RouteContext<"/api/positions/[
     const body = (await request.json().catch(() => ({}))) as Cuerpo;
     const pos = await obtener(id);
     if (!pos) throw new ErrorUsuario("That position doesn't exist.", 404);
-    const actual = body.candidato?.id === cid ? body.candidato : pos.candidatos.find((x) => x.id === cid);
+    const enServidor = pos.candidatos.find((x) => x.id === cid);
+    // The browser's copy, plus what referees answered through their link (only the server has that).
+    const actual = body.candidato?.id === cid ? fusionarRespuestas(body.candidato, enServidor) : enServidor;
     if (!actual) throw new ErrorUsuario("That candidate doesn't exist.", 404);
     const nombreEmpresa = (await empresa()).nombre;
 
@@ -36,19 +39,25 @@ export async function POST(request: Request, ctx: RouteContext<"/api/positions/[
     else if (body.accion === "aprobar") c = await buscarEmails(aprobarReferentes(actual, body.quitar));
     else if (body.accion === "emails") c = await actualizarEmails(actual);
     else if (body.accion === "responder" && body.contactoId) c = await responderReferente(actual, body.contactoId, body.texto);
+    else if (body.accion === "actualizar") c = actual;
     else throw new ErrorUsuario("Unknown action.");
 
-    // Approved messages with an address go out now (or to the outbox); idempotent, so safe after every action.
-    c = await enviarPendientes(c);
+    // Approved messages get the referee's own link, then those with an address go out now (or to the outbox);
+    // idempotent, so safe after every action.
+    c = await enviarPendientes(ponerEnlaces(c, id, baseUrl(new URL(request.url).origin)));
 
-    // Keep it on the server too when it has the candidate (best effort: on Vercel the browser keeps its copy).
+    // Keep it on the server too (best effort: on Vercel the browser keeps its copy). A candidate only the browser
+    // had is added, so the referee's link can find it.
     try {
       await modificar((ps) => {
-        const enServidor = ps.find((p) => p.id === id)?.candidatos.find((x) => x.id === cid);
-        if (enServidor) {
-          enServidor.referentes = c.referentes;
-          enServidor.emails = c.emails ?? null;
-        }
+        const p = ps.find((x) => x.id === id);
+        const guardado = p?.candidatos.find((x) => x.id === cid);
+        if (guardado) {
+          // Keep a reply a referee gave through their link meanwhile.
+          const fusionado = fusionarRespuestas(c, guardado);
+          guardado.referentes = fusionado.referentes;
+          guardado.emails = c.emails ?? null;
+        } else if (p && c.referentes?.some((ct) => ct.estado !== "borrador")) p.candidatos.push(c);
       });
     } catch (error) {
       console.error("Couldn't save the reference check:", error);

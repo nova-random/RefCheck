@@ -37,7 +37,10 @@ export interface ContactoRef {
   enviado: string;
   /** A draft waits for the recruiter: nothing is sent until they approve it. */
   estado: "borrador" | "enviado" | "respondido";
-  respuesta?: { texto: string; origen: "simulada" | "manual"; en: string };
+  /** "testigo": the referee answered themselves, by chat or voice, through the link in the email (lib/testigo.ts). */
+  respuesta?: { texto: string; origen: "simulada" | "manual" | "testigo"; en: string };
+  /** The referee's own link to answer by chat or voice (/witness/<signed token>), set on approval. */
+  enlace?: string;
   /** The referee's email address, looked up after approval (Nova contact_reveal, the web, or deduced). */
   email?: { direccion: string | null; fuente: "nova" | "web" | "deducido"; nota: string };
   /** Delivery of the approved message (lib/correo.ts). Once "enviado", it is never sent again. */

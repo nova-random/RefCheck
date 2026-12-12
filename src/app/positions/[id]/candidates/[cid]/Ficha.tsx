@@ -7,6 +7,7 @@ import { CandidateProfile, type Miga } from "@/app/candidate-profile/CandidatePr
 import type { Perfil } from "@/app/candidate-profile/data";
 import { Aviso, btn1, btn2, campo, Chip, Etiqueta, etiquetaSeccion, Spinner, tarjeta, type Tono } from "@/components/ui";
 import { guardarCandidatos } from "@/lib/copy";
+import { cuerpoConEnlace } from "@/lib/correo";
 import type { CandidatoPos } from "@/lib/positions";
 import type { Clasificacion, ContactoRef } from "@/lib/referentes";
 
@@ -142,6 +143,33 @@ export function Ficha({
       clearTimeout(t);
     };
   }, [buscandoEmails, candidato.emails, posId]);
+
+  // Referees can answer by themselves through their link (lib/testigo.ts): while any is awaited, check now and then.
+  const esperandoTestigo = !buscandoEmails && (candidato.referentes ?? []).some((ct) => ct.estado === "enviado" && ct.enlace);
+  useEffect(() => {
+    if (!esperandoTestigo) return;
+    let vivo = true;
+    const t = setTimeout(async () => {
+      try {
+        const r = await fetch(`/api/positions/${posId}/candidates/${ultimo.current.id}/referees`, {
+          method: "POST",
+          headers: { "content-type": "application/json" },
+          body: JSON.stringify({ accion: "actualizar", candidato: ultimo.current }),
+        });
+        const d = (await r.json()) as { candidato?: CandidatoPos; perfil?: Perfil | null };
+        if (!vivo || !r.ok || !d.candidato) return;
+        setCandidato(d.candidato);
+        if (d.perfil) setPerfil(d.perfil);
+        guardarCandidatos(posId, [d.candidato]);
+      } catch {
+        // try again on the next round
+      }
+    }, 10000);
+    return () => {
+      vivo = false;
+      clearTimeout(t);
+    };
+  }, [esperandoTestigo, candidato.referentes, posId]);
 
   const contactos = candidato.referentes ?? [];
   const borradores = contactos.filter((ct) => ct.estado === "borrador");
@@ -290,11 +318,11 @@ function Mensaje({
         </div>
       </div>
 
-      {ct.estado !== "borrador" && (ct.envio || ct.email) && <Entrega ct={ct} />}
+      {ct.estado !== "borrador" && (ct.envio || ct.email || ct.enlace) && <Entrega ct={ct} />}
 
       <details className="text-sm text-ink">
         <summary className="cursor-pointer font-medium text-ink">{ct.asunto}</summary>
-        <pre className="mt-2 whitespace-pre-wrap font-sans">{ct.cuerpo}</pre>
+        <pre className="mt-2 whitespace-pre-wrap font-sans">{cuerpoConEnlace(ct)}</pre>
       </details>
 
       {ct.estado === "borrador" ? (
@@ -306,7 +334,9 @@ function Mensaje({
         </div>
       ) : ct.respuesta ? (
         <div className="flex flex-col gap-2">
-          <p className={etiquetaSeccion}>Reply {ct.respuesta.origen === "simulada" ? "(simulated)" : "(typed)"}</p>
+          <p className={etiquetaSeccion}>
+            Reply {ct.respuesta.origen === "simulada" ? "(simulated)" : ct.respuesta.origen === "testigo" ? "(from the referee, via their link)" : "(typed)"}
+          </p>
           <blockquote className="whitespace-pre-wrap border-l-2 border-control-border pl-3 text-sm text-ink">{ct.respuesta.texto}</blockquote>
           <ul className="flex flex-col gap-1.5">
             {ct.preguntas.map((p) =>
@@ -354,6 +384,11 @@ function Entrega({ ct }: { ct: ContactoRef }) {
   return (
     <div className="flex flex-wrap items-center gap-2 text-sm text-muted">
       {e && <Chip tono={e.tono}>{e.texto(ct.envio!.a)}</Chip>}
+      {ct.enlace && ct.estado === "enviado" && (
+        <a className="font-medium text-accent underline underline-offset-2" href={ct.enlace} target="_blank" rel="noreferrer">
+          Referee&apos;s answer page
+        </a>
+      )}
       {ct.email ? (
         <span>
           {ct.email.direccion ? (
@@ -391,7 +426,7 @@ function Bandeja({ contactos }: { contactos: ContactoRef[] }) {
               <span className="text-muted"> &lt;{ct.envio?.a}&gt;</span>
             </div>
             <div className="text-muted">Subject: {ct.asunto}</div>
-            <pre className="mt-1 whitespace-pre-wrap font-sans text-ink">{ct.cuerpo}</pre>
+            <pre className="mt-1 whitespace-pre-wrap font-sans text-ink">{cuerpoConEnlace(ct)}</pre>
           </li>
         ))}
       </ul>

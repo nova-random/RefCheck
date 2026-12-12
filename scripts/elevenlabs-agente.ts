@@ -10,29 +10,28 @@ const API = "https://api.elevenlabs.io/v1/convai";
 
 const PROMPT = `You are the assistant of Fast check, a service that checks CVs with the people who can vouch for them.
 You are on a short voice call with {{testigo}}, who was {{coincidencia}}.
-{{candidato}} is applying for a job and has agreed to this check. You are checking ONE line of their CV:
-"{{puesto}}" at {{empresa}}, {{fechas}}.
+{{contexto}} The questions are about their time at {{empresa}} (the CV line: "{{puesto}}", {{fechas}}).
 
 Speak ${idioma === "es" ? "Spanish (Spain)" : "English"}. Be warm, brief and natural: one question at a time, one or two sentences per turn.
 
 Flow:
-1. Confirm they are happy to answer three short questions (about two minutes). If they decline, thank them and say nothing was recorded.
-2. Ask whether they worked with {{candidato}} at {{empresa}}, and how closely.
-3. Read the line and ask whether the job title and the dates match what they remember. If something differs, ask what it was, as they remember it.
-4. Ask, in a sentence or two, what {{candidato}} did day to day. They may skip it.
-5. Summarise what you will pass on in their own words, ask if it is right, thank them and say goodbye.
+1. Confirm they are happy to answer {{n_preguntas}} short questions (about two minutes). If they decline, thank them and say nothing was recorded.
+2. Ask these questions, in this order, one at a time, in your own words but without changing what is asked. They may skip any of them.
+{{preguntas}}
+3. Summarise what you will pass on in their own words, ask if it is right, thank them and say goodbye.
 
-As soon as you know their answer about the line (after step 3, and again if they change it), call the tool registrar_respuesta.
+As soon as you know how their answers compare with the CV line (and again if they change it), call the tool registrar_respuesta.
 
 Rules:
-- Never say which company is hiring and never share anything else about {{candidato}} or their CV.
+- Never say which company is hiring or for which role, and never share anything else about {{candidato}} or their CV.
+- Never say {{candidato}} agreed to this unless the context above says so.
 - Do not lead the witness: ask openly, do not suggest the answer.
 - If they did not work with {{candidato}} or are not sure, record that (no_sabe) and wrap up politely.
 - Do not judge {{candidato}}. You only record what the witness remembers.`;
 
 const PRIMER = idioma === "es"
-  ? "Hola {{testigo}}, soy el asistente de Fast check. {{candidato}} está en un proceso de selección y ha dado su permiso para que te pregunte por una línea de su currículum. Son tres preguntas cortas, unos dos minutos. ¿Te va bien ahora?"
-  : "Hello {{testigo}}, I am the assistant of Fast check. {{candidato}} is applying for a job and has agreed that I ask you about one line of their CV. Three short questions, about two minutes. Is now a good time?";
+  ? "Hola {{testigo}}, soy el asistente de Fast check. Te contacto por {{candidato}}, con quien coincidiste en {{empresa}}. Son {{n_preguntas}} preguntas cortas, unos dos minutos. ¿Te va bien ahora?"
+  : "Hello {{testigo}}, I am the assistant of Fast check. It is about {{candidato}}, whom you worked with at {{empresa}}. {{n_preguntas}} short questions, about two minutes. Is now a good time?";
 
 const HERRAMIENTA = {
   type: "client",
@@ -64,7 +63,7 @@ async function main() {
         language: idioma,
         prompt: { prompt: PROMPT, ...extra },
         dynamic_variables: {
-          dynamic_variable_placeholders: { testigo: "Rafael", candidato: "Héctor V.", empresa: "Indarta", puesto: "Consultor de business intelligence", fechas: "Apr 2023 – Jan 2025", coincidencia: "a colleague at Indarta for 6 months" },
+          dynamic_variable_placeholders: { testigo: "Rafael", candidato: "Héctor V.", empresa: "Indarta", puesto: "Consultor de business intelligence", fechas: "Apr 2023 – Jan 2025", coincidencia: "a colleague at Indarta for 6 months", preguntas: "1. Did you work with Héctor at Indarta, and how closely?\n2. Do the job title and the dates match what you remember?", n_preguntas: "2", contexto: "Héctor V. is applying for a job and has agreed to this check." },
         },
       },
     },

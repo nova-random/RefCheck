@@ -46,12 +46,21 @@ export interface Correo {
   text: string;
 }
 
+/** The message as it goes out: the approved text plus, when there is one, the referee's own link (lib/testigo.ts). */
+export function cuerpoConEnlace(ct: ContactoRef): string {
+  if (!ct.enlace) return ct.cuerpo;
+  const enlace = `You can answer here, by chat or by voice (about two minutes):\n${ct.enlace}\n\nOr simply reply to this email.`;
+  const firma = ct.cuerpo.lastIndexOf("\n\nThanks a lot,");
+  return firma < 0 ? `${ct.cuerpo}\n\n${enlace}` : `${ct.cuerpo.slice(0, firma)}\n\n${enlace}${ct.cuerpo.slice(firma)}`;
+}
+
 export function componerCorreo(ct: ContactoRef, d: Extract<Decision, { modo: "enviar" }>): Correo {
-  if (!d.redirigido) return { to: d.a, subject: ct.asunto, text: ct.cuerpo };
+  const cuerpo = cuerpoConEnlace(ct);
+  if (!d.redirigido) return { to: d.a, subject: ct.asunto, text: cuerpo };
   return {
     to: d.a,
     subject: `[Demo · for ${ct.referente.nombre} <${d.original}>] ${ct.asunto}`,
-    text: `[Demo redirect: this message was meant for ${ct.referente.nombre} <${d.original}>.]\n\n${ct.cuerpo}`,
+    text: `[Demo redirect: this message was meant for ${ct.referente.nombre} <${d.original}>.]\n\n${cuerpo}`,
   };
 }
 

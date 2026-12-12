@@ -2,6 +2,8 @@
 // The witness conversation by voice: an ElevenLabs agent asks about one line of a former colleague's CV.
 // The transcript appears as they talk, and the line on paper takes the reviewer's pen mark when the agent
 // records the answer (client tool `registrar_respuesta`, declared in scripts/elevenlabs-agente.ts).
+// On a real link (lib/testigo.ts) the agent asks the questions the recruiter approved, and when the call ends
+// the transcript goes to POST /api/witness/reply, where it is read like any reply. The demo saves nothing.
 import { ConversationProvider, useConversation } from "@elevenlabs/react";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import type { Conversacion } from "@/lib/candidate-area";
@@ -31,14 +33,25 @@ function Llamada({ c, token }: { c: Conversacion; token: string }) {
   const [soloTexto, setSoloTexto] = useState(false);
   const fin = useRef<HTMLDivElement>(null);
   const nombre = c.candidato.split(" ")[0];
+  const n = c.preguntas?.length ?? 3;
+  // Real link: the transcript, kept in a ref too so the end of the call can send it; sent only once.
+  const [envio, setEnvio] = useState<"enviando" | "enviado" | { error: string } | null>(c.respondida ? "enviado" : null);
+  const transcripcion = useRef<Mensaje[]>([]);
+  const enviada = useRef(!!c.respondida);
 
   const conv = useConversation({
     onMessage: (m) => {
-      const de = (m.role ?? (m.source === "ai" ? "agent" : "user")) === "agent" ? "agente" : "testigo";
-      if (m.message?.trim()) setMensajes((x) => [...x, { de, texto: m.message }]);
+      const de: Mensaje["de"] = (m.role ?? (m.source === "ai" ? "agent" : "user")) === "agent" ? "agente" : "testigo";
+      if (m.message?.trim()) {
+        transcripcion.current = [...transcripcion.current, { de, texto: m.message }];
+        setMensajes((x) => [...x, { de, texto: m.message }]);
+      }
     },
     onConnect: () => setFase("hablando"),
-    onDisconnect: () => setFase((f) => (f === "antes" ? f : "fin")),
+    onDisconnect: () => {
+      setFase((f) => (f === "antes" ? f : "fin"));
+      void mandar();
+    },
     onError: (e) => setError(typeof e === "string" ? e : "The call dropped. You can start it again."),
     clientTools: {
       registrar_respuesta: (p: Record<string, unknown>) => {
@@ -53,6 +66,27 @@ function Llamada({ c, token }: { c: Conversacion; token: string }) {
     const caja = fin.current?.parentElement;
     if (caja) caja.scrollTop = caja.scrollHeight;
   }, [mensajes]);
+
+  /** Real link: the call's transcript goes to the hiring team, once, when it ends with something said by the referee. */
+  async function mandar() {
+    const dichos = transcripcion.current;
+    if (!c.preguntas?.length || enviada.current || !dichos.some((m) => m.de === "testigo")) return;
+    enviada.current = true;
+    setEnvio("enviando");
+    try {
+      const res = await fetch("/api/witness/reply", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ token, texto: dichos.map((m) => `${m.de === "agente" ? "Assistant" : c.testigo}: ${m.texto}`).join("\n") }),
+      });
+      const d = (await res.json()) as { error?: string };
+      if (!res.ok) throw new Error(d.error ?? "Your answers could not be sent.");
+      setEnvio("enviado");
+    } catch (e) {
+      enviada.current = false;
+      setEnvio({ error: (e as Error).message });
+    }
+  }
 
   async function empezar(escrito: boolean) {
     setError(null);
@@ -74,6 +108,7 @@ function Llamada({ c, token }: { c: Conversacion; token: string }) {
     e.preventDefault();
     if (!texto.trim()) return;
     conv.sendUserMessage(texto.trim());
+    transcripcion.current = [...transcripcion.current, { de: "testigo", texto: texto.trim() }];
     setMensajes((x) => [...x, { de: "testigo", texto: texto.trim() }]);
     setTexto("");
   }
@@ -100,11 +135,12 @@ function Llamada({ c, token }: { c: Conversacion; token: string }) {
         {fase === "antes" || fase === "abriendo" ? (
           <div className="flex flex-1 flex-col items-start justify-center gap-4 px-6 py-8 sm:px-10">
             <p className="max-w-[52ch] text-[17px] leading-relaxed">
-              {nombre} is applying for a job and has agreed that we ask you about one line of the CV. The assistant will ask three short questions out loud, and you answer by
-              talking.
+              {c.respondida
+                ? "You already sent your answers. Thank you for taking the time!"
+                : `${c.consentimiento ? `${nombre} is applying for a job and has agreed that we ask you about it. ` : `It is about your time at ${c.empresa} with ${nombre}. `}The assistant will ask ${n === 1 ? "one short question" : `${n} short questions`} out loud, and you answer by talking.`}
             </p>
             <p className="max-w-[52ch] text-[14.5px] text-muted">Your browser will ask for the microphone. Nothing is recorded before you start.</p>
-            <div className="flex flex-wrap gap-2">
+            <div className={`flex flex-wrap gap-2 ${c.respondida ? "hidden" : ""}`}>
               <button className={boton} disabled={fase === "abriendo"} onClick={() => void empezar(false)}>
                 {fase === "abriendo" ? "Connecting…" : "Start the call"}
               </button>
@@ -133,6 +169,16 @@ function Llamada({ c, token }: { c: Conversacion; token: string }) {
                 </p>
               ))}
               {fase === "fin" && <p className="self-start text-[14.5px] font-semibold">The call has ended. Thank you for taking the time.</p>}
+              {envio === "enviando" && <p className="self-start text-[14.5px] text-muted">Sending your answers to the hiring team…</p>}
+              {envio === "enviado" && fase === "fin" && <p className="self-start text-[14.5px] text-muted">Your answers were sent to the hiring team.</p>}
+              {envio && typeof envio === "object" && (
+                <p role="alert" className="self-start text-[14.5px] font-medium text-risk">
+                  {envio.error}{" "}
+                  <button className="underline" onClick={() => void mandar()}>
+                    Try again
+                  </button>
+                </p>
+              )}
               {error && (
                 <p role="alert" className="self-start text-[14.5px] font-medium text-risk">
                   {error}
@@ -168,7 +214,7 @@ function Llamada({ c, token }: { c: Conversacion; token: string }) {
                     Hang up
                   </button>
                 </>
-              ) : (
+              ) : envio === "enviado" || envio === "enviando" ? null : (
                 <button className={boton2} onClick={() => void empezar(soloTexto)}>
                   Start again
                 </button>
@@ -201,7 +247,10 @@ function Llamada({ c, token }: { c: Conversacion; token: string }) {
           <p className="font-semibold text-ink">Why you</p>
           <p className="mt-1">You were {c.coincidencia.replace(" as you", ` as ${nombre}`)}.</p>
           <p className="mt-3 font-semibold text-ink">What happens with your answers</p>
-          <p className="mt-1">They go to the company that is hiring, attached to this one line. {nombre} agreed to you being asked.</p>
+          <p className="mt-1">
+            They go to the hiring team that asked, attached to this part of the CV.
+            {c.consentimiento && ` ${nombre} agreed to you being asked.`}
+          </p>
         </div>
       </aside>
     </main>
