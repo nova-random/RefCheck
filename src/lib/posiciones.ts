@@ -20,6 +20,8 @@ export type FuentePosicion =
   | "workable"
   | "smartrecruiters"
   | "recruitee"
+  | "infojobs"
+  | "linkedin"
   | "documento"
   | "enlace"
   | "manual"
@@ -33,6 +35,8 @@ export const NOMBRE_FUENTE: Record<FuentePosicion, string> = {
   workable: "Workable",
   smartrecruiters: "SmartRecruiters",
   recruitee: "Recruitee",
+  infojobs: "InfoJobs",
+  linkedin: "LinkedIn",
   documento: "un documento",
   enlace: "un enlace",
   manual: "a mano",
@@ -46,8 +50,10 @@ export interface CandidatoPos {
   ciudad: string | null;
   /** Dataset person this CV belongs to, when known (demo CVs). */
   personaId: string | null;
-  fuente: "pdf" | "texto" | "ejemplo";
+  fuente: "pdf" | "texto" | "ejemplo" | "ats";
   fichero: string | null;
+  /** Where an applicant pulled from an ATS came from, and whether it came from a simulated connector. */
+  origen?: { plataforma: string; externalId: string; simulado: boolean } | null;
   estado: "pendiente" | "comprobando" | "listo" | "error";
   error: string | null;
   claims: CvClaims | null;
@@ -67,6 +73,8 @@ export interface Posicion {
   departamento: string | null;
   ubicacion: string | null;
   fuente: FuentePosicion;
+  /** Every platform where this posting is published, when imported from several. */
+  publicadaEn?: Publicacion[];
   url: string | null;
   descripcion: string;
   requisitos: Requisito[];
@@ -87,6 +95,18 @@ export interface OfertaImportada {
   url: string | null;
 }
 
+/** One posting as found on one or more job platforms (the same offer is often on several). */
+export interface OfertaAgrupada extends OfertaImportada {
+  publicadaEn: Publicacion[];
+}
+
+export interface Publicacion {
+  plataforma: FuentePosicion;
+  url: string | null;
+  /** True when it comes from a simulated connector (no key or no partner access). */
+  simulado: boolean;
+}
+
 /** What Claude reads out of a job posting or a hiring document. */
 export interface OfertaLeida {
   titulo: string;
@@ -97,3 +117,10 @@ export interface OfertaLeida {
 }
 
 export const nuevoId = () => Math.random().toString(36).slice(2, 10);
+
+/** "Personio · LinkedIn" for imported positions, null for the rest. */
+export function dondePublicada(p: Pick<Posicion, "fuente" | "publicadaEn">): string | null {
+  if (p.publicadaEn?.length) return p.publicadaEn.map((x) => NOMBRE_FUENTE[x.plataforma]).join(" · ");
+  if (["ejemplo", "manual", "documento", "enlace"].includes(p.fuente)) return null;
+  return NOMBRE_FUENTE[p.fuente];
+}

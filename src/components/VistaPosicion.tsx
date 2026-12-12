@@ -18,7 +18,7 @@ import {
   tarjeta,
 } from "@/components/ui";
 import { api, mensajeAutorizacion, usePosicion } from "@/lib/cliente";
-import { NOMBRE_FUENTE, type CandidatoPos, type Posicion, type Requisito } from "@/lib/posiciones";
+import { dondePublicada, type CandidatoPos, type Posicion, type Requisito } from "@/lib/posiciones";
 import { prioridad, type Prioridad } from "@/lib/prioridad";
 
 // Doubts on what matters first, then CVs still waiting for their check, then the rest.
@@ -69,7 +69,7 @@ export function VistaPosicion() {
   const sub = [
     posicion.departamento,
     posicion.ubicacion,
-    posicion.fuente !== "ejemplo" && posicion.fuente !== "manual" ? `importada de ${NOMBRE_FUENTE[posicion.fuente]}` : null,
+    dondePublicada(posicion) ? `publicada en ${dondePublicada(posicion)}` : null,
     `${posicion.candidatos.length} ${posicion.candidatos.length === 1 ? "candidato" : "candidatos"}`,
     pendientes.length ? `${pendientes.length} sin comprobar` : null,
   ].filter(Boolean);

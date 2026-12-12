@@ -1,7 +1,7 @@
 // Read a company's open positions from its public job board. Every source here is public and needs no key:
 // only postings that are already published. Candidates need the customer's API key or a partnership.
 import { XMLParser } from "fast-xml-parser";
-import type { OfertaImportada } from "./posiciones";
+import type { OfertaAgrupada, OfertaImportada } from "./posiciones";
 
 export const PLATAFORMAS = ["personio", "greenhouse", "lever", "ashby", "workable", "smartrecruiters", "recruitee"] as const;
 export type Plataforma = (typeof PLATAFORMAS)[number];
@@ -262,4 +262,253 @@ export async function importarOfertas(
   const cuenta = cuentaDe(plataforma, entrada);
   const ofertas = (await lectores[plataforma](cuenta)).filter((o) => o.titulo);
   return { ofertas: ofertas.slice(0, MAX_OFERTAS), total: ofertas.length };
+}
+
+// —— InfoJobs and LinkedIn ——
+// InfoJobs has a public offer API that needs free app credentials (HTTP Basic, client id and secret).
+// LinkedIn has no API to read a company's postings (its Job Posting API is write-only, for partner ATSs).
+// Without access, both are simulated as what usually happens in reality: the ATS syndicates the same
+// postings to them. The simulated responses keep each platform's field names.
+
+export const PLATAFORMAS_EXTRA = ["infojobs", "linkedin"] as const;
+export type PlataformaExtra = (typeof PLATAFORMAS_EXTRA)[number];
+
+function hashTexto(s: string): number {
+  let h = 2166136261;
+  for (const c of s) h = Math.imul(h ^ c.charCodeAt(0), 16777619) >>> 0;
+  return h;
+}
+
+/** Postings to fall back on when there is nothing to mirror. */
+const CATALOGO: Omit<OfertaImportada, "externalId" | "url">[] = [
+  {
+    titulo: "Desarrollador/a backend Java",
+    departamento: "Ingeniería",
+    ubicacion: "Madrid",
+    descripcion:
+      "Buscamos una persona para el equipo de plataforma. Requisitos: al menos 3 años desarrollando backend en Java o Kotlin con Spring, experiencia con PostgreSQL y colas de mensajes. Valorable: experiencia en consultora o empresa de software de producto.",
+  },
+  {
+    titulo: "Analista de datos",
+    departamento: "Datos",
+    ubicacion: "Madrid",
+    descripcion:
+      "Te unirás al equipo de datos. Requisitos: 2 años como analista de datos o business intelligence, SQL avanzado y Python. Valorable: experiencia en sector seguros o banca.",
+  },
+  {
+    titulo: "Product manager",
+    departamento: "Producto",
+    ubicacion: "Barcelona",
+    descripcion:
+      "Llevarás un área de producto B2B. Requisitos: 3 años como product manager o product owner en empresa de software. Valorable: haber trabajado antes como ingeniero/a o en consultoría.",
+  },
+  {
+    titulo: "QA automation engineer",
+    departamento: "Ingeniería",
+    ubicacion: "Remoto",
+    descripcion:
+      "Requisitos: 2 años automatizando pruebas (Cypress, Playwright o Selenium) y experiencia en integración continua. Valorable: experiencia previa como desarrollador/a.",
+  },
+];
+
+const ESPANA = /espa[ñn]a|spain|madrid|barcelona|valencia|sevilla|bilbao|m[aá]laga|zaragoza|remot/i;
+
+function espejo(plataforma: PlataformaExtra, cuenta: string, otras: OfertaImportada[]): OfertaImportada[] {
+  let base = otras;
+  // InfoJobs is a Spanish job board: companies post their Spanish openings there.
+  if (plataforma === "infojobs") base = otras.filter((o) => ESPANA.test(o.ubicacion ?? ""));
+  // Most, not all, postings get syndicated.
+  base = base.filter((o) => hashTexto(`${plataforma}:${o.externalId}`) % 10 < 8).slice(0, 40);
+  if (!base.length) {
+    const h = hashTexto(`${plataforma}:${cuenta}`);
+    base = CATALOGO.filter((_, i) => (h >> i) % 4 !== 0).map((o, i) => ({ ...o, externalId: `c${i}`, url: null }));
+  }
+  return base.map((o) => ({ ...o, externalId: String(hashTexto(`${plataforma}:${cuenta}:${o.titulo}:${o.externalId}`)) }));
+}
+
+/** InfoJobs offer list (api/9/offer) and offer detail (api/7/offer/{id}) shapes, as documented. */
+function simularInfojobs(cuenta: string, ofertas: OfertaImportada[]) {
+  const empresa = cuenta.replace(/[-_.]/g, " ").toUpperCase();
+  const lista = {
+    totalResults: ofertas.length,
+    currentResults: ofertas.length,
+    totalPages: 1,
+    currentPage: 1,
+    pageSize: 50,
+    sortBy: "updated-desc",
+    offers: ofertas.map((o) => {
+      const id = hashTexto(o.externalId).toString(16).padStart(8, "0").repeat(4).slice(0, 30);
+      const ciudad = o.ubicacion?.split(",")[0]?.trim() || "Madrid";
+      return {
+        id,
+        title: o.titulo,
+        province: { id: 33, value: ciudad },
+        city: ciudad,
+        link: `https://www.infojobs.net/${normalizarSlug(ciudad)}/${normalizarSlug(o.titulo)}/of-i${id}`,
+        category: { id: 150, value: "Informática y telecomunicaciones" },
+        contractType: { id: 1, value: "Indefinido" },
+        workDay: { id: 1, value: "Completa" },
+        experienceMin: { id: 3, value: "Al menos 2 años" },
+        published: "2026-12-01T09:00:00.000Z",
+        updated: "2026-12-10T09:00:00.000Z",
+        author: { id: String(hashTexto(cuenta)).padStart(28, "7"), name: empresa, uri: `https://${normalizarSlug(cuenta)}.ofertas-trabajo.infojobs.net` },
+        requirementMin: o.descripcion.slice(0, 400),
+        applications: String(hashTexto(id) % 120),
+        bold: false,
+        executive: false,
+        multiProvince: false,
+        teleworking: { id: /remot/i.test(o.ubicacion ?? "") ? 2 : 3, value: /remot/i.test(o.ubicacion ?? "") ? "Solo teletrabajo" : "Híbrido" },
+      };
+    }),
+  };
+  const detalles = Object.fromEntries(
+    lista.offers.map((x, i) => [x.id, { id: x.id, title: x.title, description: ofertas[i].descripcion, minRequirements: x.requirementMin, desiredRequirements: "", profile: { name: empresa } }]),
+  );
+  return { lista, detalles };
+}
+
+function normalizarSlug(s: string) {
+  return s
+    .toLowerCase()
+    .normalize("NFD")
+    .replace(/[̀-ͯ]/g, "")
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-|-$/g, "");
+}
+
+interface ListaInfojobs {
+  offers: { id: string; title: string; city?: string; province?: { value?: string }; link?: string; category?: { value?: string }; author?: { id?: string; name?: string; uri?: string }; requirementMin?: string }[];
+}
+
+function leerInfojobs(lista: ListaInfojobs, detalles: Record<string, { description?: string; minRequirements?: string; desiredRequirements?: string }>): OfertaImportada[] {
+  return lista.offers.map((o) => {
+    const d = detalles[o.id];
+    return {
+      externalId: o.id,
+      titulo: o.title,
+      departamento: o.category?.value ?? null,
+      ubicacion: ubicacion(o.city, o.province?.value !== o.city ? o.province?.value : null),
+      descripcion: aTexto(
+        [d?.description, d?.minRequirements ?? o.requirementMin, d?.desiredRequirements].filter(Boolean).join("\n\n"),
+      ).slice(0, MAX_DESCRIPCION),
+      url: o.link ?? null,
+    };
+  });
+}
+
+async function infojobsReal(cuenta: string, id: string, secreto: string): Promise<OfertaImportada[]> {
+  const auth = `Basic ${Buffer.from(`${id}:${secreto}`).toString("base64")}`;
+  const pedirIj = async (url: string) => {
+    const r = await fetch(url, { headers: { authorization: auth, accept: "application/json" }, signal: AbortSignal.timeout(12000), cache: "no-store" });
+    if (r.status === 401) throw new ErrorImportacion("InfoJobs no acepta las credenciales de INFOJOBS_CLIENT_ID e INFOJOBS_CLIENT_SECRET.");
+    if (!r.ok) throw new ErrorImportacion(`InfoJobs ha respondido con un error (${r.status}).`);
+    return r.json();
+  };
+  // A company is filtered by its public profile code (employerId); a name goes through the keyword search.
+  const sub = /^([a-z0-9-]+)\.ofertas-trabajo\.infojobs\.net/i.exec(cuenta.replace(/^https?:\/\//, ""))?.[1];
+  const nombre = sub ?? cuenta;
+  const porCodigo = /^\d{10,}$/.test(cuenta) || /^[A-Z0-9]{2,12}$/.test(cuenta);
+  const lista = (await pedirIj(
+    `https://api.infojobs.net/api/9/offer?maxResults=50&${porCodigo ? `employerId=${encodeURIComponent(cuenta)}` : `q=${encodeURIComponent(nombre)}`}`,
+  )) as ListaInfojobs;
+  const clave = normalizarSlug(nombre).replace(/-/g, "");
+  const propias = porCodigo
+    ? lista.offers
+    : lista.offers.filter((o) => normalizarSlug(`${o.author?.name ?? ""} ${o.author?.uri ?? ""}`).replace(/-/g, "").includes(clave));
+  const detalles: Record<string, object> = {};
+  await Promise.all(
+    propias.slice(0, 25).map(async (o) => {
+      detalles[o.id] = await pedirIj(`https://api.infojobs.net/api/7/offer/${encodeURIComponent(o.id)}`).catch(() => ({}));
+    }),
+  );
+  return leerInfojobs({ offers: propias }, detalles);
+}
+
+/** LinkedIn Job Posting API fields (the shape partner ATSs send), used for the simulated feed. */
+function simularLinkedin(cuenta: string, ofertas: OfertaImportada[]) {
+  return {
+    elements: ofertas.map((o) => ({
+      externalJobPostingId: o.externalId,
+      jobPostingOperationType: "CREATE",
+      integrationContext: `urn:li:organization:${hashTexto(cuenta) % 100000000}`,
+      title: o.titulo,
+      description: o.descripcion,
+      location: o.ubicacion ?? "España",
+      workplaceTypes: [/remot/i.test(o.ubicacion ?? "") ? "remote" : "hybrid"],
+      employmentStatus: "FULL_TIME",
+      listedAt: 1796112000000,
+      companyApplyUrl: o.url ?? `https://www.linkedin.com/jobs/view/${hashTexto(o.externalId)}`,
+    })),
+  };
+}
+
+export interface ResultadoPlataforma {
+  plataforma: Plataforma | PlataformaExtra;
+  cuenta: string;
+  modo: "real" | "simulado";
+  total: number;
+  error: string | null;
+  ofertas: OfertaImportada[];
+}
+
+/** InfoJobs or LinkedIn: real when there is access, otherwise mirrored from the company's other postings. */
+export async function importarExtra(plataforma: PlataformaExtra, entrada: string, otras: OfertaImportada[]): Promise<ResultadoPlataforma> {
+  const cuenta = entrada.trim();
+  if (!cuenta) throw new ErrorImportacion("Escribe el nombre de tu empresa.");
+  if (plataforma === "infojobs") {
+    const id = process.env.INFOJOBS_CLIENT_ID?.trim();
+    const secreto = process.env.INFOJOBS_CLIENT_SECRET?.trim();
+    if (id && secreto) {
+      const ofertas = await infojobsReal(cuenta, id, secreto);
+      return { plataforma, cuenta, modo: "real", total: ofertas.length, error: null, ofertas };
+    }
+    const fuente = espejo("infojobs", cuenta, otras);
+    const { lista, detalles } = simularInfojobs(cuenta, fuente);
+    const ofertas = leerInfojobs(lista, detalles);
+    return { plataforma, cuenta, modo: "simulado", total: ofertas.length, error: null, ofertas };
+  }
+  const bruto = simularLinkedin(cuenta, espejo("linkedin", cuenta, otras));
+  const ofertas = bruto.elements.map((e) => ({
+    externalId: e.externalJobPostingId,
+    titulo: e.title,
+    departamento: null,
+    ubicacion: e.location,
+    descripcion: e.description,
+    url: e.companyApplyUrl,
+  }));
+  return { plataforma, cuenta, modo: "simulado", total: ofertas.length, error: null, ofertas };
+}
+
+// Same title once gender markers are dropped: "Desarrollador/a", "(d/f/m)", "(m/w/d)", "(h/m)"…
+const claveOferta = (o: OfertaImportada) =>
+  normalizarSlug(
+    o.titulo
+      .replace(/\/(a|as|o|os|e|es)\b/gi, "")
+      .replace(/\(\s*[a-z]{1,2}(\s*[/|,]\s*[a-z]{1,2}){1,3}\s*\)/gi, "")
+      .replace(/\b[a-z]{1,2}(\/[a-z]{1,2}){1,3}\b/gi, ""),
+  );
+
+/** Joins the same posting found on several platforms into one, keeping the richest description. */
+export function agrupar(resultados: ResultadoPlataforma[]): OfertaAgrupada[] {
+  const grupos = new Map<string, OfertaAgrupada>();
+  for (const r of resultados)
+    for (const o of r.ofertas) {
+      const k = claveOferta(o);
+      const pub = { plataforma: r.plataforma, url: o.url, simulado: r.modo === "simulado" };
+      // Only postings from different platforms are joined: two on the same board are two openings.
+      let n = 0;
+      while (grupos.get(n ? `${k}~${n}` : k)?.publicadaEn.some((p) => p.plataforma === r.plataforma)) n++;
+      const clave = n ? `${k}~${n}` : k;
+      const g = grupos.get(clave);
+      if (!g) {
+        grupos.set(clave, { ...o, externalId: clave, publicadaEn: [pub] });
+        continue;
+      }
+      g.publicadaEn.push(pub);
+      if (o.descripcion.length > g.descripcion.length) g.descripcion = o.descripcion;
+      g.departamento ??= o.departamento;
+      g.ubicacion ??= o.ubicacion;
+      g.url ??= o.url;
+    }
+  return [...grupos.values()];
 }

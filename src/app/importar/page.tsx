@@ -6,9 +6,9 @@ import { useRouter } from "next/navigation";
 import { useMemo, useRef, useState } from "react";
 import { Aviso, btn1, btn2, Chip, campo, enlace, Miga, Spinner, tarjeta } from "@/components/ui";
 import { api } from "@/lib/cliente";
-import type { FuentePosicion, OfertaImportada, OfertaLeida, Posicion } from "@/lib/posiciones";
+import type { FuentePosicion, OfertaAgrupada, OfertaLeida, Posicion } from "@/lib/posiciones";
 
-const PLATAFORMAS: { id: FuentePosicion; nombre: string; ejemplo: string }[] = [
+const PLATAFORMAS: { id: FuentePosicion; nombre: string; ejemplo: string; nota?: string }[] = [
   { id: "personio", nombre: "Personio", ejemplo: "tuempresa.jobs.personio.de" },
   { id: "greenhouse", nombre: "Greenhouse", ejemplo: "boards.greenhouse.io/tuempresa" },
   { id: "lever", nombre: "Lever", ejemplo: "jobs.lever.co/tuempresa" },
@@ -16,7 +16,28 @@ const PLATAFORMAS: { id: FuentePosicion; nombre: string; ejemplo: string }[] = [
   { id: "workable", nombre: "Workable", ejemplo: "apply.workable.com/tuempresa" },
   { id: "smartrecruiters", nombre: "SmartRecruiters", ejemplo: "jobs.smartrecruiters.com/TuEmpresa" },
   { id: "recruitee", nombre: "Recruitee", ejemplo: "tuempresa.recruitee.com" },
+  {
+    id: "infojobs",
+    nombre: "InfoJobs",
+    ejemplo: "Nombre de tu empresa en InfoJobs",
+    nota: "Con la clave gratuita de InfoJobs leemos tus ofertas reales. Sin ella, simulamos las que tu ATS publica allí.",
+  },
+  {
+    id: "linkedin",
+    nombre: "LinkedIn",
+    ejemplo: "Nombre de tu empresa en LinkedIn",
+    nota: "LinkedIn no deja leer las ofertas de una empresa. Simulamos las que tu ATS le envía; para una oferta suelta, pega su texto a la derecha.",
+  },
 ];
+const NOMBRE = Object.fromEntries(PLATAFORMAS.map((p) => [p.id, p.nombre]));
+
+interface ResultadoPlataforma {
+  plataforma: FuentePosicion;
+  modo: "real" | "simulado";
+  total: number;
+  encontradas: number;
+  error: string | null;
+}
 
 /** Reads the requirements of freshly imported positions, a few at a time, without blocking navigation. */
 function leerRequisitos(posiciones: Posicion[]) {
@@ -51,15 +72,31 @@ export default function Importar() {
 
 function DesdePlataforma() {
   const router = useRouter();
-  const [plataforma, setPlataforma] = useState(PLATAFORMAS[0]);
-  const [cuenta, setCuenta] = useState("");
+  const [cuentas, setCuentas] = useState<Partial<Record<FuentePosicion, string>>>({});
   const [buscando, setBuscando] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [ofertas, setOfertas] = useState<OfertaImportada[] | null>(null);
+  const [ofertas, setOfertas] = useState<OfertaAgrupada[] | null>(null);
+  const [resultados, setResultados] = useState<ResultadoPlataforma[]>([]);
   const [total, setTotal] = useState(0);
   const [elegidas, setElegidas] = useState<Set<string>>(new Set());
   const [filtro, setFiltro] = useState("");
   const [importando, setImportando] = useState(false);
+
+  const marcadas = PLATAFORMAS.filter((p) => p.id in cuentas);
+  const listas = marcadas.filter((p) => cuentas[p.id]?.trim());
+
+  function alternarPlataforma(id: FuentePosicion) {
+    setCuentas((c) => {
+      const n = { ...c };
+      if (id in n) delete n[id];
+      else {
+        // The company name usually repeats across platforms: offer the last one typed.
+        const ultima = Object.values(n).reverse().find((x) => x?.trim() && !x.includes("/") && !x.includes("."));
+        n[id] = ultima ?? "";
+      }
+      return n;
+    });
+  }
 
   async function buscar(e: React.FormEvent) {
     e.preventDefault();
@@ -67,10 +104,12 @@ function DesdePlataforma() {
     setError(null);
     setOfertas(null);
     try {
-      const d = await api<{ ofertas: OfertaImportada[]; total: number }>(
-        `/api/importar?plataforma=${plataforma.id}&cuenta=${encodeURIComponent(cuenta)}`,
-      );
+      const d = await api<{ ofertas: OfertaAgrupada[]; total: number; resultados: ResultadoPlataforma[] }>("/api/importar", {
+        method: "POST",
+        json: { plataformas: listas.map((p) => ({ plataforma: p.id, cuenta: cuentas[p.id] })) },
+      });
       setOfertas(d.ofertas);
+      setResultados(d.resultados);
       setTotal(d.total);
       setElegidas(new Set(d.ofertas.length <= 12 ? d.ofertas.map((o) => o.externalId) : []));
     } catch (e) {
@@ -89,10 +128,9 @@ function DesdePlataforma() {
     setImportando(true);
     setError(null);
     try {
-      const elegidasLista = (ofertas ?? []).filter((o) => elegidas.has(o.externalId));
       const d = await api<{ posiciones: Posicion[] }>("/api/posiciones", {
         method: "POST",
-        json: { fuente: plataforma.id, posiciones: elegidasLista },
+        json: { posiciones: (ofertas ?? []).filter((o) => elegidas.has(o.externalId)) },
       });
       leerRequisitos(d.posiciones);
       router.push("/");
@@ -112,66 +150,79 @@ function DesdePlataforma() {
 
   return (
     <section aria-labelledby="plat" className={`${tarjeta} flex flex-col gap-4 p-5`}>
-      <h2 id="plat" className="text-[17px] font-bold">
-        1. ¿Dónde publicas tus ofertas?
-      </h2>
-      <div role="radiogroup" aria-label="Plataforma" className="grid grid-cols-2 gap-2 sm:grid-cols-4">
-        {PLATAFORMAS.map((p) => (
-          <label
-            key={p.id}
-            className={`flex min-h-11 cursor-pointer items-center gap-2 rounded-[10px] border px-3 text-sm font-medium ${
-              plataforma.id === p.id ? "border-blue-700 bg-blue-50 ring-1 ring-blue-700" : "border-stone-200 bg-white hover:border-zinc-400"
-            }`}
-          >
-            <input
-              type="radio"
-              name="plataforma"
-              checked={plataforma.id === p.id}
-              onChange={() => {
-                setPlataforma(p);
-                setOfertas(null);
-                setError(null);
-              }}
-              className="accent-blue-700"
-            />
-            {p.nombre}
-          </label>
-        ))}
+      <div className="flex flex-col gap-1">
+        <h2 id="plat" className="text-[17px] font-bold">
+          1. ¿Dónde publicas tus ofertas?
+        </h2>
+        <p className="text-[13px] text-zinc-500">Marca todas las que uses. Si una oferta está en varias, la juntamos en una sola posición.</p>
+      </div>
+      <div role="group" aria-label="Plataformas" className="grid grid-cols-2 gap-2 sm:grid-cols-3">
+        {PLATAFORMAS.map((p) => {
+          const on = p.id in cuentas;
+          return (
+            <label
+              key={p.id}
+              className={`flex min-h-11 cursor-pointer items-center gap-2 rounded-[10px] border px-3 text-sm font-medium ${
+                on ? "border-blue-700 bg-blue-50 ring-1 ring-blue-700" : "border-stone-200 bg-white hover:border-zinc-400"
+              }`}
+            >
+              <input type="checkbox" checked={on} onChange={() => alternarPlataforma(p.id)} className="h-4 w-4 accent-blue-700" />
+              {p.nombre}
+            </label>
+          );
+        })}
       </div>
 
-      <form onSubmit={buscar} className="flex flex-col gap-1.5">
-        <label htmlFor="cuenta" className="text-sm font-semibold">
-          Tu página de empleo en {plataforma.nombre}
-        </label>
-        <div className="flex flex-wrap gap-2">
-          <input
-            id="cuenta"
-            value={cuenta}
-            onChange={(e) => setCuenta(e.target.value)}
-            placeholder={plataforma.ejemplo}
-            className={`${campo} min-w-60 flex-1`}
-            autoComplete="off"
-            spellCheck={false}
-          />
-          <button type="submit" disabled={!cuenta.trim() || buscando} className={btn2}>
-            {buscando && <Spinner />} Buscar ofertas
-          </button>
-        </div>
-        <span className="text-[13px] text-zinc-500">Solo leemos las ofertas que ya son públicas. No hace falta clave ni contraseña.</span>
-      </form>
+      {marcadas.length > 0 && (
+        <form onSubmit={buscar} className="flex flex-col gap-3">
+          {marcadas.map((p) => (
+            <div key={p.id} className="flex flex-col gap-1">
+              <label htmlFor={`cuenta-${p.id}`} className="text-sm font-semibold">
+                Tu cuenta en {p.nombre}
+              </label>
+              <input
+                id={`cuenta-${p.id}`}
+                value={cuentas[p.id] ?? ""}
+                onChange={(e) => setCuentas((c) => ({ ...c, [p.id]: e.target.value }))}
+                placeholder={p.ejemplo}
+                className={campo}
+                autoComplete="off"
+                spellCheck={false}
+              />
+              {p.nota && <span className="text-[13px] text-zinc-500">{p.nota}</span>}
+            </div>
+          ))}
+          <div className="flex flex-wrap items-center gap-3">
+            <button type="submit" disabled={!listas.length || buscando} className={btn2}>
+              {buscando && <Spinner />} Buscar ofertas{listas.length > 1 ? ` en ${listas.length} plataformas` : ""}
+            </button>
+            <span className="text-[13px] text-zinc-500">Solo leemos ofertas ya publicadas. Sin contraseñas.</span>
+          </div>
+        </form>
+      )}
 
       {error && <Aviso>{error}</Aviso>}
 
       {ofertas && (
         <div className="flex flex-col">
-          <div className="flex flex-wrap items-center justify-between gap-3 pb-2">
-            <h2 className="text-[17px] font-bold">2. Elige cuáles traer</h2>
-            <span className="text-[13px] text-zinc-500">
-              {total > ofertas.length ? `Las primeras ${ofertas.length} de ${total}` : `${ofertas.length} ofertas abiertas`}
-            </span>
+          <div className="flex flex-col gap-1.5 pb-2">
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <h2 className="text-[17px] font-bold">2. Elige cuáles traer</h2>
+              <span className="text-[13px] text-zinc-500">
+                {total > ofertas.length ? `Las primeras ${ofertas.length} de ${total}` : `${ofertas.length} ofertas distintas`}
+              </span>
+            </div>
+            <ul className="flex flex-wrap gap-x-4 gap-y-1 text-[13px]">
+              {resultados.map((r) => (
+                <li key={r.plataforma} className={r.error ? "text-red-800" : "text-zinc-600"}>
+                  <span className="font-semibold">{NOMBRE[r.plataforma]}</span>:{" "}
+                  {r.error ?? `${r.encontradas} ${r.encontradas === 1 ? "oferta" : "ofertas"}${r.modo === "simulado" ? " (simulado)" : ""}`}
+                </li>
+              ))}
+            </ul>
           </div>
           {ofertas.length === 0 ? (
-            <p className="py-4 text-sm text-zinc-500">Esta página de empleo no tiene ofertas publicadas ahora mismo.</p>
+            <p className="py-4 text-sm text-zinc-500">No hay ofertas publicadas ahora mismo.</p>
           ) : (
             <>
               {ofertas.length > 8 && (
@@ -204,12 +255,17 @@ function DesdePlataforma() {
                         onChange={() => alternar(o.externalId)}
                         className="h-[18px] w-[18px] shrink-0 accent-zinc-900"
                       />
-                      <span className="flex min-w-0 flex-1 flex-col">
+                      <span className="flex min-w-0 flex-1 flex-col gap-0.5">
                         <span className="text-[15px] font-semibold">{o.titulo}</span>
                         <span className="text-[13px] text-zinc-500">
                           {[o.departamento, o.ubicacion].filter(Boolean).join(" · ") || "Sin departamento ni ubicación"}
                           {!o.descripcion && " · sin descripción"}
                         </span>
+                        {(marcadas.length > 1 || o.publicadaEn.length > 1) && (
+                          <span className="text-[13px] text-zinc-600">
+                            En {o.publicadaEn.map((p) => NOMBRE[p.plataforma]).join(" · ")}
+                          </span>
+                        )}
                       </span>
                     </label>
                   </li>
@@ -282,11 +338,11 @@ function DesdeOferta() {
   return (
     <section aria-labelledby="pegar" className={`${tarjeta} flex flex-col gap-3 p-5`}>
       <h2 id="pegar" className="text-[17px] font-bold">
-        ¿Tu oferta está en InfoJobs, LinkedIn o tu web?
+        ¿Una oferta suelta?
       </h2>
       <p className="text-sm text-zinc-700">
-        Pega el enlace o el texto, o sube la oferta en PDF. Claude saca el puesto y lo que se puede comprobar en un CV;
-        tú lo revisas antes de guardar.
+        Pega el enlace o el texto de una oferta de cualquier web, o súbela en PDF. Claude saca el puesto y lo que se
+        puede comprobar en un CV; tú lo revisas antes de guardar.
       </p>
       {!leida && (
         <>

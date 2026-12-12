@@ -1,7 +1,7 @@
 // GET  /api/posiciones — every position with its candidates.
 // POST /api/posiciones — create positions: { posiciones: [{ titulo, departamento, ubicacion, descripcion, url, requisitos? }], fuente }
 import { listar, modificar } from "@/lib/almacen";
-import { nuevoId, type FuentePosicion, type Posicion, type Requisito } from "@/lib/posiciones";
+import { nuevoId, type FuentePosicion, type Posicion, type Publicacion, type Requisito } from "@/lib/posiciones";
 import { ErrorUsuario, respuestaError } from "@/lib/servidor";
 
 export async function GET() {
@@ -16,6 +16,8 @@ interface Entrada {
   url?: string | null;
   requisitos?: Omit<Requisito, "id">[];
   documento?: string | null;
+  /** Platforms where this posting is published (import from several). The first one is its source. */
+  publicadaEn?: Publicacion[];
 }
 
 export async function POST(request: Request) {
@@ -29,7 +31,8 @@ export async function POST(request: Request) {
       titulo: e.titulo!.trim(),
       departamento: e.departamento?.trim() || null,
       ubicacion: e.ubicacion?.trim() || null,
-      fuente: body.fuente ?? "manual",
+      fuente: e.publicadaEn?.[0]?.plataforma ?? body.fuente ?? "manual",
+      ...(e.publicadaEn?.length ? { publicadaEn: e.publicadaEn } : {}),
       url: e.url ?? null,
       descripcion: e.descripcion?.trim() ?? "",
       requisitos: (e.requisitos ?? []).map((r) => ({ ...r, id: nuevoId() })),

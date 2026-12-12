@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useMemo } from "react";
 import { Aviso, btn1, btn2, Cargando, Chip, Spinner, tarjeta } from "@/components/ui";
 import { api, usePosiciones } from "@/lib/cliente";
-import { NOMBRE_FUENTE, type Posicion } from "@/lib/posiciones";
+import { dondePublicada, type Posicion } from "@/lib/posiciones";
 import { prioridad } from "@/lib/prioridad";
 
 function resumen(p: Posicion) {
@@ -109,7 +109,7 @@ export default function Posiciones() {
                             <span className="text-[15px] font-semibold">{p.titulo}</span>
                             <span className="text-[13px] text-zinc-500">
                               {[p.departamento, p.ubicacion].filter(Boolean).join(" · ")}
-                              {p.fuente !== "ejemplo" && p.fuente !== "manual" && ` · de ${NOMBRE_FUENTE[p.fuente]}`}
+                              {dondePublicada(p) && ` · en ${dondePublicada(p)}`}
                             </span>
                           </Link>
                         </th>
