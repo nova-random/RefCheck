@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 150 32" fill="none">
+  <title>Fast check</title>
+  <rect width="32" height="32" rx="9" fill="#0F4C5C"/>
+  <g stroke="#fff" stroke-linecap="round" stroke-linejoin="round">
+    <g stroke-width="2.2" stroke-opacity=".6">
+      <path d="M6.5 11.5h6"/>
+      <path d="M5 16.5h4.5"/>
+      <path d="M7.5 21.5h4"/>
+    </g>
+    <path d="M13.5 16.8l4 4L26 11" stroke-width="3"/>
+  </g>
+  <text x="42" y="22.5" fill="#111316" font-family="Figtree, system-ui, sans-serif" font-size="19" font-weight="700" letter-spacing="-0.2">Fast check</text>
+</svg>

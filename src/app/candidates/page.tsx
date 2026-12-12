@@ -63,7 +63,7 @@ function Candidatos() {
       <div className="flex flex-col gap-1.5">
         <h1 className="text-3xl font-bold tracking-[-0.02em]">Candidates</h1>
         <p className="text-[15px] text-muted">
-          {posiciones ? `${todas.length} ${todas.length === 1 ? "candidate" : "candidates"} across ${posiciones.length} ${posiciones.length === 1 ? "job" : "jobs"}` : "Everyone who applied to your jobs"}
+          {posiciones ? `Everyone who applied to any of your jobs: ${todas.length} ${todas.length === 1 ? "candidate" : "candidates"} across ${posiciones.length} ${posiciones.length === 1 ? "job" : "jobs"}. Filter by job or by status.` : "Everyone who applied to your jobs"}
         </p>
       </div>
 
@@ -123,7 +123,7 @@ function Candidatos() {
             </div>
           ) : (
             <>
-              <div className="hidden overflow-hidden rounded-panel border border-rule bg-surface md:block">
+              <div className="hidden overflow-hidden rounded-panel border border-rule bg-surface shadow-soft md:block">
                 <table className="w-full border-separate border-spacing-0 text-left">
                   <thead>
                     <tr className="text-[13px] font-semibold text-muted">

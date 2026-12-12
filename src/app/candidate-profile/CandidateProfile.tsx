@@ -51,15 +51,18 @@ export interface Miga {
   texto: string;
 }
 
-export function CandidateProfile({ perfil = demo, migas }: { perfil?: Perfil; migas?: Miga[] }) {
+/** How far the reference check got, for the application's progress in the header. */
+export type Referencias = "none" | "asked" | "replied";
+
+export function CandidateProfile({ perfil = demo, migas, referencias = "none" }: { perfil?: Perfil; migas?: Miga[]; referencias?: Referencias }) {
   return (
     <PerfilCtx.Provider value={perfil}>
-      <Profile migas={migas} />
+      <Profile migas={migas} referencias={referencias} />
     </PerfilCtx.Provider>
   );
 }
 
-function Profile({ migas }: { migas?: Miga[] }) {
+function Profile({ migas, referencias }: { migas?: Miga[]; referencias: Referencias }) {
   const perfil = usePerfil();
   const { candidate, sections, checks, checkItem, stages, guide: initialGuide } = perfil;
   const [sel, setSel] = useState<string | null>(null);
@@ -83,11 +86,21 @@ function Profile({ migas }: { migas?: Miga[] }) {
 
   return (
     // The timeline is sticky and grows with the number of stages: the side panel and scroll targets sit below it.
-    <div className="pb-24" style={{ "--tl": `${54 + 32 * stages.length}px` } as React.CSSProperties}>
-      <AppHeader migas={migas} />
+    <div className="pb-24" style={{ "--tl": "0px" } as React.CSSProperties}>
+      <AppHeader migas={migas} referencias={referencias} />
 
-      <div className="sticky top-0 z-20 overflow-x-auto border-b border-rule bg-surface px-4 py-2 sm:px-7">
-        <div className="mx-auto max-w-7xl min-w-[760px]">
+      {/* The career timeline stays folded: the header already says where the application stands. */}
+      <details className="group border-b border-rule bg-surface px-4 sm:px-7">
+        <summary className="mx-auto flex min-h-12 max-w-7xl list-none items-center gap-2 text-sm font-semibold text-ink [&::-webkit-details-marker]:hidden">
+          <svg aria-hidden width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" className="text-muted transition-transform group-open:rotate-90">
+            <path d="m6 4 4 4-4 4" />
+          </svg>
+          Career timeline
+          <span className="font-normal text-muted">
+            {stages.length} {stages.length === 1 ? "job" : "jobs"}, as claimed and as verified
+          </span>
+        </summary>
+        <div className="mx-auto max-w-7xl min-w-[760px] overflow-x-auto pb-3">
           <Timeline
             active={active}
             onStage={(id) => {
@@ -97,7 +110,7 @@ function Profile({ migas }: { migas?: Miga[] }) {
             onEvent={open}
           />
         </div>
-      </div>
+      </details>
 
       <main className="mx-auto grid max-w-7xl gap-6 px-4 py-6 sm:px-7 lg:grid-cols-[1fr_400px]">
         <div className="min-w-0">
@@ -187,10 +200,28 @@ function Profile({ migas }: { migas?: Miga[] }) {
 
 /* header */
 
-function AppHeader({ migas }: { migas?: Miga[] }) {
-  const { job, candidate } = usePerfil();
+function AppHeader({ migas, referencias }: { migas?: Miga[]; referencias: Referencias }) {
+  const perfil = usePerfil();
+  const { job, candidate, revision } = perfil;
+  const n = counts(perfil);
+  const total = n.verified + n.partial + n.unverified + n.false;
+  // Where the application stands: each step is done, current or still ahead.
+  const pasos = [
+    { texto: "Applied", nota: job.appliedOn, hecho: true },
+    { texto: "CV checked", nota: candidate.checkedOn, hecho: total > 0 },
+    { texto: "Referees asked", nota: referencias === "none" ? "Not yet" : "Invited", hecho: referencias !== "none" },
+    { texto: "Referees replied", nota: referencias === "replied" ? "Answers in" : "Waiting", hecho: referencias === "replied" },
+  ];
+  const actual = pasos.findIndex((p) => !p.hecho);
+  const titular =
+    n.false > 0
+      ? `${n.false} ${n.false === 1 ? "claim doesn't" : "claims don't"} hold up`
+      : n.partial + n.unverified > 0
+        ? `${n.partial + n.unverified} ${n.partial + n.unverified === 1 ? "claim still needs" : "claims still need"} confirming`
+        : "Everything on this CV checks out";
+  const tono = n.false > 0 ? "text-risk" : n.partial + n.unverified > 0 ? "text-review" : "text-ok";
   return (
-    <header className="border-b border-rule bg-surface">
+    <header className="bg-surface">
       <div className="mx-auto max-w-7xl px-4 pt-5 sm:px-7">
         {migas ? (
           <MigaRuta pasos={migas} />
@@ -200,21 +231,69 @@ function AppHeader({ migas }: { migas?: Miga[] }) {
           </p>
         )}
       </div>
-      <div className="mx-auto flex max-w-7xl flex-wrap items-end gap-x-6 gap-y-3 px-4 pt-2 pb-5 sm:px-7">
+
+      <div className="mx-auto flex max-w-7xl flex-wrap items-center gap-x-5 gap-y-4 px-4 pt-3 sm:px-7">
+        <span aria-hidden className="flex h-16 w-16 shrink-0 items-center justify-center rounded-full bg-none-tint text-xl font-bold text-ink">
+          {candidate.initials}
+        </span>
         <div className="min-w-0 grow basis-72">
-          <h1 className={tTitulo}>{candidate.name}</h1>
-          <p className="mt-1 text-sm text-muted">
-            Applied for <b className="font-semibold text-ink">{job.role}</b> on {job.appliedOn}
+          <h1 className="text-[34px] font-bold leading-tight tracking-[-0.03em]">{candidate.name}</h1>
+          <p className="mt-0.5 text-[15px] text-muted">
+            Applied for <b className="font-semibold text-ink">{job.role}</b>
             {candidate.location && ` · ${candidate.location}`}
           </p>
         </div>
-        <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
-          <Etiqueta fuerte>Stage: {job.stage}</Etiqueta>
-          <Etiqueta>CV checked {candidate.checkedOn}</Etiqueta>
-          <button type="button" onClick={() => window.print()} title="Print the verification report, or save it as PDF" className={btn2}>
-            Export PDF
-          </button>
-        </div>
+        <button type="button" onClick={() => window.print()} title="Print the verification report, or save it as PDF" className={btn2}>
+          Export PDF
+        </button>
+      </div>
+
+      <div className="mx-auto grid max-w-7xl gap-4 px-4 pt-6 pb-6 sm:px-7 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
+        {/* The verdict, in one sentence and one bar. */}
+        <section aria-label="Verification" className="flex flex-col justify-between gap-5 rounded-panel bg-none-tint p-6">
+          <div>
+            <p className="text-[13px] font-semibold text-muted">CV verification</p>
+            <p className={`mt-1.5 text-[26px] font-bold leading-tight tracking-[-0.02em] ${tono}`}>{titular}</p>
+            <p className="mt-1.5 text-[15px] text-muted">
+              <span className="font-semibold text-ink">
+                {n.verified} of {total}
+              </span>{" "}
+              claims verified{revision ? ` · embellishment risk ${revision.riesgo}` : ""}
+            </p>
+          </div>
+          <StackedBar className="h-2.5 rounded-full" />
+        </section>
+
+        {/* The application's progress. */}
+        <section aria-label="Application status" className="rounded-panel bg-none-tint p-6">
+          <p className="text-[13px] font-semibold text-muted">Application status</p>
+          <ol className="mt-4 grid grid-cols-4">
+            {pasos.map((p, k) => {
+              const estado = p.hecho ? "hecho" : k === actual ? "actual" : "futuro";
+              return (
+                <li key={p.texto} aria-current={estado === "actual" ? "step" : undefined} className="relative flex flex-col gap-2 pr-3">
+                  {k > 0 && <span aria-hidden className={`absolute right-[calc(100%-0px)] top-[13px] h-0.5 w-[calc(100%-28px)] -translate-x-0 ${p.hecho ? "bg-ok" : "bg-rule"}`} />}
+                  <span
+                    aria-hidden
+                    className={`relative flex h-7 w-7 items-center justify-center rounded-full text-[13px] font-bold ${
+                      estado === "hecho" ? "bg-ok text-white" : estado === "actual" ? "bg-surface text-accent ring-2 ring-accent" : "bg-surface text-muted ring-1 ring-rule"
+                    }`}
+                  >
+                    {estado === "hecho" ? (
+                      <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+                        <path d="M4 8.4l2.6 2.6L12 5.3" />
+                      </svg>
+                    ) : (
+                      k + 1
+                    )}
+                  </span>
+                  <span className={`text-sm font-semibold ${estado === "futuro" ? "text-muted" : "text-ink"}`}>{p.texto}</span>
+                  <span className="text-[13px] text-muted">{p.nota}</span>
+                </li>
+              );
+            })}
+          </ol>
+        </section>
       </div>
     </header>
   );
