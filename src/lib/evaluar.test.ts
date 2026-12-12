@@ -102,3 +102,49 @@ test("demo-falso de R198: la etapa 1 en una empresa que no lo tuvo es falsa", as
   assert.equal(c.status, "false");
   assert.equal(c.confidence, 90);
 });
+
+test("cv-010: una empresa genérica ('Restaurante') no sale falsa", async () => {
+  const e = demo("cv-010");
+  const perfil = await evaluarCv(e.claims, { personaId: e.persona_id });
+  assert.notEqual(perfil.checks.find((x) => x.id === "e0-empresa")!.status, "false");
+});
+
+test("demo-falso de R198: empresa inventada es falsa con confianza 85", async () => {
+  const e = demo("demo-falso");
+  const perfil = await evaluarCv(e.claims, { personaId: e.persona_id });
+  const c = perfil.checks.find((x) => x.id === "e0-empresa")!;
+  assert.equal(c.status, "false");
+  assert.equal(c.confidence, 85);
+});
+
+test("varios puestos en la misma empresa en una sola entrada: las fechas cuadran", async () => {
+  const e = demo("demo-veraz");
+  const ultima = e.claims.experiencias[e.claims.experiencias.length - 1];
+  const claims: CvClaims = {
+    ...e.claims,
+    experiencias: [{ ...ultima, inicio: "2020-09", fin: null }],
+  };
+  const perfil = await evaluarCv(claims, { personaId: "R132" });
+  assert.equal(perfil.checks.find((x) => x.id === "e0-fechas")!.status, "verified");
+});
+
+test("fechas solo con año (enero a diciembre) se comparan por año", async () => {
+  const claims: CvClaims = {
+    nombre: "Persona R138",
+    titular: null,
+    ciudad: null,
+    anos_experiencia_declarados: null,
+    experiencias: [{ empresa: "Indarta", puesto: "Consultor de ingeniería aeronáutica", ciudad: null, inicio: "2016-01", fin: "2018-12", descripcion: null }],
+    formacion: [],
+    logros: [],
+  };
+  const perfil = await evaluarCv(claims, { personaId: "R138" });
+  assert.equal(perfil.checks.find((x) => x.id === "e0-fechas")!.status, "verified");
+});
+
+test("pregunta: no se antepone 'El registro dice' si found ya empieza por 'El CV dice'", async () => {
+  for (const e of verdad) {
+    const perfil = await evaluarCv(e.claims, { personaId: e.persona_id });
+    for (const c of perfil.checks) assert.ok(!c.question?.includes("El registro dice El CV dice"), `${e.id} ${c.id}`);
+  }
+});

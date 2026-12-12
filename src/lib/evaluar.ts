@@ -177,7 +177,8 @@ export async function evaluarCv(
           sources: [fuenteHistorial(conf)],
         };
       }
-      if (empresa && personaId && registroDe(empresa.empresa_id) && !etapas[i].empleado) {
+      const exacta = !!empresa && normalizar(x.empresa) === normalizar(empresa.nombre);
+      if (empresa && exacta && personaId && registroDe(empresa.empresa_id) && !etapas[i].empleado) {
         const nombreReg = empresa.nombre;
         const found = `No consta en el registro de RR. HH. de ${nombreReg}`;
         return {
@@ -188,7 +189,7 @@ export async function evaluarCv(
           sources: [{ kind: "Employment record", name: `${nombreReg} — registro de RR. HH.`, detail: found }],
         };
       }
-      const ausente = personaId ? hallazgo(i, "ETAPA_NO_EN_HISTORIAL") : undefined;
+      const ausente = empresa && exacta && personaId ? hallazgo(i, "ETAPA_NO_EN_HISTORIAL") : undefined;
       if (ausente) {
         return {
           status: "false",
@@ -269,10 +270,23 @@ export async function evaluarCv(
 
     // fechas
     if (periodo) {
-      const alta = aMeses(periodo.fecha_alta)!;
-      const baja = aMeses(periodo.fecha_baja ?? HOY)!;
-      const dIni = aMeses(x.inicio) === null ? 0 : Math.abs(aMeses(x.inicio)! - alta);
-      const dFin = Math.abs(aMeses(x.fin ?? HOY)! - baja);
+      // Compare against the combined span of the periods overlapping the CV entry (several roles in one entry).
+      const ini = aMeses(x.inicio);
+      const fin = aMeses(x.fin ?? HOY)!;
+      const solapan = etapas[i].empleado!.periodos.filter(
+        (p) => Math.min(fin, aMeses(p.fecha_baja ?? HOY)!) - Math.max(ini ?? -Infinity, aMeses(p.fecha_alta)!) >= 0,
+      );
+      const alta = Math.min(...solapan.map((p) => aMeses(p.fecha_alta)!), aMeses(periodo.fecha_alta)!);
+      const baja = Math.max(...solapan.map((p) => aMeses(p.fecha_baja ?? HOY)!), aMeses(periodo.fecha_baja ?? HOY)!);
+      // A CV that only gives years (January start / December end) is compared by year.
+      const termina = (ym: string, mes: string) => ym.trim().endsWith(`-${mes}`);
+      const dIni =
+        ini === null ? 0
+        : termina(x.inicio, "01") ? 12 * Math.abs(Math.floor(ini / 12) - Math.floor(alta / 12))
+        : Math.abs(ini - alta);
+      const dFin =
+        x.fin && termina(x.fin, "12") ? 12 * Math.abs(Math.floor(fin / 12) - Math.floor(baja / 12))
+        : Math.abs(fin - baja);
       const d = Math.max(dIni, dFin);
       const [status, confidence]: [Status, number] = d <= 3 ? ["verified", 95] : d <= 9 ? ["partial", 75] : ["false", 90];
       return {
@@ -313,7 +327,9 @@ export async function evaluarCv(
     if (r.status !== "verified") {
       const cita = (a.tipo === "puesto" || a.tipo === "fechas") && (r.status === "false" || r.status === "partial") && r.found;
       question = cita
-        ? `El registro dice ${r.found}. ¿Qué explica la diferencia con tu CV?`
+        ? r.found!.startsWith("El CV dice")
+          ? `${r.found} ¿Qué explica la diferencia con tu CV?`
+          : `El registro dice ${r.found}. ¿Qué explica la diferencia con tu CV?`
         : `¿Puedes contarme más sobre: ${a.label}?`;
     }
     return {
