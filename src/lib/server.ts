@@ -103,10 +103,11 @@ async function documentoDeUrl(url: string): Promise<Documento> {
 
 /** Reads the CV if needed, then runs the deterministic check. Mutates and returns the candidate. */
 /**
- * Whether CVs are checked against the network when read. Off for now (the check is being reworked):
- * the CV is only read and laid out, with nothing marked as verified. Set VERIFICAR=1 to turn it back on.
+ * Whether CVs are checked against the network when read. On by default again now that the reworked
+ * check is in (flujo_verificacion.md). VERIFICAR=0 turns it off: the CV is only read and laid out,
+ * with nothing marked as verified.
  */
-const VERIFICAR = process.env.VERIFICAR === "1";
+const VERIFICAR = process.env.VERIFICAR !== "0";
 
 export async function comprobar(c: CandidatoPos, cv?: { texto?: string; pdfBase64?: string }): Promise<CandidatoPos> {
   if (!c.claims || cv) {
