@@ -177,6 +177,54 @@ export const juzgarLogros: JuezLogros = async (logros, registrados) => {
   return salida;
 };
 
+const RevisionSchema = z.object({
+  riesgo: z
+    .enum(["low", "medium", "high"])
+    .describe("How likely it is that the CV was tailored or embellished to fit this posting"),
+  motivos: z.array(z.string()).describe("1 to 3 reasons for the risk, in English, each one short and concrete"),
+  criticas: z
+    .array(z.object({ id: z.string(), motivo: z.string().describe("Why this claim matters most for this role, in English, one short sentence") }))
+    .describe("The critical claims, most important first"),
+});
+
+const SYSTEM_REVISION = `Revisas un CV para un reclutador antes de verificarlo a fondo.
+Haces dos cosas:
+1. Riesgo de adorno: cómo de probable es que el CV se haya adaptado o inflado (con IA o sin ella) para encajar en esta oferta. Usa las señales que te damos (frases copiadas de la oferta, incoherencias con los registros, logros genéricos con cifras redondas) y tu lectura del CV. Usar IA para redactar no es adornar: lo que importa es si exagera o inventa para encajar. Si no hay señales, el riesgo es bajo.
+2. Líneas críticas: de las líneas del CV que te damos (cada una con su id), elige las que más importa verificar para este puesto, según el enfoque del reclutador y los requisitos imprescindibles. Una línea es crítica si, siendo falsa, el candidato dejaría de encajar o la contratación saldría cara. Como mucho el número que te indicamos; menos si no hay tantas que importen.
+Usa solo los ids que recibes. Escribe motivos en inglés (la interfaz está en inglés).`;
+
+/** Embellishment risk and critical claims for a CV and a position, in one call (lib/revision.ts). */
+export async function revisarCv(d: {
+  lineas: { id: string; label: string; claimed: string; item: string }[];
+  enfoque: string | null;
+  requisitos: { texto: string; critico: boolean }[];
+  senales: unknown;
+  tope: { normal: number; alto: number };
+}): Promise<z.infer<typeof RevisionSchema>> {
+  const res = await client().beta.messages.parse({
+    model: MODEL,
+    max_tokens: 8000,
+    ...FALLBACK,
+    output_config: { effort: "low", format: betaZodOutputFormat(RevisionSchema) },
+    system: SYSTEM_REVISION,
+    messages: [
+      {
+        role: "user",
+        content: [
+          `<enfoque_del_reclutador>\n${d.enfoque ?? "(sin enfoque)"}\n</enfoque_del_reclutador>`,
+          `<requisitos>\n${JSON.stringify(d.requisitos, null, 2)}\n</requisitos>`,
+          `<senales_de_adorno>\n${JSON.stringify(d.senales, null, 2)}\n</senales_de_adorno>`,
+          `<lineas_del_cv>\n${JSON.stringify(d.lineas, null, 2)}\n</lineas_del_cv>`,
+          `Máximo de líneas críticas: ${d.tope.normal} si el riesgo es low o medium, ${d.tope.alto} si es high.`,
+        ].join("\n\n"),
+      },
+    ],
+  });
+  if (res.stop_reason === "refusal") throw new Error("Claude no ha podido revisar el CV.");
+  if (!res.parsed_output) throw new Error("No se ha podido revisar el CV.");
+  return res.parsed_output;
+}
+
 const OfertaSchema = z.object({
   titulo: z.string().describe("Job title, short, as a recruiter would say it, in the language of the posting"),
   departamento: z.string().nullable(),

@@ -24,6 +24,8 @@ export interface Check {
   sources: Source[];
   /** Suggested interview question, for anything not fully verified. */
   question?: string;
+  /** Set when the claim is critical for the position: why it matters most (lib/revision.ts). */
+  critical?: string;
 }
 
 /** A run of CV text; when `c` is set the run is the exact wording a check is about. */
@@ -400,13 +402,15 @@ export interface Perfil {
   guide: string[];
   /** What the position needs, against this CV (real candidates only). */
   requisitos?: { texto: string; critico: boolean; status: Status; estado: string; motivo: string; quien: string | null }[];
+  /** How embellished the CV looks and how many claims get checked in depth (lib/revision.ts). */
+  revision?: { riesgo: "low" | "medium" | "high"; motivos: string[]; tope: number };
 }
 
 export const STATUS: Record<Status, { label: string; short: string; icon: string; text: string; bg: string; ring: string; mark: string; bar: string }> = {
   verified: { label: "Verified", short: "Verified", icon: "✓", text: "text-emerald-800", bg: "bg-emerald-50", ring: "ring-emerald-200", mark: "decoration-emerald-500 bg-emerald-50/70", bar: "bg-emerald-500" },
-  partial: { label: "Partly true", short: "Discrepancy", icon: "≈", text: "text-amber-800", bg: "bg-amber-50", ring: "ring-amber-200", mark: "decoration-amber-500 bg-amber-50/80", bar: "bg-amber-400" },
-  unverified: { label: "Couldn't verify", short: "Unverified", icon: "?", text: "text-zinc-600", bg: "bg-zinc-100", ring: "ring-zinc-200", mark: "decoration-zinc-400 decoration-dashed bg-zinc-100/80", bar: "bg-zinc-300" },
-  false: { label: "Likely false", short: "Likely false", icon: "✕", text: "text-red-800", bg: "bg-red-50", ring: "ring-red-200", mark: "decoration-red-500 decoration-wavy bg-red-50/80", bar: "bg-red-500" },
+  partial: { label: "Doubtful", short: "Doubtful", icon: "≈", text: "text-amber-800", bg: "bg-amber-50", ring: "ring-amber-200", mark: "decoration-amber-500 bg-amber-50/80", bar: "bg-amber-400" },
+  unverified: { label: "Not verified", short: "Not verified", icon: "?", text: "text-zinc-600", bg: "bg-zinc-100", ring: "ring-zinc-200", mark: "decoration-zinc-400 decoration-dashed bg-zinc-100/80", bar: "bg-zinc-300" },
+  false: { label: "False", short: "False", icon: "✕", text: "text-red-800", bg: "bg-red-50", ring: "ring-red-200", mark: "decoration-red-500 decoration-wavy bg-red-50/80", bar: "bg-red-500" },
 };
 
 export const statusOrder: Status[] = ["false", "partial", "unverified", "verified"];

@@ -3,8 +3,7 @@ import { connection } from "next/server";
 import { Suspense } from "react";
 import { Aviso, Cargando, enlace, FranjaSimulado } from "@/components/ui";
 import { empresa } from "@/lib/company";
-import { perfilDe } from "@/lib/profile";
-import { evaluadosDe } from "@/lib/perfil-verificado";
+import { perfilCompleto } from "@/lib/perfil-verificado";
 import { candidatoSimulado } from "@/lib/positions";
 import { obtener } from "@/lib/store";
 import { Ficha as FichaReferentes } from "./Ficha";
@@ -24,7 +23,7 @@ async function Ficha({ params }: Pick<PageProps<"/positions/[id]/candidates/[cid
   const { id, cid } = await params;
   const pos = await obtener(id);
   const c = pos?.candidatos.find((x) => x.id === cid);
-  const perfil = pos && c ? perfilDe(c, pos, (await empresa()).nombre, await evaluadosDe(c)) : null;
+  const perfil = pos && c ? await perfilCompleto(c, pos, (await empresa()).nombre) : null;
 
   // Unknown here but maybe kept by the browser (Vercel without shared storage).
   if (pos && !c) return <FromBrowser posId={pos.id} cid={cid} titulo={pos.titulo} aviso="That candidate doesn't exist." />;

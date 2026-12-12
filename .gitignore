@@ -43,3 +43,6 @@ next-env.d.ts
 
 # Claude Code: ajustes personales
 .claude/settings.local.json
+
+# local verification cache (lib/cache-verificaciones.ts without Supabase)
+/store/verificaciones.json

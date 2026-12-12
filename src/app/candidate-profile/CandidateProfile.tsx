@@ -18,7 +18,16 @@ function byRisk(checks: Perfil["checks"]) {
   return (a: string, b: string) => statusOrder.indexOf(checks[a].status) - statusOrder.indexOf(checks[b].status);
 }
 const withQuestion = ({ checks, checkOrder }: Perfil) => checkOrder.filter((id) => checks[id].question).sort(byRisk(checks));
-const issueIds = ({ checks, checkOrder }: Perfil) => checkOrder.filter((id) => checks[id].status !== "verified").sort(byRisk(checks));
+// Critical claims first (a critical claim with no sources is the first thing to look at), then by risk.
+const issueIds = ({ checks, checkOrder }: Perfil) =>
+  checkOrder
+    .filter((id) => checks[id].status !== "verified")
+    .sort((a, b) => Number(!!checks[b].critical) - Number(!!checks[a].critical) || byRisk(checks)(a, b));
+const RIESGO: Record<NonNullable<Perfil["revision"]>["riesgo"], { label: string; cls: string }> = {
+  low: { label: "Low", cls: "bg-emerald-50 text-emerald-800 ring-emerald-200" },
+  medium: { label: "Medium", cls: "bg-amber-50 text-amber-800 ring-amber-200" },
+  high: { label: "High", cls: "bg-red-50 text-red-800 ring-red-200" },
+};
 const edge: Record<Status, string> = { false: "border-l-red-500", partial: "border-l-amber-400", unverified: "border-l-zinc-300", verified: "border-l-emerald-500" };
 const focusRing = "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500";
 
@@ -373,6 +382,17 @@ function Overview({ guide, onOpen }: { guide: Guide; onOpen: (id: string) => voi
           </div>
         ))}
       </div>
+      {perfil.revision && (
+        <div className={`mt-5 rounded-lg p-3 text-sm ring-1 ${RIESGO[perfil.revision.riesgo].cls}`}>
+          <div className="font-semibold">Embellishment risk: {RIESGO[perfil.revision.riesgo].label}</div>
+          <ul className="mt-1 list-disc space-y-0.5 pl-4 text-xs">
+            {perfil.revision.motivos.map((m) => (
+              <li key={m}>{m}</li>
+            ))}
+          </ul>
+          <div className="mt-1.5 text-xs opacity-80">Up to {perfil.revision.tope} critical claims are checked in depth.</div>
+        </div>
+      )}
       {perfil.requisitos && perfil.requisitos.length > 0 && (
         <>
           <div className="mt-5 mb-2 text-xs font-semibold tracking-wide text-zinc-500 uppercase">What the position needs</div>
@@ -397,12 +417,14 @@ function Overview({ guide, onOpen }: { guide: Guide; onOpen: (id: string) => voi
       <ul className="space-y-2">
         {issueIds(perfil).map((id) => {
           const ch = checks[id];
+          const rojo = ch.critical && ch.status === "unverified";
           return (
-            <li key={id} className={`rounded-lg border-l-4 bg-white p-3 text-sm ring-1 ring-zinc-200 ${edge[ch.status]}`}>
+            <li key={id} className={`rounded-lg border-l-4 bg-white p-3 text-sm ring-1 ${rojo ? "border-l-red-500 ring-red-300" : `ring-zinc-200 ${edge[ch.status]}`}`}>
               <button onClick={() => onOpen(id)} className={`block w-full rounded text-left ${focusRing}`}>
                 <div className="flex items-center gap-2">
                   <StatusDot status={ch.status} size={14} />
                   <span className="flex-1 font-medium">{ch.label}</span>
+                  {ch.critical && <CriticalTag />}
                   <span className="text-[11px] text-zinc-400">{itemLabel[checkItem[id]]}</span>
                 </div>
                 <div className="mt-0.5 text-xs text-zinc-600">{ch.found ?? "No evidence either way."}</div>
@@ -423,6 +445,12 @@ function HowWeChecked({ check }: { check: Check }) {
         <h3 className="text-base font-semibold">{check.label}</h3>
         <Pill status={check.status} />
       </div>
+      {check.critical && (
+        <div className={`rounded-lg p-2.5 text-xs ring-1 ${check.status === "unverified" ? "bg-red-50 text-red-800 ring-red-200" : "bg-indigo-50 text-indigo-800 ring-indigo-200"}`}>
+          <span className="font-semibold">Critical for this role.</span> {check.critical}
+          {check.status === "unverified" && " No source could confirm it: ask about it first in the interview."}
+        </div>
+      )}
       <div className="grid grid-cols-2 gap-2">
         <div className="rounded-lg bg-zinc-100 p-3">
           <div className="mb-1 text-[11px] font-semibold tracking-wide text-zinc-500 uppercase">CV says</div>
@@ -606,6 +634,10 @@ function Pill({ status }: { status: Status }) {
       <span className="font-bold">{s.icon}</span> {s.label}
     </span>
   );
+}
+
+function CriticalTag() {
+  return <span className="rounded bg-red-600 px-1.5 text-[10px] font-semibold tracking-wide text-white uppercase">Critical</span>;
 }
 
 function StatusDot({ status, size = 18 }: { status: Status; size?: number }) {
