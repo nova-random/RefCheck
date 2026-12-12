@@ -1,0 +1,104 @@
+// Small shared pieces, following the design canvas: warm grey background, white cards, one dark
+// primary button, colour only for meaning (red = high risk, amber = review, green = consistent).
+import Link from "next/link";
+import type { ReactNode } from "react";
+import type { Prioridad } from "@/lib/prioridad";
+import type { ResultadoCheck } from "@/lib/types";
+
+export const btn1 =
+  "inline-flex min-h-11 items-center justify-center gap-2 whitespace-nowrap rounded-[10px] bg-zinc-900 px-4 text-sm font-semibold text-white hover:bg-zinc-800 disabled:cursor-not-allowed disabled:opacity-40 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-700";
+export const btn2 =
+  "inline-flex min-h-11 items-center justify-center gap-2 whitespace-nowrap rounded-[10px] border border-zinc-300 bg-white px-3.5 text-sm font-semibold text-zinc-900 hover:bg-zinc-50 disabled:cursor-not-allowed disabled:opacity-40 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-700";
+export const enlace =
+  "inline-flex min-h-11 items-center text-sm font-semibold text-blue-800 hover:text-blue-950 focus-visible:outline-2 focus-visible:outline-blue-700";
+export const tarjeta = "rounded-xl border border-stone-200 bg-white";
+export const campo =
+  "min-h-11 w-full rounded-[10px] border border-zinc-300 bg-white px-3 py-2 text-[15px] text-zinc-900 placeholder:text-zinc-400 focus-visible:outline-2 focus-visible:outline-blue-700";
+export const etiquetaSeccion = "text-xs font-semibold uppercase tracking-wide text-zinc-500";
+
+const TONOS = {
+  rojo: "bg-red-50 text-red-800",
+  ambar: "bg-amber-50 text-amber-800",
+  verde: "bg-emerald-50 text-emerald-800",
+  gris: "bg-stone-100 text-zinc-600",
+  azul: "bg-blue-50 text-blue-800",
+} as const;
+const PUNTOS = {
+  rojo: "bg-red-600",
+  ambar: "bg-amber-500",
+  verde: "bg-emerald-600",
+  gris: "bg-zinc-400",
+  azul: "bg-blue-700",
+} as const;
+export type Tono = keyof typeof TONOS;
+
+export function Chip({ tono, children, punto = true }: { tono: Tono; children: ReactNode; punto?: boolean }) {
+  return (
+    <span className={`inline-flex items-center gap-1.5 whitespace-nowrap rounded-full px-2.5 py-1 text-[13px] font-semibold ${TONOS[tono]}`}>
+      {punto && <span aria-hidden className={`h-1.5 w-1.5 rounded-full ${PUNTOS[tono]}`} />}
+      {children}
+    </span>
+  );
+}
+
+export const TONO_VEREDICTO: Record<ResultadoCheck["veredicto"], Tono> = {
+  Consistente: "verde",
+  Revisar: "ambar",
+  "Alto riesgo": "rojo",
+};
+
+export function ChipVeredicto({ veredicto }: { veredicto: ResultadoCheck["veredicto"] | null }) {
+  if (!veredicto) return <Chip tono="gris">Sin comprobar</Chip>;
+  return <Chip tono={TONO_VEREDICTO[veredicto]}>{veredicto}</Chip>;
+}
+
+const PRIORIDAD: Record<Prioridad["nivel"], { tono: Tono; texto: string }> = {
+  alta: { tono: "rojo", texto: "Validar primero" },
+  media: { tono: "ambar", texto: "Validar" },
+  baja: { tono: "verde", texto: "Listo" },
+  sin_comprobar: { tono: "gris", texto: "Comprobar" },
+};
+
+export function ChipPrioridad({ nivel }: { nivel: Prioridad["nivel"] }) {
+  const p = PRIORIDAD[nivel];
+  return (
+    <Chip tono={p.tono} punto={false}>
+      {p.texto}
+    </Chip>
+  );
+}
+
+export function Miga({ pasos }: { pasos: { href?: string; texto: string }[] }) {
+  return (
+    <nav aria-label="Ruta" className="flex flex-wrap items-center gap-1 text-sm text-zinc-500">
+      {pasos.map((p, i) => (
+        <span key={i} className="flex items-center gap-1">
+          {i > 0 && <span aria-hidden>/</span>}
+          {p.href ? (
+            <Link href={p.href} className="-ml-1.5 inline-flex min-h-11 items-center px-1.5 font-medium text-blue-800 hover:text-blue-950">
+              {p.texto}
+            </Link>
+          ) : (
+            <span className="px-1.5">{p.texto}</span>
+          )}
+        </span>
+      ))}
+    </nav>
+  );
+}
+
+export function Cargando({ texto = "Cargando…" }: { texto?: string }) {
+  return <p className="py-16 text-center text-sm text-zinc-500">{texto}</p>;
+}
+
+export function Aviso({ tono = "rojo", children }: { tono?: "rojo" | "ambar"; children: ReactNode }) {
+  return (
+    <p role="alert" className={`rounded-[10px] px-3 py-2.5 text-sm ${tono === "rojo" ? "bg-red-50 text-red-800" : "bg-amber-50 text-amber-900"}`}>
+      {children}
+    </p>
+  );
+}
+
+export function Spinner() {
+  return <span aria-hidden className="inline-block h-3.5 w-3.5 animate-spin rounded-full border-2 border-zinc-300 border-t-zinc-700" />;
+}
