@@ -1,6 +1,8 @@
 // Shapes for open positions and their candidates. Shared by the API routes and the browser store.
 import type { EstadoAgente, EstadoEmails } from "./agente";
+import type { CheckVerificado } from "./evaluar";
 import type { ContactoRef } from "./referentes";
+import type { Revision } from "./revision";
 import type { Antecedentes, CvClaims, MentiraInyectada, ResultadoCheck } from "./types";
 
 /** Something the position asks for that a CV can back (or not) with its job history. */
@@ -74,6 +76,14 @@ export interface CandidatoPos {
   agente?: EstadoAgente | null;
   /** The email lookup for the referees the recruiter approved (lib/agente.ts, contacts agent). */
   emails?: EstadoEmails | null;
+  /**
+   * What the profile screen got from Claude (HR-records check, embellishment review), saved so opening the
+   * profile again doesn't ask again. Each one holds while its key still matches (lib/perfil-verificado.ts).
+   */
+  memo?: {
+    evaluados?: { clave: string; checks: CheckVerificado[] };
+    revision?: { clave: string; r: Revision };
+  } | null;
   creado: string;
   /** When the CV was last checked. */
   comprobado?: string;

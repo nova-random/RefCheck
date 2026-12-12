@@ -9,6 +9,7 @@ import { evaluarCv, type CheckVerificado } from "./evaluar";
 import type { CandidatoPos, Posicion } from "./positions";
 import { perfilDe } from "./profile";
 import { combinarResultado, resolverDerivadas } from "./resultado-combinado";
+import { modificar } from "./store";
 import {
   aplicarRevision,
   criticasDeterministas,
@@ -21,10 +22,28 @@ import {
 
 const cache = new Map<string, CheckVerificado[]>();
 
-export async function evaluadosDe(c: CandidatoPos): Promise<CheckVerificado[] | null> {
+/**
+ * Keeps what Claude answered on the candidate itself (and in the store), so the next time the profile
+ * opens — on this server or another — it's read back instead of asked again. Never fails the profile.
+ */
+async function recordar(c: CandidatoPos, pos: Posicion, memo: NonNullable<CandidatoPos["memo"]>) {
+  c.memo = { ...c.memo, ...memo };
+  if (process.env.NODE_TEST_CONTEXT) return;
+  try {
+    await modificar((ps) => {
+      const x = ps.find((p) => p.id === pos.id)?.candidatos.find((y) => y.id === c.id);
+      if (x) x.memo = { ...x.memo, ...memo };
+    });
+  } catch (error) {
+    console.error("Couldn't save the profile's checks; they'll be asked again next time:", error);
+  }
+}
+
+async function evaluadosDe(c: CandidatoPos, pos: Posicion): Promise<CheckVerificado[] | null> {
   // Not checked (verification off, see VERIFICAR in server.ts): nothing to lay over, no Claude call.
   if (!c.claims || c.estado !== "listo" || !c.resultado) return null;
   const clave = `${c.id}|${c.comprobado ?? c.creado}|${hayClave()}`;
+  if (c.memo?.evaluados?.clave === clave) return c.memo.evaluados.checks;
   const hit = cache.get(clave);
   if (hit) return hit;
   try {
@@ -33,6 +52,7 @@ export async function evaluadosDe(c: CandidatoPos): Promise<CheckVerificado[] | 
       juez: hayClave() ? juzgarLogros : undefined,
     });
     cache.set(clave, checks);
+    await recordar(c, pos, { evaluados: { clave, checks } });
     return checks;
   } catch (error) {
     console.error("evaluarCv failed; showing the original checks:", error);
@@ -47,9 +67,12 @@ async function revisionDe(c: CandidatoPos, pos: Posicion, perfil: Perfil): Promi
   const requisitos = pos.requisitos.map((r) => `${r.critico ? "!" : ""}${r.texto}`).join("|");
   // What referees answered is part of the key: their replies re-run the review (risk and critical claims).
   const refs = (c.referentes ?? []).flatMap((ct) => ct.preguntas.map((p) => p.respuesta?.clasificacion ?? "-")).join(",");
-  const clave = `${pos.id}|${c.id}|${c.comprobado ?? c.creado}|${requisitos}|${pos.enfoque ?? ""}|${hayClave()}|${refs}`;
+  // So is the agent finishing: its verdicts change the lines the review reads.
+  const clave = `${pos.id}|${c.id}|${c.comprobado ?? c.creado}|${requisitos}|${pos.enfoque ?? ""}|${hayClave()}|${refs}|${c.agente?.estado ?? "-"}`;
+  if (c.memo?.revision?.clave === clave) return c.memo.revision.r;
   const hit = revisiones.get(clave);
   if (hit) return hit;
+  let fiable = true;
 
   const senales = senalesAdorno(c.claims!, pos, c.resultado?.hallazgos ?? []);
   const base = riesgoDeterminista(senales);
@@ -68,9 +91,12 @@ async function revisionDe(c: CandidatoPos, pos: Posicion, perfil: Perfil): Promi
       r = { riesgo: v.riesgo, motivos: v.motivos.length ? v.motivos : base.motivos, criticas: v.criticas.filter((x) => ids.has(x.id)) };
     } catch (error) {
       console.error("CV review with Claude failed; using the signals alone:", error);
+      fiable = false;
     }
   }
   revisiones.set(clave, r);
+  // A fallback after a failed call isn't saved: the next opening tries Claude again.
+  if (fiable) await recordar(c, pos, { revision: { clave, r } });
   return r;
 }
 
@@ -80,7 +106,7 @@ async function revisionDe(c: CandidatoPos, pos: Posicion, perfil: Perfil): Promi
  * critical claims. Null when the CV hasn't been read yet.
  */
 export async function perfilCompleto(c: CandidatoPos, pos: Posicion, empresa: string): Promise<Perfil | null> {
-  const base = perfilDe(c, pos, empresa, await evaluadosDe(c));
+  const base = perfilDe(c, pos, empresa, await evaluadosDe(c, pos));
   if (!base || !base.checkOrder.length || !c.claims) return base;
   // The agent's verdicts first, so the cache stores them for other CVs of the same person.
   const perfil = aplicarAgente(base, c.agente);

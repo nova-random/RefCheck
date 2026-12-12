@@ -41,6 +41,10 @@ export function VistaPosicion() {
 
   const [comprobandoTodos, setComprobandoTodos] = useState(false);
   const [filtro, setFiltro] = useState<EstadoFila | "todos">("todos");
+  const [q, setQ] = useState("");
+  const [ciudad, setCiudad] = useState("");
+  const [refs, setRefs] = useState<"" | Referencias>("");
+  const [orden, setOrden] = useState<"riesgo" | "nombre" | "recientes">("riesgo");
 
   if (error)
     return (
@@ -84,7 +88,16 @@ export function VistaPosicion() {
   const cuenta = (e: EstadoFila) => filas.filter((f) => estadoDe(f.c) === e).length;
   // A filter left empty (say, the last unchecked CV got checked) falls back to everyone.
   const activo = filtro !== "todos" && cuenta(filtro) === 0 ? "todos" : filtro;
-  const visibles = activo === "todos" ? filas : filas.filter((f) => estadoDe(f.c) === activo);
+  const ciudades = [...new Set(filas.map((f) => f.c.ciudad).filter((x): x is string => !!x))].sort();
+  const texto = q.trim().toLowerCase();
+  const visibles = filas
+    .filter((f) => activo === "todos" || estadoDe(f.c) === activo)
+    .filter((f) => !ciudad || f.c.ciudad === ciudad)
+    .filter((f) => !refs || referenciasDe(f.c) === refs)
+    .filter((f) => !texto || `${f.c.nombre} ${f.c.titular ?? ""}`.toLowerCase().includes(texto));
+  if (orden === "nombre") visibles.sort((a, b) => a.c.nombre.localeCompare(b.c.nombre));
+  if (orden === "recientes") visibles.sort((a, b) => (b.c.creado ?? "").localeCompare(a.c.creado ?? ""));
+  const filtrando = activo !== "todos" || !!ciudad || !!refs || !!texto;
 
   return (
     <main className="mx-auto flex w-full max-w-4xl flex-col gap-5 px-4 pb-14 pt-5 sm:px-6">
@@ -129,28 +142,57 @@ export function VistaPosicion() {
         ) : (
           <section aria-labelledby="cola" className="flex min-w-0 flex-col gap-3">
             <h2 id="cola" className="text-lg font-bold">
-              Applicants, riskiest first
+              Applicants
             </h2>
 
-            <div role="group" aria-label="Filter candidates" className="flex flex-wrap gap-1.5">
-              {FILTROS.filter((f) => f.id === "todos" || cuenta(f.id) > 0).map((f) => {
-                const n = f.id === "todos" ? filas.length : cuenta(f.id);
-                const on = activo === f.id;
-                return (
-                  <button
-                    key={f.id}
-                    onClick={() => setFiltro(f.id)}
-                    aria-pressed={on}
-                    className={`inline-flex min-h-9 items-center gap-2 rounded-full px-3.5 text-sm font-medium ${
-                      on ? "bg-ink text-paper" : "bg-none-tint text-muted hover:text-ink"
-                    }`}
-                  >
-                    {f.texto}
-                    <span className={`font-mono tabular-nums ${on ? "" : "text-muted"}`}>{n}</span>
-                  </button>
-                );
-              })}
-            </div>
+            <form role="search" onSubmit={(e) => e.preventDefault()} className="flex flex-wrap items-center gap-2">
+              <input type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search by name" aria-label="Search applicants by name" className={`${desplegable} min-w-40 flex-1`} />
+              <select value={activo} onChange={(e) => setFiltro(e.target.value as EstadoFila | "todos")} aria-label="Risk" className={desplegable}>
+                {FILTROS.filter((f) => f.id === "todos" || cuenta(f.id) > 0).map((f) => (
+                  <option key={f.id} value={f.id}>
+                    {f.id === "todos" ? "Any risk" : `${f.texto} (${cuenta(f.id)})`}
+                  </option>
+                ))}
+              </select>
+              {ciudades.length > 1 && (
+                <select value={ciudad} onChange={(e) => setCiudad(e.target.value)} aria-label="Location" className={desplegable}>
+                  <option value="">Any location</option>
+                  {ciudades.map((x) => (
+                    <option key={x} value={x}>
+                      {x}
+                    </option>
+                  ))}
+                </select>
+              )}
+              <select value={refs} onChange={(e) => setRefs(e.target.value as "" | Referencias)} aria-label="References" className={desplegable}>
+                <option value="">Any references</option>
+                <option value="sin">Referees not asked</option>
+                <option value="esperando">Waiting for referees</option>
+                <option value="respondidas">Referees answered</option>
+              </select>
+              <select value={orden} onChange={(e) => setOrden(e.target.value as typeof orden)} aria-label="Sort" className={desplegable}>
+                <option value="riesgo">Riskiest first</option>
+                <option value="nombre">Name A–Z</option>
+                <option value="recientes">Most recent</option>
+              </select>
+            </form>
+            <p aria-live="polite" className="flex items-center gap-3 text-[13px] text-muted">
+              {visibles.length} of {filas.length} shown
+              {filtrando && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setFiltro("todos");
+                    setCiudad("");
+                    setRefs("");
+                    setQ("");
+                  }}
+                  className="font-semibold text-accent hover:underline"
+                >
+                  Clear filters
+                </button>
+              )}
+            </p>
 
             <ul className={`${tarjeta} flex flex-col overflow-hidden`}>
               {visibles.map(({ c }) => (
@@ -187,6 +229,15 @@ const th = "border-b border-rule bg-paper/60 px-3 py-3";
 // —— status of the check, and the background columns ——
 
 type EstadoFila = "alto" | "revisar" | "consistente" | "sin_comprobar";
+
+const desplegable = "min-h-10 rounded-full border border-rule bg-surface px-3.5 text-sm text-ink";
+
+type Referencias = "sin" | "esperando" | "respondidas";
+/** How far the reference check got for an applicant. */
+function referenciasDe(c: CandidatoPos): Referencias {
+  const cts = (c.referentes ?? []).filter((ct) => ct.estado !== "borrador");
+  return cts.some((ct) => ct.estado === "respondido") ? "respondidas" : cts.length ? "esperando" : "sin";
+}
 
 function estadoDe(c: CandidatoPos): EstadoFila {
   if (c.estado !== "listo" || !c.resultado) return "sin_comprobar";
@@ -323,7 +374,6 @@ function FilaLimpia({ posId, c, onComprobar }: PropsCandidato) {
   const [pegar, setPegar] = useState(false);
   const etapas = c.resultado?.etapas ?? [];
   const ok = etapas.filter((e) => e.estado === "confirmada").length;
-  const mal = etapas.filter((e) => e.estado === "contradicha").length;
   const v = c.resultado?.veredicto;
   return (
     <li className="border-t border-rule first:border-0">
@@ -340,15 +390,8 @@ function FilaLimpia({ posId, c, onComprobar }: PropsCandidato) {
             {c.titular && <span className="truncate text-[13px] text-muted">{[c.titular, c.ciudad].filter(Boolean).join(" · ")}</span>}
           </span>
           {etapas.length > 0 && (
-            <span className="hidden w-52 shrink-0 flex-col gap-1.5 sm:flex">
-              <span className="text-[13px] text-muted">
-                <span className="font-semibold text-ink">{ok} of {etapas.length}</span> CV lines verified
-                {mal > 0 && <span className="text-risk"> · {mal} {mal === 1 ? "doesn't" : "don't"} add up</span>}
-              </span>
-              <span aria-hidden className="flex h-1.5 overflow-hidden rounded-full bg-rule">
-                <span className="bg-ok" style={{ width: `${(ok / etapas.length) * 100}%` }} />
-                <span className="bg-risk" style={{ width: `${(mal / etapas.length) * 100}%` }} />
-              </span>
+            <span className="hidden shrink-0 text-[13px] text-muted sm:block">
+              {ok} of {etapas.length} CV lines verified
             </span>
           )}
         </Link>

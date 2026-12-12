@@ -191,7 +191,6 @@ function BarraLateral({ menu, cuenta, extras }: { menu: ReactNode; cuenta: React
   if (sinMenu(usePathname())) return null;
   return (
     <aside className="sticky top-0 hidden h-dvh w-64 shrink-0 flex-col gap-6 overflow-y-auto border-r border-rule bg-surface px-3 py-5 md:flex">
-      <Marca />
       {menu}
       <div className="mt-auto flex flex-col gap-3">
         {extras}
@@ -243,7 +242,6 @@ function BarraMovil({ menu, cuenta, extras }: { menu: ReactNode; cuenta: ReactNo
             onClick={(e) => (e.target as HTMLElement).closest("a") && setAbierto(false)}
             className="absolute inset-y-0 left-0 flex w-72 max-w-[85%] flex-col gap-6 overflow-y-auto bg-surface px-3 py-5"
           >
-            <Marca />
             {menu}
             <div className="mt-auto flex flex-col gap-3">
         {extras}

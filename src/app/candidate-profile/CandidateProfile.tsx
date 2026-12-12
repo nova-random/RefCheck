@@ -205,14 +205,16 @@ function AppHeader({ migas, referencias }: { migas?: Miga[]; referencias: Refere
   const { job, candidate, revision } = perfil;
   const n = counts(perfil);
   const total = n.verified + n.partial + n.unverified + n.false;
-  // Where the application stands: each step is done, current or still ahead.
+  // Where the application stands: each step is done, current or still ahead. References come after the
+  // CV check and only if the recruiter asks for them, so until then that step is optional, not pending.
   const pasos = [
     { texto: "Applied", nota: job.appliedOn, hecho: true },
     { texto: "CV checked", nota: candidate.checkedOn, hecho: total > 0 },
-    { texto: "Referees asked", nota: referencias === "none" ? "Not yet" : "Invited", hecho: referencias !== "none" },
-    { texto: "Referees replied", nota: referencias === "replied" ? "Answers in" : "Waiting", hecho: referencias === "replied" },
+    referencias === "none"
+      ? { texto: "References", nota: "Optional, if you want them", hecho: false, opcional: true }
+      : { texto: "References", nota: referencias === "replied" ? "Answers in" : "Asked, waiting", hecho: referencias === "replied" },
   ];
-  const actual = pasos.findIndex((p) => !p.hecho);
+  const actual = pasos.findIndex((p) => !p.hecho && !("opcional" in p));
   const titular =
     n.false > 0
       ? `${n.false} ${n.false === 1 ? "claim doesn't" : "claims don't"} hold up`
@@ -267,16 +269,30 @@ function AppHeader({ migas, referencias }: { migas?: Miga[]; referencias: Refere
         {/* The application's progress. */}
         <section aria-label="Application status" className="rounded-panel bg-none-tint p-6">
           <p className="text-[13px] font-semibold text-muted">Application status</p>
-          <ol className="mt-4 grid grid-cols-4">
+          <ol className="mt-4 grid grid-cols-3">
             {pasos.map((p, k) => {
+              const opcional = "opcional" in p;
               const estado = p.hecho ? "hecho" : k === actual ? "actual" : "futuro";
               return (
                 <li key={p.texto} aria-current={estado === "actual" ? "step" : undefined} className="relative flex flex-col gap-2 pr-3">
-                  {k > 0 && <span aria-hidden className={`absolute right-[calc(100%-0px)] top-[13px] h-0.5 w-[calc(100%-28px)] -translate-x-0 ${p.hecho ? "bg-ok" : "bg-rule"}`} />}
+                  {k > 0 && (
+                    <span
+                      aria-hidden
+                      className={`absolute right-[calc(100%-0px)] top-[13px] w-[calc(100%-28px)] ${
+                        opcional ? "border-t-2 border-dashed border-rule" : `h-0.5 ${p.hecho ? "bg-ok" : "bg-rule"}`
+                      }`}
+                    />
+                  )}
                   <span
                     aria-hidden
                     className={`relative flex h-7 w-7 items-center justify-center rounded-full text-[13px] font-bold ${
-                      estado === "hecho" ? "bg-ok text-white" : estado === "actual" ? "bg-surface text-accent ring-2 ring-accent" : "bg-surface text-muted ring-1 ring-rule"
+                      estado === "hecho"
+                        ? "bg-ok text-white"
+                        : estado === "actual"
+                          ? "bg-surface text-accent ring-2 ring-accent"
+                          : opcional
+                            ? "border-2 border-dashed border-rule bg-surface text-muted"
+                            : "bg-surface text-muted ring-1 ring-rule"
                     }`}
                   >
                     {estado === "hecho" ? (

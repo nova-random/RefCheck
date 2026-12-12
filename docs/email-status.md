@@ -1,6 +1,6 @@
 # Estado del correo a referentes
 
-Estado a 12-12-2026, 18:45. Probado de punta a punta en producción (https://random-rosy-five.vercel.app).
+Estado a 12-12-2026, 18:45 (buzón de la demo actualizado a las 19:20). Probado de punta a punta en producción (https://random-rosy-five.vercel.app).
 
 ## En una línea
 
@@ -21,7 +21,7 @@ Las respuestas al correo **no** se leen. La única forma de contestar es el enla
 |---|---|---|
 | `RESEND_API_KEY` | (secreta) | Clave de la cuenta de Resend |
 | `CORREO_REMITENTE` | `Fast check <fastcheck@envios.locu.site>` | Remitente. `envios.locu.site` ya está verificado en esa cuenta de Resend |
-| `CORREO_REDIRIGIR` | `j.borrallof@gmail.com` | Modo demo: **todos** los correos van a este buzón |
+| `CORREO_REDIRIGIR` | `laina855@gmail.com` | Modo demo: **todos** los correos de verificación van a este buzón |
 | `APP_URL` | `https://random-rosy-five.vercel.app` | Base del enlace del referente |
 
 Cualquier cambio en estas variables necesita un **Redeploy** de producción.
@@ -34,9 +34,12 @@ Las direcciones de los referentes se deducen del patrón `nombre.apellido@empres
 
 - **Para cambiar el buzón de la demo:** edita `CORREO_REDIRIGIR` y haz redeploy.
 - **Para enviar a los referentes de verdad:** vacía `CORREO_REDIRIGIR`. Solo tiene sentido con direcciones reales; las deducidas probablemente rebotan.
+- **Excepción:** la pantalla `/email-test` envía una invitación real al correo que se escriba en ella, sin pasar por la redirección.
 - **Remitente:** no volver a `onboarding@resend.dev`. Con ese remitente Resend solo entrega al email de su propia cuenta, y el resto falla con "You can only send testing emails to your own email address".
 
 ## Prueba hecha hoy
+
+Hecha cuando el buzón de la demo era `j.borrallof@gmail.com`. A las 19:20 se comprobó el nuevo buzón: "Ask referees" en Álvaro N. llegó como **Delivered** a `laina855@gmail.com`.
 
 | Paso | Resultado |
 |---|---|

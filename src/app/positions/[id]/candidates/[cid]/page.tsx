@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { connection } from "next/server";
 import { Suspense } from "react";
-import { Aviso, Cargando, enlace, FranjaSimulado } from "@/components/ui";
+import { Aviso, Cargando, enlace } from "@/components/ui";
 import { empresa } from "@/lib/company";
 import { perfilCompleto } from "@/lib/perfil-verificado";
 import { candidatoSimulado } from "@/lib/positions";
@@ -42,7 +42,6 @@ async function Ficha({ params }: Pick<PageProps<"/positions/[id]/candidates/[cid
 
   return (
     <>
-      <FranjaSimulado motivo={candidatoSimulado(c)} />
       <FichaReferentes
       posId={pos.id}
       candidato={c}

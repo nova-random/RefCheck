@@ -175,33 +175,78 @@ export function AgentPanel({ agente, perfil, sinAgente }: { agente: EstadoAgente
     return <p className="mx-auto mt-4 w-full max-w-6xl px-6 text-sm text-muted" role="status">{titular.sin_agente}</p>;
   }
 
+  // Once it's done its findings are in the profile below: one line, and what it did a click away.
+  const terminado = fase === "listo" || fase === "guardado";
+  const meta = [
+    n ? `${n} claims sent` : null,
+    asentadas ? `${asentadas} settled by our own data` : null,
+    prog ? `${prog.llamadas} lookups` : null,
+    prog?.limitado ? `Nova rate-limited ${prog.limitado}×` : null,
+    prog?.errores ? `${prog.errores} failed calls` : null,
+    agente && (terminado || fase === "error") && duracion(agente.creado, agente.terminado) ? `took ${duracion(agente.creado, agente.terminado)}` : null,
+  ]
+    .filter(Boolean)
+    .join(" · ");
+
+  const detalle = (
+    <>
+      {meta && <p className="text-[13px] text-muted">{meta}</p>}
+      {fase === "guardado" && (
+        <p className="text-[13px] text-review">
+          {agente?.motivoGuardado ? `The live run failed (${agente.motivoGuardado}), so this is the run saved for this CV.` : "This CV opens with the run saved for it (Plan B), not a live session."}
+        </p>
+      )}
+
+      {n > 0 && agente && (
+        <details open={fase === "corriendo" || terminado}>
+          <summary className="cursor-pointer text-sm font-medium text-accent">Claim by claim: what it is doing and what it found</summary>
+          <ul className="mt-2 flex flex-col">
+            {ids.map((id) => (
+              <Linea key={id} id={id} perfil={perfil} agente={agente} fase={fase} />
+            ))}
+          </ul>
+        </details>
+      )}
+
+      {agente && (agente.etapas?.length ?? 0) > 0 && (
+        <div className="flex flex-col gap-1 text-[13px]">
+          <p className={etiquetaSeccion}>Ex-colleagues looked for in Nova</p>
+          {agente.etapas!.map((e) => {
+            const suyos = (agente.colegas ?? []).filter((c) => c.etapa === e);
+            const empresa = perfil?.itemLabel[`e${e}`] ?? `stage ${e + 1}`;
+            return (
+              <p key={e} className="text-muted">
+                <span className="text-ink">{empresa}:</span>{" "}
+                {suyos.length
+                  ? suyos.map((c) => `${c.nombre}${c.rol_en_empresa ? ` (${c.rol_en_empresa})` : ""}`).join(", ")
+                  : terminado
+                    ? "nobody found who overlapped"
+                    : "looking…"}
+              </p>
+            );
+          })}
+        </div>
+      )}
+
+      {prog && prog.actividad.length > 0 && agente && (
+        <details>
+          <summary className="cursor-pointer text-[13px] font-medium text-muted">All activity ({prog.actividad.length})</summary>
+          <div className="mt-2">
+            <Pasos pasos={prog.actividad} inicio={agente.creado} />
+          </div>
+        </details>
+      )}
+    </>
+  );
+
   return (
     <section className="mx-auto mt-4 w-full max-w-6xl px-6" aria-labelledby="agent-panel">
-      <div className={`${tarjeta} flex flex-col gap-3 p-4`}>
-        <div className="flex flex-wrap items-start justify-between gap-3">
-          <div className="flex min-w-0 flex-col gap-1">
-            <h2 id="agent-panel" className="flex items-center gap-2 text-sm font-semibold text-ink" role="status">
-              {girando && <Spinner />}
-              {titular[fase]}
-            </h2>
-            <p className="text-[13px] text-muted">
-              {[
-                n ? `${n} claims sent` : null,
-                asentadas ? `${asentadas} settled by our own data` : null,
-                prog ? `${prog.llamadas} lookups` : null,
-                prog?.limitado ? `Nova rate-limited ${prog.limitado}×` : null,
-                prog?.errores ? `${prog.errores} failed calls` : null,
-                agente && (fase === "listo" || fase === "guardado" || fase === "error") ? (duracion(agente.creado, agente.terminado) ? `took ${duracion(agente.creado, agente.terminado)}` : null) : null,
-              ]
-                .filter(Boolean)
-                .join(" · ")}
-            </p>
-            {fase === "guardado" && (
-              <p className="text-[13px] text-review">
-                {agente?.motivoGuardado ? `The live run failed (${agente.motivoGuardado}), so this is the run saved for this CV.` : "This CV opens with the run saved for it (Plan B), not a live session."}
-              </p>
-            )}
-          </div>
+      <div className={`${tarjeta} flex flex-col gap-3 ${terminado ? "px-4 py-3" : "p-4"}`}>
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <h2 id="agent-panel" className="flex min-w-0 items-center gap-2 text-sm font-semibold text-ink" role="status">
+            {girando && <Spinner />}
+            {titular[fase]}
+          </h2>
           {resultados.length > 0 && (
             <div className="flex flex-wrap gap-1.5">
               {(["verified", "partial", "false"] as const).map((s) =>
@@ -215,45 +260,15 @@ export function AgentPanel({ agente, perfil, sinAgente }: { agente: EstadoAgente
             </div>
           )}
         </div>
-
-        {n > 0 && agente && (
-          <details open={fase === "corriendo"} className="group/lineas">
-            <summary className="cursor-pointer text-sm font-medium text-accent">Claim by claim: what it is doing and what it found</summary>
-            <ul className="mt-2 flex flex-col">
-              {ids.map((id) => (
-                <Linea key={id} id={id} perfil={perfil} agente={agente} fase={fase} />
-              ))}
-            </ul>
-          </details>
-        )}
-
-        {agente && (agente.etapas?.length ?? 0) > 0 && (
-          <div className="flex flex-col gap-1 text-[13px]">
-            <p className={etiquetaSeccion}>Ex-colleagues looked for in Nova</p>
-            {agente.etapas!.map((e) => {
-              const suyos = (agente.colegas ?? []).filter((c) => c.etapa === e);
-              const empresa = perfil?.itemLabel[`e${e}`] ?? `stage ${e + 1}`;
-              return (
-                <p key={e} className="text-muted">
-                  <span className="text-ink">{empresa}:</span>{" "}
-                  {suyos.length
-                    ? suyos.map((c) => `${c.nombre}${c.rol_en_empresa ? ` (${c.rol_en_empresa})` : ""}`).join(", ")
-                    : fase === "listo" || fase === "guardado"
-                      ? "nobody found who overlapped"
-                      : "looking…"}
-                </p>
-              );
-            })}
-          </div>
-        )}
-
-        {prog && prog.actividad.length > 0 && agente && (
-          <details>
-            <summary className="cursor-pointer text-[13px] font-medium text-muted">All activity ({prog.actividad.length})</summary>
-            <div className="mt-2">
-              <Pasos pasos={prog.actividad} inicio={agente.creado} />
-            </div>
-          </details>
+        {terminado ? (
+          n > 0 || meta ? (
+            <details>
+              <summary className="cursor-pointer text-[13px] font-medium text-accent">See what the agent did</summary>
+              <div className="mt-3 flex flex-col gap-3">{detalle}</div>
+            </details>
+          ) : null
+        ) : (
+          detalle
         )}
       </div>
     </section>
