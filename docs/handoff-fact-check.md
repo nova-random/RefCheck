@@ -154,3 +154,10 @@ Si Node no está en el PATH, llama a `"C:\Program Files\nodejs\node.exe"` direct
 - 2, 3, 4, 9 y 11 de la sección 2. Al probar el agente en vivo, mirar en la ficha que las líneas pasan por «Checking now» y «Done»: si se quedan en «Waiting its turn» hasta el final, el agente no está escribiendo las líneas CHECKING/DONE.
 - 10 (agente de ElevenLabs) y 13 (variables de Vercel, más `AGENTE_PARALELO` si se quiere otro tope). La 12 ya está: `0004_verificaciones` aplicada en el proyecto `fast-check` de Supabase.
 - Decisiones abiertas: `contact_reveal` (visto bueno de Javier), idioma del agente de voz, contestar respondiendo al correo.
+
+**Probado en vivo con la key (12-12-2026, 19:15–19:25)**
+- Juez de logros (`npm run perfil-demo`): demo-adornado saca el logro como partial; demo-falso, 5 false.
+- Agente verificador, en local, con los IDs de la cuenta (verificador «Verificador de CV», entorno `verificador-cv`, vault «Nova (hackathon)»):
+  - Diego S. (PDF de demo pegado como texto): 2 logros, 9 consultas, 1 min. Escribe las líneas CHECKING/DONE y la ficha las enseña bien.
+  - Kevin M. (ejemplo de la red con mentiras): etapa crítica en Quantiva Consulting, 14 consultas, 7 min. La búsqueda de Nova (`search_execute`, `search_results`) daba timeouts y errores 500/503 en ese momento; el agente reintentó, siguió por la web y lo dejó en unverified explicando por qué. No marcó la empresa como false porque no pudo leer el historial.
+- Sin probar todavía: búsqueda de emails y `contact_reveal` (pendiente del OK de Javier), correo real por Resend y `agente-guardar`.
