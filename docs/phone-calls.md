@@ -2,6 +2,13 @@
 
 Estado a 12-12-2026, 23:30 (mlaina). El código está hecho y probado en local con claves falsas. Faltan la tabla en Supabase, el número de Twilio importado en ElevenLabs y una variable en Vercel.
 
+## Ficheros de la demo
+
+- Oferta: `data/postings/product-manager.pdf` (Product Manager, Customer Experience, en Random). Lo imprescindible es haber liderado un equipo de Customer Success, que es justo lo que Daniela adorna. Se rehace desde `product-manager.html` (el comando está arriba del todo del HTML).
+- CV: `data/cvs/demo/CV_Daniela_C.pdf`.
+
+Para el ensayo: sube la oferta como posición nueva, añade el CV y mira que la línea de Nova Talent sale como crítica.
+
 ## Qué pasa en la demo
 
 1. Abres a **Daniela C.** (posición Data analyst). Su CV dice que fue **Head of Customer Success** en **Nova Talent** (oct 2024 – feb 2026). En realidad era **Customer Success Manager** en el equipo de **Cristian**, CPO de Nova Talent.
@@ -50,7 +57,7 @@ En la app no hay ninguna variable de Twilio.
 - `data/relaciones.json`: Daniela y Cristian, excompañeros (Cristian era su responsable).
 - `data/registros_empresas/E305.json` (Hotel Pinfalia): Daniela solo como directora desde marzo de 2026.
 - `data/cvs/verdad.json` y `scripts/cvs/contenido.json`: el CV de Daniela dice «Head of Customer Success» en Nova Talent.
-- **Sin rehacer**: el PDF `data/cvs/demo/CV_Daniela_C.pdf` sigue diciendo Hotel Pinfalia. La demo no lo usa (Daniela ya está en la posición), pero no lo subáis en directo.
+- `data/cvs/demo/CV_Daniela_C.pdf`: rehecho con Nova Talent.
 
 ## Sin probar todavía
 
