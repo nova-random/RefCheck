@@ -25,6 +25,8 @@ export interface PasoAgente {
   texto: string;
   /** False once its result came back as an error. */
   ok?: boolean;
+  /** Why it failed, in a few words ("timed out", "Nova server error"…). */
+  motivo?: string;
   /** The tool call's event id, to mark it when its result arrives. */
   id?: string;
 }
@@ -86,7 +88,17 @@ export function describirLlamada(ev: EventoAgente): Pick<PasoAgente, "tipo" | "t
 }
 
 const ANUNCIO = /^\s*(?:\*\*)?(CHECKING|DONE)(?:\*\*)?\s+([A-Za-z0-9_\-, ]+?)\s*:\s*(.*)$/gim;
-const VEREDICTO = /^(verified|partial|false|unverified)\b/i;
+const VEREDICTO = /^[\s*_]*(verified|partial|false|unverified)\b[\s*_]*/i;
+
+/** A failed call's error, in a few words for the recruiter. */
+export function motivoError(texto = ""): string {
+  if (/\b429\b|rate.?limit|too many requests/i.test(texto)) return "too many requests";
+  if (/time(d)?.?out|timeout/i.test(texto)) return "timed out";
+  if (/\b5\d\d\b|internal server error/i.test(texto)) return "Nova server error";
+  if (/\b40[13]\b|unauthori[sz]ed|forbidden/i.test(texto)) return "not allowed";
+  if (/\b404\b|not found/i.test(texto)) return "not found";
+  return "error";
+}
 
 export function progresoDe(eventos: EventoAgente[], ids: string[], ahora = new Date().toISOString()): ProgresoAgente {
   const validos = new Set(ids);
@@ -116,7 +128,7 @@ export function progresoDe(eventos: EventoAgente[], ids: string[], ahora = new D
           anotar({ en, tipo: "nota", texto: resto ? `Started: ${corto(resto, 140)}` : "Started on it." }, tocadas);
         } else {
           const v = VEREDICTO.exec(resto)?.[1]?.toLowerCase() as Status | undefined;
-          const nota = resto.replace(VEREDICTO, "").replace(/^\s*[—–:-]\s*/, "").trim();
+          const nota = resto.replace(VEREDICTO, "").replace(/^[\s*—–:.,;-]+/, "").trim();
           for (const id of tocadas) {
             lineas[id].estado = "hecha";
             if (v) lineas[id].veredicto = v;
@@ -134,7 +146,11 @@ export function progresoDe(eventos: EventoAgente[], ids: string[], ahora = new D
     } else if ((ev.type === "agent.tool_result" || ev.type === "agent.mcp_tool_result") && ev.is_error) {
       errores++;
       const pasos = (ev.respuestaA && porLlamada.get(ev.respuestaA)) || [];
-      for (const p of pasos) p.ok = false;
+      const motivo = motivoError(ev.text);
+      for (const p of pasos) {
+        p.ok = false;
+        p.motivo = motivo;
+      }
       if (/\b429\b|rate.?limit|too many requests/i.test(ev.text ?? "")) {
         limitado++;
         anotar({ en, tipo: "error", texto: "Nova said too many requests; the agent waits and retries." }, actual);
@@ -147,7 +163,7 @@ export function progresoDe(eventos: EventoAgente[], ids: string[], ahora = new D
 
   for (const l of Object.values(lineas)) if (l.pasos.length > MAX_PASOS_LINEA) l.pasos = l.pasos.slice(-MAX_PASOS_LINEA);
   // Not kept: the ids, only useful while matching results to calls.
-  const sinId = (p: PasoAgente) => ({ en: p.en, tipo: p.tipo, texto: p.texto, ...(p.ok === false ? { ok: false } : {}) });
+  const sinId = (p: PasoAgente) => ({ en: p.en, tipo: p.tipo, texto: p.texto, ...(p.ok === false ? { ok: false, motivo: p.motivo } : {}) });
   return {
     lineas: Object.fromEntries(Object.entries(lineas).map(([id, l]) => [id, { ...l, pasos: l.pasos.map(sinId) }])),
     actividad: actividad.slice(-MAX_ACTIVIDAD).map(sinId),

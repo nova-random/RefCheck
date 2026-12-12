@@ -37,3 +37,33 @@ test("announcements for ids it wasn't given are ignored", () => {
   assert.equal(p.lineas["e0-co"].estado, "esperando");
   assert.deepEqual(p.actual, []);
 });
+
+test("the verdict can be bold or followed by any punctuation (as the live agent writes it)", () => {
+  const p = progresoDe(
+    [
+      { type: "agent.message", text: "DONE logro-0: unverified. Nova has no profile for them." },
+      { type: "agent.message", text: "**DONE** e0-co: **false**, invented employer" },
+    ],
+    ["logro-0", "e0-co"],
+  );
+  assert.equal(p.lineas["logro-0"].veredicto, "unverified");
+  assert.equal(p.lineas["logro-0"].nota, "Nova has no profile for them.");
+  assert.ok(p.actividad.some((x) => x.texto === "Finished: unverified — Nova has no profile for them."));
+  assert.equal(p.lineas["e0-co"].veredicto, "false");
+  assert.equal(p.lineas["e0-co"].nota, "invented employer");
+});
+
+test("a failed call says why, in a few words", () => {
+  const p = progresoDe(
+    [
+      { type: "agent.message", text: "CHECKING e0-co: Nova" },
+      { type: "agent.mcp_tool_use", id: "u1", name: "search_execute", input: { searchId: 1 } },
+      { type: "agent.mcp_tool_result", respuestaA: "u1", is_error: true, text: "Failed to execute search: Search execution timed out" },
+      { type: "agent.mcp_tool_use", id: "u2", name: "search_execute", input: { searchId: 1 } },
+      { type: "agent.mcp_tool_result", respuestaA: "u2", is_error: true, text: "POST /me/searches/1/execute → 500 ER50000: Internal server error" },
+    ],
+    ["e0-co"],
+  );
+  const fallidos = p.lineas["e0-co"].pasos.filter((x) => x.ok === false).map((x) => x.motivo);
+  assert.deepEqual(fallidos, ["timed out", "Nova server error"]);
+});

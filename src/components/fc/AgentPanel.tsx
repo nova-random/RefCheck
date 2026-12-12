@@ -59,7 +59,7 @@ function Pasos({ pasos, inicio }: { pasos: PasoAgente[]; inicio: string }) {
           </span>
           <span className={p.tipo === "error" || p.ok === false ? "text-risk" : "text-ink"}>
             {p.texto}
-            {p.ok === false && p.tipo !== "error" ? " (failed)" : ""}
+            {p.ok === false && p.tipo !== "error" ? ` (failed${p.motivo && p.motivo !== "error" ? `: ${p.motivo}` : ""})` : ""}
           </span>
         </li>
       ))}
