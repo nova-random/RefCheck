@@ -24,20 +24,24 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang="en" className={`${plexSans.variable} ${plexMono.variable} h-full antialiased`}>
       <body className="flex min-h-full flex-col bg-paper text-ink">
-        <AppShell
-          menu={
-            <Suspense>
-              <MenuPorRol />
-            </Suspense>
-          }
-          cuenta={
-            <Suspense>
-              <Account />
-            </Suspense>
-          }
-        >
-          {children}
-        </AppShell>
+        {/* The shell reads the pathname, which a route with an unknown [id] only has at request time:
+            without this boundary `next build` stops on those routes (Cache Components). */}
+        <Suspense>
+          <AppShell
+            menu={
+              <Suspense>
+                <MenuPorRol />
+              </Suspense>
+            }
+            cuenta={
+              <Suspense>
+                <Account />
+              </Suspense>
+            }
+          >
+            {children}
+          </AppShell>
+        </Suspense>
       </body>
     </html>
   );

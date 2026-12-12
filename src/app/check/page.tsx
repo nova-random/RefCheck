@@ -100,21 +100,21 @@ export default function ComprobarCv() {
   }, [respuesta, demo, texto]);
 
   return (
-    <div className="min-h-full text-zinc-900">
+    <div className="min-h-full text-ink">
       <div className="mx-auto max-w-6xl px-6 pt-8">
-        <h1 className="text-3xl font-bold tracking-tight">Check a CV</h1>
-        <p className="mt-1.5 text-[15px] text-zinc-500">Check a single CV against the network in seconds, and see who to ask.</p>
+        <h1 className="text-3xl font-bold tracking-[-0.02em]">Check a CV</h1>
+        <p className="mt-1.5 text-[15px] text-muted">Check a single CV against the network in seconds, and see who to ask.</p>
       </div>
 
-      <main className="mx-auto grid max-w-6xl gap-6 px-6 py-6 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
+      <main className="mx-auto grid max-w-6xl grid-cols-[minmax(0,1fr)] gap-6 px-4 py-6 sm:px-6 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
         <section className="flex flex-col gap-4">
-          <div className="rounded-lg border border-zinc-200 bg-white p-4">
+          <div className="rounded-panel border border-rule bg-surface p-4">
             <p className="mb-2 text-sm font-medium">Example CV, built from the network</p>
             <div className="flex flex-wrap items-center gap-2">
               <select
                 value={demoId}
                 onChange={(e) => setDemoId(e.target.value)}
-                className="min-w-0 flex-1 rounded-md border border-zinc-300 bg-white px-2 py-1.5 text-sm"
+                className="min-w-0 flex-1 rounded-control border border-control-border bg-surface px-2 py-1.5 text-sm"
               >
                 {personas.map((p) => (
                   <option key={p.id} value={p.id}>
@@ -122,20 +122,20 @@ export default function ComprobarCv() {
                   </option>
                 ))}
               </select>
-              <label className="flex items-center gap-1.5 text-sm text-zinc-700">
+              <label className="flex items-center gap-1.5 text-sm text-ink">
                 <input type="checkbox" checked={conMentiras} onChange={(e) => setConMentiras(e.target.checked)} />
                 With lies
               </label>
               <button
                 onClick={cargarDemo}
-                className="rounded-md border border-zinc-300 px-3 py-1.5 text-sm hover:bg-zinc-50"
+                className="rounded-control border border-control-border px-3 py-1.5 text-sm hover:bg-none-tint"
               >
                 Load
               </button>
             </div>
           </div>
 
-          <div className="flex flex-col gap-3 rounded-lg border border-zinc-200 bg-white p-4">
+          <div className="flex flex-col gap-3 rounded-panel border border-rule bg-surface p-4">
             <label className="text-sm font-medium" htmlFor="cv">
               Candidate’s CV
             </label>
@@ -144,41 +144,41 @@ export default function ComprobarCv() {
               value={texto}
               onChange={(e) => setTexto(e.target.value)}
               placeholder="Paste the CV text here, or upload a PDF."
-              className="h-80 resize-y rounded-md border border-zinc-300 p-3 font-mono text-xs leading-relaxed"
+              className="h-80 resize-y rounded-control border border-control-border p-3 font-mono text-xs leading-relaxed"
             />
             <div className="flex flex-wrap items-center justify-between gap-3">
               <input
                 type="file"
                 accept=".pdf,.txt,application/pdf,text/plain"
                 onChange={(e) => setFichero(e.target.files?.[0] ?? null)}
-                className="text-sm text-zinc-600 file:mr-2 file:rounded-md file:border file:border-zinc-300 file:bg-white file:px-2 file:py-1 file:text-sm"
+                className="text-sm text-muted file:mr-2 file:rounded-control file:border file:border-control-border file:bg-surface file:px-2 file:py-1 file:text-sm"
               />
               <button
                 onClick={comprobar}
                 disabled={cargando || (!texto.trim() && !fichero)}
-                className="rounded-md bg-zinc-900 px-4 py-2 text-sm font-medium text-white hover:bg-zinc-800 disabled:opacity-40"
+                className="rounded-control bg-ink px-4 py-2 text-sm font-medium text-white hover:bg-accent-hover disabled:opacity-40"
               >
                 {cargando ? "Checking…" : "Check"}
               </button>
             </div>
             {!hayClave && (
-              <p className="text-xs text-amber-700">
+              <p className="text-xs text-review">
                 No ANTHROPIC_API_KEY: only unedited example CVs work, and there is no report from Claude.
               </p>
             )}
-            {error && <p className="text-sm text-red-700">{error}</p>}
+            {error && <p className="text-sm text-risk">{error}</p>}
           </div>
         </section>
 
         <section className="flex flex-col gap-4">
           {!respuesta && !cargando && (
-            <div className="rounded-lg border border-dashed border-zinc-300 p-8 text-sm text-zinc-500">
+            <div className="rounded-panel border border-dashed border-control-border p-8 text-sm text-muted">
               Load an example CV or paste one and press Check. You will see which stages the network data confirms,
               which it contradicts, and who worked there at the same time.
             </div>
           )}
           {cargando && (
-            <div className="rounded-lg border border-zinc-200 bg-white p-8 text-sm text-zinc-500">
+            <div className="rounded-panel border border-rule bg-surface p-8 text-sm text-muted">
               Reading the CV and cross-checking it with companies, work histories and connections…
             </div>
           )}

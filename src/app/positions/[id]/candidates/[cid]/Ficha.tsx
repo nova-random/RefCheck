@@ -5,16 +5,16 @@
 import { useEffect, useRef, useState } from "react";
 import { CandidateProfile, type Miga } from "@/app/candidate-profile/CandidateProfile";
 import type { Perfil } from "@/app/candidate-profile/data";
-import { Aviso, btn1, btn2, campo, Chip, etiquetaSeccion, Spinner, tarjeta, type Tono } from "@/components/ui";
+import { Aviso, btn1, btn2, campo, Chip, Etiqueta, etiquetaSeccion, Spinner, tarjeta, type Tono } from "@/components/ui";
 import { guardarCandidatos } from "@/lib/copy";
 import type { CandidatoPos } from "@/lib/positions";
 import type { Clasificacion, ContactoRef } from "@/lib/referentes";
 
 const CLASIF: Record<Clasificacion, { texto: string; tono: Tono }> = {
-  confirma: { texto: "Confirms", tono: "verde" },
-  matiza: { texto: "Qualifies", tono: "ambar" },
-  contradice: { texto: "Contradicts", tono: "rojo" },
-  no_sabe: { texto: "Doesn't know", tono: "gris" },
+  confirma: { texto: "Confirms", tono: "ok" },
+  matiza: { texto: "Qualifies", tono: "revisar" },
+  contradice: { texto: "Contradicts", tono: "riesgo" },
+  no_sabe: { texto: "Doesn't know", tono: "ninguno" },
 };
 
 const FUENTE_EMAIL: Record<NonNullable<ContactoRef["email"]>["fuente"], string> = {
@@ -24,10 +24,10 @@ const FUENTE_EMAIL: Record<NonNullable<ContactoRef["email"]>["fuente"], string> 
 };
 
 const ENVIO: Record<NonNullable<ContactoRef["envio"]>["estado"], { texto: (a?: string) => string; tono: Tono }> = {
-  esperando_email: { texto: () => "Waiting for email", tono: "ambar" },
-  en_bandeja: { texto: () => "In outbox – not sent", tono: "gris" },
-  enviado: { texto: (a) => (a ? `Sent to ${a}` : "Sent"), tono: "verde" },
-  fallido: { texto: () => "Failed", tono: "rojo" },
+  esperando_email: { texto: () => "Waiting for email", tono: "revisar" },
+  en_bandeja: { texto: () => "In outbox – not sent", tono: "ninguno" },
+  enviado: { texto: (a) => (a ? `Sent to ${a}` : "Sent"), tono: "ok" },
+  fallido: { texto: () => "Failed", tono: "riesgo" },
 };
 
 const VIA: Record<ContactoRef["referente"]["via"], string> = {
@@ -156,10 +156,10 @@ export function Ficha({
         <div className={`${tarjeta} flex flex-col gap-4 p-5`}>
           <div className="flex flex-wrap items-start justify-between gap-3">
             <div className="flex max-w-2xl flex-col gap-1">
-              <h2 id="referees" className="text-lg font-semibold text-zinc-900">
+              <h2 id="referees" className="text-lg font-semibold text-ink">
                 Reference check
               </h2>
-              <p className="text-sm text-zinc-600">
+              <p className="text-sm text-muted">
                 The critical claims the data and the agent couldn&apos;t confirm, asked to the 2 closest ex-colleagues from that period, at most 2
                 open questions each. Nobody at {actual ? <strong>{actual}</strong> : "their current company"} is ever contacted.
                 The message says who asks, not for which role.
@@ -180,20 +180,20 @@ export function Ficha({
           {error && <Aviso>{error}</Aviso>}
 
           {buscandoEmails && (
-            <p className="flex items-center gap-2 text-sm text-zinc-600">
+            <p className="flex items-center gap-2 text-sm text-muted">
               <Spinner /> Looking up the approved referees&apos; email addresses in Nova…
             </p>
           )}
 
           {candidato.referentes && !contactos.length && (
-            <p className="text-sm text-zinc-600">
+            <p className="text-sm text-muted">
               Nothing to ask: every open claim is either confirmed by data, at the current company, or at a stage with nobody who
               overlapped. They go to the interview questions.
             </p>
           )}
 
           {borradores.length > 0 && (
-            <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg bg-amber-50 p-3 text-sm text-amber-900 ring-1 ring-amber-200">
+            <div className="flex flex-wrap items-center justify-between gap-3 rounded-panel bg-review-tint p-3 text-sm text-review ring-1 ring-rule">
               <span>
                 {borradores.length} {borradores.length === 1 ? "message is" : "messages are"} ready. Nothing is sent until you approve: review
                 them, remove anyone you don&apos;t want to contact, then send.
@@ -249,7 +249,7 @@ function EstadoAgente({ agente, sinAgente }: { agente: CandidatoPos["agente"]; s
           ? "Verification agent: nothing left to check, our data settled every claim."
           : `Verification agent: done. It found evidence for ${hechas} of ${n} claims.`;
   return (
-    <div className="mx-auto mt-4 flex w-full max-w-6xl items-center gap-2 px-6 text-sm text-zinc-600" role="status">
+    <div className="mx-auto mt-4 flex w-full max-w-6xl items-center gap-2 px-6 text-sm text-muted" role="status">
       {(!agente || agente.estado === "corriendo") && <Spinner />}
       {texto}
     </div>
@@ -273,20 +273,18 @@ function Mensaje({
 }) {
   const [texto, setTexto] = useState("");
   return (
-    <li className="flex flex-col gap-3 rounded-lg border border-stone-200 p-4">
+    <li className="flex flex-col gap-3 rounded-panel border border-rule p-4">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="text-sm">
-          <span className="font-semibold text-zinc-900">To: {ct.referente.nombre}</span>
-          <span className="text-zinc-600">
+          <span className="font-semibold text-ink">To: {ct.referente.nombre}</span>
+          <span className="text-muted">
             {" "}
             · {ct.referente.rol_actual} · overlapped at {ct.empresa} ({ct.referente.coincidencia})
           </span>
         </div>
         <div className="flex gap-2">
-          <Chip tono="azul" punto={false}>
-            {VIA[ct.referente.via]}
-          </Chip>
-          <Chip tono={ct.estado === "respondido" ? "verde" : ct.estado === "borrador" ? (quitado ? "rojo" : "ambar") : "gris"}>
+          <Etiqueta fuerte={ct.referente.via === "directa"}>{VIA[ct.referente.via]}</Etiqueta>
+          <Chip tono={ct.estado === "respondido" ? "ok" : ct.estado === "borrador" ? (quitado ? "riesgo" : "revisar") : "pendiente"}>
             {ct.estado === "respondido" ? "Replied" : ct.estado === "borrador" ? (quitado ? "Draft · removed" : "Draft · not sent") : "Approved · awaiting reply"}
           </Chip>
         </div>
@@ -294,13 +292,13 @@ function Mensaje({
 
       {ct.estado !== "borrador" && (ct.envio || ct.email) && <Entrega ct={ct} />}
 
-      <details className="text-sm text-zinc-700">
-        <summary className="cursor-pointer font-medium text-zinc-900">{ct.asunto}</summary>
+      <details className="text-sm text-ink">
+        <summary className="cursor-pointer font-medium text-ink">{ct.asunto}</summary>
         <pre className="mt-2 whitespace-pre-wrap font-sans">{ct.cuerpo}</pre>
       </details>
 
       {ct.estado === "borrador" ? (
-        <div className="flex flex-wrap items-center gap-2 text-sm text-zinc-600">
+        <div className="flex flex-wrap items-center gap-2 text-sm text-muted">
           <button type="button" className={btn2} disabled={bloqueado} onClick={onQuitar}>
             {quitado ? "Keep this message" : "Don't send this one"}
           </button>
@@ -309,14 +307,14 @@ function Mensaje({
       ) : ct.respuesta ? (
         <div className="flex flex-col gap-2">
           <p className={etiquetaSeccion}>Reply {ct.respuesta.origen === "simulada" ? "(simulated)" : "(typed)"}</p>
-          <blockquote className="whitespace-pre-wrap border-l-2 border-stone-300 pl-3 text-sm text-zinc-800">{ct.respuesta.texto}</blockquote>
+          <blockquote className="whitespace-pre-wrap border-l-2 border-control-border pl-3 text-sm text-ink">{ct.respuesta.texto}</blockquote>
           <ul className="flex flex-col gap-1.5">
             {ct.preguntas.map((p) =>
               p.respuesta ? (
                 <li key={p.checkId} className="flex flex-wrap items-baseline gap-2 text-sm">
                   <Chip tono={CLASIF[p.respuesta.clasificacion].tono}>{CLASIF[p.respuesta.clasificacion].texto}</Chip>
-                  <span className="text-zinc-600">{p.afirmacion}:</span>
-                  <span className="italic text-zinc-900">“{p.respuesta.cita}”</span>
+                  <span className="text-muted">{p.afirmacion}:</span>
+                  <span className="italic text-ink">“{p.respuesta.cita}”</span>
                 </li>
               ) : null,
             )}
@@ -354,13 +352,13 @@ function Mensaje({
 function Entrega({ ct }: { ct: ContactoRef }) {
   const e = ct.envio && ENVIO[ct.envio.estado];
   return (
-    <div className="flex flex-wrap items-center gap-2 text-sm text-zinc-600">
+    <div className="flex flex-wrap items-center gap-2 text-sm text-muted">
       {e && <Chip tono={e.tono}>{e.texto(ct.envio!.a)}</Chip>}
       {ct.email ? (
         <span>
           {ct.email.direccion ? (
             <>
-              Email: <span className="font-medium text-zinc-900">{ct.email.direccion}</span>
+              Email: <span className="font-medium text-ink">{ct.email.direccion}</span>
             </>
           ) : (
             "No address found"
@@ -370,7 +368,7 @@ function Entrega({ ct }: { ct: ContactoRef }) {
       ) : (
         ct.envio?.estado === "esperando_email" && <span>Looking up the referee&apos;s address…</span>
       )}
-      {ct.envio?.error && <span className={ct.envio.estado === "fallido" ? "text-red-800" : ""}>{ct.envio.error}</span>}
+      {ct.envio?.error && <span className={ct.envio.estado === "fallido" ? "text-risk" : ""}>{ct.envio.error}</span>}
     </div>
   );
 }
@@ -378,22 +376,22 @@ function Entrega({ ct }: { ct: ContactoRef }) {
 /** The outbox: approved messages that didn't really go out (no mail key, or an address not on the demo allowlist). */
 function Bandeja({ contactos }: { contactos: ContactoRef[] }) {
   return (
-    <details className="rounded-lg bg-stone-50 p-3 text-sm ring-1 ring-stone-200">
-      <summary className="cursor-pointer font-medium text-zinc-900">
+    <details className="rounded-panel bg-paper p-3 text-sm ring-1 ring-rule">
+      <summary className="cursor-pointer font-medium text-ink">
         Outbox · {contactos.length} {contactos.length === 1 ? "message" : "messages"} not sent
       </summary>
-      <p className="mt-2 text-zinc-600">
+      <p className="mt-2 text-muted">
         In the demo, mail only goes to allowlisted addresses. These stay here: nobody was written to.
       </p>
       <ul className="mt-3 flex flex-col gap-3">
         {contactos.map((ct) => (
-          <li key={ct.id} className="flex flex-col gap-1 rounded-md bg-white p-3 ring-1 ring-stone-200">
+          <li key={ct.id} className="flex flex-col gap-1 rounded-control bg-surface p-3 ring-1 ring-rule">
             <div>
-              <span className="font-semibold text-zinc-900">To: {ct.referente.nombre}</span>
-              <span className="text-zinc-600"> &lt;{ct.envio?.a}&gt;</span>
+              <span className="font-semibold text-ink">To: {ct.referente.nombre}</span>
+              <span className="text-muted"> &lt;{ct.envio?.a}&gt;</span>
             </div>
-            <div className="text-zinc-600">Subject: {ct.asunto}</div>
-            <pre className="mt-1 whitespace-pre-wrap font-sans text-zinc-800">{ct.cuerpo}</pre>
+            <div className="text-muted">Subject: {ct.asunto}</div>
+            <pre className="mt-1 whitespace-pre-wrap font-sans text-ink">{ct.cuerpo}</pre>
           </li>
         ))}
       </ul>

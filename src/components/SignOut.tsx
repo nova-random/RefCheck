@@ -17,7 +17,7 @@ export function SignOut() {
         router.replace("/login");
         router.refresh();
       }}
-      className="ml-1 rounded-md px-2 py-1.5 text-[13px] font-medium text-zinc-600 hover:bg-zinc-100 hover:text-zinc-900 disabled:opacity-60"
+      className="ml-1 rounded-control px-2 py-1.5 text-[13px] font-medium text-muted hover:bg-none-tint hover:text-ink disabled:opacity-60"
     >
       Sign out
     </button>

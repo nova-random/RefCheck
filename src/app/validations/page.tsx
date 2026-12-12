@@ -6,15 +6,15 @@ import { connection } from "next/server";
 import { Suspense } from "react";
 import { hayCuentas, quienSoy, DEMO } from "@/lib/auth";
 import { panelDe, type Resultado } from "@/lib/validations";
-import { ESTADO, FUENTES, F_BOLI, F_TITULAR, Marca } from "@/components/fc/brand";
+import { ESTADO, Marca } from "@/components/fc/brand";
 import { Cargando } from "@/components/ui";
 
 export const metadata: Metadata = { title: "My validations · Fast check" };
 
 const NOMBRE: Record<Resultado, string> = { verificada: "Confirmed", matizada: "Corrected", desmentida: "Refuted", pendiente: "Waiting for a person" };
 const ORDEN: Resultado[] = ["verificada", "matizada", "desmentida", "pendiente"];
-const tarjeta = "rounded-xl border border-stone-200 bg-white px-6 py-5";
-const rotulo = "text-[13.5px] font-semibold text-zinc-500";
+const tarjeta = "rounded-panel border border-rule bg-surface px-6 py-5";
+const rotulo = "text-[13.5px] font-semibold text-muted";
 
 async function Contenido() {
   await connection();
@@ -29,17 +29,17 @@ async function Contenido() {
     <>
       <div className="max-w-3xl">
         <p className={rotulo}>My validations</p>
-        <h1 className="mt-1 text-[40px] font-semibold leading-[1.05] tracking-tight" style={F_TITULAR}>
+        <h1 className="mt-1 text-[40px] font-semibold leading-[1.05] tracking-[-0.02em]">
           {saldo > 0 ? `The network owes you ${saldo} validations` : saldo < 0 ? `You owe the network ${-saldo} validations` : "You and the network are even"}
         </h1>
-        <p className="mt-3 text-[15.5px] leading-relaxed text-zinc-600">
+        <p className="mt-3 text-[15.5px] leading-relaxed text-muted">
           Every time another company checks a CV that names {p.empresa}, your records answer the line and you earn one validation. Every line of your own candidates that
           another company&apos;s records answer uses one.
         </p>
       </div>
 
       {p.ejemplo && (
-        <p className="mt-6 border-l-[3px] border-[#2743D6] bg-white px-4 py-3 text-[14px] text-zinc-700">
+        <p className="mt-6 border-l-[3px] border-accent bg-surface px-4 py-3 text-[14px] text-ink">
           {empresa} has too few lines to fill this page yet: the figures answered about former employees are those of {p.empresa}, another company of the dataset.
         </p>
       )}
@@ -48,21 +48,21 @@ async function Contenido() {
       <section className={`${tarjeta} mt-7`} aria-label="Balance">
         {(
           [
-            ["Answered about your former employees", p.respondidas, "#2743D6"],
-            ["Used for your own candidates", p.consumidas, "#14171F"],
+            ["Answered about your former employees", p.respondidas, "var(--color-ink)"],
+            ["Used for your own candidates", p.consumidas, "var(--color-control-border)"],
           ] as const
         ).map(([texto, n, color]) => (
           <div key={texto} className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-5 gap-y-1.5 py-2.5 sm:grid-cols-[280px_minmax(0,1fr)_56px]">
             <p className="text-[15px] font-medium">{texto}</p>
             <div className="col-span-2 row-start-2 h-7 sm:col-span-1 sm:row-start-auto">
-              <div className="h-full rounded-r-md" style={{ width: `${Math.max((n / tope) * 100, 1.5)}%`, background: color }} />
+              <div className="h-full rounded-r-[2px]" style={{ width: `${Math.max((n / tope) * 100, 1.5)}%`, background: color }} />
             </div>
-            <p className="text-right text-[26px] font-semibold tabular-nums leading-none" style={F_TITULAR}>
+            <p className="text-right text-[26px] font-semibold tabular-nums leading-none">
               {n}
             </p>
           </div>
         ))}
-        <p className="mt-2 border-t border-stone-200 pt-3 text-[14px] text-zinc-600">
+        <p className="mt-2 border-t border-rule pt-3 text-[14px] text-muted">
           {saldo > 0
             ? `You can check ${saldo} more lines against other companies' records before you start to owe.`
             : saldo < 0
@@ -76,12 +76,12 @@ async function Contenido() {
         <section className={tarjeta}>
           <p className={rotulo}>What your records said</p>
           <p className="mt-1 text-[15px]">
-            <span className="text-[26px] font-semibold tabular-nums" style={F_TITULAR}>
+            <span className="text-[26px] font-semibold tabular-nums">
               {recibidas}
             </span>{" "}
             lines received about your former employees
           </p>
-          <div className="mt-4 flex h-3 overflow-hidden rounded-full" role="img" aria-label={ORDEN.map((r) => `${NOMBRE[r]} ${p.porResultado[r]}`).join(", ")}>
+          <div className="mt-4 flex h-3 overflow-hidden rounded-[2px]" role="img" aria-label={ORDEN.map((r) => `${NOMBRE[r]} ${p.porResultado[r]}`).join(", ")}>
             {ORDEN.filter((r) => p.porResultado[r]).map((r) => (
               <span key={r} className="border-r-2 border-white last:border-r-0" style={{ width: `${(p.porResultado[r] / recibidas) * 100}%`, background: ESTADO[r].boli }} />
             ))}
@@ -90,10 +90,10 @@ async function Contenido() {
             {ORDEN.map((r) => (
               <li key={r} className="flex items-center gap-2.5">
                 <Marca estado={r} size={20} />
-                <span className="text-[22px] font-semibold tabular-nums leading-none" style={F_TITULAR}>
+                <span className="text-[22px] font-semibold tabular-nums leading-none">
                   {p.porResultado[r]}
                 </span>
-                <span className="text-[14px] text-zinc-600">{NOMBRE[r]}</span>
+                <span className="text-[14px] text-muted">{NOMBRE[r]}</span>
               </li>
             ))}
           </ul>
@@ -102,13 +102,13 @@ async function Contenido() {
         {/* When they came */}
         <section className={tarjeta}>
           <p className={rotulo}>Lines received per day</p>
-          <p className="mt-1 text-[15px] text-zinc-600">1 – 12 December</p>
+          <p className="mt-1 text-[15px] text-muted">1 – 12 December</p>
           <ol className="mt-4 flex h-32 items-end gap-1.5" aria-label="Lines received per day">
             {p.porDia.map((d) => (
               <li key={d.dia} className="flex h-full flex-1 flex-col items-center justify-end gap-1" title={`${Number(d.dia.slice(8))} Dec: ${d.n}`}>
-                <span className="text-[12px] tabular-nums text-zinc-500">{d.n || ""}</span>
-                <span className="w-full rounded-t-[4px] bg-[#2743D6]" style={{ height: d.n ? `${(d.n / maxDia) * 78}%` : 2, opacity: d.n ? 1 : 0.25 }} />
-                <span className="text-[12px] tabular-nums text-zinc-400">{Number(d.dia.slice(8))}</span>
+                <span className="text-[12px] tabular-nums text-muted">{d.n || ""}</span>
+                <span className="w-full rounded-t-[4px] bg-accent" style={{ height: d.n ? `${(d.n / maxDia) * 78}%` : 2, opacity: d.n ? 1 : 0.25 }} />
+                <span className="text-[12px] tabular-nums text-muted">{Number(d.dia.slice(8))}</span>
               </li>
             ))}
           </ol>
@@ -119,12 +119,12 @@ async function Contenido() {
         <section className={tarjeta}>
           <p className={rotulo}>Your team&apos;s time</p>
           <p className="mt-1 text-[15px]">
-            <span className="text-[26px] font-semibold tabular-nums" style={F_TITULAR}>
+            <span className="text-[26px] font-semibold tabular-nums">
               {p.automaticas} of {recibidas}
             </span>{" "}
             answered by {p.sistema ?? "your records"} alone
           </p>
-          <p className="mt-2 text-[14px] text-zinc-600">
+          <p className="mt-2 text-[14px] text-muted">
             {p.porResultado.pendiente
               ? `${p.porResultado.pendiente} are older than the HR system and wait for someone to look in the archive. They count once answered.`
               : "Nothing is waiting for a person."}
@@ -132,22 +132,22 @@ async function Contenido() {
         </section>
         <section className={tarjeta}>
           <p className={rotulo}>Anonymous by design</p>
-          <p className="mt-2 -rotate-[0.6deg] text-[22px] leading-7 text-[#2743D6]" style={F_BOLI}>
+          <p className="mt-2 text-[22px] leading-7 text-accent">
             No names. No job titles. No one knows who asked.
           </p>
-          <p className="mt-2 text-[14px] leading-relaxed text-zinc-600">
+          <p className="mt-2 text-[14px] leading-relaxed text-muted">
             This page only counts. You never see which former employee a line was about or which company asked, and they only learn whether the line matched your records.
           </p>
         </section>
       </div>
-      <p className="mt-4 text-[13px] text-zinc-500">Example figures built from the hackathon dataset. The dates are made up.</p>
+      <p className="mt-4 text-[13px] text-muted">Example figures built from the hackathon dataset. The dates are made up.</p>
     </>
   );
 }
 
 export default function MisValidaciones() {
   return (
-    <main className={`${FUENTES} mx-auto w-full max-w-6xl flex-1 px-6 py-10`}>
+    <main className={`mx-auto w-full max-w-6xl flex-1 px-6 py-10`}>
       <Suspense fallback={<Cargando />}>
         <Contenido />
       </Suspense>

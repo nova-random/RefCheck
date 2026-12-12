@@ -5,7 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { PlatformLogo } from "@/components/PlatformLogo";
-import { Aviso, btn1, btn2, Chip, campo, enlace, Miga, Spinner, tarjeta } from "@/components/ui";
+import { Aviso, btn1, btn2, campo, enlace, Etiqueta, Miga, Spinner, tarjeta } from "@/components/ui";
 import { api } from "@/lib/client";
 import type { Empresa } from "@/lib/company";
 import type { FuentePosicion, OfertaAgrupada, OfertaLeida, Posicion } from "@/lib/positions";
@@ -56,8 +56,8 @@ export default function Importar() {
     <main className="mx-auto flex w-full max-w-6xl flex-col gap-5 px-6 pb-14 pt-5">
       <div className="flex flex-col gap-2.5">
         <Miga pasos={[{ href: "/positions", texto: "Jobs" }, { texto: "Import" }]} />
-        <h1 className="text-3xl font-bold tracking-tight">Import positions</h1>
-        <p className="text-[15px] text-zinc-500">
+        <h1 className="text-3xl font-bold tracking-[-0.02em]">Import positions</h1>
+        <p className="text-[15px] text-muted">
           Bring in your postings as they are published. Claude reads each one and works out what to validate first in the CVs.
         </p>
       </div>
@@ -179,7 +179,7 @@ function DesdePlataforma() {
         <h2 id="plat" className="text-[17px] font-bold">
           1. Your platforms
         </h2>
-        <p className="text-[13px] text-zinc-500">
+        <p className="text-[13px] text-muted">
           {!empresa
             ? "Loading your company's platforms…"
             : suyas.length
@@ -188,7 +188,7 @@ function DesdePlataforma() {
         </p>
       </div>
       {!empresa && (
-        <span className="inline-flex items-center gap-2 text-sm text-zinc-500">
+        <span className="inline-flex items-center gap-2 text-sm text-muted">
           <Spinner /> Loading…
         </span>
       )}
@@ -198,11 +198,11 @@ function DesdePlataforma() {
           return (
             <label
               key={p.id}
-              className={`flex min-h-11 cursor-pointer items-center gap-2 rounded-[10px] border px-3 text-sm font-medium ${
-                on ? "border-blue-700 bg-blue-50 ring-1 ring-blue-700" : "border-stone-200 bg-white hover:border-zinc-400"
+              className={`flex min-h-11 cursor-pointer items-center gap-2 rounded-control border px-3 text-sm font-medium ${
+                on ? "border-accent bg-accent-tint ring-1 ring-rule" : "border-rule bg-surface hover:border-control-border"
               }`}
             >
-              <input type="checkbox" checked={on} onChange={() => alternarPlataforma(p.id)} className="h-4 w-4 accent-blue-700" />
+              <input type="checkbox" checked={on} onChange={() => alternarPlataforma(p.id)} className="h-4 w-4" />
               <PlatformLogo id={p.id} nombre={p.nombre} />
               {p.nombre}
             </label>
@@ -226,14 +226,14 @@ function DesdePlataforma() {
                 autoComplete="off"
                 spellCheck={false}
               />
-              {p.nota && <span className="text-[13px] text-zinc-500">{p.nota}</span>}
+              {p.nota && <span className="text-[13px] text-muted">{p.nota}</span>}
             </div>
           ))}
           <div className="flex flex-wrap items-center gap-3">
             <button type="submit" disabled={!listas.length || buscando} className={btn2}>
               {buscando && <Spinner />} Find postings{listas.length > 1 ? ` on ${listas.length} platforms` : ""}
             </button>
-            <span className="text-[13px] text-zinc-500">We only read postings that are already published. No passwords.</span>
+            <span className="text-[13px] text-muted">We only read postings that are already published. No passwords.</span>
           </div>
         </form>
       )}
@@ -245,13 +245,13 @@ function DesdePlataforma() {
           <div className="flex flex-col gap-1.5 pb-2">
             <div className="flex flex-wrap items-center justify-between gap-3">
               <h2 className="text-[17px] font-bold">2. Choose which to bring in</h2>
-              <span className="text-[13px] text-zinc-500">
+              <span className="text-[13px] text-muted">
                 {total > ofertas.length ? `The first ${ofertas.length} of ${total}` : `${ofertas.length} distinct postings`}
               </span>
             </div>
             <ul className="flex flex-wrap gap-x-4 gap-y-1 text-[13px]">
               {resultados.map((r) => (
-                <li key={r.plataforma} className={r.error ? "text-red-800" : "text-zinc-600"}>
+                <li key={r.plataforma} className={r.error ? "text-risk" : "text-muted"}>
                   <span className="font-semibold">{NOMBRE[r.plataforma]}</span>:{" "}
                   {r.error ?? `${r.encontradas} ${r.encontradas === 1 ? "posting" : "postings"}${r.modo === "simulado" ? " (simulated)" : ""}`}
                 </li>
@@ -259,7 +259,7 @@ function DesdePlataforma() {
             </ul>
           </div>
           {ofertas.length === 0 ? (
-            <p className="py-4 text-sm text-zinc-500">No postings are published right now.</p>
+            <p className="py-4 text-sm text-muted">No postings are published right now.</p>
           ) : (
             <>
               {ofertas.length > 8 && (
@@ -277,7 +277,7 @@ function DesdePlataforma() {
                   <button onClick={() => setElegidas(new Set(visibles.map((o) => o.externalId)))} className={enlace}>
                     Select all {visibles.length}
                   </button>
-                  <button onClick={() => setElegidas(new Set())} className={`${enlace} text-zinc-600`}>
+                  <button onClick={() => setElegidas(new Set())} className={`${enlace} text-muted`}>
                     None
                   </button>
                 </div>
@@ -285,21 +285,21 @@ function DesdePlataforma() {
               <ul className="max-h-[28rem] overflow-y-auto">
                 {visibles.map((o) => (
                   <li key={o.externalId}>
-                    <label className="flex min-h-11 cursor-pointer items-center gap-3 border-t border-stone-100 py-2.5">
+                    <label className="flex min-h-11 cursor-pointer items-center gap-3 border-t border-rule py-2.5">
                       <input
                         type="checkbox"
                         checked={elegidas.has(o.externalId)}
                         onChange={() => alternar(o.externalId)}
-                        className="h-[18px] w-[18px] shrink-0 accent-zinc-900"
+                        className="h-[18px] w-[18px] shrink-0"
                       />
                       <span className="flex min-w-0 flex-1 flex-col gap-0.5">
                         <span className="text-[15px] font-semibold">{o.titulo}</span>
-                        <span className="text-[13px] text-zinc-500">
+                        <span className="text-[13px] text-muted">
                           {[o.departamento, o.ubicacion].filter(Boolean).join(" · ") || "No department or location"}
                           {!o.descripcion && " · no description"}
                         </span>
                         {(marcadas.length > 1 || o.publicadaEn.length > 1) && (
-                          <span className="text-[13px] text-zinc-600">
+                          <span className="text-[13px] text-muted">
                             On {o.publicadaEn.map((p) => NOMBRE[p.plataforma]).join(" · ")}
                           </span>
                         )}
@@ -308,12 +308,12 @@ function DesdePlataforma() {
                   </li>
                 ))}
               </ul>
-              <div className="flex flex-wrap items-center gap-3 border-t border-stone-100 pt-3.5">
+              <div className="flex flex-wrap items-center gap-3 border-t border-rule pt-3.5">
                 <button onClick={importar} disabled={!elegidas.size || importando} className={btn1}>
                   {importando && <Spinner />}
                   Import {elegidas.size} {elegidas.size === 1 ? "position" : "positions"}
                 </button>
-                <span className="text-[13px] text-zinc-500">Claude will read the requirements of each one while you carry on.</span>
+                <span className="text-[13px] text-muted">Claude will read the requirements of each one while you carry on.</span>
               </div>
             </>
           )}
@@ -377,7 +377,7 @@ function DesdeOferta() {
       <h2 id="pegar" className="text-[17px] font-bold">
         Just one posting?
       </h2>
-      <p className="text-sm text-zinc-700">
+      <p className="text-sm text-ink">
         Paste the link or text of a posting from any site, or upload it as a PDF. Claude pulls out the role and what
         can be checked in a CV. You review it before saving.
       </p>
@@ -424,7 +424,7 @@ function DesdeOferta() {
               or upload the PDF
             </button>
           </div>
-          <span className="text-[13px] text-zinc-500">For LinkedIn, paste the text. LinkedIn does not let us read its pages.</span>
+          <span className="text-[13px] text-muted">For LinkedIn, paste the text. LinkedIn does not let us read its pages.</span>
         </>
       )}
       {error && <Aviso>{error}</Aviso>}
@@ -449,13 +449,13 @@ function DesdeOferta() {
             <ul className="flex flex-col gap-1.5">
               {leida.oferta.requisitos.map((r, i) => (
                 <li key={i} className="flex items-start gap-2 text-sm">
-                  {r.critico ? <Chip tono="azul">Must-have</Chip> : <Chip tono="gris">Nice-to-have</Chip>}
+                  {r.critico ? <Etiqueta fuerte>Must-have</Etiqueta> : <Etiqueta>Nice-to-have</Etiqueta>}
                   <span className="pt-1">{r.texto}</span>
                 </li>
               ))}
             </ul>
           ) : (
-            <p className="text-[13px] text-zinc-500">No requirements yet. You can upload more documents from the position.</p>
+            <p className="text-[13px] text-muted">No requirements yet. You can upload more documents from the position.</p>
           )}
           <div className="flex flex-wrap gap-2">
             <button onClick={crear} disabled={!leida.oferta.titulo.trim() || guardando} className={btn1}>
@@ -479,11 +479,11 @@ function AMano() {
   const [notas, setNotas] = useState("");
   const [error, setError] = useState<string | null>(null);
   return (
-    <section id="mano" aria-labelledby="mano-h" className={`${tarjeta} flex scroll-mt-6 flex-col gap-3 bg-stone-50 p-5`}>
+    <section id="mano" aria-labelledby="mano-h" className={`${tarjeta} flex scroll-mt-6 flex-col gap-3 bg-paper p-5`}>
       <h2 id="mano-h" className="text-[17px] font-bold">
         Not published yet?
       </h2>
-      <p className="text-sm text-zinc-700">Type the role and, if you like, what you are looking for in your own words. Claude works out what to validate first.</p>
+      <p className="text-sm text-ink">Type the role and, if you like, what you are looking for in your own words. Claude works out what to validate first.</p>
       <form
         className="flex flex-col gap-2"
         onSubmit={async (e) => {
@@ -530,7 +530,7 @@ function AMano() {
           Create manually
         </button>
       </form>
-      <Link href="/positions" className={`${enlace} self-start text-zinc-600`}>
+      <Link href="/positions" className={`${enlace} self-start text-muted`}>
         Cancel
       </Link>
     </section>

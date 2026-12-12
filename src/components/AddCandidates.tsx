@@ -31,8 +31,8 @@ export function AnadirCandidatos() {
     <main className="mx-auto flex w-full max-w-6xl flex-col gap-5 px-4 pb-14 pt-5 sm:px-6">
       <div className="flex flex-col gap-2.5">
         <Miga pasos={[{ href: "/positions", texto: "Jobs" }, { href: `/positions/${id}`, texto: posicion.titulo }, { texto: "Add candidates" }]} />
-        <h1 className="text-3xl font-bold tracking-tight">Add candidates</h1>
-        <p className="text-[15px] text-zinc-500">Each CV is checked automatically as soon as it arrives, in a few seconds.</p>
+        <h1 className="text-3xl font-bold tracking-[-0.02em]">Add candidates</h1>
+        <p className="text-[15px] text-muted">Each CV is checked automatically as soon as it arrives, in a few seconds.</p>
       </div>
 
       <section aria-labelledby="bandeja" className={`${tarjeta} flex flex-col gap-4 p-4 sm:p-5`}>
@@ -40,25 +40,25 @@ export function AnadirCandidatos() {
           <h2 id="bandeja" className="text-lg font-bold">
             Applicants waiting on your platforms
           </h2>
-          <p className="text-sm text-zinc-600">Bring them in at once. Each CV is checked as it arrives.</p>
+          <p className="text-sm text-muted">Bring them in at once. Each CV is checked as it arrives.</p>
         </div>
         <FromAts posicion={posicion} onTraer={add.traerAts} />
       </section>
 
       <div
         {...soltar.props}
-        className={`grid grid-cols-1 gap-4 rounded-xl border-2 border-dashed p-4 sm:p-5 md:grid-cols-[1fr_1.4fr] ${
-          soltar.encima ? "border-blue-700 bg-blue-50" : "border-stone-300 bg-white"
+        className={`grid grid-cols-1 gap-4 rounded-panel border-2 border-dashed p-4 sm:p-5 md:grid-cols-[1fr_1.4fr] ${
+          soltar.encima ? "border-accent bg-accent-tint" : "border-control-border bg-surface"
         }`}
       >
         {input}
         <div className="flex flex-col items-start gap-2">
           <h2 className="text-sm font-semibold">Got a CV some other way?</h2>
-          <p className="text-sm text-zinc-600">Drag PDFs here or choose them.</p>
+          <p className="text-sm text-muted">Drag PDFs here or choose them.</p>
           <button onClick={abrir} className={btn2}>
             Choose files
           </button>
-          <button onClick={() => setDemo((x) => !x)} aria-expanded={demo} className={`${enlace} text-zinc-600`}>
+          <button onClick={() => setDemo((x) => !x)} aria-expanded={demo} className={`${enlace} text-muted`}>
             {demo ? "Hide the example CV" : "Use an example CV from the network"}
           </button>
         </div>
@@ -71,7 +71,7 @@ export function AnadirCandidatos() {
       )}
 
       <Recibidos posicion={posicion} add={add} />
-      <p className="text-[13px] text-zinc-500">{AVISO_CONSENTIMIENTO}</p>
+      <p className="text-[13px] text-muted">{AVISO_CONSENTIMIENTO}</p>
     </main>
   );
 }
@@ -85,7 +85,7 @@ function Recibidos({ posicion, add }: { posicion: Posicion; add: ReturnType<type
         <h2 id="recibidos" className={etiquetaSeccion}>
           Just received
         </h2>
-        <span aria-live="polite" className="text-[13px] text-zinc-500">
+        <span aria-live="polite" className="text-[13px] text-muted">
           {listos} of {add.envios.length} checked
         </span>
       </div>

@@ -97,7 +97,7 @@ export function Menu({ rol }: { rol: Rol }) {
     <nav aria-label="Main" className="flex flex-col gap-6">
       {SECCIONES.filter((s) => s.rol === rol).map((s) => (
         <div key={s.titulo} className="flex flex-col gap-1">
-          <p className="px-3 pb-1 text-[11px] font-semibold uppercase tracking-wider text-zinc-400">{s.titulo}</p>
+          <p className="px-3 pb-1 text-[12px] font-semibold text-muted">{s.titulo}</p>
           {s.entradas.map((e) => {
             const activa = e.activa(ruta);
             return (
@@ -105,11 +105,11 @@ export function Menu({ rol }: { rol: Rol }) {
                 key={e.href}
                 href={e.href}
                 aria-current={activa ? "page" : undefined}
-                className={`flex min-h-10 items-center gap-3 rounded-lg px-3 text-sm focus-visible:outline-2 focus-visible:outline-blue-700 ${
-                  activa ? "bg-stone-100 font-semibold text-zinc-900" : "font-medium text-zinc-600 hover:bg-stone-50 hover:text-zinc-900"
+                className={`flex min-h-10 items-center gap-3 rounded-panel px-3 text-sm focus-visible:outline-2 focus-visible:outline-accent ${
+                  activa ? "bg-none-tint font-semibold text-ink" : "font-medium text-muted hover:bg-none-tint hover:text-ink"
                 }`}
               >
-                <span className={activa ? "text-zinc-900" : "text-zinc-400"}>{e.icono}</span>
+                <span className={activa ? "text-ink" : "text-muted"}>{e.icono}</span>
                 {e.texto}
               </Link>
             );
@@ -141,28 +141,28 @@ export function AppShell({ menu, cuenta, children }: { menu: ReactNode; cuenta: 
   if (["/login", "/me", "/witness"].some((b) => ruta === b || ruta.startsWith(`${b}/`))) return <>{children}</>;
 
   const marca = (
-    <Link href="/" className="px-3 text-[17px] font-bold tracking-tight">
+    <Link href="/" className="px-3 text-[17px] font-bold tracking-[-0.02em]">
       Fast check
     </Link>
   );
 
   return (
     <div className="flex min-h-full flex-1">
-      <aside className="sticky top-0 hidden h-dvh w-60 shrink-0 flex-col gap-8 border-r border-stone-200 bg-white px-3 py-5 md:flex">
+      <aside className="sticky top-0 hidden h-dvh w-60 shrink-0 flex-col gap-8 border-r border-rule bg-surface px-3 py-5 md:flex">
         {marca}
         {menu}
-        <div className="mt-auto flex items-center gap-2.5 border-t border-stone-100 px-1 pt-4">{cuenta}</div>
+        <div className="mt-auto flex items-center gap-2.5 border-t border-rule px-1 pt-4">{cuenta}</div>
       </aside>
 
       <div className="flex min-w-0 flex-1 flex-col">
-        <header className="sticky top-0 z-20 flex min-h-14 items-center justify-between border-b border-stone-200 bg-white px-3 md:hidden">
+        <header className="sticky top-0 z-20 flex min-h-14 items-center justify-between border-b border-rule bg-surface px-3 md:hidden">
           {marca}
           <button
             type="button"
             onClick={() => setAbierto(true)}
             aria-expanded={abierto}
             aria-controls="menu-movil"
-            className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-lg text-zinc-700 hover:bg-stone-100"
+            className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-panel text-ink hover:bg-none-tint"
           >
             <span className="sr-only">Open menu</span>
             <svg aria-hidden width="20" height="20" viewBox="0 0 20 20" {...trazo}>
@@ -175,11 +175,11 @@ export function AppShell({ menu, cuenta, children }: { menu: ReactNode; cuenta: 
 
       {abierto && (
         <div className="fixed inset-0 z-30 md:hidden">
-          <button type="button" aria-label="Close menu" className="absolute inset-0 bg-zinc-900/30" onClick={() => setAbierto(false)} />
-          <div id="menu-movil" role="dialog" aria-modal="true" aria-label="Menu" className="absolute inset-y-0 left-0 flex w-72 max-w-[85%] flex-col gap-8 bg-white px-3 py-5 shadow-xl">
+          <button type="button" aria-label="Close menu" className="absolute inset-0 bg-ink/30" onClick={() => setAbierto(false)} />
+          <div id="menu-movil" role="dialog" aria-modal="true" aria-label="Menu" className="absolute inset-y-0 left-0 flex w-72 max-w-[85%] flex-col gap-8 bg-surface px-3 py-5">
             {marca}
             {menu}
-            <div className="mt-auto flex items-center gap-2.5 border-t border-stone-100 px-1 pt-4">{cuenta}</div>
+            <div className="mt-auto flex items-center gap-2.5 border-t border-rule px-1 pt-4">{cuenta}</div>
           </div>
         </div>
       )}

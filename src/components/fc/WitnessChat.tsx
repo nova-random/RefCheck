@@ -7,7 +7,7 @@
 // assistant's next message, its quick replies and, at the end, the outcome for the line.
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import type { Conversacion } from "@/lib/candidate-area";
-import { ESTADO, F_PAPEL, F_TITULAR, Marca, Nota, boton, boton2, entrada, type Estado } from "./brand";
+import { ESTADO, Marca, Nota, boton, boton2, entrada, type Estado } from "./brand";
 
 interface Mensaje {
   de: "agente" | "testigo";
@@ -125,7 +125,7 @@ export function WitnessChat({ conversacion: c }: { conversacion: Conversacion })
   const marca = marcaDe(recogido, c.testigo.split(" ")[0]);
   const cerrado = actual.paso === "enviado" || actual.paso === "rechazo";
   const resumen: [string, string][] = [
-    ["Worked together", recogido.coincidio ?? "—"],
+    ["Worked together", recogido.coincidio ?? "Not stated"],
     ...(recogido.puesto ? ([["The line on the CV", recogido.correccion ? `${recogido.puesto}: “${recogido.correccion}”` : recogido.puesto]] as [string, string][]) : []),
     ...(recogido.dia ? ([["Day to day", `“${recogido.dia}”`]] as [string, string][]) : []),
   ];
@@ -133,49 +133,45 @@ export function WitnessChat({ conversacion: c }: { conversacion: Conversacion })
   return (
     <main className="mx-auto grid w-full max-w-5xl flex-1 gap-8 px-5 py-8 lg:grid-cols-[minmax(0,1fr)_340px]">
       {/* The conversation */}
-      <section className="flex h-[min(680px,calc(100vh-130px))] min-h-[480px] flex-col rounded-xl border border-[#E3E4E8] bg-white" aria-label="Conversation">
-        <div className="border-b border-[#E3E4E8] px-6 py-4">
-          <h1 className="text-[22px] font-semibold leading-tight tracking-tight" style={F_TITULAR}>
+      <section className="flex h-[min(680px,calc(100vh-130px))] min-h-[480px] flex-col rounded-panel border border-rule bg-surface" aria-label="Conversation">
+        <div className="border-b border-rule px-6 py-4">
+          <h1 className="text-[22px] font-semibold leading-tight tracking-[-0.02em]">
             A question about {c.candidato}
           </h1>
-          <p className="mt-1 text-[14px] text-[#555B69]">Three short questions, about two minutes. You can stop at any point.</p>
+          <p className="mt-1 text-[14px] text-muted">Three short questions, about two minutes. You can stop at any point.</p>
         </div>
 
         <div className="flex flex-1 flex-col gap-3 overflow-y-auto px-6 py-5" aria-live="polite">
           {mensajes.map((m, i) => (
             <p
               key={i}
-              className={`max-w-[85%] whitespace-pre-wrap rounded-2xl px-4 py-2.5 text-[15px] leading-relaxed ${
-                m.de === "agente" ? "self-start rounded-bl-md bg-[#F1F2F5]" : "self-end rounded-br-md bg-[#2743D6] text-white"
+              className={`max-w-[85%] whitespace-pre-wrap rounded-panel px-4 py-2.5 text-[15px] leading-relaxed ${
+                m.de === "agente" ? "self-start rounded-bl-md bg-none-tint" : "self-end rounded-br-md bg-accent text-white"
               }`}
             >
               {m.texto}
             </p>
           ))}
           {actual.paso === "resumen" && !escribiendo && (
-            <dl className="max-w-[85%] self-start rounded-xl border border-[#E3E4E8] px-4 py-3 text-[14.5px]">
+            <dl className="max-w-[85%] self-start rounded-panel border border-rule px-4 py-3 text-[14.5px]">
               {resumen.map(([k, v]) => (
                 <div key={k} className="flex flex-wrap gap-x-3 py-1">
-                  <dt className="w-36 shrink-0 text-[#555B69]">{k}</dt>
+                  <dt className="w-36 shrink-0 text-muted">{k}</dt>
                   <dd className="min-w-0 flex-1 font-medium">{v}</dd>
                 </div>
               ))}
             </dl>
           )}
           {escribiendo && (
-            <p className="self-start rounded-2xl rounded-bl-md bg-[#F1F2F5] px-4 py-3" aria-label="The assistant is writing">
-              <span className="flex gap-1">
-                {[0, 1, 2].map((i) => (
-                  <span key={i} className="h-1.5 w-1.5 animate-bounce rounded-full bg-[#8A90A0]" style={{ animationDelay: `${i * 120}ms` }} />
-                ))}
-              </span>
+            <p className="self-start rounded-panel rounded-bl-md bg-none-tint px-4 py-3" aria-label="The assistant is writing">
+              <span className="text-[13px] text-muted">Writing…</span>
             </p>
           )}
           <div ref={fin} />
         </div>
 
         {!cerrado && (
-          <div className="border-t border-[#E3E4E8] px-6 py-4">
+          <div className="border-t border-rule px-6 py-4">
             {actual.opciones.length > 0 && (
               <div className="flex flex-wrap gap-2">
                 {actual.opciones.map((o, i) => (
@@ -199,13 +195,13 @@ export function WitnessChat({ conversacion: c }: { conversacion: Conversacion })
 
       {/* The line being checked, on paper */}
       <aside className="flex flex-col gap-5">
-        <div className="-rotate-[0.8deg] bg-white px-6 pb-6 pt-5 shadow-[0_1px_0_rgba(0,0,0,.06),0_18px_36px_-14px_rgba(20,23,31,.4)]" style={F_PAPEL}>
+        <div className="rounded-panel border border-rule bg-surface px-6 pb-6 pt-5">
           <p className="text-[19px] font-semibold leading-tight">{c.candidato}</p>
-          <p className="mt-3 border-b border-[#14171F] pb-1 text-[11px] font-semibold uppercase tracking-[0.12em]">The line you are asked about</p>
+          <p className="mt-3 border-b border-ink pb-1 text-[13px] font-semibold text-muted">The line you are asked about</p>
           <div className="relative mt-3 pl-8">
             <span className="absolute left-0 top-0">{marca && <Marca estado={marca.estado} />}</span>
-            <p className={`text-[15.5px] font-semibold leading-snug ${marca?.estado === "matizada" ? "underline decoration-wavy decoration-[#B86E00] underline-offset-4" : ""}`}>{c.puesto}</p>
-            <p className="text-[13.5px] text-[#555B69]">
+            <p className={`text-[15.5px] font-semibold leading-snug ${marca?.estado === "matizada" ? "underline decoration-wavy decoration-review underline-offset-4" : ""}`}>{c.puesto}</p>
+            <p className="text-[13.5px] text-muted">
               {c.empresa} · {c.fechas}
             </p>
             {marca && (
@@ -215,13 +211,13 @@ export function WitnessChat({ conversacion: c }: { conversacion: Conversacion })
             )}
           </div>
         </div>
-        <div className="text-[13.5px] leading-relaxed text-[#555B69]">
-          <p className="font-semibold text-[#14171F]">Why you</p>
+        <div className="text-[13.5px] leading-relaxed text-muted">
+          <p className="font-semibold text-ink">Why you</p>
           <p className="mt-1">You were {c.coincidencia.replace(" as you", ` as ${c.candidato.split(" ")[0]}`)}.</p>
-          <p className="mt-3 font-semibold text-[#14171F]">What happens with your answers</p>
+          <p className="mt-3 font-semibold text-ink">What happens with your answers</p>
           <p className="mt-1">They go to the company that is hiring, attached to this one line. {c.candidato.split(" ")[0]} agreed to you being asked.</p>
           {marca && (
-            <p className="mt-3 inline-flex items-center gap-2 rounded-md border px-2.5 py-1.5 font-semibold" style={{ color: ESTADO[marca.estado].boli, borderColor: ESTADO[marca.estado].borde, background: ESTADO[marca.estado].fondo }}>
+            <p className="mt-3 inline-flex items-center gap-2 rounded-control border px-2.5 py-1.5 font-semibold" style={{ color: ESTADO[marca.estado].boli, borderColor: ESTADO[marca.estado].borde, background: ESTADO[marca.estado].fondo }}>
               So far: {ESTADO[marca.estado].texto.toLowerCase()}
             </p>
           )}

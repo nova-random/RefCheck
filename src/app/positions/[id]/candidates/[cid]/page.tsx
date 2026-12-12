@@ -31,7 +31,7 @@ async function Ficha({ params }: Pick<PageProps<"/positions/[id]/candidates/[cid
   if (!pos || !c || !perfil)
     return (
       <main className="mx-auto flex w-full max-w-6xl flex-col items-start gap-3 px-6 pt-8">
-        <Aviso tono={c ? "ambar" : undefined}>
+        <Aviso tono={c ? "revisar" : undefined}>
           {!pos ? "That position doesn't exist." : !c ? "That candidate doesn't exist." : (c.error ?? "This CV hasn't been checked yet. Check it from the position.")}
         </Aviso>
         <Link href={pos ? `/positions/${pos.id}` : "/positions"} className={enlace}>

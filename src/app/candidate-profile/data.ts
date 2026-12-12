@@ -117,7 +117,7 @@ export const sections: CvSection[] = [
     items: [
       {
         id: "certs",
-        heading: [{ t: "PMP — Project Management Professional", c: "c-pmp" }],
+        heading: [{ t: "PMP (Project Management Professional)", c: "c-pmp" }],
         sub: [{ t: "PMI, 2016" }],
         dates: [],
         bullets: [[{ t: "Languages: Spanish (native), English (C2), " }, { t: "German (C1)", c: "c-de" }]],
@@ -126,7 +126,7 @@ export const sections: CvSection[] = [
   },
 ];
 
-const empRecord = (company: string, detail: string): Source => ({ kind: "Employment record", name: `${company} — verified employment record`, detail });
+const empRecord = (company: string, detail: string): Source => ({ kind: "Employment record", name: `${company}: verified employment record`, detail });
 
 export const checks: Record<string, Check> = {
   years: {
@@ -327,7 +327,7 @@ export const checks: Record<string, Check> = {
     confidence: 99,
     method: ["Looked up the certification ID in the PMI registry."],
     sources: [{ kind: "Public registry", name: "PMI certification registry", detail: "Granted 2016-04, status: expired 2022-04." }],
-    question: "Your PMP lapsed in 2022 — do you plan to renew it?",
+    question: "Your PMP lapsed in 2022. Do you plan to renew it?",
   },
   "c-de": {
     id: "c-de",
@@ -407,10 +407,10 @@ export interface Perfil {
 }
 
 export const STATUS: Record<Status, { label: string; short: string; icon: string; text: string; bg: string; ring: string; mark: string; bar: string }> = {
-  verified: { label: "Verified", short: "Verified", icon: "✓", text: "text-emerald-800", bg: "bg-emerald-50", ring: "ring-emerald-200", mark: "decoration-emerald-500 bg-emerald-50/70", bar: "bg-emerald-500" },
-  partial: { label: "Doubtful", short: "Doubtful", icon: "≈", text: "text-amber-800", bg: "bg-amber-50", ring: "ring-amber-200", mark: "decoration-amber-500 bg-amber-50/80", bar: "bg-amber-400" },
-  unverified: { label: "Not verified", short: "Not verified", icon: "?", text: "text-zinc-600", bg: "bg-zinc-100", ring: "ring-zinc-200", mark: "decoration-zinc-400 decoration-dashed bg-zinc-100/80", bar: "bg-zinc-300" },
-  false: { label: "False", short: "False", icon: "✕", text: "text-red-800", bg: "bg-red-50", ring: "ring-red-200", mark: "decoration-red-500 decoration-wavy bg-red-50/80", bar: "bg-red-500" },
+  verified: { label: "Verified", short: "Verified", icon: "✓", text: "text-ok", bg: "bg-ok-tint", ring: "ring-ok", mark: "decoration-ok", bar: "bg-ok" },
+  partial: { label: "Doubtful", short: "Doubtful", icon: "≈", text: "text-review", bg: "bg-review-tint", ring: "ring-review", mark: "decoration-review", bar: "bg-review" },
+  unverified: { label: "Not verified", short: "Not verified", icon: "?", text: "text-none", bg: "bg-none-tint", ring: "ring-none", mark: "decoration-none decoration-dashed", bar: "bg-none" },
+  false: { label: "False", short: "False", icon: "✕", text: "text-risk", bg: "bg-risk-tint", ring: "ring-risk", mark: "decoration-risk decoration-wavy", bar: "bg-risk" },
 };
 
 export const statusOrder: Status[] = ["false", "partial", "unverified", "verified"];

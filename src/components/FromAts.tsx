@@ -120,12 +120,12 @@ export function FromAts({
       onClick={() => abrir(c.id)}
       aria-disabled={!c.usada || undefined}
       aria-current={sel === c.id ? "true" : undefined}
-      className={`flex min-h-11 shrink-0 items-center gap-2.5 whitespace-nowrap rounded-lg px-3 text-left text-sm ${
+      className={`flex min-h-11 shrink-0 items-center gap-2.5 whitespace-nowrap rounded-panel px-3 text-left text-sm ${
         sel === c.id
-          ? `bg-white font-semibold shadow-sm ring-1 ring-stone-200 ${c.usada ? "" : "text-zinc-500"}`
+          ? `bg-surface font-semibold  ring-1 ring-rule ${c.usada ? "" : "text-muted"}`
           : c.usada
-            ? "font-medium text-zinc-700 hover:bg-white/70"
-            : "text-zinc-400 hover:bg-white/50"
+            ? "font-medium text-ink hover:bg-surface"
+            : "text-muted hover:bg-surface"
       }`}
     >
       <PlatformLogo id={c.id} nombre={c.nombre} apagado={!c.usada} />
@@ -133,16 +133,16 @@ export function FromAts({
         {c.nombre}
         {!c.usada && <span className="sr-only"> (not used by your company)</span>}
       </span>
-      {c.conectado && <span aria-label="connected" className="h-1.5 w-1.5 rounded-full bg-emerald-600" />}
+      {c.conectado && <span aria-label="connected" className="h-[9px] w-[9px] rounded-[1px] bg-ok" />}
     </button>
   );
   const selector = (
     <nav aria-label="Platforms">
-      <div className="-mx-1 flex gap-1 overflow-x-auto px-1 md:hidden">{usadasPrimero(grupos.flatMap((g) => g.lista)).map(boton)}</div>
+      <div className="relative -mx-1 flex gap-1 overflow-x-auto px-1 md:hidden">{usadasPrimero(grupos.flatMap((g) => g.lista)).map(boton)}</div>
       <div className="hidden flex-col gap-3 md:flex">
         {grupos.map((g) => (
           <div key={g.titulo} className="flex flex-col gap-0.5">
-            <span className="px-3 pb-1 text-xs font-semibold uppercase tracking-wide text-zinc-500">{g.titulo}</span>
+            <span className="px-3 pb-1 text-[13px] font-semibold text-muted">{g.titulo}</span>
             {g.lista.map(boton)}
           </div>
         ))}
@@ -154,11 +154,11 @@ export function FromAts({
   const contenido = (
     <div className="flex min-w-0 flex-1 flex-col gap-2.5">
       {elegida && !elegida.usada && (
-        <div className="flex flex-col items-start gap-2 rounded-[10px] bg-stone-50 px-4 py-5">
+        <div className="flex flex-col items-start gap-2 rounded-control bg-paper px-4 py-5">
           <p className="text-sm font-semibold">
             {empresa} doesn’t use {elegida.nombre}.
           </p>
-          <p className="text-sm text-zinc-600">{elegida.comoActivar}</p>
+          <p className="text-sm text-muted">{elegida.comoActivar}</p>
           {/importar|\bimport/i.test(elegida.comoActivar) && (
             <Link href="/import" className={enlace}>
               Import postings
@@ -167,7 +167,7 @@ export function FromAts({
         </div>
       )}
       {cargando && (
-        <p className="inline-flex items-center gap-2 py-2 text-sm text-zinc-600">
+        <p className="inline-flex items-center gap-2 py-2 text-sm text-muted">
           <Spinner /> Fetching applicants…
         </p>
       )}
@@ -175,34 +175,34 @@ export function FromAts({
       {b && (
         <>
           {b.modo === "simulado" ? (
-            <p className="rounded-[10px] bg-amber-50 px-3 py-2.5 text-[13px] text-amber-900">
+            <p className="rounded-control bg-review-tint px-3 py-2.5 text-[13px] text-review">
               <strong>Simulated.</strong> Without a {b.plataforma.nombre} {b.plataforma.acceso === "partner" ? "partner agreement" : "key"}, we answer
               in its API format with people from the network. {b.plataforma.comoConectar}
             </p>
           ) : (
-            <p className="text-[13px] text-emerald-800">Connected to {b.plataforma.nombre} with your key.</p>
+            <p className="text-[13px] text-ok">Connected to {b.plataforma.nombre} with your key.</p>
           )}
           {b.inscritos.length === 0 ? (
-            <p className="py-3 text-sm text-zinc-500">No new applicants on {b.plataforma.nombre}.</p>
+            <p className="py-3 text-sm text-muted">No new applicants on {b.plataforma.nombre}.</p>
           ) : (
             <>
               <ul>
                 {b.inscritos.map((i) => (
                   <li key={i.externalId}>
-                    <label className="flex min-h-11 cursor-pointer items-center gap-3 border-t border-stone-100 py-2">
+                    <label className="flex min-h-11 cursor-pointer items-center gap-3 border-t border-rule py-2">
                       <input
                         type="checkbox"
                         checked={elegidos.has(i.externalId)}
                         onChange={() => alternar(i.externalId)}
-                        className="h-[18px] w-[18px] shrink-0 accent-zinc-900"
+                        className="h-[18px] w-[18px] shrink-0"
                       />
                       <span className="flex min-w-0 flex-1 flex-col">
                         <span className="text-sm font-semibold">{i.nombre}</span>
-                        <span className="truncate text-[13px] text-zinc-500">
+                        <span className="truncate text-[13px] text-muted">
                           {[i.titular, i.fase, haceDias(i.aplicado)].filter(Boolean).join(" · ")}
                         </span>
                       </span>
-                      {!i.cv && <Chip tono="gris">No CV via API</Chip>}
+                      {!i.cv && <Chip tono="ninguno">No CV via API</Chip>}
                     </label>
                   </li>
                 ))}
@@ -213,13 +213,13 @@ export function FromAts({
             </>
           )}
           <details className="text-[13px]">
-            <summary className="inline-flex min-h-11 cursor-pointer items-center font-semibold text-blue-800">See the API call</summary>
-            <p className="mb-1.5 break-all font-mono text-xs text-zinc-700">
+            <summary className="inline-flex min-h-11 cursor-pointer items-center font-semibold text-accent">See the API call</summary>
+            <p className="mb-1.5 break-all font-mono text-xs text-ink">
               {b.peticion.metodo} {b.peticion.url}
               <br />
-              <span className="text-zinc-500">Auth: {b.peticion.auth}</span>
+              <span className="text-muted">Auth: {b.peticion.auth}</span>
             </p>
-            <pre className="max-h-72 overflow-auto rounded-lg bg-stone-50 p-3 font-mono text-[11px] leading-relaxed text-zinc-700">
+            <pre className="max-h-72 overflow-auto rounded-panel bg-paper p-3 font-mono text-[11px] leading-relaxed text-ink">
               {JSON.stringify(b.bruto, null, 2)}
             </pre>
           </details>
@@ -231,8 +231,8 @@ export function FromAts({
   return (
     <div className="flex flex-col gap-4 md:flex-row">
       <div className="flex shrink-0 flex-col gap-1.5 md:w-52">
-        <div className="rounded-xl bg-stone-100 p-1.5 md:p-2">{selector}</div>
-        {conectores.some((c) => !c.usada) && <p className="px-1 text-xs text-zinc-500">Greyed out: the ones {empresa} doesn’t use yet.</p>}
+        <div className="rounded-panel bg-none-tint p-1.5 md:p-2">{selector}</div>
+        {conectores.some((c) => !c.usada) && <p className="px-1 text-xs text-muted">Greyed out: the ones {empresa} doesn’t use yet.</p>}
       </div>
       {contenido}
     </div>

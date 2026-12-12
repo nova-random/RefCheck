@@ -14,12 +14,12 @@ const iniciales = (n: string) =>
 function Persona({ nombre, linea }: { nombre: string; linea: string }) {
   return (
     <>
-      <span aria-hidden className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-blue-50 text-[13px] font-semibold text-blue-800">
+      <span aria-hidden className="flex h-8 w-8 shrink-0 items-center justify-center rounded-control bg-none-tint text-[13px] font-semibold text-ink">
         {iniciales(nombre)}
       </span>
       <span className="flex min-w-0 flex-1 flex-col">
         <span className="truncate text-sm font-semibold">{nombre}</span>
-        <span className="truncate text-xs text-zinc-500">{linea}</span>
+        <span className="truncate text-xs text-muted">{linea}</span>
       </span>
     </>
   );

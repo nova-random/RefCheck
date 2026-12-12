@@ -7,8 +7,8 @@
 //     events (e.g. "Model S production starts") pinned in time.
 //   · Suggested interview questions next to each finding, collected into an interview guide drawer.
 
-import Link from "next/link";
 import { createContext, useContext, useEffect, useState } from "react";
+import { btn1, btn2, enlace, Estado, Etiqueta, etiquetaSeccion, Marca, Miga as MigaRuta, num, tarjeta, tFila, tMeta, type Tono, tSeccion, tTitulo } from "@/components/ui";
 import { type Check, counts, demo, type Perfil, type Seg, STATUS, type Status, statusOrder } from "./data";
 import { Informe } from "./Informe";
 
@@ -24,13 +24,13 @@ const issueIds = ({ checks, checkOrder }: Perfil) =>
   checkOrder
     .filter((id) => checks[id].status !== "verified")
     .sort((a, b) => Number(!!checks[b].critical) - Number(!!checks[a].critical) || byRisk(checks)(a, b));
-const RIESGO: Record<NonNullable<Perfil["revision"]>["riesgo"], { label: string; cls: string }> = {
-  low: { label: "Low", cls: "bg-emerald-50 text-emerald-800 ring-emerald-200" },
-  medium: { label: "Medium", cls: "bg-amber-50 text-amber-800 ring-amber-200" },
-  high: { label: "High", cls: "bg-red-50 text-red-800 ring-red-200" },
+const RIESGO: Record<NonNullable<Perfil["revision"]>["riesgo"], { label: string; tono: Tono; caja: string }> = {
+  low: { label: "Low", tono: "ok", caja: "bg-ok-tint" },
+  medium: { label: "Medium", tono: "revisar", caja: "bg-review-tint" },
+  high: { label: "High", tono: "riesgo", caja: "bg-risk-tint" },
 };
-const edge: Record<Status, string> = { false: "border-l-red-500", partial: "border-l-amber-400", unverified: "border-l-zinc-300", verified: "border-l-emerald-500" };
-const focusRing = "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500";
+const TONO: Record<Status, Tono> = { verified: "ok", partial: "revisar", unverified: "ninguno", false: "riesgo" };
+const ORDEN_LEYENDA: Status[] = ["verified", "partial", "unverified", "false"];
 
 type Mode = "all" | "issues" | "off";
 
@@ -83,10 +83,10 @@ function Profile({ migas }: { migas?: Miga[] }) {
 
   return (
     // The timeline is sticky and grows with the number of stages: the side panel and scroll targets sit below it.
-    <div className="min-h-screen bg-zinc-50 pb-24 text-zinc-900" style={{ "--tl": `${54 + 32 * stages.length}px` } as React.CSSProperties}>
+    <div className="pb-24" style={{ "--tl": `${54 + 32 * stages.length}px` } as React.CSSProperties}>
       <AppHeader migas={migas} />
 
-      <div className="sticky top-0 z-20 overflow-x-auto border-b border-zinc-200 bg-white/95 px-6 py-2 backdrop-blur">
+      <div className="sticky top-0 z-20 overflow-x-auto border-b border-rule bg-surface px-4 py-2 sm:px-7">
         <div className="mx-auto max-w-7xl min-w-[760px]">
           <Timeline
             active={active}
@@ -99,34 +99,34 @@ function Profile({ migas }: { migas?: Miga[] }) {
         </div>
       </div>
 
-      <main className="mx-auto grid max-w-7xl gap-6 px-6 py-6 lg:grid-cols-[1fr_400px]">
+      <main className="mx-auto grid max-w-7xl gap-6 px-4 py-6 sm:px-7 lg:grid-cols-[1fr_400px]">
         <div className="min-w-0">
           <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
             <ModeToggle mode={mode} setMode={setMode} />
             <Legend />
           </div>
-          <article className="rounded-sm bg-white px-6 py-8 font-serif leading-relaxed shadow-md ring-1 ring-zinc-200 sm:px-14 sm:py-12">
-            <h2 className="font-sans text-3xl font-semibold tracking-tight">{candidate.name}</h2>
-            <p className="mt-1 font-sans text-sm text-zinc-500">{[candidate.location, candidate.email].filter(Boolean).join(" · ")}</p>
+          <article className={`${tarjeta} px-5 py-8 leading-relaxed sm:px-14 sm:py-12`}>
+            <h2 className="text-[28px] font-bold leading-tight tracking-[-0.02em]">{candidate.name}</h2>
+            <p className={`mt-1 ${tMeta}`}>{[candidate.location, candidate.email].filter(Boolean).join(" · ")}</p>
             <p id="cv-summary" className="mt-5 scroll-mt-[calc(var(--tl)+40px)] text-[15px]">
               {text(candidate.headline)}
             </p>
             {sections.map((sec) => (
               <section key={sec.title} className="mt-8">
-                <h3 className="mb-3 border-b border-zinc-300 pb-1 font-sans text-xs font-semibold tracking-widest text-zinc-500 uppercase">{sec.title}</h3>
+                <h3 className={`mb-3 border-b border-rule pb-1 ${etiquetaSeccion}`}>{sec.title}</h3>
                 {sec.items.map((it) => (
-                  <div key={it.id} id={`cv-${it.id}`} className={`-mx-4 mb-3 scroll-mt-[calc(var(--tl)+40px)] rounded-lg px-4 py-2 transition-colors ${active === it.id ? "bg-indigo-50/60 ring-1 ring-indigo-200" : ""}`}>
-                    <div className="flex items-baseline justify-between gap-4">
+                  <div key={it.id} id={`cv-${it.id}`} className={`-mx-3 mb-3 scroll-mt-[calc(var(--tl)+40px)] rounded-control px-3 py-2 transition-colors duration-[120ms] ${active === it.id ? "bg-accent-tint" : ""}`}>
+                    <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-0.5">
                       <div className="text-[15px] font-semibold">
                         {text(it.heading)}
                         {it.sub.length > 0 && (
-                          <span className="font-normal text-zinc-600">
-                            {" — "}
+                          <span className="font-normal text-muted">
+                            {", "}
                             {text(it.sub)}
                           </span>
                         )}
                       </div>
-                      <div className="shrink-0 font-sans text-xs text-zinc-500">{text(it.dates)}</div>
+                      <div className={`shrink-0 ${num} text-[13px] text-muted`}>{text(it.dates)}</div>
                     </div>
                     {it.bullets.length > 0 && (
                       <ul className="mt-1.5 list-disc space-y-1 pl-5 text-[15px]">
@@ -142,8 +142,8 @@ function Profile({ migas }: { migas?: Miga[] }) {
           </article>
         </div>
 
-        <aside className="h-fit rounded-xl bg-white shadow-sm ring-1 ring-zinc-200 lg:sticky lg:top-[var(--tl)] lg:max-h-[calc(100vh-var(--tl)-20px)] lg:overflow-y-auto">
-          <div className="sticky top-0 z-10 flex border-b border-zinc-200 bg-white text-sm" role="tablist">
+        <aside className={`${tarjeta} h-fit lg:sticky lg:top-[var(--tl)] lg:max-h-[calc(100vh-var(--tl)-20px)] lg:overflow-y-auto`}>
+          <div className="sticky top-0 z-10 flex border-b border-rule bg-surface px-2 text-sm" role="tablist">
             {(
               [
                 ["overview", "Overview"],
@@ -155,7 +155,7 @@ function Profile({ migas }: { migas?: Miga[] }) {
                 role="tab"
                 aria-selected={tab === k}
                 onClick={() => setTab(k)}
-                className={`flex-1 border-b-2 px-3 py-2.5 ${focusRing} ${tab === k ? "border-indigo-600 font-medium text-indigo-700" : "border-transparent text-zinc-500 hover:text-zinc-800"}`}
+                className={`-mb-px min-h-11 flex-1 border-b-2 px-3 transition-colors duration-[120ms] ${tab === k ? "border-ink font-semibold text-ink" : "border-transparent font-medium text-muted hover:text-ink"}`}
               >
                 {l}
               </button>
@@ -166,14 +166,14 @@ function Profile({ migas }: { migas?: Miga[] }) {
               <Overview guide={guide} onOpen={open} />
             ) : sel ? (
               <div>
-                <button onClick={() => setTab("overview")} className={`mb-3 rounded text-xs text-zinc-500 hover:text-zinc-900 ${focusRing}`}>
+                <button onClick={() => setTab("overview")} className={`${enlace} mb-2 min-h-9`}>
                   ← Back to overview
                 </button>
                 <HowWeChecked check={checks[sel]} />
                 <AskRow id={sel} guide={guide} />
               </div>
             ) : (
-              <p className="text-sm text-zinc-500">Click a highlighted phrase in the CV, a stage, or a marker on the timeline to see how we checked it.</p>
+              <p className="text-sm text-muted">Click a highlighted phrase in the CV, a stage, or a marker on the timeline to see how we checked it.</p>
             )}
           </div>
         </aside>
@@ -185,64 +185,42 @@ function Profile({ migas }: { migas?: Miga[] }) {
   );
 }
 
-/* ───────────────────────── header ───────────────────────── */
+/* header */
 
 function AppHeader({ migas }: { migas?: Miga[] }) {
   const { job, candidate } = usePerfil();
   return (
-    <header className="border-b border-zinc-200 bg-white">
-      <nav aria-label="Breadcrumb" className="flex items-center gap-2 border-b border-zinc-100 px-6 py-2 text-xs text-zinc-500">
+    <header className="border-b border-rule bg-surface">
+      <div className="mx-auto max-w-7xl px-4 pt-5 sm:px-7">
         {migas ? (
-          migas.map((m, i) => (
-            <span key={i} className="flex items-center gap-2">
-              {i > 0 && <span aria-hidden>›</span>}
-              {m.href ? (
-                <Link href={m.href} className={`rounded hover:text-zinc-900 hover:underline ${focusRing}`}>
-                  {m.texto}
-                </Link>
-              ) : (
-                <span className="text-zinc-800">{m.texto}</span>
-              )}
-            </span>
-          ))
+          <MigaRuta pasos={migas} />
         ) : (
-          <>
-            <span className="flex h-6 w-6 items-center justify-center rounded bg-indigo-600 text-[10px] font-bold text-white">A</span>
-            <span className="font-semibold text-zinc-800">{job.company}</span>
-            <span>·</span>
-            <span>Hiring</span>
-            <span>›</span>
-            <span>{job.role}</span>
-            <span>›</span>
-            <span className="text-zinc-800">{candidate.name}</span>
-          </>
+          <p className={tMeta}>
+            <span className="font-semibold text-ink">{job.company}</span> · Hiring / {job.role} / {candidate.name}
+          </p>
         )}
-      </nav>
-      <div className="mx-auto flex max-w-7xl flex-wrap items-center gap-4 px-6 py-4">
-        <div className="flex h-12 w-12 items-center justify-center rounded-full bg-indigo-100 font-semibold text-indigo-700">{candidate.initials}</div>
-        <div className="flex-1">
-          <h1 className="text-xl font-semibold">{candidate.name}</h1>
-          <p className="text-sm text-zinc-500">
-            Applied for <b className="font-medium text-zinc-700">{job.role}</b> on {job.appliedOn}
+      </div>
+      <div className="mx-auto flex max-w-7xl flex-wrap items-end gap-x-6 gap-y-3 px-4 pt-2 pb-5 sm:px-7">
+        <div className="min-w-0 grow basis-72">
+          <h1 className={tTitulo}>{candidate.name}</h1>
+          <p className="mt-1 text-sm text-muted">
+            Applied for <b className="font-semibold text-ink">{job.role}</b> on {job.appliedOn}
             {candidate.location && ` · ${candidate.location}`}
           </p>
         </div>
-        <span className="rounded-full bg-indigo-50 px-3 py-1 text-xs font-medium text-indigo-700 ring-1 ring-indigo-200">Stage: {job.stage}</span>
-        <span className="rounded-full bg-zinc-100 px-3 py-1 text-xs text-zinc-600">CV checked {candidate.checkedOn}</span>
-        <button
-          type="button"
-          onClick={() => window.print()}
-          title="Print the verification report, or save it as PDF"
-          className={`rounded-lg bg-zinc-900 px-3 py-1.5 text-xs font-medium text-white hover:bg-zinc-800 ${focusRing} focus-visible:ring-offset-2`}
-        >
-          Export PDF
-        </button>
+        <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+          <Etiqueta fuerte>Stage: {job.stage}</Etiqueta>
+          <Etiqueta>CV checked {candidate.checkedOn}</Etiqueta>
+          <button type="button" onClick={() => window.print()} title="Print the verification report, or save it as PDF" className={btn2}>
+            Export PDF
+          </button>
+        </div>
       </div>
     </header>
   );
 }
 
-/* ───────────────────────── timeline ───────────────────────── */
+/* timeline */
 
 function Timeline({ active, onStage, onEvent }: { active: string | null; onStage: (id: string) => void; onEvent: (checkId: string) => void }) {
   const { events, checks, stages, checkOrder, checkItem } = usePerfil();
@@ -262,39 +240,41 @@ function Timeline({ active, onStage, onEvent }: { active: string | null; onStage
               key={`${e.check}-${e.at}`}
               onClick={() => onEvent(e.check)}
               title={checks[e.check].label}
-              className={`absolute -top-6 bottom-0 z-10 -translate-x-1/2 ${focusRing}`}
+              className="absolute -top-6 bottom-0 z-10 -translate-x-1/2"
               style={{ left: `${pct(e.at)}%` }}
             >
-              <span className={`absolute top-0 left-1/2 -translate-x-1/2 rounded px-1.5 py-0.5 text-[10px] whitespace-nowrap ${bad ? "bg-red-100 text-red-800 ring-1 ring-red-200 hover:bg-red-200" : "bg-zinc-100 text-zinc-600 hover:bg-zinc-200"}`}>
+              <span
+                className={`absolute top-0 left-1/2 -translate-x-1/2 rounded-[3px] border bg-surface px-1.5 py-0.5 text-[11px] whitespace-nowrap transition-colors duration-[120ms] hover:bg-none-tint ${bad ? "border-risk font-semibold text-risk" : "border-rule text-muted"}`}
+              >
                 {e.label}
               </span>
-              <span className={`absolute top-5 bottom-0 left-1/2 w-px ${bad ? "bg-red-400" : "bg-zinc-300"}`} />
+              <span className={`absolute top-5 bottom-0 left-1/2 w-px ${bad ? "bg-risk" : "bg-rule"}`} />
             </button>
           );
         })}
         {[...stages].reverse().map((s) => {
           const on = active === s.id;
           return (
-            <button key={s.id} onClick={() => onStage(s.id)} className={`relative block h-8 w-full rounded-md text-left ${focusRing} ${on ? "bg-indigo-50" : "hover:bg-zinc-50"}`}>
+            <button key={s.id} onClick={() => onStage(s.id)} className={`relative block h-8 w-full rounded-control text-left transition-colors duration-[120ms] ${on ? "bg-accent-tint" : "hover:bg-none-tint"}`}>
               <span className="absolute top-1/2 -left-36 w-32 -translate-y-1/2 truncate text-xs" title={s.label}>
-                <span className={`font-medium ${on ? "text-indigo-700" : ""}`}>{s.label}</span>
+                <span className={on ? "font-semibold text-ink" : "font-medium"}>{s.label}</span>
               </span>
-              <span className="absolute top-1.5 h-5 rounded border-2 border-dashed border-zinc-400" style={{ left: `${pct(s.claimed[0])}%`, width: `${pct(s.claimed[1]) - pct(s.claimed[0])}%` }} />
+              <span className="absolute top-1.5 h-5 rounded-[2px] border-2 border-dashed border-control-border" style={{ left: `${pct(s.claimed[0])}%`, width: `${pct(s.claimed[1]) - pct(s.claimed[0])}%` }} />
               {s.found && s.found[0] > s.claimed[0] && (
-                <span className="absolute top-2 h-4 rounded-l bg-amber-400" style={{ left: `${pct(s.claimed[0])}%`, width: `${pct(s.found[0]) - pct(s.claimed[0])}%` }} />
+                <span className="absolute top-2 h-4 rounded-l-[2px] bg-review" style={{ left: `${pct(s.claimed[0])}%`, width: `${pct(s.found[0]) - pct(s.claimed[0])}%` }} />
               )}
-              {s.found && <span className="absolute top-2 h-4 rounded bg-emerald-500" style={{ left: `${pct(s.found[0])}%`, width: `${pct(s.found[1]) - pct(s.found[0])}%` }} />}
+              {s.found && <span className="absolute top-2 h-4 rounded-[2px] bg-ok" style={{ left: `${pct(s.found[0])}%`, width: `${pct(s.found[1]) - pct(s.found[0])}%` }} />}
               <span className="absolute top-2 flex h-4 items-center gap-0.5 pl-1.5" style={{ left: `${pct(s.found ? s.found[0] : s.claimed[0])}%` }}>
                 {checkOrder
                   .filter((id) => checkItem[id] === s.id)
                   .map((id) => (
-                    <span key={id} className={`h-2 w-2 rounded-full ring-2 ring-white ${STATUS[checks[id].status].bar}`} title={`${checks[id].label}: ${STATUS[checks[id].status].label}`} />
+                    <span key={id} className={`h-2 w-2 rounded-[1px] ring-2 ring-surface ${STATUS[checks[id].status].bar}`} title={`${checks[id].label}: ${STATUS[checks[id].status].label}`} />
                   ))}
               </span>
             </button>
           );
         })}
-        <div className="relative mt-1 h-4 border-t border-zinc-200 text-[10px] text-zinc-400">
+        <div className={`relative mt-1 h-4 border-t border-rule text-[11px] text-muted ${num}`}>
           {Array.from({ length: Math.ceil(T1 - T0) }, (_, i) => T0 + i)
             .filter((y) => y % step === 1)
             .map((y) => (
@@ -304,22 +284,22 @@ function Timeline({ active, onStage, onEvent }: { active: string | null; onStage
             ))}
         </div>
       </div>
-      <div className="mt-6 w-28 shrink-0 space-y-1 text-[10px] text-zinc-500">
+      <div className="mt-6 w-28 shrink-0 space-y-1 text-[11px] text-muted">
         <div className="flex items-center gap-1.5">
-          <span className="h-2.5 w-5 rounded-sm border-2 border-dashed border-zinc-400" /> As claimed
+          <span className="h-2.5 w-5 rounded-[2px] border-2 border-dashed border-control-border" /> As claimed
         </div>
         <div className="flex items-center gap-1.5">
-          <span className="h-2.5 w-5 rounded-sm bg-emerald-500" /> Verified
+          <span className="h-2.5 w-5 rounded-[2px] bg-ok" /> Verified
         </div>
         <div className="flex items-center gap-1.5">
-          <span className="h-2.5 w-5 rounded-sm bg-amber-400" /> Not verified
+          <span className="h-2.5 w-5 rounded-[2px] bg-review" /> Not verified
         </div>
       </div>
     </div>
   );
 }
 
-/* ───────────────────────── CV ───────────────────────── */
+/* CV */
 
 function AnnotatedText({ segs, mode, sel, onSelect }: { segs: Seg[]; mode: Mode; sel: string | null; onSelect: (id: string) => void }) {
   const { checks } = usePerfil();
@@ -336,8 +316,8 @@ function AnnotatedText({ segs, mode, sel, onSelect }: { segs: Seg[]; mode: Mode;
           <button
             key={i}
             onClick={() => onSelect(id)}
-            aria-label={`${s.t} — ${st.label}. Show how we checked.`}
-            className={`rounded-sm px-0.5 text-left underline decoration-2 underline-offset-4 transition ${st.mark} ${focusRing} ${sel === id ? "ring-2 ring-indigo-500" : "hover:ring-1 hover:ring-zinc-300"}`}
+            aria-label={`${s.t}: ${st.label}. Show how we checked.`}
+            className={`rounded-[2px] px-0.5 text-left underline decoration-2 underline-offset-4 transition-colors duration-[120ms] ${st.mark} ${sel === id ? "bg-accent-tint" : "hover:bg-none-tint"}`}
           >
             {s.t}
             <sup className={`ml-0.5 font-bold ${st.text}`}>{st.icon}</sup>
@@ -350,9 +330,14 @@ function AnnotatedText({ segs, mode, sel, onSelect }: { segs: Seg[]; mode: Mode;
 
 function ModeToggle({ mode, setMode }: { mode: Mode; setMode: (m: Mode) => void }) {
   return (
-    <div className="flex rounded-lg bg-white p-0.5 text-xs ring-1 ring-zinc-200">
+    <div className="inline-flex overflow-hidden rounded-control border border-rule bg-surface text-[13px]">
       {(["all", "issues", "off"] as const).map((m) => (
-        <button key={m} onClick={() => setMode(m)} aria-pressed={mode === m} className={`rounded-md px-2.5 py-1 ${focusRing} ${mode === m ? "bg-zinc-900 text-white" : "text-zinc-600 hover:text-zinc-900"}`}>
+        <button
+          key={m}
+          onClick={() => setMode(m)}
+          aria-pressed={mode === m}
+          className={`min-h-11 px-3 transition-colors duration-[120ms] ${mode === m ? "bg-ink font-semibold text-white" : "font-medium text-muted hover:bg-none-tint hover:text-ink"}`}
+        >
           {m === "all" ? "All checks" : m === "issues" ? "Only issues" : "Original CV"}
         </button>
       ))}
@@ -362,17 +347,17 @@ function ModeToggle({ mode, setMode }: { mode: Mode; setMode: (m: Mode) => void 
 
 function Legend() {
   return (
-    <div className="flex flex-wrap gap-3 text-xs text-zinc-600">
-      {(["verified", "partial", "unverified", "false"] as Status[]).map((s) => (
+    <div className="flex flex-wrap gap-x-3 gap-y-1 text-[13px] text-muted">
+      {ORDEN_LEYENDA.map((s) => (
         <span key={s} className="flex items-center gap-1">
-          <span className={`px-1 underline decoration-2 underline-offset-2 ${STATUS[s].mark}`}>abc</span> {STATUS[s].label}
+          <span className={`px-0.5 text-ink underline decoration-2 underline-offset-2 ${STATUS[s].mark}`}>abc</span> {STATUS[s].label}
         </span>
       ))}
     </div>
   );
 }
 
-/* ───────────────────────── side panel ───────────────────────── */
+/* side panel */
 
 function Overview({ guide, onOpen }: { guide: Guide; onOpen: (id: string) => void }) {
   const perfil = usePerfil();
@@ -380,65 +365,72 @@ function Overview({ guide, onOpen }: { guide: Guide; onOpen: (id: string) => voi
   const c = counts(perfil);
   return (
     <>
-      <div className="text-3xl font-semibold">
-        {c.verified}
-        <span className="text-base font-normal text-zinc-400"> / {checkOrder.length} claims verified</span>
+      <div className="flex items-baseline gap-2 border-b-2 border-ink pb-3">
+        <span className={`${num} text-[40px] font-medium leading-none`}>{c.verified}</span>
+        <span className="text-sm text-muted">
+          of <span className={num}>{checkOrder.length}</span> claims verified
+        </span>
       </div>
       <StackedBar className="mt-3" />
-      <div className="mt-2 grid grid-cols-4 gap-1 text-center text-xs">
-        {(["verified", "partial", "unverified", "false"] as Status[]).map((s) => (
-          <div key={s} className={STATUS[s].text}>
-            <div className="text-lg font-semibold">{c[s]}</div>
-            {STATUS[s].short}
+      <dl className="mt-3 grid grid-cols-4 gap-2">
+        {ORDEN_LEYENDA.map((s) => (
+          <div key={s} className="flex flex-col-reverse">
+            <dt className="flex items-center gap-1.5 text-[12px] text-muted">
+              <Marca tono={TONO[s]} className="h-2 w-2" />
+              {STATUS[s].short}
+            </dt>
+            <dd className={`${num} text-lg font-medium ${STATUS[s].text}`}>{c[s]}</dd>
           </div>
         ))}
-      </div>
+      </dl>
       {perfil.revision && (
-        <div className={`mt-5 rounded-lg p-3 text-sm ring-1 ${RIESGO[perfil.revision.riesgo].cls}`}>
-          <div className="font-semibold">Embellishment risk: {RIESGO[perfil.revision.riesgo].label}</div>
-          <ul className="mt-1 list-disc space-y-0.5 pl-4 text-xs">
+        <div className={`mt-5 rounded-control px-3.5 py-3 text-sm ${RIESGO[perfil.revision.riesgo].caja}`}>
+          <Estado tono={RIESGO[perfil.revision.riesgo].tono}>Embellishment risk: {RIESGO[perfil.revision.riesgo].label}</Estado>
+          <ul className="mt-1.5 list-disc space-y-0.5 pl-5 text-[13px]">
             {perfil.revision.motivos.map((m) => (
               <li key={m}>{m}</li>
             ))}
           </ul>
-          <div className="mt-1.5 text-xs opacity-80">Up to {perfil.revision.tope} critical claims are checked in depth.</div>
+          <p className={`mt-1.5 ${tMeta}`}>
+            Up to <span className={num}>{perfil.revision.tope}</span> critical claims are checked in depth.
+          </p>
         </div>
       )}
       {perfil.requisitos && perfil.requisitos.length > 0 && (
         <>
-          <div className="mt-5 mb-2 text-xs font-semibold tracking-wide text-zinc-500 uppercase">What the position needs</div>
-          <ul className="space-y-1.5">
+          <h3 className={`mt-6 mb-1 ${tFila}`}>What the position needs</h3>
+          <ul className="divide-y divide-rule border-y border-rule">
             {perfil.requisitos.map((r) => (
-              <li key={r.texto} className="flex items-start gap-2 text-sm">
-                <StatusDot status={r.status} size={14} />
+              <li key={r.texto} className="flex items-start gap-2 py-2.5 text-sm">
+                <Marca tono={TONO[r.status]} className="mt-[6px] h-[9px] w-[9px]" />
                 <span className="flex-1">
-                  <span className="font-medium">{r.texto}</span>
-                  {!r.critico && <span className="text-zinc-400"> · nice-to-have</span>}
-                  <span className="block text-xs text-zinc-600">
+                  <span className="font-semibold">{r.texto}</span>
+                  {!r.critico && <span className="text-muted"> · nice-to-have</span>}
+                  <span className="block text-[13px] text-muted">
                     {r.estado}: {r.motivo}
                   </span>
-                  {r.quien && <span className="block text-xs text-indigo-700">{r.quien}</span>}
+                  {r.quien && <span className="block text-[13px]">{r.quien}</span>}
                 </span>
               </li>
             ))}
           </ul>
         </>
       )}
-      <div className="mt-5 mb-2 text-xs font-semibold tracking-wide text-zinc-500 uppercase">Needs your attention</div>
-      <ul className="space-y-2">
+      <h3 className={`mt-6 mb-1 ${tFila}`}>Needs your attention</h3>
+      <ul className="divide-y divide-rule border-y border-rule">
         {issueIds(perfil).map((id) => {
           const ch = checks[id];
           const rojo = ch.critical && ch.status === "unverified";
           return (
-            <li key={id} className={`rounded-lg border-l-4 bg-white p-3 text-sm ring-1 ${rojo ? "border-l-red-500 ring-red-300" : `ring-zinc-200 ${edge[ch.status]}`}`}>
-              <button onClick={() => onOpen(id)} className={`block w-full rounded text-left ${focusRing}`}>
-                <div className="flex items-center gap-2">
-                  <StatusDot status={ch.status} size={14} />
-                  <span className="flex-1 font-medium">{ch.label}</span>
+            <li key={id} className="py-3 text-sm">
+              <button onClick={() => onOpen(id)} className="block w-full rounded-[2px] text-left">
+                <span className="flex flex-wrap items-center gap-x-2">
+                  <Marca tono={rojo ? "riesgo" : TONO[ch.status]} />
+                  <span className="flex-1 font-semibold">{ch.label}</span>
                   {ch.critical && <CriticalTag />}
-                  <span className="text-[11px] text-zinc-400">{itemLabel[checkItem[id]]}</span>
-                </div>
-                <div className="mt-0.5 text-xs text-zinc-600">{ch.found ?? "No evidence either way."}</div>
+                  <span className="text-[12px] text-muted">{itemLabel[checkItem[id]]}</span>
+                </span>
+                <span className="mt-0.5 block pl-[17px] text-[13px] text-muted">{ch.found ?? "No evidence either way."}</span>
               </button>
               <AskRow id={id} guide={guide} />
             </li>
@@ -452,51 +444,57 @@ function Overview({ guide, onOpen }: { guide: Guide; onOpen: (id: string) => voi
 function HowWeChecked({ check }: { check: Check }) {
   return (
     <div className="space-y-4 text-sm">
-      <div className="flex items-start justify-between gap-2">
-        <h3 className="text-base font-semibold">{check.label}</h3>
-        <Pill status={check.status} />
+      <div className="flex flex-wrap items-start justify-between gap-2">
+        <h3 className={tFila}>{check.label}</h3>
+        <Estado tono={TONO[check.status]}>
+          <span aria-hidden>{STATUS[check.status].icon}</span> {STATUS[check.status].label}
+        </Estado>
       </div>
       {check.critical && (
-        <div className={`rounded-lg p-2.5 text-xs ring-1 ${check.status === "unverified" ? "bg-red-50 text-red-800 ring-red-200" : "bg-indigo-50 text-indigo-800 ring-indigo-200"}`}>
+        <div className={`rounded-control px-3.5 py-2.5 text-[13px] ${check.status === "unverified" ? "bg-risk-tint text-risk" : "bg-none-tint text-ink"}`}>
           <span className="font-semibold">Critical for this role.</span> {check.critical}
           {check.status === "unverified" && " No source could confirm it: ask about it first in the interview."}
         </div>
       )}
-      <div className="grid grid-cols-2 gap-2">
-        <div className="rounded-lg bg-zinc-100 p-3">
-          <div className="mb-1 text-[11px] font-semibold tracking-wide text-zinc-500 uppercase">CV says</div>
+      <div className="grid grid-cols-2 gap-4 border-y border-rule py-3">
+        <div>
+          <div className={`mb-1 ${etiquetaSeccion}`}>CV says</div>
           <div>“{check.claimed}”</div>
         </div>
-        <div className={`rounded-lg p-3 ${STATUS[check.status].bg}`}>
-          <div className="mb-1 text-[11px] font-semibold tracking-wide text-zinc-500 uppercase">We found</div>
+        <div>
+          <div className={`mb-1 ${etiquetaSeccion}`}>We found</div>
           <div className={STATUS[check.status].text}>{check.found ?? "No evidence either way."}</div>
         </div>
       </div>
       <div>
-        <div className="mb-1 flex items-center justify-between text-[11px] font-semibold tracking-wide text-zinc-500 uppercase">
+        <div className={`mb-1 flex items-center justify-between ${etiquetaSeccion}`}>
           <span>How we checked</span>
-          {check.confidence > 0 && <span className="normal-case">confidence {check.confidence}%</span>}
+          {check.confidence > 0 && (
+            <span className="font-normal">
+              confidence <span className={num}>{check.confidence}%</span>
+            </span>
+          )}
         </div>
         <ol className="space-y-1.5">
           {check.method.map((m, i) => (
             <li key={i} className="flex gap-2">
-              <span className="mt-0.5 flex h-4 w-4 shrink-0 items-center justify-center rounded-full bg-zinc-200 text-[10px] font-semibold text-zinc-600">{i + 1}</span>
-              <span className="text-zinc-700">{m}</span>
+              <span className={`w-4 shrink-0 text-[13px] text-muted ${num}`}>{i + 1}</span>
+              <span>{m}</span>
             </li>
           ))}
         </ol>
       </div>
       {check.sources.length > 0 && (
         <div>
-          <div className="mb-1 text-[11px] font-semibold tracking-wide text-zinc-500 uppercase">Sources</div>
-          <ul className="space-y-1.5">
+          <div className={`mb-1 ${etiquetaSeccion}`}>Sources</div>
+          <ul className="divide-y divide-rule border-y border-rule">
             {check.sources.map((s, i) => (
-              <li key={i} className="rounded-md border border-zinc-200 bg-white px-2.5 py-1.5">
-                <div className="flex items-center gap-2">
-                  <span className="rounded bg-zinc-100 px-1.5 text-[10px] font-medium text-zinc-600">{s.kind}</span>
-                  <span className="font-medium">{s.name}</span>
+              <li key={i} className="py-2">
+                <div className="flex flex-wrap items-baseline gap-x-2">
+                  <span className="font-semibold">{s.name}</span>
+                  <Etiqueta>{s.kind}</Etiqueta>
                 </div>
-                <div className="text-xs text-zinc-500">{s.detail}</div>
+                <div className={tMeta}>{s.detail}</div>
               </li>
             ))}
           </ul>
@@ -506,7 +504,7 @@ function HowWeChecked({ check }: { check: Check }) {
   );
 }
 
-/* ───────────────────────── interview guide ───────────────────────── */
+/* interview guide */
 
 function AskRow({ id, guide }: { id: string; guide: Guide }) {
   const { checks } = usePerfil();
@@ -514,17 +512,17 @@ function AskRow({ id, guide }: { id: string; guide: Guide }) {
   if (!q) return null;
   const on = guide.has(id);
   return (
-    <div className="mt-2 flex items-start gap-2 border-t border-dashed border-zinc-200 pt-2 text-xs">
-      <span className="flex-1 text-zinc-700">
-        <span className="font-semibold text-indigo-600">Ask: </span>
+    <div className="mt-2 flex items-start gap-2 border-t border-dashed border-rule pt-2 text-[13px]">
+      <span className="flex-1 pt-1">
+        <span className="font-semibold">Ask: </span>
         {q}
       </span>
       <button
         onClick={() => guide.toggle(id)}
         aria-pressed={on}
         aria-label={on ? "Remove from interview guide" : "Add to interview guide"}
-        title={on ? "In your interview guide — click to remove" : "Add to interview guide"}
-        className={`shrink-0 rounded px-1.5 py-0.5 font-medium ${focusRing} ${on ? "bg-indigo-600 text-white" : "text-indigo-600 ring-1 ring-indigo-200 hover:bg-indigo-50"}`}
+        title={on ? "In your interview guide. Click to remove" : "Add to interview guide"}
+        className={`inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-control text-base font-semibold transition-colors duration-[120ms] ${on ? "bg-accent text-white hover:bg-accent-hover" : "border border-control-border bg-surface text-ink hover:bg-none-tint"}`}
       >
         {on ? "✓" : "+"}
       </button>
@@ -547,7 +545,7 @@ function GuideDrawer({ guide, open, setOpen, onOpen }: { guide: Guide; open: boo
   }, [open, setOpen]);
 
   async function copy() {
-    const body = [`Interview guide — ${candidate.name}, ${job.role}`, "", ...inGuide.map((id, i) => `${i + 1}. ${checks[id].question}`)].join("\n");
+    const body = [`Interview guide: ${candidate.name}, ${job.role}`, "", ...inGuide.map((id, i) => `${i + 1}. ${checks[id].question}`)].join("\n");
     await navigator.clipboard.writeText(body);
     setCopied(true);
     setTimeout(() => setCopied(false), 2000);
@@ -555,47 +553,46 @@ function GuideDrawer({ guide, open, setOpen, onOpen }: { guide: Guide; open: boo
 
   return (
     <>
-      <button
-        onClick={() => setOpen(true)}
-        className={`fixed right-5 bottom-5 z-30 flex items-center gap-2 rounded-full bg-indigo-600 px-4 py-2.5 text-sm font-medium text-white shadow-lg hover:bg-indigo-700 ${focusRing} focus-visible:ring-offset-2`}
-      >
-        Interview guide <span className="rounded-full bg-white/25 px-2 text-xs">{inGuide.length}</span>
+      <button onClick={() => setOpen(true)} className={`${btn1} fixed right-5 bottom-5 z-30 shadow-[0_1px_2px_rgba(17,19,22,0.18)]`}>
+        Interview guide <span className={`${num} font-medium`}>{inGuide.length}</span>
       </button>
 
-      <div className={`fixed inset-0 z-40 bg-zinc-900/20 transition-opacity ${open ? "opacity-100" : "pointer-events-none opacity-0"}`} onClick={() => setOpen(false)} />
+      <div className={`fixed inset-0 z-40 bg-ink/20 ${open ? "" : "pointer-events-none hidden"}`} onClick={() => setOpen(false)} />
       <section
         role="dialog"
         aria-label="Interview guide"
         inert={!open}
-        className={`fixed top-0 right-0 z-50 flex h-full w-full max-w-md flex-col bg-white shadow-2xl transition-transform duration-200 ${open ? "translate-x-0" : "translate-x-full"}`}
+        className={`fixed top-0 right-0 z-50 flex h-full w-full max-w-md flex-col border-l border-rule bg-surface shadow-[0_1px_2px_rgba(17,19,22,0.18)] ${open ? "" : "hidden"}`}
       >
-        <div className="flex items-center justify-between border-b border-zinc-200 px-5 py-4">
+        <div className="flex items-center justify-between border-b border-rule px-5 py-4">
           <div>
-            <h2 className="font-semibold">Interview guide</h2>
-            <p className="text-xs text-zinc-500">
+            <h2 className={tSeccion}>Interview guide</h2>
+            <p className={tMeta}>
               {candidate.name} · {job.role}
             </p>
           </div>
-          <button onClick={() => setOpen(false)} className={`rounded px-2 py-1 text-zinc-400 hover:text-zinc-800 ${focusRing}`} aria-label="Close">
+          <button onClick={() => setOpen(false)} className="inline-flex h-11 w-11 items-center justify-center rounded-control text-muted transition-colors duration-[120ms] hover:bg-none-tint hover:text-ink" aria-label="Close">
             ✕
           </button>
         </div>
 
-        <div className="flex-1 space-y-5 overflow-y-auto px-5 py-4 text-sm">
+        <div className="flex-1 space-y-6 overflow-y-auto px-5 py-4 text-sm">
           <div>
-            <div className="mb-1.5 text-[11px] font-semibold tracking-wide text-zinc-500 uppercase">In your guide · {inGuide.length}</div>
-            {inGuide.length === 0 && <p className="text-zinc-400">Nothing yet. Add questions from the suggestions below, or from any finding.</p>}
-            <ol className="space-y-1.5">
+            <div className={`mb-1.5 ${etiquetaSeccion}`}>
+              In your guide · <span className={num}>{inGuide.length}</span>
+            </div>
+            {inGuide.length === 0 && <p className="text-muted">Nothing yet. Add questions from the suggestions below, or from any finding.</p>}
+            <ol className="divide-y divide-rule border-y border-rule">
               {inGuide.map((id, i) => (
-                <li key={id} className="flex gap-2 rounded-lg bg-indigo-50 p-2.5 text-indigo-950">
-                  <span className="font-semibold text-indigo-400">{i + 1}.</span>
-                  <button onClick={() => onOpen(id)} className={`flex-1 rounded text-left hover:underline ${focusRing}`}>
+                <li key={id} className="flex gap-2 py-2.5">
+                  <span className={`pt-0.5 text-muted ${num}`}>{i + 1}.</span>
+                  <button onClick={() => onOpen(id)} className="flex-1 rounded-[2px] text-left hover:underline">
                     {checks[id].question}
-                    <span className="mt-0.5 flex items-center gap-1 text-[11px] text-indigo-500">
-                      <StatusDot status={checks[id].status} size={11} /> {checks[id].label} · {itemLabel[checkItem[id]]}
+                    <span className="mt-0.5 flex items-center gap-1.5 text-[12px] text-muted">
+                      <Marca tono={TONO[checks[id].status]} className="h-2 w-2" /> {checks[id].label} · {itemLabel[checkItem[id]]}
                     </span>
                   </button>
-                  <button onClick={() => guide.toggle(id)} className={`self-start rounded px-1 text-indigo-300 hover:text-indigo-700 ${focusRing}`} aria-label="Remove from guide">
+                  <button onClick={() => guide.toggle(id)} className="inline-flex h-11 w-11 shrink-0 items-center justify-center self-start rounded-control text-muted transition-colors duration-[120ms] hover:bg-none-tint hover:text-ink" aria-label="Remove from guide">
                     ✕
                   </button>
                 </li>
@@ -604,15 +601,17 @@ function GuideDrawer({ guide, open, setOpen, onOpen }: { guide: Guide; open: boo
           </div>
           {rest.length > 0 && (
             <div>
-              <div className="mb-1.5 text-[11px] font-semibold tracking-wide text-zinc-500 uppercase">Suggested · {rest.length}</div>
-              <ul className="space-y-1">
+              <div className={`mb-1.5 ${etiquetaSeccion}`}>
+                Suggested · <span className={num}>{rest.length}</span>
+              </div>
+              <ul className="divide-y divide-rule border-y border-rule">
                 {rest.map((id) => (
-                  <li key={id} className="flex items-start gap-2 rounded-lg p-1.5 hover:bg-zinc-50">
-                    <StatusDot status={checks[id].status} size={14} />
-                    <button onClick={() => onOpen(id)} className={`flex-1 rounded text-left text-zinc-600 hover:text-zinc-900 ${focusRing}`}>
+                  <li key={id} className="flex items-start gap-2 py-2">
+                    <Marca tono={TONO[checks[id].status]} className="mt-[7px] h-[9px] w-[9px]" />
+                    <button onClick={() => onOpen(id)} className="flex-1 rounded-[2px] pt-0.5 text-left text-muted hover:text-ink">
                       {checks[id].question}
                     </button>
-                    <button onClick={() => guide.toggle(id)} className={`shrink-0 rounded px-1.5 text-xs text-indigo-600 ring-1 ring-indigo-200 hover:bg-indigo-50 ${focusRing}`}>
+                    <button onClick={() => guide.toggle(id)} className={`${btn2} shrink-0 px-3`}>
                       + Add
                     </button>
                   </li>
@@ -622,12 +621,8 @@ function GuideDrawer({ guide, open, setOpen, onOpen }: { guide: Guide; open: boo
           )}
         </div>
 
-        <div className="border-t border-zinc-200 p-4">
-          <button
-            onClick={copy}
-            disabled={inGuide.length === 0}
-            className={`w-full rounded-lg bg-zinc-900 py-2.5 text-sm font-medium text-white hover:bg-zinc-800 disabled:opacity-40 ${focusRing}`}
-          >
+        <div className="border-t border-rule p-4">
+          <button onClick={copy} disabled={inGuide.length === 0} className={`${btn1} w-full`}>
             {copied ? "✓ Copied to clipboard" : `Copy ${inGuide.length} question${inGuide.length === 1 ? "" : "s"}`}
           </button>
         </div>
@@ -636,28 +631,10 @@ function GuideDrawer({ guide, open, setOpen, onOpen }: { guide: Guide; open: boo
   );
 }
 
-/* ───────────────────────── small bits ───────────────────────── */
-
-function Pill({ status }: { status: Status }) {
-  const s = STATUS[status];
-  return (
-    <span className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-xs font-medium whitespace-nowrap ring-1 ${s.bg} ${s.text} ${s.ring}`}>
-      <span className="font-bold">{s.icon}</span> {s.label}
-    </span>
-  );
-}
+/* small bits */
 
 function CriticalTag() {
-  return <span className="rounded bg-red-600 px-1.5 text-[10px] font-semibold tracking-wide text-white uppercase">Critical</span>;
-}
-
-function StatusDot({ status, size = 18 }: { status: Status; size?: number }) {
-  const s = STATUS[status];
-  return (
-    <span className={`inline-flex shrink-0 items-center justify-center rounded-full font-bold text-white ${s.bar}`} style={{ width: size, height: size, fontSize: size * 0.6 }} aria-label={s.label}>
-      {s.icon}
-    </span>
-  );
+  return <span className="text-[12px] font-semibold text-risk">Critical</span>;
 }
 
 function StackedBar({ className = "" }: { className?: string }) {
@@ -665,8 +642,8 @@ function StackedBar({ className = "" }: { className?: string }) {
   const { checkOrder } = perfil;
   const c = counts(perfil);
   return (
-    <div className={`flex h-2 overflow-hidden rounded-full bg-zinc-100 ${className}`}>
-      {(["verified", "partial", "unverified", "false"] as Status[]).map((s) => (
+    <div className={`flex h-2 gap-px overflow-hidden rounded-[2px] bg-rule ${className}`}>
+      {ORDEN_LEYENDA.map((s) => (
         <div key={s} className={STATUS[s].bar} style={{ width: `${(c[s] / checkOrder.length) * 100}%` }} />
       ))}
     </div>

@@ -33,3 +33,9 @@ test("flags hex colours in SVG attributes", () => {
 test("flags retired colours on accent and caret utilities", () => {
   assert.equal(findViolations('<input className="accent-blue-700 caret-zinc-900">').length, 2);
 });
+
+test("flags hex colours in quoted strings (inline styles, colour maps)", () => {
+  assert.deepEqual(findViolations('const C = { bien: "#0aac23" };').map((v) => v.match), ['"#0aac23"']);
+  assert.deepEqual(findViolations("style={{ color: '#14171F' }}").map((v) => v.match), ["'#14171F'"]);
+  assert.equal(findViolations("--color-paper: #FAF9F6;").length, 0);
+});

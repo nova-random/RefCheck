@@ -37,7 +37,7 @@ import {
 } from "@/lib/dashboard";
 
 const pct = (v: number, t: number) => (t ? Math.round((v / t) * 100) : 0);
-const panel = "rounded-xl border border-stone-200/80 bg-white shadow-[0_1px_2px_rgba(16,24,40,0.04)]";
+const panel = "rounded-panel border border-rule/80 bg-surface";
 const FILAS_MAPA = 10;
 const ORDEN = { alta: 0, media: 1, sin_comprobar: 2, baja: 3 } as const;
 
@@ -77,7 +77,7 @@ export default function Home() {
         { texto: "Direct contact", valor: a.directa, color: COLOR.azulOscuro },
         { texto: "Two hops away", valor: a.dos_saltos, color: COLOR.azulMedio },
         { texto: "In the network, no path", valor: a.sin_camino, color: COLOR.azulClaro, tinta: "oscuro" as const },
-        { texto: "Nobody in the network", valor: a.nadie, color: COLOR.neutro, tinta: "oscuro" as const },
+        { texto: "Nobody in the network", valor: a.nadie, color: COLOR.vacio, tinta: "oscuro" as const },
       ],
       embudo: embudo(filas),
       veredictos: veredictosPorTrabajo(posiciones),
@@ -90,8 +90,8 @@ export default function Home() {
     <main className="mx-auto flex w-full max-w-7xl flex-col gap-6 px-6 pb-16 pt-8">
       <header className="flex flex-wrap items-end justify-between gap-4">
         <div className="flex min-w-72 flex-1 flex-col gap-1">
-          <h1 className="text-[28px] font-bold tracking-tight">Home</h1>
-          <p className="text-[15px] text-zinc-500">
+          <h1 className="text-[28px] font-bold tracking-[-0.02em]">Home</h1>
+          <p className="text-[15px] text-muted">
             {d && d.cifras.candidatos
               ? `${d.cifras.comprobados} of ${d.cifras.candidatos} CVs checked · ${d.totalLineas} lines verified against the network${d.lineas.contradicha ? ` · ${d.lineas.contradicha} contradicted` : ""}`
               : "What is validated in your candidates' CVs, and what still needs you."}
@@ -111,7 +111,7 @@ export default function Home() {
       {posiciones && d && posiciones.length === 0 && (
         <section className={`${panel} flex flex-col items-start gap-3 p-8`}>
           <h2 className="text-lg font-semibold">Start with your jobs</h2>
-          <p className="max-w-lg text-sm text-zinc-600">
+          <p className="max-w-lg text-sm text-muted">
             Import your open positions from your ATS, LinkedIn or InfoJobs. Add candidates and every line of their CVs gets checked against
             the network before the interview. This page fills up as they do.
           </p>
@@ -149,7 +149,7 @@ export default function Home() {
                 titulo="Every CV, line by line"
                 subtitulo="Each square is a job in the CV, oldest to newest. Validate-first candidates on top."
                 accion={
-                  <Link href="/candidates" className="text-[13px] font-semibold text-blue-800 hover:text-blue-950">
+                  <Link href="/candidates" className="text-[13px] font-semibold text-accent hover:underline">
                     All candidates
                   </Link>
                 }
@@ -157,8 +157,8 @@ export default function Home() {
                 <div className="flex flex-col gap-4">
                   <div className="flex flex-wrap items-center gap-x-6 gap-y-3">
                     <p className="flex items-baseline gap-2">
-                      <span className="text-4xl font-bold tracking-tight tabular-nums">{pct(d.lineas.confirmada, d.totalLineas)}%</span>
-                      <span className="text-[13px] text-zinc-500">
+                      <span className="text-4xl font-bold tracking-[-0.02em] tabular-nums">{pct(d.lineas.confirmada, d.totalLineas)}%</span>
+                      <span className="text-[13px] text-muted">
                         of {d.totalLineas} lines confirmed
                       </span>
                     </p>
@@ -193,7 +193,7 @@ export default function Home() {
                     }))}
                   />
                   {d.mapa.length > FILAS_MAPA && (
-                    <Link href="/candidates" className="self-start text-[13px] font-semibold text-blue-800 hover:text-blue-950">
+                    <Link href="/candidates" className="self-start text-[13px] font-semibold text-accent hover:underline">
                       {d.mapa.length - FILAS_MAPA} more candidates
                     </Link>
                   )}
@@ -232,7 +232,7 @@ export default function Home() {
                       barras={d.hallazgos.map((h) => ({ texto: h.texto, valor: h.valor, nota: h.alertas ? `${h.alertas} serious` : undefined }))}
                     />
                   ) : (
-                    <p className="text-sm text-zinc-500">No warnings so far. Every line checked matches the records.</p>
+                    <p className="text-sm text-muted">No warnings so far. Every line checked matches the records.</p>
                   )}
                 </Panel>
                 <Panel id="requisitos" titulo="Requirements by job" subtitulo="Each requirement in each checked CV, by how well the network backs it">
@@ -256,7 +256,7 @@ export default function Home() {
                       />
                     </>
                   ) : (
-                    <p className="text-sm text-zinc-500">Once a job has requirements and checked CVs, they show up here.</p>
+                    <p className="text-sm text-muted">Once a job has requirements and checked CVs, they show up here.</p>
                   )}
                 </Panel>
               </div>
@@ -271,7 +271,7 @@ export default function Home() {
                     ))}
                   </ul>
                 ) : (
-                  <p className="px-5 pb-5 text-sm text-zinc-500">Nothing needs you right now.</p>
+                  <p className="px-5 pb-5 text-sm text-muted">Nothing needs you right now.</p>
                 )}
               </Panel>
 
@@ -279,10 +279,10 @@ export default function Home() {
                 <BarraSegmentada etiqueta="Checked CVs by who can confirm them" alto={28} partes={d.alcance} />
                 <ul className="flex flex-col gap-2">
                   {d.alcance.map((p) => (
-                    <li key={p.texto} className="flex items-center gap-2.5 text-[13px] text-zinc-600">
+                    <li key={p.texto} className="flex items-center gap-2.5 text-[13px] text-muted">
                       <span aria-hidden className="h-2 w-2 shrink-0 rounded-[2px]" style={{ background: p.color }} />
                       <span className="flex-1">{p.texto}</span>
-                      <span className="font-semibold tabular-nums text-zinc-900">{p.valor}</span>
+                      <span className="font-semibold tabular-nums text-ink">{p.valor}</span>
                     </li>
                   ))}
                 </ul>
@@ -290,13 +290,13 @@ export default function Home() {
 
               <Panel id="actividad" titulo="Activity">
                 {d.avisos.length ? (
-                  <ol className="relative flex flex-col gap-4 before:absolute before:bottom-2 before:left-[5px] before:top-2 before:w-px before:bg-stone-200">
+                  <ol className="relative flex flex-col gap-4 before:absolute before:bottom-2 before:left-[5px] before:top-2 before:w-px before:bg-rule">
                     {d.avisos.map((n) => (
                       <FilaAviso key={n.id} n={n} />
                     ))}
                   </ol>
                 ) : (
-                  <p className="text-sm text-zinc-500">No activity yet.</p>
+                  <p className="text-sm text-muted">No activity yet.</p>
                 )}
               </Panel>
             </aside>
@@ -330,9 +330,9 @@ function Panel({
         <div className="flex flex-col gap-0.5">
           <h2 id={id} className="flex items-center gap-2 text-[15px] font-semibold">
             {titulo}
-            {cuenta ? <span className="rounded-full bg-red-50 px-1.5 py-px text-xs font-semibold tabular-nums text-red-700">{cuenta}</span> : null}
+            {cuenta ? <span className="rounded-control bg-risk-tint px-1.5 py-px font-mono text-xs font-semibold tabular-nums text-risk">{cuenta}</span> : null}
           </h2>
-          {subtitulo && <p className="text-[13px] text-zinc-500">{subtitulo}</p>}
+          {subtitulo && <p className="text-[13px] text-muted">{subtitulo}</p>}
         </div>
         {accion}
       </div>
@@ -360,23 +360,23 @@ function Cifra({
 }) {
   const contenido: ReactNode = (
     <>
-      <span className="text-[13px] text-zinc-500">{titulo}</span>
+      <span className="text-[13px] text-muted">{titulo}</span>
       <span className="flex items-baseline gap-1.5">
-        <span className="text-[30px] font-semibold leading-none tracking-tight tabular-nums">{valor}</span>
-        {de !== undefined && <span className="text-sm text-zinc-500 tabular-nums">/ {de}</span>}
+        <span className="text-[30px] font-semibold leading-none tracking-[-0.02em] tabular-nums">{valor}</span>
+        {de !== undefined && <span className="text-sm text-muted tabular-nums">/ {de}</span>}
       </span>
       {medidor && de !== undefined ? (
         <Medidor valor={valor} de={de} color={medidor} />
       ) : (
-        <span className={`text-[13px] ${rojo ? "font-semibold text-red-700" : "text-zinc-500"}`}>{nota}</span>
+        <span className={`text-[13px] ${rojo ? "font-semibold text-risk" : "text-muted"}`}>{nota}</span>
       )}
-      {medidor && nota && <span className="text-[13px] text-zinc-500">{nota}</span>}
+      {medidor && nota && <span className="text-[13px] text-muted">{nota}</span>}
     </>
   );
   const clase =
-    "flex flex-col gap-2.5 px-5 py-5 [&:nth-child(n+3)]:border-t [&:nth-child(even)]:border-l border-stone-100 lg:[&:nth-child(n+2)]:border-l lg:[&:nth-child(n+3)]:border-t-0";
+    "flex flex-col gap-2.5 px-5 py-5 [&:nth-child(n+3)]:border-t [&:nth-child(even)]:border-l border-rule lg:[&:nth-child(n+2)]:border-l lg:[&:nth-child(n+3)]:border-t-0";
   return href ? (
-    <Link href={href} className={`${clase} transition-colors duration-150 hover:bg-stone-50 first:rounded-l-xl last:rounded-r-xl`}>
+    <Link href={href} className={`${clase} transition-colors duration-150 hover:bg-none-tint first:rounded-l-xl last:rounded-r-xl`}>
       {contenido}
     </Link>
   ) : (
@@ -385,25 +385,25 @@ function Cifra({
 }
 
 const ICONO_ALERTA: Record<Alerta["tono"], { clase: string; d: string }> = {
-  rojo: { clase: "bg-red-50 text-red-700", d: "M8 2.5 14 13H2zM8 6.5v3M8 11.2v.1" },
-  ambar: { clase: "bg-amber-50 text-amber-700", d: "M8 2.5a5.5 5.5 0 1 1 0 11 5.5 5.5 0 0 1 0-11zM8 5v3.2l2 1.3" },
-  gris: { clase: "bg-stone-100 text-zinc-600", d: "M8 2.5a5.5 5.5 0 1 1 0 11 5.5 5.5 0 0 1 0-11zM8 7.2V11M8 5v.1" },
+  rojo: { clase: "bg-risk-tint text-risk", d: "M8 2.5 14 13H2zM8 6.5v3M8 11.2v.1" },
+  ambar: { clase: "bg-review-tint text-review", d: "M8 2.5a5.5 5.5 0 1 1 0 11 5.5 5.5 0 0 1 0-11zM8 5v3.2l2 1.3" },
+  gris: { clase: "bg-none-tint text-muted", d: "M8 2.5a5.5 5.5 0 1 1 0 11 5.5 5.5 0 0 1 0-11zM8 7.2V11M8 5v.1" },
 };
 
 function FilaAlerta({ a }: { a: Alerta }) {
   const i = ICONO_ALERTA[a.tono];
   return (
-    <li className="border-t border-stone-100">
-      <Link href={a.href} className="group flex items-start gap-3 px-5 py-3 transition-colors duration-150 hover:bg-stone-50 last:rounded-b-xl">
-        <span aria-hidden className={`mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-lg ${i.clase}`}>
+    <li className="border-t border-rule">
+      <Link href={a.href} className="group flex items-start gap-3 px-5 py-3 transition-colors duration-150 hover:bg-none-tint last:rounded-b-xl">
+        <span aria-hidden className={`mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-panel ${i.clase}`}>
           <svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round">
             <path d={i.d} />
           </svg>
         </span>
         <span className="flex min-w-0 flex-1 flex-col gap-0.5">
           <span className="text-sm font-semibold leading-snug">{a.titulo}</span>
-          <span className="line-clamp-2 text-[13px] leading-snug text-zinc-500">{a.detalle}</span>
-          <span className="mt-1 text-xs font-semibold text-blue-800 group-hover:text-blue-950">{a.accion}</span>
+          <span className="line-clamp-2 text-[13px] leading-snug text-muted">{a.detalle}</span>
+          <span className="mt-1 text-xs font-semibold text-accent group-hover:underline">{a.accion}</span>
         </span>
       </Link>
     </li>
@@ -411,22 +411,22 @@ function FilaAlerta({ a }: { a: Alerta }) {
 }
 
 const PUNTO_AVISO: Record<Notificacion["tipo"], string> = {
-  trabajo: "bg-zinc-400",
-  candidato: "bg-zinc-900",
-  comprobado: "bg-[#0aac23]",
-  mensaje: "bg-[#2370cd]",
-  respuesta: "bg-[#2370cd]",
+  trabajo: "bg-none",
+  candidato: "bg-ink",
+  comprobado: "bg-ok",
+  mensaje: "border-[1.5px] border-ink bg-surface",
+  respuesta: "border-[1.5px] border-ink bg-surface",
 };
 
 function FilaAviso({ n }: { n: Notificacion }) {
   return (
     <li className="relative flex gap-3 pl-0">
-      <span aria-hidden className={`relative mt-1.5 h-[11px] w-[11px] shrink-0 rounded-full ring-[3px] ring-white ${PUNTO_AVISO[n.tipo]}`} />
+      <span aria-hidden className={`relative mt-1.5 h-[9px] w-[9px] shrink-0 rounded-[1px] ring-[3px] ring-surface ${PUNTO_AVISO[n.tipo]}`} />
       <span className="flex min-w-0 flex-col">
-        <Link href={n.href} className="text-[13px] leading-snug text-zinc-800 hover:text-blue-800">
+        <Link href={n.href} className="text-[13px] leading-snug text-ink hover:text-accent">
           {n.texto}
         </Link>
-        <time dateTime={n.en} className="text-xs text-zinc-500">
+        <time dateTime={n.en} className="text-xs text-muted">
           {cuando(n.en)}
         </time>
       </span>

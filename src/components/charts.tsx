@@ -1,21 +1,23 @@
 "use client";
 // Charts for Home, in plain HTML: a line-by-line map of every CV, a funnel, segmented and stacked bars,
-// ranked bars and meters. Colors follow the job they do (status for states, one blue for magnitude) and
-// always sit beside a label and a figure. Every mark shows its value on hover and on keyboard focus.
+// ranked bars and meters. Colors follow the job they do (DESIGN.md state colours for states, an ink ramp for
+// magnitude) and always sit beside a label and a figure. Every mark shows its value on hover and on keyboard focus.
 import Link from "next/link";
 import { useRef, useState, type ReactNode } from "react";
 import type { Celda } from "@/lib/dashboard";
 
-/** Status colors (fixed) plus the neutral for "no data", and one blue ramp for magnitude. */
+/** State colours from DESIGN.md, the grey for "no data", and an ink ramp for magnitude (darkest = most).
+ *  "Someone can confirm" is ink, like its hollow ink marker elsewhere. */
 export const COLOR = {
-  bien: "#0aac23",
-  aviso: "#fbb315",
-  grave: "#dc3c3d",
-  neutro: "#c2c2c2",
-  azul: "#2370cd",
-  azulOscuro: "#0e3d7e",
-  azulMedio: "#338ced",
-  azulClaro: "#84b9f3",
+  bien: "var(--color-ok)",
+  aviso: "var(--color-review)",
+  grave: "var(--color-risk)",
+  neutro: "var(--color-control-border)",
+  vacio: "var(--color-rule)",
+  azul: "var(--color-ink)",
+  azulOscuro: "var(--color-ink)",
+  azulMedio: "var(--color-muted)",
+  azulClaro: "var(--color-control-border)",
 } as const;
 
 export interface Parte {
@@ -27,7 +29,7 @@ export interface Parte {
 }
 
 const pct = (v: number, t: number) => (t ? Math.round((v / t) * 100) : 0);
-const foco = "outline-offset-2 focus-visible:outline-2 focus-visible:outline-blue-700";
+const foco = "outline-offset-2 focus-visible:outline-2 focus-visible:outline-accent";
 
 // —— tooltip: one per chart, value first ——
 
@@ -51,11 +53,11 @@ function useTooltip() {
   const globo = tip && (
     <div
       role="presentation"
-      className="pointer-events-none absolute z-20 flex max-w-64 -translate-x-1/2 -translate-y-[calc(100%+12px)] flex-col gap-0.5 rounded-lg bg-zinc-900 px-3 py-2 text-white shadow-[0_8px_24px_-6px_rgba(0,0,0,0.35)]"
+      className="pointer-events-none absolute z-20 flex max-w-64 -translate-x-1/2 -translate-y-[calc(100%+12px)] flex-col gap-0.5 rounded-panel bg-ink px-3 py-2 text-white"
       style={{ left: tip.x, top: tip.y }}
     >
       <span className="text-[13px] font-semibold tabular-nums">{tip.valor}</span>
-      <span className="text-xs leading-snug text-zinc-300">{tip.texto}</span>
+      <span className="text-xs leading-snug text-muted">{tip.texto}</span>
     </div>
   );
   return { caja, marca, globo };
@@ -67,14 +69,14 @@ export function Leyenda({ partes }: { partes: { texto: string; color: string; va
   return (
     <ul className="flex flex-wrap gap-x-4 gap-y-1.5">
       {partes.map((p) => (
-        <li key={p.texto} className="flex items-center gap-1.5 text-xs text-zinc-600">
+        <li key={p.texto} className="flex items-center gap-1.5 text-xs text-muted">
           <span
             aria-hidden
-            className={`h-2 w-2 shrink-0 rounded-[2px] ${p.color === "transparent" ? "border border-dashed border-stone-400" : ""}`}
+            className={`h-2 w-2 shrink-0 rounded-[2px] ${p.color === "transparent" ? "border border-dashed border-control-border" : ""}`}
             style={{ background: p.color }}
           />
           {p.texto}
-          {p.valor !== undefined && <span className="font-semibold tabular-nums text-zinc-900">{p.valor}</span>}
+          {p.valor !== undefined && <span className="font-semibold tabular-nums text-ink">{p.valor}</span>}
         </li>
       ))}
     </ul>
@@ -91,7 +93,7 @@ export function BarraSegmentada({ partes, alto = 28, etiqueta }: { partes: Parte
     <div ref={caja} className="relative">
       <div role="group" aria-label={etiqueta} className="flex w-full gap-[2px]" style={{ height: alto }}>
         {total === 0 ? (
-          <div className="h-full w-full rounded-md bg-stone-100" />
+          <div className="h-full w-full rounded-control bg-none-tint" />
         ) : (
           visibles.map((p, i) => {
             const ancho = (p.valor / total) * 100;
@@ -105,7 +107,7 @@ export function BarraSegmentada({ partes, alto = 28, etiqueta }: { partes: Parte
                 style={{ width: `${ancho}%`, background: p.color }}
               >
                 {alto >= 24 && ancho >= 12 && (
-                  <span className={`text-xs font-semibold tabular-nums ${p.tinta === "oscuro" ? "text-zinc-950" : "text-white"}`}>{pct(p.valor, total)}%</span>
+                  <span className={`text-xs font-semibold tabular-nums ${p.tinta === "oscuro" ? "text-ink" : "text-white"}`}>{pct(p.valor, total)}%</span>
                 )}
               </div>
             );
@@ -137,16 +139,16 @@ export function FilasApiladas({
         return (
           <div
             key={f.id}
-            className="grid grid-cols-[1fr_auto] items-center gap-x-3 gap-y-1.5 border-b border-stone-100 py-2.5 last:border-0 sm:grid-cols-[minmax(0,9.5rem)_1fr_auto]"
+            className="grid grid-cols-[1fr_auto] items-center gap-x-3 gap-y-1.5 border-b border-rule py-2.5 last:border-0 sm:grid-cols-[minmax(0,9.5rem)_1fr_auto]"
           >
             {f.href ? (
-              <Link href={f.href} className="truncate text-[13px] text-zinc-700 hover:text-blue-800">
+              <Link href={f.href} className="truncate text-[13px] text-ink hover:text-accent">
                 {f.texto}
               </Link>
             ) : (
-              <span className="truncate text-[13px] text-zinc-700">{f.texto}</span>
+              <span className="truncate text-[13px] text-ink">{f.texto}</span>
             )}
-            <span className="text-right text-xs tabular-nums text-zinc-500 sm:order-last">
+            <span className="text-right text-xs tabular-nums text-muted sm:order-last">
               {total} {total === 1 ? unidad[0] : unidad[1]}
             </span>
             <div role="group" aria-label={f.texto} className="col-span-2 flex h-2.5 gap-[2px] sm:col-span-1">
@@ -179,16 +181,16 @@ export function BarrasOrdenadas({ barras, color = COLOR.azul }: { barras: { text
       {barras.map((b) => (
         <div key={b.texto} className="flex flex-col gap-1.5">
           <div className="flex items-baseline justify-between gap-3">
-            <span className="truncate text-[13px] text-zinc-700">{b.texto}</span>
+            <span className="truncate text-[13px] text-ink">{b.texto}</span>
             <span className="shrink-0 text-[13px] tabular-nums">
-              {b.nota && <span className="mr-2 text-xs text-zinc-500">{b.nota}</span>}
-              <span className="font-semibold text-zinc-900">{b.valor}</span>
+              {b.nota && <span className="mr-2 text-xs text-muted">{b.nota}</span>}
+              <span className="font-semibold text-ink">{b.valor}</span>
             </span>
           </div>
-          <div className="h-1.5 rounded-full bg-stone-100">
+          <div className="h-1.5 rounded-[1px] bg-none-tint">
             <div
               {...marca(String(b.valor), b.nota ? `${b.texto} · ${b.nota}` : b.texto)}
-              className={`h-full rounded-full transition-[filter] duration-150 hover:brightness-110 ${foco}`}
+              className={`h-full rounded-[1px] transition-[filter] duration-150 hover:brightness-110 ${foco}`}
               style={{ width: `${(b.valor / max) * 100}%`, background: color }}
             />
           </div>
@@ -212,22 +214,22 @@ export function Embudo({ pasos }: { pasos: { texto: string; valor: number }[] })
           <div key={p.texto} className="flex flex-col">
             {i > 0 && (
               <div className="flex h-5 items-center gap-2 pl-3">
-                <span aria-hidden className="h-full w-px bg-stone-200" />
-                {perdidos > 0 && <span className="text-[11px] tabular-nums text-zinc-500">−{perdidos}</span>}
+                <span aria-hidden className="h-full w-px bg-rule" />
+                {perdidos > 0 && <span className="text-[11px] tabular-nums text-muted">−{perdidos}</span>}
               </div>
             )}
             <div className="grid grid-cols-[1fr_auto] items-center gap-x-3 gap-y-1">
-              <span className="text-[13px] text-zinc-700">{p.texto}</span>
+              <span className="text-[13px] text-ink">{p.texto}</span>
               <span className="text-[13px] tabular-nums">
-                <span className="font-semibold text-zinc-900">{p.valor}</span>
-                {i > 0 && <span className="ml-1.5 text-xs text-zinc-500">{pct(p.valor, base)}%</span>}
+                <span className="font-semibold text-ink">{p.valor}</span>
+                {i > 0 && <span className="ml-1.5 text-xs text-muted">{pct(p.valor, base)}%</span>}
               </span>
-              <div className="col-span-2 h-2.5 rounded-full bg-stone-100">
+              <div className="col-span-2 h-2.5 rounded-[1px] bg-none-tint">
                 {p.valor > 0 && (
                   <div
                     {...marca(`${p.valor} · ${pct(p.valor, base)}% of CVs`, p.texto)}
-                    className={`h-full rounded-full transition-[filter] duration-150 hover:brightness-110 ${foco}`}
-                    style={{ width: `${(p.valor / base) * 100}%`, background: i === 0 ? COLOR.azulOscuro : COLOR.azul }}
+                    className={`h-full rounded-[1px] transition-[filter] duration-150 hover:brightness-110 ${foco}`}
+                    style={{ width: `${(p.valor / base) * 100}%`, background: i === 0 ? COLOR.azulOscuro : COLOR.azulMedio }}
                   />
                 )}
               </div>
@@ -270,23 +272,23 @@ export function MatrizLineas({
         {filas.map((f) => (
           <li
             key={f.id}
-            className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-4 gap-y-2 border-b border-stone-100 py-2.5 last:border-0 md:grid-cols-[minmax(0,12rem)_1fr_auto]"
+            className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-4 gap-y-2 border-b border-rule py-2.5 last:border-0 md:grid-cols-[minmax(0,12rem)_1fr_auto]"
           >
-            <Link href={f.href} className="flex min-w-0 flex-col hover:text-blue-800">
+            <Link href={f.href} className="flex min-w-0 flex-col hover:text-accent">
               <span className="truncate text-sm font-semibold">{f.nombre}</span>
-              <span className="truncate text-xs text-zinc-500">{f.trabajo}</span>
+              <span className="truncate text-xs text-muted">{f.trabajo}</span>
             </Link>
             <div className="md:order-last">{f.fin}</div>
             <div role="group" aria-label={`${f.nombre}'s CV lines`} className="col-span-2 flex flex-wrap gap-[3px] md:col-span-1">
               {f.celdas.length === 0 ? (
-                <span className="text-xs text-zinc-400">No jobs read from the CV</span>
+                <span className="text-xs text-muted">No jobs read from the CV</span>
               ) : (
                 f.celdas.map((c, i) => (
                   <span
                     key={i}
                     {...marca(NOMBRE_CELDA[c.estado], `${c.puesto} at ${c.empresa} · ${c.periodo}`)}
                     className={`h-[18px] w-[26px] rounded-[4px] transition-transform duration-150 hover:-translate-y-px ${foco} ${
-                      c.estado === "sin_comprobar" ? "border border-dashed border-stone-300" : ""
+                      c.estado === "sin_comprobar" ? "border border-dashed border-control-border" : ""
                     }`}
                     style={{ background: COLOR_CELDA[c.estado] }}
                   />
@@ -305,8 +307,8 @@ export function MatrizLineas({
 
 export function Medidor({ valor, de, color = COLOR.azul }: { valor: number; de: number; color?: string }) {
   return (
-    <div aria-hidden className="h-1 w-full overflow-hidden rounded-full bg-stone-100">
-      <div className="h-full rounded-full" style={{ width: `${de ? Math.min(100, (valor / de) * 100) : 0}%`, background: color }} />
+    <div aria-hidden className="h-1 w-full overflow-hidden rounded-[1px] bg-none-tint">
+      <div className="h-full rounded-[1px]" style={{ width: `${de ? Math.min(100, (valor / de) * 100) : 0}%`, background: color }} />
     </div>
   );
 }

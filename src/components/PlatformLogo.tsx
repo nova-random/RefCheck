@@ -23,7 +23,7 @@ export function PlatformLogo({ id, nombre, apagado }: { id: string; nombre: stri
   const tono = apagado ? "opacity-40 grayscale" : "";
   if (!dominio || fallo)
     return (
-      <span aria-hidden className={`flex h-5 w-5 shrink-0 items-center justify-center rounded bg-stone-200 text-[11px] font-bold text-zinc-600 ${tono}`}>
+      <span aria-hidden className={`flex h-5 w-5 shrink-0 items-center justify-center rounded bg-rule text-[11px] font-bold text-muted ${tono}`}>
         {nombre.charAt(0)}
       </span>
     );

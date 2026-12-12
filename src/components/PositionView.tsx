@@ -8,14 +8,16 @@ import {
   btn1,
   btn2,
   Cargando,
-  Chip,
   ChipVeredicto,
+  Estado,
+  Etiqueta,
   campo,
   enlace,
   MarcaSimulado,
   Miga,
   Spinner,
   tarjeta,
+  type Tono,
 } from "@/components/ui";
 import { api, usePosicion } from "@/lib/client";
 import { candidatoSimulado, dondePublicada, posicionSimulada, type CandidatoPos, type Posicion, type Requisito } from "@/lib/positions";
@@ -89,11 +91,11 @@ export function VistaPosicion() {
         <Miga pasos={[{ href: "/positions", texto: "Jobs" }, { texto: posicion.titulo }]} />
         <div className="flex flex-wrap items-end justify-between gap-4">
           <div className="flex min-w-72 flex-1 flex-col gap-1.5">
-            <h1 className="flex flex-wrap items-center gap-3 text-3xl font-bold tracking-tight">
+            <h1 className="flex flex-wrap items-center gap-3 text-3xl font-bold tracking-[-0.02em]">
               {posicion.titulo}
               {posicionSimulada(posicion) && <MarcaSimulado motivo={posicionSimulada(posicion)!} />}
             </h1>
-            <p className="text-[15px] text-zinc-500">{sub.join(" · ")}</p>
+            <p className="text-[15px] text-muted">{sub.join(" · ")}</p>
           </div>
           <div className="flex flex-wrap gap-2.5">
             {pendientes.some((c) => c.estado === "pendiente") && (
@@ -116,7 +118,7 @@ export function VistaPosicion() {
         {filas.length === 0 ? (
           <div className={`${tarjeta} flex flex-col items-center gap-3 p-10 text-center`}>
             <p className="text-lg font-semibold">No candidates yet</p>
-            <p className="max-w-md text-sm text-zinc-500">
+            <p className="max-w-md text-sm text-muted">
               Upload their CVs as PDFs or bring them in from your ATS, and they&apos;re checked automatically. We&apos;ll order them by this position&apos;s priorities.
             </p>
             <Link href={`/positions/${id}/add`} className={btn1}>
@@ -138,21 +140,21 @@ export function VistaPosicion() {
                     key={f.id}
                     onClick={() => setFiltro(f.id)}
                     aria-pressed={on}
-                    className={`inline-flex min-h-10 items-center gap-2 rounded-full border px-3.5 text-sm font-medium ${
-                      on ? "border-zinc-900 bg-zinc-900 text-white" : "border-stone-200 bg-white text-zinc-700 hover:border-zinc-400"
+                    className={`inline-flex min-h-11 items-center gap-2 rounded-control border px-3.5 text-sm font-medium ${
+                      on ? "border-ink bg-ink text-paper" : "border-control-border bg-surface text-ink hover:bg-none-tint"
                     }`}
                   >
                     {f.texto}
-                    <span className={`tabular-nums ${on ? "text-zinc-300" : "text-zinc-500"}`}>{n}</span>
+                    <span className={`font-mono tabular-nums ${on ? "" : "text-muted"}`}>{n}</span>
                   </button>
                 );
               })}
             </div>
 
-            <div className="hidden overflow-x-auto rounded-xl border border-stone-200 bg-white md:block">
+            <div className="hidden overflow-x-auto rounded-panel border border-rule bg-surface md:block">
               <table className="w-full min-w-[960px] border-separate border-spacing-0 text-left">
                 <thead>
-                  <tr className="text-xs font-semibold uppercase tracking-wide text-zinc-500">
+                  <tr className="text-[13px] font-semibold text-muted">
                     <th scope="col" className={`${th} w-10 text-right`}>
                       <span className="sr-only">Order</span>#
                     </th>
@@ -160,9 +162,9 @@ export function VistaPosicion() {
                     <th scope="col" className={`${th} w-32`}>Status</th>
                     <th scope="col" className={`${th} w-28`}>Work experience</th>
                     <th scope="col" className={`${th} w-[15%]`}>Education</th>
-                    <th scope="col" className={`${th} w-[15%]`} title="Registry lookups are simulated in the demo">Certifications <span className="font-normal normal-case text-violet-700">(simulated)</span></th>
+                    <th scope="col" className={`${th} w-[15%]`} title="Registry lookups are simulated in the demo">Certifications <span className="font-normal normal-case text-muted">(simulated)</span></th>
                     <th scope="col" className={`${th} w-[13%]`}>Languages</th>
-                    <th scope="col" className={`${th} w-28`} title="Press, tenders and talks are simulated in the demo">Public <span className="font-normal normal-case text-violet-700">(simulated)</span></th>
+                    <th scope="col" className={`${th} w-28`} title="Press, tenders and talks are simulated in the demo">Public <span className="font-normal normal-case text-muted">(simulated)</span></th>
                   </tr>
                 </thead>
                 <tbody>
@@ -200,7 +202,7 @@ export function VistaPosicion() {
   );
 }
 
-const th = "border-b border-stone-100 bg-stone-50/60 px-3 py-3";
+const th = "border-b border-rule bg-paper/60 px-3 py-3";
 
 // —— status of the check, and the background columns ——
 
@@ -219,24 +221,17 @@ const FILTROS: { id: EstadoFila | "todos"; texto: string }[] = [
   { id: "sin_comprobar", texto: "Not checked" },
 ];
 
-const TONO_MARCA = { verde: "text-emerald-800", ambar: "text-amber-800", rojo: "text-red-800", gris: "text-zinc-500" } as const;
-
-/** A short coloured status line under a value. */
-function Marca({ tono, children }: { tono: keyof typeof TONO_MARCA; children: React.ReactNode }) {
-  return (
-    <span className={`inline-flex items-center gap-1 text-[12px] font-semibold ${TONO_MARCA[tono]}`}>
-      <span aria-hidden className={`h-1.5 w-1.5 rounded-full ${tono === "verde" ? "bg-emerald-600" : tono === "ambar" ? "bg-amber-500" : tono === "rojo" ? "bg-red-600" : "bg-zinc-400"}`} />
-      {children}
-    </span>
-  );
+/** A short status line under a value: the shared square marker and state colour. */
+function Marca({ tono, children }: { tono: Tono; children: React.ReactNode }) {
+  return <Estado tono={tono}>{children}</Estado>;
 }
 
-const Vacio = ({ texto = "—" }: { texto?: string }) => <span className="text-sm text-zinc-400">{texto}</span>;
+const Vacio = ({ texto = "Not stated" }: { texto?: string }) => <span className="text-sm text-muted">{texto}</span>;
 
 function Estudios({ a }: { a: Antecedentes }) {
   const e = a.estudios;
   if (!e) return <Vacio />;
-  const m = { acreditado: ["verde", "On record"], declarado: ["gris", "Self-reported"], no_coincide: ["rojo", "Doesn't match"] } as const;
+  const m = { acreditado: ["ok", "On record"], declarado: ["ninguno", "Self-reported"], no_coincide: ["riesgo", "Doesn't match"] } as const;
   return (
     <div className="flex flex-col gap-0.5" title={e.detalle}>
       <span className="line-clamp-2 text-[13px]">{e.titulo}</span>
@@ -254,14 +249,14 @@ function Certificaciones({ a }: { a: Antecedentes }) {
     <div className="flex flex-col gap-0.5" title={cs.map((x) => `${x.nombre}: ${x.detalle}`).join("\n")}>
       <span className="line-clamp-2 text-[13px]">
         {cs[0].nombre}
-        {cs.length > 1 && <span className="text-zinc-500"> +{cs.length - 1}</span>}
+        {cs.length > 1 && <span className="text-muted"> +{cs.length - 1}</span>}
       </span>
       {malas ? (
-        <Marca tono="ambar">{`${malas} not found`}</Marca>
+        <Marca tono="revisar">{`${malas} not found`}</Marca>
       ) : caducadas ? (
-        <Marca tono="ambar">{`${caducadas} expired`}</Marca>
+        <Marca tono="revisar">{`${caducadas} expired`}</Marca>
       ) : (
-        <Marca tono="verde">Valid</Marca>
+        <Marca tono="ok">Valid</Marca>
       )}
     </div>
   );
@@ -275,7 +270,7 @@ function Idiomas({ a }: { a: Antecedentes }) {
   return (
     <div className="flex flex-col gap-0.5" title={dudas.map((i) => i.detalle).join("\n") || undefined}>
       <span className="text-[13px]">{otros.map((i) => (i.nivel ? `${i.idioma} ${i.nivel}` : i.idioma)).join(", ")}</span>
-      {dudas.length ? <Marca tono="ambar">{dudas.map((i) => i.idioma).join(", ")} in doubt</Marca> : <Marca tono="gris">Self-reported</Marca>}
+      {dudas.length ? <Marca tono="revisar">{dudas.map((i) => i.idioma).join(", ")} in doubt</Marca> : <Marca tono="ninguno">Self-reported</Marca>}
     </div>
   );
 }
@@ -289,7 +284,7 @@ function Publico({ a }: { a: Antecedentes }) {
   return (
     <div className="flex flex-col gap-0.5" title={ps.map((p) => `${p.anio} · ${p.titulo} (${p.fuente})`).join("\n")}>
       <span className="text-[13px] font-semibold">{ps.length === 1 ? "1 result" : `${ps.length} results`}</span>
-      <span className="text-[12px] text-zinc-500">{tipos.join(" · ")}</span>
+      <span className="text-[12px] text-muted">{tipos.join(" · ")}</span>
     </div>
   );
 }
@@ -313,12 +308,12 @@ function Experiencia({ c }: { c: CandidatoPos }) {
     <div className="flex flex-col gap-1" title={`${ok} of ${etapas.length} stages confirmed by the network`}>
       <span className="text-sm tabular-nums">
         <span className="font-semibold">{ok}</span>
-        <span className="text-zinc-500"> / {etapas.length} verified</span>
+        <span className="text-muted"> / {etapas.length} verified</span>
       </span>
-      <span aria-hidden className="h-1 w-14 overflow-hidden rounded-full bg-stone-200">
-        <span className="block h-full rounded-full bg-emerald-600" style={{ width: `${(ok / etapas.length) * 100}%` }} />
+      <span aria-hidden className="h-1 w-14 overflow-hidden rounded-[1px] bg-rule">
+        <span className="block h-full bg-ok" style={{ width: `${(ok / etapas.length) * 100}%` }} />
       </span>
-      {mal > 0 && <Marca tono="rojo">{mal === 1 ? "1 doesn't add up" : `${mal} don't add up`}</Marca>}
+      {mal > 0 && <Marca tono="riesgo">{mal === 1 ? "1 doesn't add up" : `${mal} don't add up`}</Marca>}
     </div>
   );
 }
@@ -331,29 +326,29 @@ interface PropsCandidato {
 
 function Fila({ posId, orden, c, onComprobar }: PropsCandidato & { orden: number }) {
   const [pegar, setPegar] = useState(false);
-  const td = "border-b border-stone-100 px-3 py-3 align-top group-last:border-0";
+  const td = "border-b border-rule px-3 py-3 align-top group-last:border-0";
   return (
     <>
-      <tr className="group hover:bg-stone-50">
-        <td className={`${td} pt-3.5 text-right text-sm font-semibold tabular-nums text-zinc-400`}>{orden}</td>
+      <tr className="group hover:bg-none-tint">
+        <td className={`${td} pt-3.5 text-right text-sm font-semibold tabular-nums text-muted`}>{orden}</td>
         <th scope="row" className={`${td} font-normal`}>
-          <Link href={`/positions/${posId}/candidates/${c.id}`} className="flex flex-col gap-0.5 hover:text-blue-800">
+          <Link href={`/positions/${posId}/candidates/${c.id}`} className="flex flex-col gap-0.5 hover:text-accent">
             <span className="flex flex-wrap items-center gap-2 text-[15px] font-semibold">
               {c.nombre}
               {candidatoSimulado(c) && <MarcaSimulado motivo={candidatoSimulado(c)!} />}
             </span>
-            {c.titular && <span className="line-clamp-2 text-[13px] text-zinc-500">{[c.titular, c.ciudad].filter(Boolean).join(" · ")}</span>}
+            {c.titular && <span className="line-clamp-2 text-[13px] text-muted">{[c.titular, c.ciudad].filter(Boolean).join(" · ")}</span>}
           </Link>
         </th>
         <td className={td}>
           {/* The check's state lives here too: checking, failed (paste the text), or waiting. */}
           {c.estado === "comprobando" ? (
-            <span className="inline-flex items-center gap-2 pt-0.5 text-sm text-zinc-500">
+            <span className="inline-flex items-center gap-2 pt-0.5 text-sm text-muted">
               <Spinner /> Checking…
             </span>
           ) : c.estado === "error" ? (
             <div className="flex flex-col items-start gap-0.5">
-              <span className="text-[13px] text-red-800">{c.error}</span>
+              <span className="text-[13px] text-risk">{c.error}</span>
               <button onClick={() => setPegar((x) => !x)} aria-expanded={pegar} className={`${enlace} min-h-0! py-1`}>
                 Paste the text
               </button>
@@ -388,14 +383,14 @@ function Fila({ posId, orden, c, onComprobar }: PropsCandidato & { orden: number
             </td>
           </>
         ) : (
-          <td colSpan={4} className={`${td} text-sm text-zinc-400`}>
+          <td colSpan={4} className={`${td} text-sm text-muted`}>
             Filled in when the CV is checked.
           </td>
         )}
       </tr>
       {pegar && (
         <tr>
-          <td colSpan={8} className="border-b border-stone-100 px-3 py-3">
+          <td colSpan={8} className="border-b border-rule px-3 py-3">
             <PegarTexto
               onEnviar={(t) => {
                 setPegar(false);
@@ -419,12 +414,12 @@ function TarjetaCandidato({ posId, c, onComprobar }: PropsCandidato) {
             {c.nombre}
             {candidatoSimulado(c) && <MarcaSimulado motivo={candidatoSimulado(c)!} />}
           </span>
-          {c.titular && <span className="text-[13px] text-zinc-500">{c.titular}</span>}
+          {c.titular && <span className="text-[13px] text-muted">{c.titular}</span>}
         </span>
         <ChipVeredicto veredicto={c.resultado?.veredicto ?? null} />
       </Link>
       {c.antecedentes && (
-        <dl className="grid grid-cols-2 gap-x-4 gap-y-3 border-t border-stone-100 pt-3">
+        <dl className="grid grid-cols-2 gap-x-4 gap-y-3 border-t border-rule pt-3">
           {(
             [
               ["Education", Estudios],
@@ -434,7 +429,7 @@ function TarjetaCandidato({ posId, c, onComprobar }: PropsCandidato) {
             ] as const
           ).map(([t, Celda]) => (
             <div key={t} className="flex min-w-0 flex-col gap-1">
-              <dt className="text-[12px] font-semibold uppercase tracking-wide text-zinc-500">{t}</dt>
+              <dt className="text-[12px] font-semibold text-muted">{t}</dt>
               <dd>
                 <Celda a={c.antecedentes!} />
               </dd>
@@ -443,7 +438,7 @@ function TarjetaCandidato({ posId, c, onComprobar }: PropsCandidato) {
         </dl>
       )}
       {c.estado === "comprobando" && (
-        <span className="inline-flex items-center gap-2 text-sm text-zinc-500">
+        <span className="inline-flex items-center gap-2 text-sm text-muted">
           <Spinner /> Checking…
         </span>
       )}
@@ -454,7 +449,7 @@ function TarjetaCandidato({ posId, c, onComprobar }: PropsCandidato) {
       )}
       {c.estado === "error" && (
         <>
-          <p className="text-sm text-red-800">{c.error}</p>
+          <p className="text-sm text-risk">{c.error}</p>
           {pegar ? (
             <PegarTexto
               onEnviar={(t) => {
@@ -535,28 +530,28 @@ function Requisitos({ posicion, onCambio }: { posicion: Posicion; onCambio: (p: 
           Priorities
         </h2>
         {posicion.documentos.length > 0 && (
-          <p className="text-[13px] text-zinc-500">Read from {posicion.documentos.join(", ")}</p>
+          <p className="text-[13px] text-muted">Read from {posicion.documentos.join(", ")}</p>
         )}
       </div>
       {posicion.enfoque && !leyendo && (
-        <p className="rounded-[10px] border-l-4 border-blue-700 bg-blue-50 px-3.5 py-2.5 text-sm text-zinc-900">
+        <p className="rounded-control border-l-4 border-accent bg-accent-tint px-3.5 py-2.5 text-sm text-ink">
           {posicion.enfoque}
         </p>
       )}
 
       {leyendo && (
-        <p className="inline-flex items-center gap-2 text-sm text-zinc-600">
+        <p className="inline-flex items-center gap-2 text-sm text-muted">
           <Spinner /> Reading…
         </p>
       )}
       {error && <Aviso>{error}</Aviso>}
 
       {posicion.requisitos.length === 0 && !leyendo ? (
-        <p className="text-sm text-zinc-500">
+        <p className="text-sm text-muted">
           No requirements yet. Write below what you&apos;re looking for.
         </p>
       ) : (
-        <ul className="flex flex-col divide-y divide-stone-100">
+        <ul className="flex flex-col divide-y divide-rule">
           {posicion.requisitos.map((r) => (
             <li key={r.id} className="flex items-start justify-between gap-2 py-1.5">
               <span className="flex min-w-0 flex-1 flex-col items-start gap-0.5">
@@ -565,14 +560,14 @@ function Requisitos({ posicion, onCambio }: { posicion: Posicion; onCambio: (p: 
                   title="Switch between must-have and nice-to-have"
                   className="-my-1 flex min-h-9 shrink-0 items-center"
                 >
-                  {r.critico ? <Chip tono="azul">Must-have</Chip> : <Chip tono="gris">Nice-to-have</Chip>}
+                  {r.critico ? <Etiqueta fuerte>Must-have</Etiqueta> : <Etiqueta>Nice-to-have</Etiqueta>}
                 </button>
                 <span className="text-sm">{r.texto}</span>
               </span>
               <button
                 onClick={() => guardar(posicion.requisitos.filter((x) => x.id !== r.id))}
                 aria-label={`Remove "${r.texto}"`}
-                className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-lg text-zinc-400 hover:bg-stone-100 hover:text-zinc-700"
+                className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-panel text-muted hover:bg-none-tint hover:text-ink"
               >
                 ×
               </button>
@@ -582,7 +577,7 @@ function Requisitos({ posicion, onCambio }: { posicion: Posicion; onCambio: (p: 
       )}
 
       <form
-        className="flex flex-col gap-2 rounded-[10px] bg-stone-50 p-3"
+        className="flex flex-col gap-2 rounded-control bg-paper p-3"
         onSubmit={(e) => {
           e.preventDefault();
           const body = new FormData();
@@ -604,7 +599,7 @@ function Requisitos({ posicion, onCambio }: { posicion: Posicion; onCambio: (p: 
           rows={4}
           disabled={leyendo}
           placeholder="A requirement, what the hiring manager told you, or a link to the posting"
-          className={`${campo} min-h-0! bg-white py-2.5 text-sm`}
+          className={`${campo} min-h-0! bg-surface py-2.5 text-sm`}
         />
         <button type="submit" disabled={!texto.trim() || leyendo} className={`${btn1} self-start`}>
           {leyendo && <Spinner />} Update from notes
