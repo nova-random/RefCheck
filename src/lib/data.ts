@@ -1,0 +1,115 @@
+// Nova's synthetic hackathon dataset (data/*.json), loaded once per server process.
+import respuestasJson from "../../data/respuestas.json";
+import historialJson from "../../data/historial_laboral.json";
+import empresasJson from "../../data/empresas.json";
+import relacionesJson from "../../data/relaciones.json";
+
+export interface Persona {
+  id: string;
+  nombre_ficticio: string;
+  genero: string;
+  ciudad: string;
+  rol_actual: string;
+  seniority: string;
+  anos_experiencia_total: number;
+  formacion: string;
+  trayectoria: string;
+  area: string;
+}
+
+export interface Etapa {
+  persona_id: string;
+  orden: number;
+  empresa_id: string; // "" when self-employed
+  empresa: string;
+  descripcion: string;
+  area: string;
+  ciudad: string;
+  puesto: string;
+  inicio: string;
+  fin: string; // "" when current
+  actual: string;
+}
+
+export interface Empresa {
+  empresa_id: string;
+  nombre: string;
+  descripcion: string;
+  area: string;
+  tamano: string;
+  ciudad: string;
+  tipo: string;
+}
+
+export interface Relacion {
+  persona_a: string;
+  persona_b: string;
+  tipo_relacion: string;
+  contexto: string;
+  desde: number;
+  ultimo_contacto: string;
+  cercania: string;
+  confianza_para_pedir_ayuda: string;
+}
+
+export const personas = respuestasJson as unknown as Persona[];
+export const historial = (historialJson as unknown as Etapa[]).map((e) => ({
+  ...e,
+  empresa_id: e.empresa_id ?? "",
+  fin: e.fin ?? "",
+}));
+export const empresas = empresasJson as unknown as Empresa[];
+export const relaciones = relacionesJson as unknown as Relacion[];
+
+export const personaPorId = new Map(personas.map((p) => [p.id, p]));
+export const empresaPorId = new Map(empresas.map((e) => [e.empresa_id, e]));
+
+export const historialPorPersona = new Map<string, Etapa[]>();
+export const historialPorEmpresa = new Map<string, Etapa[]>();
+for (const e of historial) {
+  if (!historialPorPersona.has(e.persona_id)) historialPorPersona.set(e.persona_id, []);
+  historialPorPersona.get(e.persona_id)!.push(e);
+  if (e.empresa_id) {
+    if (!historialPorEmpresa.has(e.empresa_id)) historialPorEmpresa.set(e.empresa_id, []);
+    historialPorEmpresa.get(e.empresa_id)!.push(e);
+  }
+}
+for (const etapas of historialPorPersona.values()) etapas.sort((a, b) => a.orden - b.orden);
+
+/** Relations are valid both ways. */
+export const vecinos = new Map<string, Map<string, Relacion>>();
+for (const r of relaciones) {
+  for (const [a, b] of [
+    [r.persona_a, r.persona_b],
+    [r.persona_b, r.persona_a],
+  ]) {
+    if (!vecinos.has(a)) vecinos.set(a, new Map());
+    vecinos.get(a)!.set(b, r);
+  }
+}
+
+/** Lowercase, no accents, no legal suffixes: for matching company and person names. */
+export function normalizar(s: string): string {
+  return s
+    .normalize("NFD")
+    .replace(/[̀-ͯ]/g, "")
+    .toLowerCase()
+    .replace(/\b(s\.?\s?l\.?u?|s\.?\s?a\.?|sociedad limitada|grupo|group|spain|espana)\b/g, " ")
+    .replace(/[^a-z0-9 ]/g, " ")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
+const empresasNorm = empresas.map((e) => ({ e, n: normalizar(e.nombre) }));
+
+/** Finds a company of the registry by name: exact first, then one name containing the other. */
+export function buscarEmpresa(nombre: string): Empresa | null {
+  const n = normalizar(nombre);
+  if (!n) return null;
+  const exacta = empresasNorm.find((x) => x.n === n);
+  if (exacta) return exacta.e;
+  const parcial = empresasNorm.find(
+    (x) => x.n.length >= 5 && n.length >= 5 && (n.includes(x.n) || x.n.includes(n)),
+  );
+  return parcial?.e ?? null;
+}
