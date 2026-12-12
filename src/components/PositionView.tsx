@@ -38,7 +38,15 @@ export function VistaPosicion() {
   const [comprobandoTodos, setComprobandoTodos] = useState(false);
   const [filtro, setFiltro] = useState<EstadoFila | "todos">("todos");
 
-  if (error) return <main className="mx-auto w-full max-w-6xl px-6 pt-8"><Aviso>{error}</Aviso></main>;
+  if (error)
+    return (
+      <main className="mx-auto flex w-full max-w-6xl flex-col items-start gap-3 px-6 pt-8">
+        <Aviso>{error}</Aviso>
+        <Link href="/" className={enlace}>
+          Back to positions
+        </Link>
+      </main>
+    );
   if (!posicion) return <Cargando />;
 
   const pendientes = posicion.candidatos.filter((c) => c.estado === "pendiente" || c.estado === "error");
