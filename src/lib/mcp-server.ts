@@ -15,29 +15,25 @@ import { POST as crearPosiciones } from "@/app/api/positions/route";
 import { PLATAFORMAS } from "./job-boards";
 import { verificar } from "./checks";
 import { extraerClaims, hayClave } from "./claude";
-import { alertas, cifras, filasCandidatos, NOMBRE_HALLAZGO, type FilaCandidato } from "./dashboard";
+import { alertas, cifras, filasCandidatos, type FilaCandidato } from "./dashboard";
+import {
+  COBERTURA,
+  frase,
+  hallazgosTexto,
+  informeCandidato,
+  informeTexto,
+  lineasTexto,
+  pdfCandidato,
+  PRIORIDAD,
+  referentesTexto,
+  rutaPdf,
+  VEREDICTO,
+} from "./informe-texto";
 import { posicionSimulada } from "./positions";
-import type { Prioridad } from "./priority";
 import { listar } from "./store";
 import type { CandidatoPos, FuentePosicion, OfertaAgrupada, OfertaLeida, Posicion } from "./positions";
-import type { ClaimedStage, EtapaResultado, Hallazgo, Referente, ResultadoCheck } from "./types";
 
-const PRIORIDAD: Record<Prioridad["nivel"], string> = {
-  alta: "Validate first",
-  media: "Validate",
-  baja: "Ready",
-  sin_comprobar: "Not checked",
-};
 const ORDEN_NIVEL = { alta: 0, media: 1, sin_comprobar: 2, baja: 3 } as const;
-const VEREDICTO: Record<ResultadoCheck["veredicto"], string> = { Consistente: "Consistent", Revisar: "Review", "Alto riesgo": "High risk" };
-const LINEA: Record<EtapaResultado["estado"], string> = {
-  confirmada: "Confirmed by the network",
-  corroborable: "Not in the records, but someone can confirm it",
-  no_verificable: "Couldn't verify",
-  contradicha: "Contradicted by the records",
-};
-const COBERTURA = { confirmado: "Confirmed", por_confirmar: "To confirm", en_duda: "In doubt", sin_respaldo: "Not backed" } as const;
-const VIA: Record<Referente["via"], string> = { directa: "direct contact", dos_saltos: "two hops away", sin_camino: "in the network, no path" };
 const ESTADOS = {
   validate_first: (f: FilaCandidato) => f.prioridad.nivel === "alta",
   validate: (f: FilaCandidato) => f.prioridad.nivel === "media",
@@ -49,9 +45,6 @@ const ESTADOS = {
 
 const texto = (t: string) => ({ content: [{ type: "text" as const, text: t }] });
 const error = (t: string) => ({ content: [{ type: "text" as const, text: t }], isError: true });
-const periodo = (e: ClaimedStage) => `${e.inicio || "?"} – ${e.fin ?? "now"}`;
-/** Ends a sentence with a full stop when it has none. */
-const frase = (s: string) => (/[.!?]$/.test(s.trim()) ? s.trim() : `${s.trim()}.`);
 const normal = (s: string) => s.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase();
 
 async function filasOrdenadas() {
@@ -60,29 +53,6 @@ async function filasOrdenadas() {
     (a, b) => ORDEN_NIVEL[a.prioridad.nivel] - ORDEN_NIVEL[b.prioridad.nivel] || b.prioridad.puntos - a.prioridad.puntos,
   );
   return { posiciones, filas };
-}
-
-function hallazgosTexto(hs: Hallazgo[], exp: ClaimedStage[]) {
-  const serios = hs.filter((h) => h.nivel === "alerta" || h.nivel === "aviso");
-  if (!serios.length) return ["- Nothing flagged: every line checked matches the records."];
-  return serios.map((h) => {
-    const donde = h.etapa !== null && exp[h.etapa] ? ` (${exp[h.etapa].puesto} at ${exp[h.etapa].empresa})` : "";
-    return `- [${h.nivel === "alerta" ? "serious" : "warning"}] ${NOMBRE_HALLAZGO[h.codigo] ?? h.titulo}${donde}: ${h.detalle}`;
-  });
-}
-
-function lineasTexto(exp: ClaimedStage[], r: ResultadoCheck | null) {
-  const estado = new Map((r?.etapas ?? []).map((e) => [e.etapa, e]));
-  return exp.map((e, i) => {
-    const s = estado.get(i);
-    const quien = s?.referentes ? `, ${s.referentes} ${s.referentes === 1 ? "person" : "people"} can confirm` : "";
-    return `- ${periodo(e)} · ${e.puesto} at ${e.empresa}: ${s ? LINEA[s.estado] : r ? LINEA.no_verificable : "not checked yet"}${quien}`;
-  });
-}
-
-function referentesTexto(rs: Referente[], max = 5) {
-  if (!rs.length) return ["- Nobody in the network overlapped with them."];
-  return rs.slice(0, max).map((r) => `- ${r.nombre}, ${r.rol_actual} at ${r.empresa}: overlapped ${r.coincidencia}; ${VIA[r.via]} (${r.detalle_via})`);
 }
 
 export function crearServidor({ origen }: { origen: string }) {
@@ -94,6 +64,8 @@ export function crearServidor({ origen }: { origen: string }) {
           "Fast check verifies candidates' CVs line by line against a professional network: which jobs the records confirm, which they contradict, and who could confirm the rest.",
           "",
           "Questions about hiring: start with get_overview or list_candidates; use get_candidate for one person's detail.",
+          "How a candidate's validation is going (what the records say, what the verification agent found, which referees were emailed, whether the email went out, and what each one answered): get_candidate.",
+          "When the user wants the report as a document or a PDF to share: get_report_pdf.",
           "",
           "When the user gives you CVs to evaluate (files or pasted text), add them to a job so they stay in Fast check:",
           "1. Call list_jobs and, for each CV, propose the job that fits it best (title and requirements), with a one-line reason. If none fits, say so.",
@@ -220,7 +192,7 @@ export function crearServidor({ origen }: { origen: string }) {
     {
       title: "Candidate detail",
       description:
-        "One candidate's CV checked line by line: each job and what the records say, what the check flagged, each requirement of the job and how well it is backed, and who in the network could confirm it.",
+        "How one candidate's validation is going: each CV line and what the records say, what the check flagged, each requirement of the job and how well it is backed, who in the network could confirm it, what the verification agent found on the open claims, and the reference check (who was asked, whether their email went out and to which address, and how each answer was read: confirms, qualifies, contradicts).",
       inputSchema: {
         job_id: z.string().describe("job_id from list_candidates or list_jobs."),
         candidate_id: z.string().describe("candidate_id from list_candidates."),
@@ -231,39 +203,43 @@ export function crearServidor({ origen }: { origen: string }) {
       const { filas } = await filasOrdenadas();
       const f = filas.find((x) => x.p.id === job_id && x.c.id === candidate_id);
       if (!f) return error("No candidate with those ids. Call list_candidates to get them.");
-      const { c, p } = f;
-      const r = c.resultado;
-      const exp = c.claims?.experiencias ?? [];
-      const partes = [
-        `${c.nombre}${c.titular ? `, ${c.titular}` : ""}${c.ciudad ? ` (${c.ciudad})` : ""} — candidate for ${p.titulo}${f.simulado ? " · simulated sample" : ""}`,
-        r ? `Verdict: ${VEREDICTO[r.veredicto]} · consistency score ${r.puntuacion}/100` : `Not checked yet (${c.estado}).`,
-        `Priority: ${PRIORIDAD[f.prioridad.nivel]} — ${f.prioridad.titular}. Next step: ${f.prioridad.siguiente}.`,
-        "",
-        "CV lines:",
-        ...(exp.length ? lineasTexto(exp, r) : ["- No jobs read from the CV."]),
-      ];
-      if (r) partes.push("", "What the check flagged:", ...hallazgosTexto(r.hallazgos, exp));
-      if (f.prioridad.coberturas.length)
-        partes.push(
+      return texto(
+        [
+          informeTexto(informeCandidato(f)),
           "",
-          "Job requirements:",
-          ...f.prioridad.coberturas.map(
-            (x) =>
-              `- ${x.requisito.critico ? "[must] " : ""}${x.requisito.texto}: ${COBERTURA[x.estado]} — ${frase(x.motivo)}${x.referente ? ` Who can confirm: ${x.referente.nombre} (${VIA[x.referente.via]}).` : ""}`,
-          ),
-        );
-      if (r) partes.push("", "People in the network who overlapped with them:", ...referentesTexto(r.referentes));
-      const contactos = c.referentes ?? [];
-      partes.push(
-        "",
-        `Consent to contact referees: ${c.autorizacion === "si" ? "given" : c.autorizacion === "pedida" ? "asked, waiting" : "not asked"}.`,
-        ...(contactos.length
-          ? contactos.map((x) => `- Reference request to ${x.referente.nombre}: ${x.estado === "borrador" ? "draft, waiting for approval" : x.estado === "enviado" ? "sent" : "answered"}${x.respuesta ? ` — "${x.respuesta.texto.slice(0, 280)}"` : ""}`)
-          : []),
-        "",
-        `Open in Fast check: ${enlace(`/positions/${p.id}/candidates/${c.id}`)}`,
+          `Open in Fast check: ${enlace(`/positions/${f.p.id}/candidates/${f.c.id}`)}`,
+          `Report as PDF: ${enlace(rutaPdf(f))}`,
+        ].join("\n"),
       );
-      return texto(partes.join("\n"));
+    },
+  );
+
+  server.registerTool(
+    "get_report_pdf",
+    {
+      title: "Verification report (PDF)",
+      description:
+        "One candidate's verification report as a PDF file, to save or share: the same content as get_candidate (CV lines, flags, requirements, verification agent, reference check with each answer). Also returns a link that downloads it from Fast check when signed in.",
+      inputSchema: {
+        job_id: z.string().describe("job_id from list_candidates or list_jobs."),
+        candidate_id: z.string().describe("candidate_id from list_candidates."),
+      },
+      annotations: leer,
+    },
+    async ({ job_id, candidate_id }) => {
+      const { filas } = await filasOrdenadas();
+      const f = filas.find((x) => x.p.id === job_id && x.c.id === candidate_id);
+      if (!f) return error("No candidate with those ids. Call list_candidates to get them.");
+      const pdf = pdfCandidato(f);
+      return {
+        content: [
+          { type: "text" as const, text: `Verification report for ${f.c.nombre} (${f.p.titulo}), ${Math.ceil(pdf.length / 1024)} KB.\nDownload it from Fast check: ${enlace(rutaPdf(f))}` },
+          {
+            type: "resource" as const,
+            resource: { uri: enlace(rutaPdf(f)), mimeType: "application/pdf", blob: Buffer.from(pdf).toString("base64") },
+          },
+        ],
+      };
     },
   );
 
