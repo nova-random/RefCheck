@@ -11,6 +11,7 @@ const PUEDE = [
   "See your jobs and candidates, and how each CV checked out",
   "See who in the network could confirm a candidate's jobs",
   "Check CVs you give it, and add them to a job when you say so",
+  "Create or import jobs when you ask it to",
 ];
 const NO_PUEDE = "It can't delete or send anything, and it only sees your company.";
 
