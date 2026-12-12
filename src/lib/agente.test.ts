@@ -152,3 +152,9 @@ test("Plan B: with AGENTE_SOLO_GUARDADO=1 and no saved run, no session starts an
     delete process.env.AGENTE_SOLO_GUARDADO;
   }
 });
+
+test("after the critical claims, every stage's title and dates go before employers and achievements", () => {
+  const ids = ["e0-co", "e0-role", "logro-0", "e1-co", "e1-dates", "e0-t0", "edu-0"];
+  const perfil = { checks: Object.fromEntries(ids.map((id) => [id, check({ critical: id === "logro-0" ? "x" : undefined })])), checkOrder: ids } as unknown as Perfil;
+  assert.deepEqual(lineasParaAgente(perfil), ["logro-0", "e0-role", "e1-dates", "e0-co", "e1-co", "edu-0"]);
+});

@@ -460,19 +460,25 @@ export function perfilDe(
               : "unverified",
         claimed: x.nombre,
         found: x.detalle,
-        confidence: 90,
-        method: [
-          `Looked up the certification in the ${x.emisor} public registry (simulated in the demo).`,
-        ],
-        sources: [
-          {
-            kind: "Public registry",
-            name: `${x.emisor} certification registry (simulated)`,
-            detail: x.detalle,
-          },
-        ],
+        confidence: x.estado === "sin_comprobar" ? 0 : 90,
+        method:
+          x.estado === "sin_comprobar"
+            ? ["This person isn't in our data, so there was no registry to look it up in; the verification agent checks it."]
+            : [`Looked up the certification in the ${x.emisor} public registry (simulated in the demo).`],
+        sources:
+          x.estado === "sin_comprobar"
+            ? []
+            : [
+                {
+                  kind: "Public registry",
+                  name: `${x.emisor} certification registry (simulated)`,
+                  detail: x.detalle,
+                },
+              ],
         question:
-          x.estado === "vigente"
+          x.estado === "sin_comprobar"
+            ? `Where can we check your ${x.nombre} (issuer, credential ID or link)?`
+            : x.estado === "vigente"
             ? undefined
             : x.estado === "caducada"
               ? `Your ${x.nombre} has lapsed. Do you plan to renew it?`
