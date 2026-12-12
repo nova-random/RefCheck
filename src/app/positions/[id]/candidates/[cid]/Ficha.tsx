@@ -35,7 +35,11 @@ export function Ficha({
   const [error, setError] = useState<string | null>(null);
 
   async function enviar(
-    cuerpo: { accion: "preguntar" } | { accion: "reintentar"; contactoId: string } | { accion: "email"; contactoId: string; direccion: string },
+    cuerpo:
+      | { accion: "preguntar" }
+      | { accion: "reintentar"; contactoId: string }
+      | { accion: "email"; contactoId: string; direccion: string }
+      | { accion: "llamar"; contactoId: string; telefono: string },
   ) {
     setOcupado("contactoId" in cuerpo ? cuerpo.contactoId : cuerpo.accion);
     setError(null);
@@ -125,7 +129,9 @@ export function Ficha({
   }, [buscandoEmails, candidato.emails, posId]);
 
   // Referees can answer by themselves through their link (lib/testigo.ts): while any is awaited, check now and then.
-  const esperandoTestigo = !buscandoEmails && (candidato.referentes ?? []).some((ct) => ct.estado === "enviado" && ct.enlace);
+  // During a phone call (lib/llamada.ts) more often, so the answers show soon after they hang up.
+  const enLlamada = (candidato.referentes ?? []).some((ct) => ct.estado === "enviado" && ct.llamada?.estado === "llamando");
+  const esperandoTestigo = !buscandoEmails && (enLlamada || (candidato.referentes ?? []).some((ct) => ct.estado === "enviado" && ct.enlace));
   useEffect(() => {
     if (!esperandoTestigo) return;
     let vivo = true;
@@ -144,12 +150,12 @@ export function Ficha({
       } catch {
         // try again on the next round
       }
-    }, 10000);
+    }, enLlamada ? 4000 : 10000);
     return () => {
       vivo = false;
       clearTimeout(t);
     };
-  }, [esperandoTestigo, candidato.referentes, posId]);
+  }, [esperandoTestigo, enLlamada, candidato.referentes, posId]);
 
   const contactos = candidato.referentes ?? [];
   const actual = candidato.claims?.experiencias.find((x) => !x.fin)?.empresa;
@@ -240,6 +246,7 @@ export function Ficha({
                   buscandoEmail={buscandoEmails}
                   onReintentar={() => enviar({ accion: "reintentar", contactoId: ct.id })}
                   onEmail={(direccion) => enviar({ accion: "email", contactoId: ct.id, direccion })}
+                  onLlamar={(telefono) => enviar({ accion: "llamar", contactoId: ct.id, telefono })}
                 />
               ))}
             </ul>
@@ -267,6 +274,7 @@ const PASTILLA = {
 /**
  * One referee: who they are, and what they answered in their conversation with the assistant. An invitation
  * that wasn't delivered can be tried again, and one with no address found (or a wrong one) can get one typed in.
+ * The assistant can also call them on the phone: the answers arrive the same way when they hang up.
  */
 function Referente({
   ct,
@@ -275,6 +283,7 @@ function Referente({
   buscandoEmail,
   onReintentar,
   onEmail,
+  onLlamar,
 }: {
   ct: ContactoRef;
   ocupado: boolean;
@@ -282,16 +291,28 @@ function Referente({
   buscandoEmail: boolean;
   onReintentar: () => void;
   onEmail: (direccion: string) => void;
+  onLlamar: (telefono: string) => void;
 }) {
   const [direccion, setDireccion] = useState("");
   const [editando, setEditando] = useState(false);
+  const [telefono, setTelefono] = useState(ct.telefono ?? "");
+  // The number field is open for the call it was opened after: once a new call starts, it closes on its own.
+  const [abiertoTras, setAbiertoTras] = useState<string | null>(null);
+  const llamada = ct.llamada;
+  const marcando = abiertoTras !== null && abiertoTras === (llamada?.en ?? "");
+  const llamando = llamada?.estado === "llamando";
+  const sinLlamada = llamada?.estado === "sin_respuesta" || llamada?.estado === "fallida";
   const respondido = ct.estado === "respondido" && ct.respuesta;
   const sinEnviar = ct.envio?.estado === "en_bandeja" || ct.envio?.estado === "fallido";
   const sinDireccion = !respondido && !buscandoEmail && ct.envio?.estado === "esperando_email" && !ct.email?.direccion;
   const pedirDireccion = !respondido && ct.envio?.estado !== "enviado" && (sinDireccion || editando);
   const estado = respondido
-    ? { clase: PASTILLA.ok, texto: "Answered" }
-    : sinEnviar
+    ? { clase: PASTILLA.ok, texto: llamada?.estado === "terminada" ? "Answered on the phone" : "Answered" }
+    : llamando
+      ? { clase: PASTILLA.espera, texto: "On the phone" }
+      : sinLlamada
+        ? { clase: PASTILLA.mal, texto: llamada!.estado === "fallida" ? "Call failed" : "Didn't pick up" }
+        : sinEnviar
       ? { clase: PASTILLA.mal, texto: "Invitation not delivered" }
       : sinDireccion
         ? { clase: PASTILLA.mal, texto: "No email address found" }
@@ -327,13 +348,19 @@ function Referente({
             )}
           </ul>
           <details className="text-sm">
-            <summary className="cursor-pointer font-medium text-accent">Read the whole conversation</summary>
+            <summary className="cursor-pointer font-medium text-accent">
+              {llamada?.estado === "terminada" ? "Read the whole call" : "Read the whole conversation"}
+            </summary>
             <blockquote className="mt-2 whitespace-pre-wrap border-l-2 border-rule pl-3 text-ink">{ct.respuesta!.texto}</blockquote>
           </details>
         </div>
       ) : (
-        <p className="text-sm text-muted sm:pl-[60px]">
-          {sinEnviar
+        <p className="text-sm text-muted sm:pl-[60px]" role={llamando ? "status" : undefined}>
+          {llamando
+            ? `The assistant is calling ${ct.referente.nombre.split(" ")[0]} at ${llamada!.a}${llamada!.redirigido ? " (our demo phone)" : ""}. Their answers appear here when they hang up. `
+            : sinLlamada
+              ? `${llamada!.motivo ?? "The call didn't work."} You can call again, or wait for them to answer through the e-mail. `
+              : sinEnviar
             ? `The e-mail could not be sent${ct.envio?.error ? ` (${ct.envio.error})` : ""}. `
             : sinDireccion
               ? "We couldn't find their e-mail address. Type it below and the invitation goes out. "
@@ -347,11 +374,11 @@ function Referente({
         </p>
       )}
 
-      {!respondido && (sinEnviar || pedirDireccion || (ct.envio && ct.envio.estado !== "enviado")) && (
+      {!respondido && (
         <div className="flex flex-wrap items-center gap-2 sm:pl-[60px]">
           {sinEnviar && (
             <button type="button" className={btn2} disabled={bloqueado} onClick={onReintentar}>
-              {ocupado && !pedirDireccion && <Spinner />} Try again
+              {ocupado && !pedirDireccion && !marcando && <Spinner />} Try again
             </button>
           )}
           {pedirDireccion ? (
@@ -379,12 +406,48 @@ function Referente({
               </button>
             </form>
           ) : (
-            !buscandoEmail && (
+            !buscandoEmail &&
+            ct.envio &&
+            ct.envio.estado !== "enviado" && (
               <button type="button" className={btn2} disabled={bloqueado} onClick={() => setEditando(true)}>
                 Change address
               </button>
             )
           )}
+          {!llamando &&
+            (marcando ? (
+              <form
+                className="flex flex-wrap items-center gap-2"
+                onSubmit={(e) => {
+                  e.preventDefault();
+                  if (telefono.trim()) onLlamar(telefono.trim());
+                }}
+              >
+                <label className="sr-only" htmlFor={`tel-${ct.id}`}>
+                  {ct.referente.nombre}&apos;s phone number
+                </label>
+                <input
+                  id={`tel-${ct.id}`}
+                  type="tel"
+                  inputMode="tel"
+                  autoComplete="off"
+                  className={`${campo} w-56`}
+                  placeholder="+34 600 111 222"
+                  value={telefono}
+                  onChange={(e) => setTelefono(e.target.value)}
+                />
+                <button type="submit" className={btn2} disabled={bloqueado || !telefono.trim()}>
+                  {ocupado && <Spinner />} Call now
+                </button>
+                <button type="button" className="min-h-11 px-2 text-sm font-medium text-muted hover:text-ink" onClick={() => setAbiertoTras(null)}>
+                  Cancel
+                </button>
+              </form>
+            ) : (
+              <button type="button" className={btn2} disabled={bloqueado} onClick={() => setAbiertoTras(llamada?.en ?? "")}>
+                {sinLlamada ? "Call again" : "Call them"}
+              </button>
+            ))}
         </div>
       )}
     </li>

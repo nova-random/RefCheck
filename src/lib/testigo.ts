@@ -112,8 +112,11 @@ async function cargar(token: string): Promise<{ d: DestinoTestigo; c: CandidatoP
 export async function conversacionTestigo(token: string): Promise<Conversacion | null> {
   if (!leerToken(token)) return conversacionDe(token);
   const x = await cargar(token);
-  if (!x) return null;
-  const { c, ct } = x;
+  return x ? conversacionDeContacto(x.c, x.ct) : null;
+}
+
+/** What the assistant needs to talk with this referee, by link or by phone (lib/llamada.ts). */
+export function conversacionDeContacto(c: CandidatoPos, ct: ContactoRef): Conversacion {
   const exp = c.claims?.experiencias[ct.preguntas[0].etapa];
   return {
     testigo: ct.referente.nombre,
