@@ -1,8 +1,9 @@
 // POST /api/positions/:id/candidates/:cid/referees — the reference check (lib/referentes.ts).
-// Body: { accion: "preguntar" } to draft the messages, { accion: "aprobar", quitar? } to send them, or { accion: "responder", contactoId, texto? }
+// Body: { accion: "preguntar" } to draft the messages, { accion: "aprobar", quitar? } to approve and send them (lib/correo.ts), or { accion: "responder", contactoId, texto? }
 // for a reply (typed, or simulated when texto is empty). Optional { candidato }: the browser's copy,
 // for when this server never saw the candidate (see lib/copy.ts). Returns { candidato, perfil }.
 import { empresa } from "@/lib/company";
+import { enviarPendientes } from "@/lib/correo";
 import { perfilCompleto } from "@/lib/perfil-verificado";
 import type { CandidatoPos } from "@/lib/positions";
 import { aprobarReferentes, preguntarReferentes, responderReferente } from "@/lib/referentes-servidor";
@@ -33,6 +34,9 @@ export async function POST(request: Request, ctx: RouteContext<"/api/positions/[
     else if (body.accion === "aprobar") c = aprobarReferentes(actual, body.quitar);
     else if (body.accion === "responder" && body.contactoId) c = await responderReferente(actual, body.contactoId, body.texto);
     else throw new ErrorUsuario("Unknown action.");
+
+    // Approved messages with an address go out now (or to the outbox); idempotent, so safe after every action.
+    c = await enviarPendientes(c);
 
     // Keep it on the server too when it has the candidate (best effort: on Vercel the browser keeps its copy).
     try {

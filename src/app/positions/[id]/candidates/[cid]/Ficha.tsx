@@ -17,6 +17,19 @@ const CLASIF: Record<Clasificacion, { texto: string; tono: Tono }> = {
   no_sabe: { texto: "Doesn't know", tono: "gris" },
 };
 
+const FUENTE_EMAIL: Record<NonNullable<ContactoRef["email"]>["fuente"], string> = {
+  nova: "Nova Recruiter",
+  web: "the web",
+  deducido: "deduced",
+};
+
+const ENVIO: Record<NonNullable<ContactoRef["envio"]>["estado"], { texto: (a?: string) => string; tono: Tono }> = {
+  esperando_email: { texto: () => "Waiting for email", tono: "ambar" },
+  en_bandeja: { texto: () => "In outbox – not sent", tono: "gris" },
+  enviado: { texto: (a) => (a ? `Sent to ${a}` : "Sent"), tono: "verde" },
+  fallido: { texto: () => "Failed", tono: "rojo" },
+};
+
 const VIA: Record<ContactoRef["referente"]["via"], string> = {
   directa: "Knows the candidate",
   dos_saltos: "Two steps away",
@@ -106,6 +119,7 @@ export function Ficha({
   const contactos = candidato.referentes ?? [];
   const borradores = contactos.filter((ct) => ct.estado === "borrador");
   const actual = candidato.claims?.experiencias.find((x) => !x.fin)?.empresa;
+  const bandeja = contactos.filter((ct) => ct.envio?.estado === "en_bandeja");
 
   return (
     <>
@@ -175,6 +189,8 @@ export function Ficha({
               ))}
             </ul>
           )}
+
+          {bandeja.length > 0 && <Bandeja contactos={bandeja} />}
         </div>
       </section>
     </>
@@ -232,10 +248,12 @@ function Mensaje({
             {VIA[ct.referente.via]}
           </Chip>
           <Chip tono={ct.estado === "respondido" ? "verde" : ct.estado === "borrador" ? (quitado ? "rojo" : "ambar") : "gris"}>
-            {ct.estado === "respondido" ? "Replied" : ct.estado === "borrador" ? (quitado ? "Draft · removed" : "Draft · not sent") : "Sent · awaiting reply"}
+            {ct.estado === "respondido" ? "Replied" : ct.estado === "borrador" ? (quitado ? "Draft · removed" : "Draft · not sent") : "Approved · awaiting reply"}
           </Chip>
         </div>
       </div>
+
+      {ct.estado !== "borrador" && (ct.envio || ct.email) && <Entrega ct={ct} />}
 
       <details className="text-sm text-zinc-700">
         <summary className="cursor-pointer font-medium text-zinc-900">{ct.asunto}</summary>
@@ -290,5 +308,56 @@ function Mensaje({
         </div>
       )}
     </li>
+  );
+}
+
+/** How the approved message is being delivered, and the address it goes to with where it came from. */
+function Entrega({ ct }: { ct: ContactoRef }) {
+  const e = ct.envio && ENVIO[ct.envio.estado];
+  return (
+    <div className="flex flex-wrap items-center gap-2 text-sm text-zinc-600">
+      {e && <Chip tono={e.tono}>{e.texto(ct.envio!.a)}</Chip>}
+      {ct.email ? (
+        <span>
+          {ct.email.direccion ? (
+            <>
+              Email: <span className="font-medium text-zinc-900">{ct.email.direccion}</span>
+            </>
+          ) : (
+            "No address found"
+          )}{" "}
+          (from {FUENTE_EMAIL[ct.email.fuente]}){ct.email.nota ? ` · ${ct.email.nota}` : ""}
+        </span>
+      ) : (
+        ct.envio?.estado === "esperando_email" && <span>Looking up the referee&apos;s address…</span>
+      )}
+      {ct.envio?.error && <span className={ct.envio.estado === "fallido" ? "text-red-800" : ""}>{ct.envio.error}</span>}
+    </div>
+  );
+}
+
+/** The outbox: approved messages that didn't really go out (no mail key, or an address not on the demo allowlist). */
+function Bandeja({ contactos }: { contactos: ContactoRef[] }) {
+  return (
+    <details className="rounded-lg bg-stone-50 p-3 text-sm ring-1 ring-stone-200">
+      <summary className="cursor-pointer font-medium text-zinc-900">
+        Outbox · {contactos.length} {contactos.length === 1 ? "message" : "messages"} not sent
+      </summary>
+      <p className="mt-2 text-zinc-600">
+        In the demo, mail only goes to allowlisted addresses. These stay here: nobody was written to.
+      </p>
+      <ul className="mt-3 flex flex-col gap-3">
+        {contactos.map((ct) => (
+          <li key={ct.id} className="flex flex-col gap-1 rounded-md bg-white p-3 ring-1 ring-stone-200">
+            <div>
+              <span className="font-semibold text-zinc-900">To: {ct.referente.nombre}</span>
+              <span className="text-zinc-600"> &lt;{ct.envio?.a}&gt;</span>
+            </div>
+            <div className="text-zinc-600">Subject: {ct.asunto}</div>
+            <pre className="mt-1 whitespace-pre-wrap font-sans text-zinc-800">{ct.cuerpo}</pre>
+          </li>
+        ))}
+      </ul>
+    </details>
   );
 }

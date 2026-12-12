@@ -38,6 +38,20 @@ export interface ContactoRef {
   /** A draft waits for the recruiter: nothing is sent until they approve it. */
   estado: "borrador" | "enviado" | "respondido";
   respuesta?: { texto: string; origen: "simulada" | "manual"; en: string };
+  /** The referee's email address, looked up after approval (Nova contact_reveal, the web, or deduced). */
+  email?: { direccion: string | null; fuente: "nova" | "web" | "deducido"; nota: string };
+  /** Delivery of the approved message (lib/correo.ts). Once "enviado", it is never sent again. */
+  envio?: EnvioRef;
+}
+
+export interface EnvioRef {
+  estado: "esperando_email" | "en_bandeja" | "enviado" | "fallido";
+  /** Who it went (or would go) to: the referee's address, or the redirect address in the demo. */
+  a?: string;
+  en?: string;
+  id_proveedor?: string;
+  /** Why it failed, or why it stayed in the outbox. */
+  error?: string;
 }
 
 export const MAX_AFIRMACIONES = 3;
