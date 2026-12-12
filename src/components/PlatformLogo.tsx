@@ -15,15 +15,25 @@ const DOMINIOS: Record<string, string> = {
   linkedin: "linkedin.com",
   infojobs: "infojobs.net",
   indeed: "indeed.com",
+  // What Fast check runs on (shown on the sign-in page).
+  claude: "claude.ai",
+  elevenlabs: "elevenlabs.io",
+  supabase: "supabase.com",
+  nova: "novatalent.com",
+  nextjs: "nextjs.org",
 };
 
-export function PlatformLogo({ id, nombre, apagado }: { id: string; nombre: string; apagado?: boolean }) {
+export function PlatformLogo({ id, nombre, apagado, tam = 20 }: { id: string; nombre: string; apagado?: boolean; tam?: number }) {
   const [fallo, setFallo] = useState(false);
   const dominio = DOMINIOS[id];
   const tono = apagado ? "opacity-40 grayscale" : "";
   if (!dominio || fallo)
     return (
-      <span aria-hidden className={`flex h-5 w-5 shrink-0 items-center justify-center rounded bg-rule text-[11px] font-bold text-muted ${tono}`}>
+      <span
+        aria-hidden
+        style={{ width: tam, height: tam }}
+        className={`flex shrink-0 items-center justify-center rounded bg-rule text-[11px] font-bold text-muted ${tono}`}
+      >
         {nombre.charAt(0)}
       </span>
     );
@@ -32,15 +42,16 @@ export function PlatformLogo({ id, nombre, apagado }: { id: string; nombre: stri
     <img
       src={`https://www.google.com/s2/favicons?domain=${dominio}&sz=64`}
       alt=""
-      width={20}
-      height={20}
+      width={tam}
+      height={tam}
       loading="lazy"
       onError={() => setFallo(true)}
       // The image may have failed before React attached onError (server-rendered page, offline).
       ref={(el) => {
         if (el?.complete && el.naturalWidth === 0) setFallo(true);
       }}
-      className={`h-5 w-5 shrink-0 rounded ${tono}`}
+      style={{ width: tam, height: tam }}
+      className={`shrink-0 rounded ${tono}`}
     />
   );
 }

@@ -3,17 +3,47 @@
 // with them as its first member; each company only ever sees its own positions. Each account carries its
 // role, and signing in lands on that role's start page.
 // The page covers the app header on purpose (fixed, full viewport) so it can have its own look without
-// touching the shared layout. It is the front door of the live demo: what Fast check does comes first,
-// shown by the animated sample check (CvCheckDemo), and the form sits below it (DESIGN.md §7, §11).
+// touching the shared layout. It is the front door of the live demo, split in two from 1024px: sign-in on
+// the left third, and on the right two thirds what Fast check is, in two sentences and the flow scene
+// (Escena). The logos of what it runs on and where CVs come from sit still in the footer (DESIGN.md §7, §11).
 import { olvidar } from "@/lib/copy";
-import { useRef, useState, type FocusEvent, type FormEvent } from "react";
-import { btn1, btn2 } from "@/components/ui";
-import { CvCheckDemo } from "./CvCheckDemo";
+import { useState, type FocusEvent, type FormEvent } from "react";
+import { btn1 } from "@/components/ui";
+import { PlatformLogo } from "@/components/PlatformLogo";
+import { Escena } from "./Escena";
+import { useMovimiento } from "./movimiento";
 
 const campo =
   "min-h-12 w-full rounded-control border border-control-border bg-surface px-3.5 text-[15px] text-ink placeholder:text-muted";
 const enlace =
   "inline-flex min-h-11 items-center font-semibold text-accent underline decoration-accent/40 underline-offset-4 hover:decoration-accent disabled:cursor-not-allowed disabled:opacity-40";
+
+// The footer's logos: what Fast check runs on, and where its postings and CVs come from.
+const LOGOS = [
+  {
+    titulo: "Runs on",
+    logos: [
+      { id: "claude", nombre: "Claude" },
+      { id: "elevenlabs", nombre: "ElevenLabs" },
+      { id: "supabase", nombre: "Supabase" },
+      { id: "nova", nombre: "Nova" },
+      { id: "nextjs", nombre: "Next.js" },
+    ],
+  },
+  {
+    titulo: "Postings and CVs from",
+    logos: [
+      { id: "linkedin", nombre: "LinkedIn" },
+      { id: "infojobs", nombre: "InfoJobs" },
+      { id: "indeed", nombre: "Indeed" },
+      { id: "greenhouse", nombre: "Greenhouse" },
+      { id: "lever", nombre: "Lever" },
+      { id: "ashby", nombre: "Ashby" },
+      { id: "personio", nombre: "Personio" },
+      { id: "workable", nombre: "Workable" },
+    ],
+  },
+];
 
 /** Where to go once signed in: the page that sent you here, else the start page of your role. */
 function destino(inicio?: string) {
@@ -32,7 +62,7 @@ export default function Login() {
   const [entrando, setEntrando] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [escribiendo, setEscribiendo] = useState(false);
-  const formulario = useRef<HTMLElement>(null);
+  const { quieto, oculta } = useMovimiento();
   const registro = modo === "registro";
 
   async function enviar(ruta: string, cuerpo: unknown) {
@@ -60,14 +90,7 @@ export default function Login() {
     void enviar(registro ? "/api/auth/signup" : "/api/auth/login", { nombre, empresa, email, password: clave });
   }
 
-  function irAlFormulario() {
-    const quieto = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    setModo("entrar");
-    formulario.current?.scrollIntoView({ behavior: quieto ? "auto" : "smooth", block: "center" });
-    document.getElementById("login-correo")?.focus({ preventScroll: true });
-  }
-
-  // The demo stops while someone is in the form, so nothing moves next to what they type.
+  // The animation stops while someone is in the form, so nothing moves next to what they type.
   const alSalir = (e: FocusEvent<HTMLFormElement>) => {
     if (!e.currentTarget.contains(e.relatedTarget as Node | null)) setEscribiendo(false);
   };
@@ -75,37 +98,20 @@ export default function Login() {
   return (
     <div className="fixed inset-0 z-50 overflow-y-auto bg-paper text-ink">
       <header className="sticky top-0 z-10 border-b border-rule bg-surface">
-        <div className="mx-auto flex h-[60px] max-w-[1152px] items-center justify-between px-4 sm:px-7">
+        <div className="flex h-[60px] items-center justify-between px-4 sm:px-7">
           <p className="text-[17px] font-bold tracking-[-0.01em]">Fast check</p>
-          <button type="button" onClick={irAlFormulario} className={btn2}>
-            Sign in
-          </button>
         </div>
       </header>
 
-      <main>
-        <section className="mx-auto max-w-[1152px] px-4 pb-14 pt-12 sm:px-7 sm:pt-16">
-          <div className="mx-auto max-w-[760px] text-center">
-            <h1 className="text-[32px] font-bold leading-[1.08] tracking-[-0.03em] sm:text-[44px]" style={{ textWrap: "balance" }}>
-              Know which CV lines hold up, and who can confirm the rest.
-            </h1>
-            <p className="mx-auto mt-4 max-w-[600px] text-[16px] leading-relaxed text-muted sm:text-[17px]" style={{ textWrap: "pretty" }}>
-              We check the network and the web first, then ask employers and former colleagues, only with the candidate’s consent.
-            </p>
-          </div>
-          <div className="mt-10 sm:mt-12">
-            <CvCheckDemo enPausa={escribiendo} />
-          </div>
-        </section>
-
-        <section ref={formulario} aria-labelledby="login-titulo" className="border-t border-rule bg-surface px-4 py-14 sm:px-7 sm:py-16">
-          <div className="mx-auto w-full max-w-[400px]">
+      <main className="lg:grid lg:min-h-[calc(100vh-60px)] lg:grid-cols-3">
+        <section aria-labelledby="login-titulo" className="relative flex items-center overflow-hidden px-4 py-16 sm:px-7 lg:col-span-1 lg:py-12">
+          <div className="relative mx-auto w-full max-w-[420px] rounded-panel border border-rule bg-surface px-6 py-8 sm:px-9 sm:py-10">
             <h2 id="login-titulo" className="text-[28px] font-bold leading-tight tracking-[-0.025em]">
               {registro ? "Create your account" : "Sign in"}
             </h2>
-            <p className="mt-2 text-[15px] leading-relaxed text-muted">
-              {registro ? "Your company gets its own space: only its members see its positions and candidates." : "Use the account your team gave you."}
-            </p>
+            {registro && (
+              <p className="mt-2 text-[15px] leading-relaxed text-muted">Your company gets its own space: only its members see its positions and candidates.</p>
+            )}
 
             <form onSubmit={alEnviar} onFocus={() => setEscribiendo(true)} onBlur={alSalir} noValidate className="mt-7 flex flex-col gap-4">
               {registro && (
@@ -175,10 +181,41 @@ export default function Login() {
             </p>
           </div>
         </section>
+
+        <section aria-labelledby="que-es" className="border-t border-rule bg-surface px-4 py-12 sm:px-7 lg:col-span-2 lg:flex lg:flex-col lg:justify-center lg:border-l lg:border-t-0 lg:px-10 lg:py-8 xl:px-14">
+          <div className="max-w-[720px]">
+            <h1 id="que-es" className="text-[30px] font-bold leading-[1.08] tracking-[-0.03em] sm:text-[40px]" style={{ textWrap: "balance" }}>
+              Know which CV lines hold up, and who can confirm the rest.
+            </h1>
+            <p className="mt-4 text-[16px] leading-relaxed text-muted sm:text-[17px]" style={{ textWrap: "pretty" }}>
+              Fast check reads every CV line by line and checks each claim against employer records, the web and people who worked with the candidate. You get one report
+              per candidate, with a source for every line.
+            </p>
+          </div>
+          <div className="mt-7">
+            <p className="mb-3 text-[13px] text-muted">Sample run · fictional position and candidates</p>
+            <Escena parado={escribiendo} quieto={quieto} oculta={oculta} />
+          </div>
+        </section>
       </main>
 
-      <footer className="border-t border-rule px-4 py-6 sm:px-7">
-        <p className="mx-auto max-w-[1152px] text-center text-[13px] leading-relaxed text-muted">
+      <footer className="border-t border-rule bg-surface px-4 py-6 sm:px-7 lg:px-10">
+        <div className="flex flex-col gap-4 lg:flex-row lg:items-start lg:gap-12">
+          {LOGOS.map((g) => (
+            <div key={g.titulo}>
+              <p className="text-[12px] text-muted">{g.titulo}</p>
+              <ul className="mt-2 flex flex-wrap gap-x-5 gap-y-2">
+                {g.logos.map((l) => (
+                  <li key={l.id} className="flex items-center gap-2 text-[13px] font-medium text-ink">
+                    <PlatformLogo id={l.id} nombre={l.nombre} tam={18} />
+                    {l.nombre}
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ))}
+        </div>
+        <p className="mt-5 border-t border-rule pt-4 text-[13px] leading-relaxed text-muted">
           Every finding cites its source. Employers and witnesses are only contacted with the candidate’s consent.
         </p>
       </footer>
