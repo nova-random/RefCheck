@@ -10,6 +10,7 @@
 import Link from "next/link";
 import { createContext, useContext, useEffect, useState } from "react";
 import { type Check, counts, demo, type Perfil, type Seg, STATUS, type Status, statusOrder } from "./data";
+import { Informe } from "./Informe";
 
 const PerfilCtx = createContext<Perfil>(demo);
 const usePerfil = () => useContext(PerfilCtx);
@@ -59,7 +60,8 @@ export function CandidateProfile({ perfil = demo, migas }: { perfil?: Perfil; mi
 }
 
 function Profile({ migas }: { migas?: Miga[] }) {
-  const { candidate, sections, checks, checkItem, stages, guide: initialGuide } = usePerfil();
+  const perfil = usePerfil();
+  const { candidate, sections, checks, checkItem, stages, guide: initialGuide } = perfil;
   const [sel, setSel] = useState<string | null>(null);
   const [mode, setMode] = useState<Mode>("all");
   const [tab, setTab] = useState<"overview" | "evidence">("overview");
@@ -178,6 +180,7 @@ function Profile({ migas }: { migas?: Miga[] }) {
       </main>
 
       <GuideDrawer guide={guide} open={drawer} setOpen={setDrawer} onOpen={open} />
+      <Informe perfil={perfil} guia={guide.picked} />
     </div>
   );
 }
@@ -226,6 +229,14 @@ function AppHeader({ migas }: { migas?: Miga[] }) {
         </div>
         <span className="rounded-full bg-indigo-50 px-3 py-1 text-xs font-medium text-indigo-700 ring-1 ring-indigo-200">Stage: {job.stage}</span>
         <span className="rounded-full bg-zinc-100 px-3 py-1 text-xs text-zinc-600">CV checked {candidate.checkedOn}</span>
+        <button
+          type="button"
+          onClick={() => window.print()}
+          title="Print the verification report, or save it as PDF"
+          className={`rounded-lg bg-zinc-900 px-3 py-1.5 text-xs font-medium text-white hover:bg-zinc-800 ${focusRing} focus-visible:ring-offset-2`}
+        >
+          Export PDF
+        </button>
       </div>
     </header>
   );
