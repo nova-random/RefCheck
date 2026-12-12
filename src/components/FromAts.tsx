@@ -43,6 +43,7 @@ export function FromAts({
   const [trayendo, setTrayendo] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [elegidos, setElegidos] = useState<Set<string>>(new Set());
+  const [verTodas, setVerTodas] = useState(false);
   const ultimo = useRef<string | null>(null);
 
   function abrir(id: string) {
@@ -139,9 +140,24 @@ export function FromAts({
       {c.conectado && <span aria-label="connected" className="h-[9px] w-[9px] rounded-[1px] bg-ok" />}
     </button>
   );
+  // Compact layout: chips that wrap onto new lines, never a sideways scroll. The platforms the company
+  // doesn't use stay folded behind "+N more" until asked for (or one of them is the open one).
+  const todas = usadasPrimero(grupos.flatMap((g) => g.lista));
+  const sinUsar = todas.filter((c) => !c.usada);
+  const verSinUsar = verTodas || sinUsar.some((c) => c.id === sel);
   const selector = (
     <nav aria-label="Platforms">
-      <div className={`relative -mx-1 flex gap-1 overflow-x-auto px-1 md:hidden ${columna ? "lg:flex" : ""}`}>{usadasPrimero(grupos.flatMap((g) => g.lista)).map(boton)}</div>
+      <div className={`flex flex-wrap gap-1 md:hidden ${columna ? "lg:flex" : ""}`}>
+        {(verSinUsar ? todas : todas.filter((c) => c.usada)).map(boton)}
+        {sinUsar.length > 0 && !verSinUsar && (
+          <button
+            onClick={() => setVerTodas(true)}
+            className="flex min-h-11 items-center rounded-panel px-3 text-sm font-medium text-muted hover:bg-surface"
+          >
+            +{sinUsar.length} more
+          </button>
+        )}
+      </div>
       <div className={`hidden flex-col gap-3 md:flex ${columna ? "lg:hidden" : ""}`}>
         {grupos.map((g) => (
           <div key={g.titulo} className="flex flex-col gap-0.5">
@@ -177,14 +193,7 @@ export function FromAts({
       {error && <Aviso>{error}</Aviso>}
       {b && (
         <>
-          {b.modo === "simulado" ? (
-            <p className="rounded-control bg-review-tint px-3 py-2.5 text-[13px] text-review">
-              <strong>Simulated.</strong> Without a {b.plataforma.nombre} {b.plataforma.acceso === "partner" ? "partner agreement" : "key"}, we answer
-              in its API format with people from the network. {b.plataforma.comoConectar}
-            </p>
-          ) : (
-            <p className="text-[13px] text-ok">Connected to {b.plataforma.nombre} with your key.</p>
-          )}
+          {b.modo !== "simulado" && <p className="text-[13px] text-ok">Connected to {b.plataforma.nombre} with your key.</p>}
           {b.inscritos.length === 0 ? (
             <p className="py-3 text-sm text-muted">No new applicants on {b.plataforma.nombre}.</p>
           ) : (
@@ -235,7 +244,7 @@ export function FromAts({
     <div className={`flex flex-col gap-4 md:flex-row ${columna ? "lg:flex-col" : ""}`}>
       <div className={`flex shrink-0 flex-col gap-1.5 md:w-52 ${columna ? "lg:w-auto" : ""}`}>
         <div className={`rounded-panel bg-none-tint p-1.5 md:p-2 ${columna ? "lg:p-1.5" : ""}`}>{selector}</div>
-        {conectores.some((c) => !c.usada) && <p className="px-1 text-xs text-muted">Greyed out: the ones {empresa} doesn’t use yet.</p>}
+        {sinUsar.length > 0 && <p className={`px-1 text-xs text-muted ${verSinUsar ? "" : `hidden md:block ${columna ? "lg:hidden" : ""}`}`}>Greyed out: the ones {empresa} doesn’t use yet.</p>}
       </div>
       {contenido}
     </div>
