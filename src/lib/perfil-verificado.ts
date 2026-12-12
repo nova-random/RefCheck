@@ -8,7 +8,8 @@ import type { CandidatoPos } from "./positions";
 const cache = new Map<string, CheckVerificado[]>();
 
 export async function evaluadosDe(c: CandidatoPos): Promise<CheckVerificado[] | null> {
-  if (!c.claims || c.estado !== "listo") return null;
+  // Not checked (verification off, see VERIFICAR in server.ts): nothing to lay over, no Claude call.
+  if (!c.claims || c.estado !== "listo" || !c.resultado) return null;
   const clave = `${c.id}|${c.comprobado ?? c.creado}|${hayClave()}`;
   const hit = cache.get(clave);
   if (hit) return hit;
