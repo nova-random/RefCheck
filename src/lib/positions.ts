@@ -1,4 +1,5 @@
 // Shapes for open positions and their candidates. Shared by the API routes and the browser store.
+import type { ContactoRef } from "./referentes";
 import type { Antecedentes, CvClaims, MentiraInyectada, ResultadoCheck } from "./types";
 
 /** Something the position asks for that a CV can back (or not) with its job history. */
@@ -66,6 +67,8 @@ export interface CandidatoPos {
   antecedentes?: Antecedentes | null;
   /** Consent to contact the people who can confirm the CV. */
   autorizacion: "no" | "pedida" | "si";
+  /** Reference check: the messages to ex-colleagues and their replies (lib/referentes.ts). */
+  referentes?: ContactoRef[] | null;
   creado: string;
   /** When the CV was last checked. */
   comprobado?: string;

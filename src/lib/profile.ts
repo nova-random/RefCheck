@@ -20,6 +20,7 @@ import { historial, normalizar } from "./data";
 import { prioridad, type EstadoRequisito } from "./priority";
 import type { CandidatoPos, Posicion } from "./positions";
 import type { CheckVerificado } from "./evaluar";
+import { aplicarReferentes } from "./referentes";
 import type { Etapa } from "./data";
 import type { Hallazgo, Referente } from "./types";
 
@@ -668,6 +669,9 @@ export function perfilDe(
       ],
     });
   }
+
+  // —— reference check: what ex-colleagues answered ——
+  aplicarReferentes(checks, c.referentes);
 
   // Questions on what holds least, worst first, already in the guide.
   const rank = (s: Status) =>
