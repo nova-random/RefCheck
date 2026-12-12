@@ -3,10 +3,11 @@
 // or by hand. Imported postings get their requirements read right after, in the background.
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { PlatformLogo } from "@/components/PlatformLogo";
 import { Aviso, btn1, btn2, Chip, campo, enlace, Miga, Spinner, tarjeta } from "@/components/ui";
 import { api } from "@/lib/client";
+import type { Empresa } from "@/lib/company";
 import type { FuentePosicion, OfertaAgrupada, OfertaLeida, Posicion } from "@/lib/positions";
 
 const PLATAFORMAS: { id: FuentePosicion; nombre: string; ejemplo: string; nota?: string }[] = [
@@ -82,7 +83,30 @@ function DesdePlataforma() {
   const [elegidas, setElegidas] = useState<Set<string>>(new Set());
   const [filtro, setFiltro] = useState("");
   const [importando, setImportando] = useState(false);
+  const [empresa, setEmpresa] = useState<Empresa | null>(null);
 
+  // The platforms come from the company's sign-up: all of them start ticked.
+  useEffect(() => {
+    let vivo = true;
+    api<{ empresa: Empresa }>("/api/company")
+      .then(({ empresa: e }) => {
+        if (!vivo) return;
+        setEmpresa(e);
+        setCuentas(
+          Object.fromEntries(
+            PLATAFORMAS.filter((p) => e.plataformas.includes(p.id)).map((p) => [p.id, p.ejemplo.includes("/") || p.ejemplo.includes(".") ? "" : e.nombre]),
+          ),
+        );
+      })
+      .catch(() => vivo && setEmpresa({ nombre: "", plataformas: [] }));
+    return () => {
+      vivo = false;
+    };
+  }, []);
+
+  const suyas = empresa ? PLATAFORMAS.filter((p) => empresa.plataformas.includes(p.id)) : [];
+  // Nothing chosen at sign-up (or none we can import from): offer every platform rather than a dead end.
+  const mostradas = empresa && !suyas.length ? PLATAFORMAS : suyas;
   const marcadas = PLATAFORMAS.filter((p) => p.id in cuentas);
   const listas = marcadas.filter((p) => cuentas[p.id]?.trim());
 
@@ -153,12 +177,23 @@ function DesdePlataforma() {
     <section aria-labelledby="plat" className={`${tarjeta} flex flex-col gap-4 p-5`}>
       <div className="flex flex-col gap-1">
         <h2 id="plat" className="text-[17px] font-bold">
-          1. ¿Dónde publicas tus ofertas?
+          1. Tus plataformas
         </h2>
-        <p className="text-[13px] text-zinc-500">Marca todas las que uses. Si una oferta está en varias, la juntamos en una sola posición.</p>
+        <p className="text-[13px] text-zinc-500">
+          {!empresa
+            ? "Cargando las plataformas de tu empresa…"
+            : suyas.length
+              ? `Las que elegiste al dar de alta ${empresa.nombre}. Desmarca las que no quieras traer; si una oferta está en varias, la juntamos en una sola posición.`
+              : "Al dar de alta la empresa no elegiste ninguna plataforma de la que podamos traer ofertas. Marca dónde publicas."}
+        </p>
       </div>
+      {!empresa && (
+        <span className="inline-flex items-center gap-2 text-sm text-zinc-500">
+          <Spinner /> Cargando…
+        </span>
+      )}
       <div role="group" aria-label="Plataformas" className="grid grid-cols-2 gap-2 sm:grid-cols-3">
-        {PLATAFORMAS.map((p) => {
+        {mostradas.map((p) => {
           const on = p.id in cuentas;
           return (
             <label
