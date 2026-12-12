@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useState } from "react";
 import { Resultado, type Respuesta } from "@/components/CheckResult";
+import { Aviso, btn1, btn2, campo, Spinner, tarjeta, tTitulo } from "@/components/ui";
 import type { Informe } from "@/lib/claude";
 import type { CvClaims, MentiraInyectada } from "@/lib/types";
 
@@ -100,21 +101,24 @@ export default function ComprobarCv() {
   }, [respuesta, demo, texto]);
 
   return (
-    <div className="min-h-full text-zinc-900">
-      <div className="mx-auto max-w-6xl px-6 pt-8">
-        <h1 className="text-3xl font-bold tracking-tight">Comprobar un CV</h1>
-        <p className="mt-1.5 text-[15px] text-zinc-500">Contrasta un CV suelto con la red en segundos, y di a quién preguntar.</p>
+    <div className="min-h-full">
+      <div className="mx-auto max-w-6xl px-4 pt-7 sm:px-7">
+        <h1 className={tTitulo}>Comprobar un CV</h1>
+        <p className="mt-1.5 text-[15px] text-muted">Contrasta un CV suelto con la red en segundos, y di a quién preguntar.</p>
       </div>
 
-      <main className="mx-auto grid max-w-6xl gap-6 px-6 py-6 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
+      <main className="mx-auto grid w-full max-w-6xl gap-8 px-4 py-7 sm:px-7 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
         <section className="flex flex-col gap-4">
-          <div className="rounded-lg border border-zinc-200 bg-white p-4">
-            <p className="mb-2 text-sm font-medium">CV de ejemplo, a partir de la red</p>
+          <div className={`${tarjeta} p-4`}>
+            <label htmlFor="demo" className="mb-2 block text-[13px] font-semibold">
+              CV de ejemplo, a partir de la red
+            </label>
             <div className="flex flex-wrap items-center gap-2">
               <select
+                id="demo"
                 value={demoId}
                 onChange={(e) => setDemoId(e.target.value)}
-                className="min-w-0 flex-1 rounded-md border border-zinc-300 bg-white px-2 py-1.5 text-sm"
+                className={`${campo} min-w-0 flex-1 basis-56 text-sm`}
               >
                 {personas.map((p) => (
                   <option key={p.id} value={p.id}>
@@ -122,21 +126,21 @@ export default function ComprobarCv() {
                   </option>
                 ))}
               </select>
-              <label className="flex items-center gap-1.5 text-sm text-zinc-700">
-                <input type="checkbox" checked={conMentiras} onChange={(e) => setConMentiras(e.target.checked)} />
+              <label className="flex min-h-11 items-center gap-2 text-sm">
+                <input type="checkbox" className="h-4 w-4 accent-accent" checked={conMentiras} onChange={(e) => setConMentiras(e.target.checked)} />
                 Con mentiras
               </label>
               <button
                 onClick={cargarDemo}
-                className="rounded-md border border-zinc-300 px-3 py-1.5 text-sm hover:bg-zinc-50"
+                className={btn2}
               >
                 Cargar
               </button>
             </div>
           </div>
 
-          <div className="flex flex-col gap-3 rounded-lg border border-zinc-200 bg-white p-4">
-            <label className="text-sm font-medium" htmlFor="cv">
+          <div className={`${tarjeta} flex flex-col gap-3 p-4`}>
+            <label className="text-[13px] font-semibold" htmlFor="cv">
               CV del candidato
             </label>
             <textarea
@@ -144,41 +148,43 @@ export default function ComprobarCv() {
               value={texto}
               onChange={(e) => setTexto(e.target.value)}
               placeholder="Pega aquí el texto del CV, o sube un PDF."
-              className="h-80 resize-y rounded-md border border-zinc-300 p-3 font-mono text-xs leading-relaxed"
+              className={`${campo} h-80 resize-y p-3 text-sm leading-relaxed`}
             />
             <div className="flex flex-wrap items-center justify-between gap-3">
               <input
                 type="file"
                 accept=".pdf,.txt,application/pdf,text/plain"
                 onChange={(e) => setFichero(e.target.files?.[0] ?? null)}
-                className="text-sm text-zinc-600 file:mr-2 file:rounded-md file:border file:border-zinc-300 file:bg-white file:px-2 file:py-1 file:text-sm"
+                aria-label="Subir el CV en PDF o texto"
+                className="min-w-0 text-sm text-muted file:mr-3 file:min-h-11 file:cursor-pointer file:rounded-control file:border file:border-control-border file:bg-surface file:px-4 file:text-sm file:font-semibold file:text-ink hover:file:bg-none-tint"
               />
               <button
                 onClick={comprobar}
                 disabled={cargando || (!texto.trim() && !fichero)}
-                className="rounded-md bg-zinc-900 px-4 py-2 text-sm font-medium text-white hover:bg-zinc-800 disabled:opacity-40"
+                className={btn1}
               >
                 {cargando ? "Comprobando…" : "Comprobar"}
               </button>
             </div>
             {!hayClave && (
-              <p className="text-xs text-amber-700">
+              <p className="text-[13px] text-review">
                 Sin ANTHROPIC_API_KEY: solo funcionan los CV de ejemplo sin editar, y no hay informe de Claude.
               </p>
             )}
-            {error && <p className="text-sm text-red-700">{error}</p>}
+            {error && <Aviso>{error}</Aviso>}
           </div>
         </section>
 
-        <section className="flex flex-col gap-4">
+        <section aria-live="polite" className="flex min-w-0 flex-col">
           {!respuesta && !cargando && (
-            <div className="rounded-lg border border-dashed border-zinc-300 p-8 text-sm text-zinc-500">
+            <div className="rounded-panel border border-dashed border-control-border p-8 text-sm text-muted">
               Carga un CV de ejemplo o pega uno y pulsa Comprobar. Verás qué etapas se confirman con los datos de la
               red, cuáles se contradicen y quién trabajó allí a la vez.
             </div>
           )}
           {cargando && (
-            <div className="rounded-lg border border-zinc-200 bg-white p-8 text-sm text-zinc-500">
+            <div role="status" className="flex items-center gap-3 p-8 text-sm text-muted">
+              <Spinner />
               Leyendo el CV y cruzándolo con empresas, historiales y relaciones…
             </div>
           )}
