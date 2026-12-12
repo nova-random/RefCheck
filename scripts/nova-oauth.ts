@@ -4,13 +4,26 @@
 //
 //   npm run nova-oauth
 //
-// Needs ANTHROPIC_API_KEY (.env.local or the environment). Reuses NOVA_VAULT_ID if set,
-// otherwise creates a vault and prints its id. Never prints a token.
+// Without ANTHROPIC_API_KEY it only signs in and keeps the tokens in ~/.nova-oauth.json (outside
+// the repo). Run it again once the key is there and it loads them into the vault, refreshing first,
+// without signing in again. Reuses NOVA_VAULT_ID if set, otherwise creates a vault and prints its
+// id. Never prints a token.
 import Anthropic from "@anthropic-ai/sdk";
 import { spawn } from "node:child_process";
 import { createHash, randomBytes } from "node:crypto";
-import { existsSync, readFileSync } from "node:fs";
+import { existsSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { createServer } from "node:http";
+import { homedir } from "node:os";
+import { join } from "node:path";
+
+const FICHERO = join(homedir(), ".nova-oauth.json");
+
+interface Guardado {
+  meta: Metadatos;
+  reg: Registro;
+  tokens: Tokens;
+  obtenido: string;
+}
 
 const MCP_URL = "https://staging-parallax.preview.novatalent.com/recruiter/mcp";
 const ISSUER = "https://staging-parallax.preview.novatalent.com";
@@ -88,10 +101,7 @@ function esperarCodigo(state: string): Promise<string> {
   });
 }
 
-async function main() {
-  cargarEnvLocal();
-  if (!process.env.ANTHROPIC_API_KEY) throw new Error("Falta ANTHROPIC_API_KEY (en .env.local o en el entorno)");
-
+async function iniciarSesion(): Promise<Guardado> {
   const meta = await json<Metadatos>(await fetch(`${ISSUER}/.well-known/oauth-authorization-server`), "metadatos");
 
   // Dynamic client registration (public client, PKCE).
@@ -147,14 +157,42 @@ async function main() {
     }),
     "canje del código",
   );
+  return { meta, reg, tokens, obtenido: new Date().toISOString() };
+}
 
-  // Check that the MCP accepts it before storing anything.
-  const prueba = await fetch(MCP_URL, {
+/** A fresh access token from the stored refresh token, so the vault gets one that hasn't expired. */
+async function renovar(g: Guardado): Promise<Guardado> {
+  if (!g.tokens.refresh_token) return g;
+  const cuerpo = new URLSearchParams({
+    grant_type: "refresh_token",
+    refresh_token: g.tokens.refresh_token,
+    client_id: g.reg.client_id,
+    resource: MCP_URL,
+  });
+  if (g.reg.client_secret) cuerpo.set("client_secret", g.reg.client_secret);
+  const nuevos = await json<Tokens>(
+    await fetch(g.meta.token_endpoint, {
+      method: "POST",
+      headers: { "Content-Type": "application/x-www-form-urlencoded" },
+      body: cuerpo,
+    }),
+    "renovación del token (si ha caducado, borra ~/.nova-oauth.json y vuelve a iniciar sesión)",
+  );
+  // Some servers rotate the refresh token, others keep the old one.
+  return {
+    ...g,
+    tokens: { ...nuevos, refresh_token: nuevos.refresh_token ?? g.tokens.refresh_token },
+    obtenido: new Date().toISOString(),
+  };
+}
+
+async function probar(accessToken: string) {
+  const res = await fetch(MCP_URL, {
     method: "POST",
     headers: {
       "Content-Type": "application/json",
       Accept: "application/json, text/event-stream",
-      Authorization: `Bearer ${tokens.access_token}`,
+      Authorization: `Bearer ${accessToken}`,
     },
     body: JSON.stringify({
       jsonrpc: "2.0",
@@ -163,9 +201,11 @@ async function main() {
       params: { protocolVersion: "2025-06-18", capabilities: {}, clientInfo: { name: "nova-oauth", version: "0.1" } },
     }),
   });
-  if (!prueba.ok) throw new Error(`El MCP rechaza el token: HTTP ${prueba.status}`);
+  if (!res.ok) throw new Error(`El MCP rechaza el token: HTTP ${res.status}`);
   console.log("El MCP de Nova acepta el token.");
+}
 
+async function guardarEnVault({ meta, reg, tokens }: Guardado) {
   const client = new Anthropic();
   let vaultId = process.env.NOVA_VAULT_ID;
   if (!vaultId) {
@@ -201,7 +241,35 @@ async function main() {
 
   console.log(`\nCredencial guardada en el vault ${vaultId}.`);
   if (!tokens.refresh_token) console.log("Aviso: Nova no dio refresh token; cuando caduque habrá que repetir esto.");
-  if (!process.env.NOVA_VAULT_ID) console.log(`Añade NOVA_VAULT_ID=${vaultId} a .env.local y a las variables de Vercel.`);
+  if (!process.env.NOVA_VAULT_ID) console.log(`Pon NOVA_VAULT_ID=${vaultId} en las variables de Vercel.`);
+}
+
+async function main() {
+  cargarEnvLocal();
+  const hayClave = !!process.env.ANTHROPIC_API_KEY;
+
+  let g: Guardado;
+  if (existsSync(FICHERO)) {
+    if (!hayClave) {
+      console.log(`Ya hay una sesión de Nova guardada en ${FICHERO}. Falta ANTHROPIC_API_KEY para pasarla al vault.`);
+      return;
+    }
+    g = await renovar(JSON.parse(readFileSync(FICHERO, "utf8")) as Guardado);
+  } else {
+    g = await iniciarSesion();
+  }
+  await probar(g.tokens.access_token);
+
+  if (!hayClave) {
+    writeFileSync(FICHERO, JSON.stringify(g, null, 2), { mode: 0o600 });
+    console.log(`\nSesión de Nova guardada en ${FICHERO} (fuera del repo).`);
+    console.log("Cuando tengáis la clave de Anthropic, vuelve a ejecutar con ANTHROPIC_API_KEY y se pasa al vault sin iniciar sesión.");
+    if (!g.tokens.refresh_token) console.log("Aviso: Nova no dio refresh token; el access token caducará y habrá que iniciar sesión otra vez.");
+    return;
+  }
+
+  await guardarEnVault(g);
+  if (existsSync(FICHERO)) rmSync(FICHERO);
 }
 
 main().catch((e) => {
