@@ -1,12 +1,10 @@
-// A candidate's verification report as plain sections of text: what the MCP server's get_candidate answers and
-// what the PDF report (lib/pdf.ts) prints, so both always say the same. It covers the CV check, the job's
+// A candidate's verification report as plain sections of text: what the MCP server's get_candidate answers. It covers the CV check, the job's
 // requirements, the verification agent's run and the reference check (who was asked, whether the email went out,
-// and how each answer was read). The profile screen's printable report is a different thing (lib/informe.ts).
+// and how each answer was read). The PDF report is the profile screen's own (lib/informe-pdf.ts).
 import { NOMBRE_HALLAZGO, type FilaCandidato } from "./dashboard";
 import type { Prioridad } from "./priority";
 import type { Clasificacion, ContactoRef } from "./referentes";
 import type { ClaimedStage, CvClaims, EtapaResultado, Hallazgo, Referente, ResultadoCheck } from "./types";
-import { informePdf } from "./pdf";
 import type { CandidatoPos } from "./positions";
 
 export const PRIORIDAD: Record<Prioridad["nivel"], string> = {
@@ -179,8 +177,3 @@ export function informeTexto(i: Informe): string {
 /** Where the app serves a candidate's PDF report (app/api/positions/[id]/candidates/[cid]/report). */
 export const rutaPdf = (f: Pick<FilaCandidato, "c" | "p">) => `/api/positions/${f.p.id}/candidates/${f.c.id}/report`;
 
-/** The report as a PDF. Without the referees' answer links: those are theirs, not for a file that gets forwarded. */
-export function pdfCandidato(f: FilaCandidato): Uint8Array {
-  const hoy = new Date().toISOString().slice(0, 10);
-  return informePdf(informeCandidato(f, { enlaces: false }), { pie: `Fast check · verification report · ${f.p.titulo} · ${hoy}` });
-}

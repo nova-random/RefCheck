@@ -23,12 +23,12 @@ import {
   informeCandidato,
   informeTexto,
   lineasTexto,
-  pdfCandidato,
   PRIORIDAD,
   referentesTexto,
   rutaPdf,
   VEREDICTO,
 } from "./informe-texto";
+import { pdfCandidato } from "./informe-candidato";
 import { posicionSimulada } from "./positions";
 import { listar } from "./store";
 import type { CandidatoPos, FuentePosicion, OfertaAgrupada, OfertaLeida, Posicion } from "./positions";
@@ -219,7 +219,7 @@ export function crearServidor({ origen }: { origen: string }) {
     {
       title: "Verification report (PDF)",
       description:
-        "One candidate's verification report as a PDF file, to save or share: the same content as get_candidate (CV lines, flags, requirements, verification agent, reference check with each answer). Also returns a link that downloads it from Fast check when signed in.",
+        "One candidate's verification report as a PDF file, to save or share: the same document the candidate page exports (summary of verified, doubtful, unverified and false claims, the embellishment risk, each claim with what the CV says, what was found and the evidence, and the interview guide). Also returns a link that downloads it from Fast check when signed in.",
       inputSchema: {
         job_id: z.string().describe("job_id from list_candidates or list_jobs."),
         candidate_id: z.string().describe("candidate_id from list_candidates."),
@@ -230,10 +230,12 @@ export function crearServidor({ origen }: { origen: string }) {
       const { filas } = await filasOrdenadas();
       const f = filas.find((x) => x.p.id === job_id && x.c.id === candidate_id);
       if (!f) return error("No candidate with those ids. Call list_candidates to get them.");
-      const pdf = pdfCandidato(f);
+      const informe = await pdfCandidato(f.c, f.p);
+      if (!informe) return error(f.c.error ?? "This CV hasn't been checked yet, so there is no report.");
+      const { pdf, nombre } = informe;
       return {
         content: [
-          { type: "text" as const, text: `Verification report for ${f.c.nombre} (${f.p.titulo}), ${Math.ceil(pdf.length / 1024)} KB.\nDownload it from Fast check: ${enlace(rutaPdf(f))}` },
+          { type: "text" as const, text: `${nombre} (${Math.ceil(pdf.length / 1024)} KB).\nDownload it from Fast check: ${enlace(rutaPdf(f))}` },
           {
             type: "resource" as const,
             resource: { uri: enlace(rutaPdf(f)), mimeType: "application/pdf", blob: Buffer.from(pdf).toString("base64") },
