@@ -34,6 +34,11 @@
     font-family: var(--font-sans);
   }
 
+  input[type="checkbox"],
+  input[type="radio"] {
+    accent-color: var(--color-accent);
+  }
+
   .font-mono {
     font-variant-numeric: tabular-nums;
   }

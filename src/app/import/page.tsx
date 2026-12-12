@@ -51,11 +51,11 @@ function leerRequisitos(posiciones: Posicion[]) {
 
 export default function Importar() {
   return (
-    <main className="mx-auto flex w-full max-w-6xl flex-col gap-5 px-6 pb-14 pt-5">
+    <main className="mx-auto flex w-full max-w-6xl flex-col gap-5 px-4 pb-14 pt-5 sm:px-7">
       <div className="flex flex-col gap-2.5">
         <Miga pasos={[{ href: "/", texto: "Posiciones" }, { texto: "Importar" }]} />
-        <h1 className="text-3xl font-bold tracking-tight">Importar posiciones</h1>
-        <p className="text-[15px] text-zinc-500">
+        <h1 className="text-[32px] font-bold tracking-[-0.025em] leading-tight">Importar posiciones</h1>
+        <p className="text-[15px] text-muted">
           Trae tus ofertas tal como están publicadas. Claude lee cada una y saca lo que hay que validar primero en los CV.
         </p>
       </div>
@@ -154,7 +154,7 @@ function DesdePlataforma() {
         <h2 id="plat" className="text-[17px] font-bold">
           1. ¿Dónde publicas tus ofertas?
         </h2>
-        <p className="text-[13px] text-zinc-500">Marca todas las que uses. Si una oferta está en varias, la juntamos en una sola posición.</p>
+        <p className="text-[13px] text-muted">Marca todas las que uses. Si una oferta está en varias, la juntamos en una sola posición.</p>
       </div>
       <div role="group" aria-label="Plataformas" className="grid grid-cols-2 gap-2 sm:grid-cols-3">
         {PLATAFORMAS.map((p) => {
@@ -162,8 +162,8 @@ function DesdePlataforma() {
           return (
             <label
               key={p.id}
-              className={`flex min-h-11 cursor-pointer items-center gap-2 rounded-[10px] border px-3 text-sm font-medium ${
-                on ? "border-blue-700 bg-blue-50 ring-1 ring-blue-700" : "border-stone-200 bg-white hover:border-zinc-400"
+              className={`flex min-h-11 cursor-pointer items-center gap-2 rounded-control border px-3 text-sm font-medium ${
+                on ? "border-accent bg-accent-tint ring-1 ring-rule" : "border-rule bg-surface hover:border-control-border"
               }`}
             >
               <input type="checkbox" checked={on} onChange={() => alternarPlataforma(p.id)} className="h-4 w-4 accent-blue-700" />
@@ -189,14 +189,14 @@ function DesdePlataforma() {
                 autoComplete="off"
                 spellCheck={false}
               />
-              {p.nota && <span className="text-[13px] text-zinc-500">{p.nota}</span>}
+              {p.nota && <span className="text-[13px] text-muted">{p.nota}</span>}
             </div>
           ))}
           <div className="flex flex-wrap items-center gap-3">
             <button type="submit" disabled={!listas.length || buscando} className={btn2}>
               {buscando && <Spinner />} Buscar ofertas{listas.length > 1 ? ` en ${listas.length} plataformas` : ""}
             </button>
-            <span className="text-[13px] text-zinc-500">Solo leemos ofertas ya publicadas. Sin contraseñas.</span>
+            <span className="text-[13px] text-muted">Solo leemos ofertas ya publicadas. Sin contraseñas.</span>
           </div>
         </form>
       )}
@@ -208,13 +208,13 @@ function DesdePlataforma() {
           <div className="flex flex-col gap-1.5 pb-2">
             <div className="flex flex-wrap items-center justify-between gap-3">
               <h2 className="text-[17px] font-bold">2. Elige cuáles traer</h2>
-              <span className="text-[13px] text-zinc-500">
+              <span className="text-[13px] text-muted">
                 {total > ofertas.length ? `Las primeras ${ofertas.length} de ${total}` : `${ofertas.length} ofertas distintas`}
               </span>
             </div>
             <ul className="flex flex-wrap gap-x-4 gap-y-1 text-[13px]">
               {resultados.map((r) => (
-                <li key={r.plataforma} className={r.error ? "text-red-800" : "text-zinc-600"}>
+                <li key={r.plataforma} className={r.error ? "text-risk" : "text-muted"}>
                   <span className="font-semibold">{NOMBRE[r.plataforma]}</span>:{" "}
                   {r.error ?? `${r.encontradas} ${r.encontradas === 1 ? "oferta" : "ofertas"}${r.modo === "simulado" ? " (simulado)" : ""}`}
                 </li>
@@ -222,7 +222,7 @@ function DesdePlataforma() {
             </ul>
           </div>
           {ofertas.length === 0 ? (
-            <p className="py-4 text-sm text-zinc-500">No hay ofertas publicadas ahora mismo.</p>
+            <p className="py-4 text-sm text-muted">No hay ofertas publicadas ahora mismo.</p>
           ) : (
             <>
               {ofertas.length > 8 && (
@@ -240,7 +240,7 @@ function DesdePlataforma() {
                   <button onClick={() => setElegidas(new Set(visibles.map((o) => o.externalId)))} className={enlace}>
                     Marcar las {visibles.length}
                   </button>
-                  <button onClick={() => setElegidas(new Set())} className={`${enlace} text-zinc-600`}>
+                  <button onClick={() => setElegidas(new Set())} className={`${enlace} text-muted`}>
                     Ninguna
                   </button>
                 </div>
@@ -248,7 +248,7 @@ function DesdePlataforma() {
               <ul className="max-h-[28rem] overflow-y-auto">
                 {visibles.map((o) => (
                   <li key={o.externalId}>
-                    <label className="flex min-h-11 cursor-pointer items-center gap-3 border-t border-stone-100 py-2.5">
+                    <label className="flex min-h-11 cursor-pointer items-center gap-3 border-t border-rule py-2.5">
                       <input
                         type="checkbox"
                         checked={elegidas.has(o.externalId)}
@@ -257,12 +257,12 @@ function DesdePlataforma() {
                       />
                       <span className="flex min-w-0 flex-1 flex-col gap-0.5">
                         <span className="text-[15px] font-semibold">{o.titulo}</span>
-                        <span className="text-[13px] text-zinc-500">
+                        <span className="text-[13px] text-muted">
                           {[o.departamento, o.ubicacion].filter(Boolean).join(" · ") || "Sin departamento ni ubicación"}
                           {!o.descripcion && " · sin descripción"}
                         </span>
                         {(marcadas.length > 1 || o.publicadaEn.length > 1) && (
-                          <span className="text-[13px] text-zinc-600">
+                          <span className="text-[13px] text-muted">
                             En {o.publicadaEn.map((p) => NOMBRE[p.plataforma]).join(" · ")}
                           </span>
                         )}
@@ -271,12 +271,12 @@ function DesdePlataforma() {
                   </li>
                 ))}
               </ul>
-              <div className="flex flex-wrap items-center gap-3 border-t border-stone-100 pt-3.5">
+              <div className="flex flex-wrap items-center gap-3 border-t border-rule pt-3.5">
                 <button onClick={importar} disabled={!elegidas.size || importando} className={btn1}>
                   {importando && <Spinner />}
                   Importar {elegidas.size} {elegidas.size === 1 ? "posición" : "posiciones"}
                 </button>
-                <span className="text-[13px] text-zinc-500">Claude leerá los requisitos de cada una mientras sigues.</span>
+                <span className="text-[13px] text-muted">Claude leerá los requisitos de cada una mientras sigues.</span>
               </div>
             </>
           )}
@@ -340,7 +340,7 @@ function DesdeOferta() {
       <h2 id="pegar" className="text-[17px] font-bold">
         ¿Una oferta suelta?
       </h2>
-      <p className="text-sm text-zinc-700">
+      <p className="text-sm text-ink">
         Pega el enlace o el texto de una oferta de cualquier web, o súbela en PDF. Claude saca el puesto y lo que se
         puede comprobar en un CV; tú lo revisas antes de guardar.
       </p>
@@ -387,7 +387,7 @@ function DesdeOferta() {
               o sube el PDF
             </button>
           </div>
-          <span className="text-[13px] text-zinc-500">De LinkedIn, pega el texto: LinkedIn no permite que leamos sus páginas.</span>
+          <span className="text-[13px] text-muted">De LinkedIn, pega el texto: LinkedIn no permite que leamos sus páginas.</span>
         </>
       )}
       {error && <Aviso>{error}</Aviso>}
@@ -418,7 +418,7 @@ function DesdeOferta() {
               ))}
             </ul>
           ) : (
-            <p className="text-[13px] text-zinc-500">Sin requisitos: podrás subir más documentos desde la posición.</p>
+            <p className="text-[13px] text-muted">Sin requisitos: podrás subir más documentos desde la posición.</p>
           )}
           <div className="flex flex-wrap gap-2">
             <button onClick={crear} disabled={!leida.oferta.titulo.trim() || guardando} className={btn1}>
@@ -442,11 +442,11 @@ function AMano() {
   const [notas, setNotas] = useState("");
   const [error, setError] = useState<string | null>(null);
   return (
-    <section id="mano" aria-labelledby="mano-h" className={`${tarjeta} flex scroll-mt-6 flex-col gap-3 bg-stone-50 p-5`}>
+    <section id="mano" aria-labelledby="mano-h" className={`${tarjeta} flex scroll-mt-6 flex-col gap-3 bg-paper p-5`}>
       <h2 id="mano-h" className="text-[17px] font-bold">
         ¿No la tienes publicada?
       </h2>
-      <p className="text-sm text-zinc-700">Escribe el puesto y, si quieres, lo que buscas con tus palabras: Claude saca de ahí qué validar primero.</p>
+      <p className="text-sm text-ink">Escribe el puesto y, si quieres, lo que buscas con tus palabras: Claude saca de ahí qué validar primero.</p>
       <form
         className="flex flex-col gap-2"
         onSubmit={async (e) => {
@@ -493,7 +493,7 @@ function AMano() {
           Crear a mano
         </button>
       </form>
-      <Link href="/" className={`${enlace} self-start text-zinc-600`}>
+      <Link href="/" className={`${enlace} self-start text-muted`}>
         Cancelar
       </Link>
     </section>

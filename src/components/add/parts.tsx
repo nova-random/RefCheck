@@ -12,11 +12,11 @@ export function FilaEnvio({ e, posId, requisitos, compacta }: { e: Envio; posId:
   const c = e.candidato;
   const pr = c && c.estado === "listo" ? prioridad(c, requisitos) : null;
   return (
-    <li className="flex items-start gap-3 border-t border-stone-100 py-3">
+    <li className="flex items-start gap-3 border-t border-rule py-3">
       <span
         aria-hidden
-        className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-sm font-bold ${
-          e.estado === "error" ? "bg-red-50 text-red-700" : e.estado === "listo" ? "bg-emerald-50 text-emerald-700" : "bg-stone-100 text-zinc-500"
+        className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-panel text-sm font-bold ${
+          e.estado === "error" ? "bg-risk-tint text-risk" : e.estado === "listo" ? "bg-ok-tint text-ok" : "bg-none-tint text-muted"
         }`}
       >
         {e.estado === "error" ? "!" : e.estado === "listo" ? "✓" : <Spinner />}
@@ -25,14 +25,14 @@ export function FilaEnvio({ e, posId, requisitos, compacta }: { e: Envio; posId:
         <span className="flex flex-wrap items-center justify-between gap-2">
           <span className="text-sm font-semibold">
             {c?.nombre || e.nombre}
-            <span className="font-normal text-zinc-500"> · {e.origen}</span>
+            <span className="font-normal text-muted"> · {e.origen}</span>
           </span>
           {pr && <ChipPrioridad nivel={pr.nivel} />}
           {!pr && c?.resultado && <ChipVeredicto veredicto={c.resultado.veredicto} />}
         </span>
-        {e.estado === "enviando" && <span className="text-[13px] text-zinc-500">Leyendo su trayectoria y buscando quién coincidió con esta persona…</span>}
-        {e.estado === "error" && <span className="text-[13px] text-red-800">{e.error}</span>}
-        {pr && !compacta && <span className="text-[13px] text-zinc-600">{pr.titular}</span>}
+        {e.estado === "enviando" && <span className="text-[13px] text-muted">Leyendo su trayectoria y buscando quién coincidió con esta persona…</span>}
+        {e.estado === "error" && <span className="text-[13px] text-risk">{e.error}</span>}
+        {pr && !compacta && <span className="text-[13px] text-muted">{pr.titular}</span>}
         {c && e.estado === "listo" && (
           <Link href={`/positions/${posId}/candidates/${c.id}`} className={`${enlace} min-h-0 self-start py-1 text-[13px]`}>
             Ver su ficha
@@ -122,7 +122,7 @@ export function EjemploRed({ onAnadir }: { onAnadir: (personaId: string, nombre:
   return (
     <div className="flex flex-col gap-2">
       <label htmlFor="ejemplo" className="text-sm font-semibold">
-        CV de ejemplo de la red <span className="font-normal text-zinc-500">(para la demo)</span>
+        CV de ejemplo de la red <span className="font-normal text-muted">(para la demo)</span>
       </label>
       <select id="ejemplo" value={sel} onChange={(e) => setSel(e.target.value)} className={campo}>
         {personas.map((p) => (

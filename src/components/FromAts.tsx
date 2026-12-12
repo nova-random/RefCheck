@@ -96,18 +96,18 @@ export function FromAts({
           { titulo: "Portales de empleo", lista: portales },
         ].map((g) => (
           <div key={g.titulo} className="flex flex-col gap-0.5">
-            <span className="px-3 pb-1 text-xs font-semibold uppercase tracking-wide text-zinc-500">{g.titulo}</span>
+            <span className="px-3 pb-1 text-[13px] font-semibold text-muted">{g.titulo}</span>
             {g.lista.map((c) => (
               <button
                 key={c.id}
                 onClick={() => abrir(c.id)}
                 aria-current={sel === c.id ? "true" : undefined}
-                className={`flex min-h-11 items-center justify-between rounded-lg px-3 text-left text-sm ${
-                  sel === c.id ? "bg-white font-semibold shadow-sm ring-1 ring-stone-200" : "font-medium text-zinc-700 hover:bg-white/70"
+                className={`flex min-h-11 items-center justify-between rounded-panel px-3 text-left text-sm ${
+                  sel === c.id ? "bg-surface font-semibold  ring-1 ring-rule" : "font-medium text-ink hover:bg-surface/70"
                 }`}
               >
                 {c.nombre}
-                {c.conectado && <span aria-label="conectado" className="h-1.5 w-1.5 rounded-full bg-emerald-600" />}
+                {c.conectado && <span aria-label="conectado" className="h-2 w-2 rounded-[1px] bg-ok" />}
               </button>
             ))}
           </div>
@@ -121,11 +121,11 @@ export function FromAts({
             role="radio"
             aria-checked={sel === c.id}
             onClick={() => abrir(c.id)}
-            className={`inline-flex min-h-11 items-center gap-1.5 rounded-[10px] border px-3 text-sm font-medium ${
-              sel === c.id ? "border-blue-700 bg-blue-50 ring-1 ring-blue-700" : "border-stone-200 bg-white hover:border-zinc-400"
+            className={`inline-flex min-h-11 items-center gap-1.5 rounded-control border px-3 text-sm font-medium ${
+              sel === c.id ? "border-accent bg-accent-tint ring-1 ring-rule" : "border-rule bg-surface hover:border-control-border"
             }`}
           >
-            {c.conectado && <span aria-label="conectado" className="h-1.5 w-1.5 rounded-full bg-emerald-600" />}
+            {c.conectado && <span aria-label="conectado" className="h-2 w-2 rounded-[1px] bg-ok" />}
             {c.nombre}
           </button>
         ))}
@@ -135,10 +135,10 @@ export function FromAts({
   const contenido = (
     <div className="flex min-w-0 flex-1 flex-col gap-2.5">
       {!sel && forma === "lateral" && (
-        <p className="py-10 text-center text-sm text-zinc-500">Elige dónde recibes candidaturas para ver quién se ha inscrito en {posicion.titulo}.</p>
+        <p className="py-10 text-center text-sm text-muted">Elige dónde recibes candidaturas para ver quién se ha inscrito en {posicion.titulo}.</p>
       )}
       {cargando && (
-        <p className="inline-flex items-center gap-2 py-2 text-sm text-zinc-600">
+        <p className="inline-flex items-center gap-2 py-2 text-sm text-muted">
           <Spinner /> Pidiendo los inscritos…
         </p>
       )}
@@ -146,21 +146,21 @@ export function FromAts({
       {b && (
         <>
           {b.modo === "simulado" ? (
-            <p className="rounded-[10px] bg-amber-50 px-3 py-2.5 text-[13px] text-amber-900">
+            <p className="rounded-control bg-review-tint px-3 py-2.5 text-[13px] text-review">
               <strong>Simulado.</strong> Sin {b.plataforma.acceso === "partner" ? "acuerdo de partner" : "clave"} de {b.plataforma.nombre} respondemos
               con el formato de su API y personas de la red. {b.plataforma.comoConectar}
             </p>
           ) : (
-            <p className="text-[13px] text-emerald-800">Conectado a {b.plataforma.nombre} con tu clave.</p>
+            <p className="text-[13px] text-ok">Conectado a {b.plataforma.nombre} con tu clave.</p>
           )}
           {b.inscritos.length === 0 ? (
-            <p className="py-3 text-sm text-zinc-500">No hay inscritos nuevos en {b.plataforma.nombre}.</p>
+            <p className="py-3 text-sm text-muted">No hay inscritos nuevos en {b.plataforma.nombre}.</p>
           ) : (
             <>
               <ul>
                 {b.inscritos.map((i) => (
                   <li key={i.externalId}>
-                    <label className="flex min-h-11 cursor-pointer items-center gap-3 border-t border-stone-100 py-2">
+                    <label className="flex min-h-11 cursor-pointer items-center gap-3 border-t border-rule py-2">
                       <input
                         type="checkbox"
                         checked={elegidos.has(i.externalId)}
@@ -169,7 +169,7 @@ export function FromAts({
                       />
                       <span className="flex min-w-0 flex-1 flex-col">
                         <span className="text-sm font-semibold">{i.nombre}</span>
-                        <span className="truncate text-[13px] text-zinc-500">
+                        <span className="truncate text-[13px] text-muted">
                           {[i.titular, i.fase, haceDias(i.aplicado)].filter(Boolean).join(" · ")}
                         </span>
                       </span>
@@ -184,13 +184,13 @@ export function FromAts({
             </>
           )}
           <details className="text-[13px]">
-            <summary className="inline-flex min-h-11 cursor-pointer items-center font-semibold text-blue-800">Ver la llamada a la API</summary>
-            <p className="mb-1.5 break-all font-mono text-xs text-zinc-700">
+            <summary className="inline-flex min-h-11 cursor-pointer items-center font-semibold text-accent">Ver la llamada a la API</summary>
+            <p className="mb-1.5 break-all font-mono text-xs text-ink">
               {b.peticion.metodo} {b.peticion.url}
               <br />
-              <span className="text-zinc-500">Auth: {b.peticion.auth}</span>
+              <span className="text-muted">Auth: {b.peticion.auth}</span>
             </p>
-            <pre className="max-h-72 overflow-auto rounded-lg bg-stone-50 p-3 font-mono text-[11px] leading-relaxed text-zinc-700">
+            <pre className="max-h-72 overflow-auto rounded-panel bg-paper p-3 font-mono text-[11px] leading-relaxed text-ink">
               {JSON.stringify(b.bruto, null, 2)}
             </pre>
           </details>
@@ -201,7 +201,7 @@ export function FromAts({
 
   return forma === "lateral" ? (
     <div className="flex flex-col gap-4 md:flex-row">
-      <div className="shrink-0 rounded-xl bg-stone-100 p-2 md:w-52">{selector}</div>
+      <div className="shrink-0 rounded-panel bg-none-tint p-2 md:w-52">{selector}</div>
       {contenido}
     </div>
   ) : (

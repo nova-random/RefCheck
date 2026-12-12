@@ -16,7 +16,7 @@ export function AnadirCandidatos() {
 
   if (error)
     return (
-      <main className="mx-auto w-full max-w-6xl px-6 pt-8">
+      <main className="mx-auto w-full max-w-6xl px-4 pt-8 sm:px-7">
         <Aviso>{error}</Aviso>
       </main>
     );
@@ -24,11 +24,11 @@ export function AnadirCandidatos() {
 
   const { Componente } = actual;
   return (
-    <main className="mx-auto flex w-full max-w-6xl flex-col gap-5 px-6 pb-24 pt-5">
+    <main className="mx-auto flex w-full max-w-6xl flex-col gap-5 px-4 pb-24 pt-5 sm:px-7">
       <div className="flex flex-col gap-2.5">
         <Miga pasos={[{ href: "/", texto: "Posiciones" }, { href: `/positions/${id}`, texto: posicion.titulo }, { texto: "Añadir candidatos" }]} />
-        <h1 className="text-3xl font-bold tracking-tight">Añadir candidatos</h1>
-        <p className="text-[15px] text-zinc-500">Cada CV se comprueba solo en cuanto llega, en unos segundos.</p>
+        <h1 className="text-[32px] font-bold tracking-[-0.025em] leading-tight">Añadir candidatos</h1>
+        <p className="text-[15px] text-muted">Cada CV se comprueba solo en cuanto llega, en unos segundos.</p>
       </div>
       <Componente posicion={posicion} add={add} />
       <VariantSwitcher variantes={VARIANTES} indice={indice} />

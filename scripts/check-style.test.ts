@@ -25,3 +25,7 @@ test("allows design tokens", () => {
 test("reports line numbers", () => {
   assert.deepEqual(findViolations("ok\ntext-red-700"), [{ line: 2, match: "text-red-700" }]);
 });
+
+test("flags hex colours in SVG attributes", () => {
+  assert.equal(findViolations('<svg fill="none" stroke="#52525B">').length, 1);
+});

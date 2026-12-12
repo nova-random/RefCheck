@@ -25,7 +25,7 @@ function Recibidos({ posicion, add, titulo = "Recibidos ahora", compacta }: Prop
     <section aria-label={titulo} className="flex flex-col">
       <div className="flex items-baseline justify-between gap-2 pb-1">
         <h2 className={etiquetaSeccion}>{titulo}</h2>
-        <span className="text-[13px] text-zinc-500">
+        <span className="text-[13px] text-muted">
           {listos} de {add.envios.length} comprobados
         </span>
       </div>
@@ -43,7 +43,7 @@ function Recibidos({ posicion, add, titulo = "Recibidos ahora", compacta }: Prop
   );
 }
 
-// —— A · Bandeja ——
+// A · Bandeja
 
 export function VariantInbox({ posicion, add }: Props) {
   const { input, abrir } = useElegir(add.subir);
@@ -56,25 +56,25 @@ export function VariantInbox({ posicion, add }: Props) {
           <h2 id="bandeja" className="text-lg font-bold">
             Inscritos esperando en tus plataformas
           </h2>
-          <p className="text-sm text-zinc-600">Tráelos de una vez: cada CV se comprueba al llegar.</p>
+          <p className="text-sm text-muted">Tráelos de una vez: cada CV se comprueba al llegar.</p>
         </div>
         <FromAts posicion={posicion} onTraer={add.traerAts} forma="lateral" inicial="greenhouse" />
       </section>
 
       <div
         {...soltar.props}
-        className={`grid grid-cols-1 gap-4 rounded-xl border-2 border-dashed p-5 md:grid-cols-[1fr_1.4fr] ${
-          soltar.encima ? "border-blue-700 bg-blue-50" : "border-stone-300 bg-white"
+        className={`grid grid-cols-1 gap-4 rounded-panel border border-dashed p-5 md:grid-cols-[1fr_1.4fr] ${
+          soltar.encima ? "border-accent bg-accent-tint" : "border-control-border bg-surface"
         }`}
       >
         {input}
         <div className="flex flex-col items-start gap-2">
           <span className="text-sm font-semibold">¿Te llegó un CV por otro lado?</span>
-          <span className="text-sm text-zinc-600">Arrastra aquí los PDF o elígelos.</span>
+          <span className="text-sm text-muted">Arrastra aquí los PDF o elígelos.</span>
           <button onClick={abrir} className={btn2}>
             Elegir archivos
           </button>
-          <button onClick={() => setDemo((x) => !x)} className={`${enlace} min-h-0 text-zinc-600`}>
+          <button onClick={() => setDemo((x) => !x)} className={enlace}>
             {demo ? "Ocultar el CV de ejemplo" : "Usar un CV de ejemplo de la red"}
           </button>
         </div>
@@ -87,12 +87,12 @@ export function VariantInbox({ posicion, add }: Props) {
       )}
 
       <Recibidos posicion={posicion} add={add} />
-      <p className="text-[13px] text-zinc-500">{AVISO_CONSENTIMIENTO}</p>
+      <p className="text-[13px] text-muted">{AVISO_CONSENTIMIENTO}</p>
     </div>
   );
 }
 
-// —— B · Un solo hueco ——
+// B · Un solo hueco
 
 export function VariantDrop({ posicion, add }: Props) {
   const { input, abrir } = useElegir(add.subir);
@@ -125,17 +125,17 @@ export function VariantDrop({ posicion, add }: Props) {
     <div className="mx-auto flex w-full max-w-3xl flex-col gap-5">
       <div
         {...soltar.props}
-        className={`flex flex-col gap-4 rounded-2xl border-2 border-dashed p-6 transition-colors sm:p-8 ${
-          soltar.encima ? "border-blue-700 bg-blue-50" : "border-stone-300 bg-white"
+        className={`flex flex-col gap-4 rounded-panel border border-dashed p-6 transition-colors sm:p-8 ${
+          soltar.encima ? "border-accent bg-accent-tint" : "border-control-border bg-surface"
         }`}
       >
         {input}
         <div className="flex flex-col items-center gap-1.5 text-center">
-          <svg aria-hidden width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="#52525B" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round">
+          <svg aria-hidden width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" className="text-muted" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round">
             <path d="M12 15V4M8 8l4-4 4 4M4 15v4h16v-4" />
           </svg>
           <h2 className="text-xl font-bold">Suelta aquí los CV, o pégalos</h2>
-          <p className="max-w-md text-sm text-zinc-600">
+          <p className="max-w-md text-sm text-muted">
             PDF, uno o muchos, o el texto de un CV. También vale pegar con ⌘V en cualquier parte de la página.
           </p>
         </div>
@@ -156,7 +156,7 @@ export function VariantDrop({ posicion, add }: Props) {
             onChange={(e) => setTexto(e.target.value)}
             rows={texto ? 6 : 2}
             placeholder="…o escribe o pega aquí el CV"
-            className="min-h-11 w-full resize-y rounded-[10px] border border-stone-200 bg-stone-50 px-3 py-2.5 text-[15px] placeholder:text-zinc-400 focus-visible:bg-white focus-visible:outline-2 focus-visible:outline-blue-700"
+            className="min-h-11 w-full resize-y rounded-control border border-rule bg-paper px-3 py-2.5 text-[15px] placeholder:text-muted focus-visible:bg-surface focus-visible:outline-2 focus-visible:outline-accent"
           />
           <div className="flex flex-wrap items-center justify-center gap-2">
             <button type="button" onClick={abrir} className={btn1}>
@@ -190,12 +190,12 @@ export function VariantDrop({ posicion, add }: Props) {
           <EjemploRed onAnadir={add.enviarEjemplo} />
         </div>
       </details>
-      <p className="text-center text-[13px] text-zinc-500">{AVISO_CONSENTIMIENTO}</p>
+      <p className="text-center text-[13px] text-muted">{AVISO_CONSENTIMIENTO}</p>
     </div>
   );
 }
 
-// —— C · En directo ——
+// C · En directo
 
 const ORDEN: Record<Prioridad["nivel"], number> = { alta: 0, sin_comprobar: 1, media: 2, baja: 3 };
 
@@ -223,14 +223,14 @@ export function VariantLive({ posicion, add }: Props) {
   return (
     <div className="grid grid-cols-1 items-start gap-5 lg:grid-cols-[2fr_3fr]">
       <section aria-label="Añadir" className={`${tarjeta} flex flex-col gap-4 p-5 lg:sticky lg:top-4`}>
-        <div role="tablist" aria-label="Cómo añadir" className="grid grid-cols-3 gap-1 rounded-[10px] bg-stone-100 p-1">
+        <div role="tablist" aria-label="Cómo añadir" className="grid grid-cols-3 gap-1 rounded-control bg-none-tint p-1">
           {MODOS.map((m) => (
             <button
               key={m.id}
               role="tab"
               aria-selected={modo === m.id}
               onClick={() => setModo(m.id)}
-              className={`min-h-10 rounded-lg px-2 text-sm ${modo === m.id ? "bg-white font-semibold shadow-sm" : "font-medium text-zinc-600 hover:text-zinc-900"}`}
+              className={`min-h-10 rounded-panel px-2 text-sm ${modo === m.id ? "bg-surface font-semibold " : "font-medium text-muted hover:text-ink"}`}
             >
               {m.texto}
             </button>
@@ -239,13 +239,13 @@ export function VariantLive({ posicion, add }: Props) {
         {modo === "archivos" && (
           <div
             {...soltar.props}
-            className={`flex flex-col items-center gap-2.5 rounded-[10px] border-2 border-dashed px-4 py-8 text-center ${
-              soltar.encima ? "border-blue-700 bg-blue-50" : "border-stone-300 bg-stone-50"
+            className={`flex flex-col items-center gap-2.5 rounded-control border border-dashed px-4 py-8 text-center ${
+              soltar.encima ? "border-accent bg-accent-tint" : "border-control-border bg-paper"
             }`}
           >
             {input}
             <span className="text-base font-semibold">Arrastra los CV aquí</span>
-            <span className="text-[13px] text-zinc-500">Mira a la derecha dónde cae cada uno.</span>
+            <span className="text-[13px] text-muted">Mira a la derecha dónde cae cada uno.</span>
             <button onClick={abrir} className={btn1}>
               Elegir archivos
             </button>
@@ -253,10 +253,10 @@ export function VariantLive({ posicion, add }: Props) {
         )}
         {modo === "ats" && <FromAts posicion={posicion} onTraer={add.traerAts} forma="fichas" />}
         {modo === "red" && <EjemploRed onAnadir={add.enviarEjemplo} />}
-        <div className="border-t border-stone-100 pt-4">
+        <div className="border-t border-rule pt-4">
           <PegarTexto onEnviar={add.enviarTexto} filas={3} etiqueta="O escribe o pega lo que sepas del candidato" />
         </div>
-        <p className="text-[12px] text-zinc-500">{AVISO_CONSENTIMIENTO}</p>
+        <p className="text-[12px] text-muted">{AVISO_CONSENTIMIENTO}</p>
       </section>
 
       <section aria-labelledby="cola-viva" className="flex flex-col gap-2.5">
@@ -264,30 +264,30 @@ export function VariantLive({ posicion, add }: Props) {
           <h2 id="cola-viva" className="text-lg font-bold">
             Orden de validación
           </h2>
-          <span className="text-[13px] text-zinc-500">{posicion.candidatos.length} candidatos</span>
+          <span className="text-[13px] text-muted">{posicion.candidatos.length} candidatos</span>
         </div>
-        {posicion.enfoque && <p className="text-[13px] text-zinc-600">{posicion.enfoque}</p>}
+        {posicion.enfoque && <p className="text-[13px] text-muted">{posicion.enfoque}</p>}
         <ol className="flex flex-col gap-2">
           {enCamino.map((e) => (
             <li key={e.clave} className={`${tarjeta} flex items-center gap-3 border-dashed px-4 py-3`}>
               <Spinner />
               <span className="text-sm font-semibold">{e.nombre}</span>
-              <span className="text-[13px] text-zinc-500">· {e.origen} · comprobando…</span>
+              <span className="text-[13px] text-muted">· {e.origen} · comprobando…</span>
             </li>
           ))}
           {cola.map(({ c, pr }, i) => (
             <li key={c.id}>
               <Link
                 href={`/positions/${posicion.id}/candidates/${c.id}`}
-                className={`${tarjeta} flex items-start gap-3 px-4 py-3 hover:border-zinc-400 ${nuevos.has(c.id) ? "ring-2 ring-blue-700" : ""}`}
+                className={`${tarjeta} flex items-start gap-3 px-4 py-3 hover:border-control-border ${nuevos.has(c.id) ? "ring-2 ring-rule" : ""}`}
               >
-                <span className="w-5 pt-0.5 text-right text-sm font-semibold tabular-nums text-zinc-400">{i + 1}</span>
+                <span className="w-5 pt-0.5 text-right text-sm font-semibold tabular-nums text-muted">{i + 1}</span>
                 <span className="flex min-w-0 flex-1 flex-col gap-0.5">
                   <span className="flex flex-wrap items-center gap-2">
                     <span className="text-[15px] font-semibold">{c.nombre}</span>
-                    {nuevos.has(c.id) && <span className="text-[12px] font-semibold text-blue-800">Nuevo</span>}
+                    {nuevos.has(c.id) && <span className="text-[13px] font-semibold text-ink">Nuevo</span>}
                   </span>
-                  <span className={`text-[13px] ${pr.nivel === "alta" ? "text-red-800" : "text-zinc-600"}`}>{pr.titular}</span>
+                  <span className={`text-[13px] ${pr.nivel === "alta" ? "text-risk" : "text-muted"}`}>{pr.titular}</span>
                 </span>
                 <ChipPrioridad nivel={pr.nivel} />
               </Link>
