@@ -37,6 +37,16 @@ export function rutaPermitida(rol: Rol, ruta: string): boolean {
   return !de("/me") && !de("/validations");
 }
 
+/**
+ * The dataset person a candidate account shows in /me (`user_metadata.persona_id`, set by `npm run demo-users`).
+ * A candidate without one has no CV on file yet and starts on the upload screen. Without accounts it is the demo one.
+ */
+export async function miPersona(): Promise<string | null | undefined> {
+  if (!hayCuentas) return undefined;
+  const { cookies } = await import("next/headers");
+  return leerToken((await cookies()).get(COOKIE_ACCESO)?.value)?.persona ?? null;
+}
+
 /** The signed-in user's role, for server components. */
 export async function miRol(): Promise<Rol> {
   const { cookies } = await import("next/headers");
@@ -100,11 +110,14 @@ export async function registrar(d: { nombre: string; empresa: string; email: str
 }
 
 /** What the JWT says about who is signed in (read only; the database is what verifies it). */
-export function leerToken(token: string | undefined): { sub: string; email: string; exp: number; rol: Rol | null } | null {
+export function leerToken(token: string | undefined): { sub: string; email: string; exp: number; rol: Rol | null; persona: string | null } | null {
   if (!token) return null;
   try {
     const cuerpo = JSON.parse(Buffer.from(token.split(".")[1], "base64url").toString("utf8"));
-    return typeof cuerpo.sub === "string" ? { sub: cuerpo.sub, email: cuerpo.email ?? "", exp: cuerpo.exp ?? 0, rol: esRol(cuerpo.user_metadata?.rol) ? cuerpo.user_metadata.rol : null } : null;
+    const meta = cuerpo.user_metadata ?? {};
+    return typeof cuerpo.sub === "string"
+      ? { sub: cuerpo.sub, email: cuerpo.email ?? "", exp: cuerpo.exp ?? 0, rol: esRol(meta.rol) ? meta.rol : null, persona: typeof meta.persona_id === "string" ? meta.persona_id : null }
+      : null;
   } catch {
     return null;
   }

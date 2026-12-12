@@ -8,7 +8,7 @@ import type { Perfil } from "@/app/candidate-profile/data";
 import { AgentPanel } from "@/components/fc/AgentPanel";
 import { Aviso, btn1, btn2, campo, Chip, Spinner, tarjeta, type Tono } from "@/components/ui";
 import { guardarCandidatos } from "@/lib/copy";
-import type { CandidatoPos } from "@/lib/positions";
+import type { Autocomprobado, CandidatoPos } from "@/lib/positions";
 import type { Clasificacion, ContactoRef } from "@/lib/referentes";
 
 const CLASIF: Record<Clasificacion, { texto: string; tono: Tono }> = {
@@ -183,6 +183,7 @@ export function Ficha({
         migas={migas}
         referencias={contactos.some((ct) => ct.estado === "respondido") ? "replied" : contactos.some((ct) => ct.estado !== "borrador") ? "asked" : "none"}
       />
+      {candidato.autocomprobado && <VidaLaboral a={candidato.autocomprobado} />}
       <section className="mx-auto w-full max-w-4xl px-4 pb-16 sm:px-7" aria-labelledby="referees">
         <div className={`${tarjeta} flex flex-col gap-4 p-5`}>
           <div className="flex flex-wrap items-start justify-between gap-3">
@@ -418,5 +419,52 @@ function Referente({
         </div>
       )}
     </li>
+  );
+}
+
+// ---------- applied from their own account ----------
+const ESTADO_VIDA: Record<Autocomprobado["lineas"][number]["estado"], { texto: string; tono: Tono }> = {
+  verificada: { texto: "Matches the report", tono: "ok" },
+  matizada: { texto: "Different dates", tono: "revisar" },
+  pendiente: { texto: "Not on the report", tono: "ninguno" },
+};
+
+/** How the applicant's CV compared with their Social Security work-life report, which they checked before applying. */
+function VidaLaboral({ a }: { a: Autocomprobado }) {
+  const fecha = new Date(a.en).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" });
+  return (
+    <section className="mx-auto w-full max-w-4xl px-4 pb-6 sm:px-7" aria-labelledby="vida-laboral">
+      <div className={`${tarjeta} flex flex-col gap-3 p-5`}>
+        <div className="flex max-w-2xl flex-col gap-1">
+          <h2 id="vida-laboral" className="text-lg font-semibold text-ink">
+            Work-life report
+          </h2>
+          <p className="text-sm text-muted">
+            {a.vidaLaboral
+              ? `They applied from their own account and checked their CV against their Social Security work-life report on ${fecha}. We only keep how each job compared, not the report.`
+              : `They applied from their own account on ${fecha} without adding their Social Security work-life report.`}
+          </p>
+        </div>
+        {a.vidaLaboral && (
+          <ul className="divide-y divide-rule border-t border-rule">
+            {a.lineas.map((l, i) => (
+              <li key={i} className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1 py-3">
+                <div className="min-w-0 flex-1 basis-64">
+                  <p className="text-[15px] font-semibold text-ink">
+                    {l.titulo} <span className="font-normal text-muted">· {l.empresa}</span>
+                  </p>
+                  <p className="text-[13px] text-muted">
+                    CV: {l.cv}
+                    {l.registro && ` · Report: ${l.registro}`}
+                  </p>
+                </div>
+                <Chip tono={ESTADO_VIDA[l.estado].tono}>{ESTADO_VIDA[l.estado].texto}</Chip>
+              </li>
+            ))}
+          </ul>
+        )}
+        <p className="text-[13px] text-muted">Internships, work abroad and some freelance work never appear on the report, so a job missing from it isn&apos;t a contradiction.</p>
+      </div>
+    </section>
   );
 }

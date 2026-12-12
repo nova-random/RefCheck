@@ -89,6 +89,25 @@ export interface CandidatoPos {
   creado: string;
   /** When the CV was last checked. */
   comprobado?: string;
+  /** Applied from their own candidate account (/me): how each job on their CV compared with their work-life report. */
+  autocomprobado?: Autocomprobado | null;
+}
+
+/** What the recruiter sees about an applicant who checked their own CV (lib/candidate-cv.ts). */
+export interface Autocomprobado {
+  /** Whether they added their Social Security work-life report. */
+  vidaLaboral: boolean;
+  lineas: {
+    titulo: string;
+    empresa: string;
+    /** Dates as the CV gives them. */
+    cv: string;
+    /** Dates as the work-life report gives them; null if the job isn't on it. */
+    registro: string | null;
+    estado: "verificada" | "matizada" | "pendiente";
+  }[];
+  /** When they checked it. */
+  en: string;
 }
 
 export interface Posicion {
