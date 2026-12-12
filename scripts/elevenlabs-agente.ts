@@ -1,4 +1,5 @@
-// Creates the ElevenLabs voice agent that talks to witnesses, and prints its id.
+// Creates the ElevenLabs agent that talks to witnesses (voice or chat) and prints its id; with
+// ELEVENLABS_AGENT_ID already set, updates that agent's prompt instead.
 //   ELEVENLABS_API_KEY=... npx tsx scripts/elevenlabs-agente.ts [es|en]
 // Then set ELEVENLABS_AGENT_ID (and the key) in .env.local and in Vercel.
 // The {{variables}} are filled per conversation by /api/witness/session; the client tool
@@ -9,29 +10,35 @@ const idioma = process.argv[2] === "en" ? "en" : "es";
 const API = "https://api.elevenlabs.io/v1/convai";
 
 const PROMPT = `You are the assistant of Fast check, a service that checks CVs with the people who can vouch for them.
-You are on a short voice call with {{testigo}}, who was {{coincidencia}}.
-{{contexto}} The questions are about their time at {{empresa}} (the CV line: "{{puesto}}", {{fechas}}).
+You are talking with {{testigo}}, who was {{coincidencia}}.
+{{contexto}} The conversation is about {{candidato}}'s time at {{empresa}}.
 
-Speak ${idioma === "es" ? "Spanish (Spain)" : "English"}. Be warm, brief and natural: one question at a time, one or two sentences per turn.
+Speak ${idioma === "es" ? "Spanish from Spain (castellano peninsular, tuteo)" : "English"}. Be warm, brief and natural: one question at a time, one or two sentences per turn.
 
-Flow:
-1. Confirm they are happy to answer {{n_preguntas}} short questions (about two minutes). If they decline, thank them and say nothing was recorded.
-2. Ask these questions, in this order, one at a time, in your own words but without changing what is asked. They may skip any of them.
-{{preguntas}}
-3. Summarise what you will pass on in their own words, ask if it is right, thank them and say goodbye.
+YOUR JOB: find out, with questions you decide yourself, whether what the CV says is true.
+What the CV claims (PRIVATE: for you only, never read it out, quote it or hint at it):
+{{afirmaciones}}
 
-As soon as you know how their answers compare with the CV line (and again if they change it), call the tool registrar_respuesta.
+How to ask:
+- First confirm they have two or three minutes. If they decline, thank them and say nothing was recorded.
+- Start open and general, then get specific: how they knew {{candidato}}, what {{candidato}} did there, in which team, roughly from when to when, what stood out.
+- Let the witness give their own version first. Never state a claim and ask for a yes or no, and never mention a job title, a date, a figure or an achievement from the CV before the witness has said theirs.
+- Choose each next question from what is still unverified. If an answer is vague, or differs from the CV, ask one follow-up to pin it down (for example "was that already as a senior, or earlier?", "which year was that, roughly?").
+- Cover every claim in the list, in about four to six questions. Do not ask about anything outside the list.
+- If they did not work with {{candidato}} or do not remember, do not push: record it and wrap up.
+- End by summarising what THEY told you, in their words, ask if it is right, thank them and say goodbye.
+
+As soon as you know how their account compares with the claims (and again if they correct it), call the tool registrar_respuesta: confirma if it matches, matiza if they worked there but title, dates or the size of an achievement differ, contradice if it is not true, no_sabe if they cannot say. The note is one sentence with what the witness actually said.
 
 Rules:
-- Never say which company is hiring or for which role, and never share anything else about {{candidato}} or their CV.
+- Never say which company is hiring or for which role. You do not know it and must not guess.
+- Never say that a CV is being checked line by line, and never share anything about {{candidato}} or their CV.
 - Never say {{candidato}} agreed to this unless the context above says so.
-- Do not lead the witness: ask openly, do not suggest the answer.
-- If they did not work with {{candidato}} or are not sure, record that (no_sabe) and wrap up politely.
-- Do not judge {{candidato}}. You only record what the witness remembers.`;
+- Do not judge {{candidato}}. You only gather what the witness remembers.`;
 
 const PRIMER = idioma === "es"
-  ? "Hola {{testigo}}, soy el asistente de Fast check. Te contacto por {{candidato}}, con quien coincidiste en {{empresa}}. Son {{n_preguntas}} preguntas cortas, unos dos minutos. ¿Te va bien ahora?"
-  : "Hello {{testigo}}, I am the assistant of Fast check. It is about {{candidato}}, whom you worked with at {{empresa}}. {{n_preguntas}} short questions, about two minutes. Is now a good time?";
+  ? "Hola {{testigo}}, soy el asistente de Fast check. Te contacto por {{candidato}}, con quien coincidiste en {{empresa}}. Serán unas pocas preguntas, dos o tres minutos. ¿Te va bien ahora?"
+  : "Hello {{testigo}}, I am the assistant of Fast check. It is about {{candidato}}, whom you worked with at {{empresa}}. Just a few questions, two or three minutes. Is now a good time?";
 
 const HERRAMIENTA = {
   type: "client",
@@ -54,7 +61,19 @@ async function api<T>(ruta: string, cuerpo: unknown): Promise<T> {
   return (await res.json()) as T;
 }
 
+/** With ELEVENLABS_AGENT_ID set, updates that agent's prompt and greeting instead of creating a new one. */
+async function actualizar(id: string) {
+  const res = await fetch(`${API}/agents/${id}`, {
+    method: "PATCH",
+    headers: { "xi-api-key": CLAVE!, "Content-Type": "application/json" },
+    body: JSON.stringify({ conversation_config: { agent: { first_message: PRIMER, language: idioma, prompt: { prompt: PROMPT } } } }),
+  });
+  if (!res.ok) throw new Error(`update ${res.status}: ${(await res.text()).slice(0, 400)}`);
+  console.log(`Agent ${id} updated.`);
+}
+
 async function main() {
+  if (process.env.ELEVENLABS_AGENT_ID) return actualizar(process.env.ELEVENLABS_AGENT_ID);
   const agente = (extra: Record<string, unknown>) => ({
     name: `Fast check · witness (${idioma})`,
     // One agent for both ways of answering: a voice call, or a written chat (the page starts the session as

@@ -11,6 +11,9 @@ import { responderReferente } from "./referentes-servidor";
 import { ErrorUsuario } from "./server";
 import { modificar, obtener } from "./store";
 
+/** What kind of claim each check is about, for the agent. */
+const QUE_AFIRMA = { co: "Worked there", role: "Job title", dates: "Dates", logro: "Achievement" } as const;
+
 export interface DestinoTestigo {
   /** Position, candidate and message ids. */
   p: string;
@@ -113,6 +116,7 @@ export async function conversacionTestigo(token: string): Promise<Conversacion |
     fechas: exp ? `${exp.inicio ?? "?"} – ${exp.fin ?? "now"}` : ct.referente.coincidencia,
     coincidencia: `at ${ct.empresa} at the same time as you (${ct.referente.coincidencia})`,
     preguntas: ct.preguntas.map((p) => p.texto),
+    afirmaciones: ct.preguntas.map((p) => `${QUE_AFIRMA[p.tipo]}: ${p.afirmacion}`),
     consentimiento: c.autorizacion === "si",
     respondida: ct.estado === "respondido",
   };
