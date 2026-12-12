@@ -1,9 +1,11 @@
 "use client";
-// The app's main menu, on the left. Two sections: what the company gets from Fast check (its jobs and
-// candidates), and the validations it is asked to give about people who worked there.
+// The app's main menu, on the left. Each kind of user sees its own part: recruiters their jobs and
+// candidates, companies the validations they give about people who worked there. Candidates (/me) and
+// witnesses (/witness) have pages of their own, without the menu.
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState, type ReactNode } from "react";
+import type { Rol } from "@/lib/auth";
 
 interface Entrada {
   href: string;
@@ -19,9 +21,10 @@ const Icono = ({ children }: { children: ReactNode }) => (
   </svg>
 );
 
-const SECCIONES: { titulo: string; entradas: Entrada[] }[] = [
+const SECCIONES: { titulo: string; rol: Rol; entradas: Entrada[] }[] = [
   {
     titulo: "Hiring",
+    rol: "recruiter",
     entradas: [
       {
         href: "/",
@@ -70,6 +73,7 @@ const SECCIONES: { titulo: string; entradas: Entrada[] }[] = [
   },
   {
     titulo: "Validations",
+    rol: "empresa",
     entradas: [
       {
         href: "/validations",
@@ -86,10 +90,12 @@ const SECCIONES: { titulo: string; entradas: Entrada[] }[] = [
   },
 ];
 
-function Menu({ ruta, alElegir }: { ruta: string; alElegir?: () => void }) {
+/** The signed-in user's sections. */
+export function Menu({ rol }: { rol: Rol }) {
+  const ruta = usePathname();
   return (
     <nav aria-label="Main" className="flex flex-col gap-6">
-      {SECCIONES.map((s) => (
+      {SECCIONES.filter((s) => s.rol === rol).map((s) => (
         <div key={s.titulo} className="flex flex-col gap-1">
           <p className="px-3 pb-1 text-[11px] font-semibold uppercase tracking-wider text-zinc-400">{s.titulo}</p>
           {s.entradas.map((e) => {
@@ -98,7 +104,6 @@ function Menu({ ruta, alElegir }: { ruta: string; alElegir?: () => void }) {
               <Link
                 key={e.href}
                 href={e.href}
-                onClick={alElegir}
                 aria-current={activa ? "page" : undefined}
                 className={`flex min-h-10 items-center gap-3 rounded-lg px-3 text-sm focus-visible:outline-2 focus-visible:outline-blue-700 ${
                   activa ? "bg-stone-100 font-semibold text-zinc-900" : "font-medium text-zinc-600 hover:bg-stone-50 hover:text-zinc-900"
@@ -116,9 +121,15 @@ function Menu({ ruta, alElegir }: { ruta: string; alElegir?: () => void }) {
 }
 
 /** Puts the menu beside every page except sign-in. On small screens it opens from a top bar. */
-export function AppShell({ cuenta, children }: { cuenta: ReactNode; children: ReactNode }) {
+export function AppShell({ menu, cuenta, children }: { menu: ReactNode; cuenta: ReactNode; children: ReactNode }) {
   const ruta = usePathname();
   const [abierto, setAbierto] = useState(false);
+  const [rutaAbierta, setRutaAbierta] = useState(ruta);
+  // Choosing a page in the drawer closes it.
+  if (rutaAbierta !== ruta) {
+    setRutaAbierta(ruta);
+    setAbierto(false);
+  }
 
   useEffect(() => {
     if (!abierto) return;
@@ -127,7 +138,7 @@ export function AppShell({ cuenta, children }: { cuenta: ReactNode; children: Re
     return () => window.removeEventListener("keydown", cerrar);
   }, [abierto]);
 
-  if (ruta.startsWith("/login")) return <>{children}</>;
+  if (["/login", "/me", "/witness"].some((b) => ruta === b || ruta.startsWith(`${b}/`))) return <>{children}</>;
 
   const marca = (
     <Link href="/" className="px-3 text-[17px] font-bold tracking-tight">
@@ -139,7 +150,7 @@ export function AppShell({ cuenta, children }: { cuenta: ReactNode; children: Re
     <div className="flex min-h-full flex-1">
       <aside className="sticky top-0 hidden h-dvh w-60 shrink-0 flex-col gap-8 border-r border-stone-200 bg-white px-3 py-5 md:flex">
         {marca}
-        <Menu ruta={ruta} />
+        {menu}
         <div className="mt-auto flex items-center gap-2.5 border-t border-stone-100 px-1 pt-4">{cuenta}</div>
       </aside>
 
@@ -167,7 +178,7 @@ export function AppShell({ cuenta, children }: { cuenta: ReactNode; children: Re
           <button type="button" aria-label="Close menu" className="absolute inset-0 bg-zinc-900/30" onClick={() => setAbierto(false)} />
           <div id="menu-movil" role="dialog" aria-modal="true" aria-label="Menu" className="absolute inset-y-0 left-0 flex w-72 max-w-[85%] flex-col gap-8 bg-white px-3 py-5 shadow-xl">
             {marca}
-            <Menu ruta={ruta} alElegir={() => setAbierto(false)} />
+            {menu}
             <div className="mt-auto flex items-center gap-2.5 border-t border-stone-100 px-1 pt-4">{cuenta}</div>
           </div>
         </div>

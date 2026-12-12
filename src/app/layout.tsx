@@ -2,7 +2,8 @@ import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import { Suspense } from "react";
 import { Account } from "@/components/Account";
-import { AppShell } from "@/components/Sidebar";
+import { AppShell, Menu } from "@/components/Sidebar";
+import { hayCuentas, miRol } from "@/lib/auth";
 import "./globals.css";
 
 const geistSans = Geist({
@@ -20,11 +21,21 @@ export const metadata: Metadata = {
   description: "Check your candidates' CVs against the professional network and validate what matters first",
 };
 
+/** The menu of the signed-in user's part of the app. */
+async function MenuPorRol() {
+  return <Menu rol={hayCuentas ? await miRol() : "recruiter"} />;
+}
+
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang="en" className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}>
       <body className="flex min-h-full flex-col bg-[#F7F7F5] text-zinc-900">
         <AppShell
+          menu={
+            <Suspense>
+              <MenuPorRol />
+            </Suspense>
+          }
           cuenta={
             <Suspense>
               <Account />

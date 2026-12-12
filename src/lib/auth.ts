@@ -21,6 +21,35 @@ export const DEMO = {
   clave: process.env.DEMO_PASSWORD,
 };
 
+// —— three kinds of user, each with its own part of the app ——
+// recruiter: positions and CV checks · empresa: the anonymous validations dashboard · candidato: their CV and the job board.
+// The role is the account's `user_metadata.rol` (inside the JWT); accounts without one are recruiters.
+// The demo entries share one demo account, so their role travels in a cookie instead.
+export type Rol = "recruiter" | "empresa" | "candidato";
+export const COOKIE_ROL = "fc-rol";
+export const INICIO: Record<Rol, string> = { recruiter: "/", empresa: "/validations", candidato: "/me" };
+export const esRol = (x: unknown): x is Rol => x === "recruiter" || x === "empresa" || x === "candidato";
+
+/** The role of a session: what the account says, else what the demo entry chose, else recruiter. */
+export function rolDe(token: string | undefined, cookie: string | undefined): Rol {
+  return leerToken(token)?.rol ?? (esRol(cookie) ? cookie : "recruiter");
+}
+
+/** Whether a page belongs to that role's part of the app. */
+export function rutaPermitida(rol: Rol, ruta: string): boolean {
+  const de = (base: string) => ruta === base || ruta.startsWith(`${base}/`);
+  if (rol === "candidato") return de("/me");
+  if (rol === "empresa") return de("/validations");
+  return !de("/me") && !de("/validations");
+}
+
+/** The signed-in user's role, for server components. */
+export async function miRol(): Promise<Rol> {
+  const { cookies } = await import("next/headers");
+  const jar = await cookies();
+  return rolDe(jar.get(COOKIE_ACCESO)?.value, jar.get(COOKIE_ROL)?.value);
+}
+
 export interface Tokens {
   access_token: string;
   refresh_token: string;
@@ -77,11 +106,11 @@ export async function registrar(d: { nombre: string; empresa: string; email: str
 }
 
 /** What the JWT says about who is signed in (read only; the database is what verifies it). */
-export function leerToken(token: string | undefined): { sub: string; email: string; exp: number } | null {
+export function leerToken(token: string | undefined): { sub: string; email: string; exp: number; rol: Rol | null } | null {
   if (!token) return null;
   try {
     const cuerpo = JSON.parse(Buffer.from(token.split(".")[1], "base64url").toString("utf8"));
-    return typeof cuerpo.sub === "string" ? { sub: cuerpo.sub, email: cuerpo.email ?? "", exp: cuerpo.exp ?? 0 } : null;
+    return typeof cuerpo.sub === "string" ? { sub: cuerpo.sub, email: cuerpo.email ?? "", exp: cuerpo.exp ?? 0, rol: esRol(cuerpo.user_metadata?.rol) ? cuerpo.user_metadata.rol : null } : null;
   } catch {
     return null;
   }
