@@ -1,0 +1,474 @@
+{
+  "empresa_id": "E040",
+  "nombre": "Logiva",
+  "descripcion": "Operador logístico",
+  "area": "Logística",
+  "tamano": "Gran empresa (250+)",
+  "ciudad": "Varias ciudades",
+  "sistema_rrhh": "Factorial",
+  "contacto_rrhh": "personas@logiva.example",
+  "nivel_de_respuesta": "completo",
+  "comparte": [
+    "fechas",
+    "puesto",
+    "responsable",
+    "titulación acreditada",
+    "evaluaciones",
+    "logros registrados",
+    "feedback de compañeros"
+  ],
+  "requiere_consentimiento_del_candidato": true,
+  "nota": "Evaluaciones digitales solo desde 2012. Registro ficticio generado a partir del kit del hackathon.",
+  "empleados": [
+    {
+      "empleado_id": "E040-001",
+      "persona_id": "R021",
+      "nombre": "Kevin M.",
+      "titulacion_acreditada": [
+        "Ciclo formativo de administración",
+        "bootcamp de desarrollo full stack"
+      ],
+      "periodos": [
+        {
+          "puesto_oficial": "Operario de almacén",
+          "departamento": "Producción",
+          "centro": "Madrid",
+          "fecha_alta": "2021-06",
+          "fecha_baja": "2023-06",
+          "tipo_contrato": "Indefinido",
+          "responsable": {
+            "nombre": "Montse Roca",
+            "persona_id": null
+          },
+          "motivo_baja": "Baja voluntaria",
+          "evidencia": "historial R021#2"
+        }
+      ],
+      "evaluaciones": [
+        {
+          "anio": 2021,
+          "valoracion": 3,
+          "resultado": "Cumple lo esperado",
+          "fortalezas": [
+            "Iniciativa",
+            "Trato con el cliente"
+          ],
+          "areas_de_mejora": [
+            "Presentar resultados a dirección",
+            "Dar feedback a su equipo"
+          ],
+          "comentario": "Cumple con lo que se espera del puesto. Destaca en iniciativa. A mejorar: presentar resultados a dirección.",
+          "evaluador": "Montse Roca"
+        },
+        {
+          "anio": 2022,
+          "valoracion": 3.5,
+          "resultado": "Supera lo esperado",
+          "fortalezas": [
+            "Orden y documentación",
+            "Calma bajo presión"
+          ],
+          "areas_de_mejora": [
+            "Delegar más",
+            "Decir que no a lo que queda fuera de alcance"
+          ],
+          "comentario": "Buen año, por encima de lo esperado. Destaca en orden y documentación. A mejorar: delegar más.",
+          "evaluador": "Montse Roca"
+        },
+        {
+          "anio": 2023,
+          "valoracion": 3,
+          "resultado": "Cumple lo esperado",
+          "fortalezas": [
+            "Iniciativa",
+            "Calma bajo presión"
+          ],
+          "areas_de_mejora": [
+            "Documentar el trabajo",
+            "Inglés en reuniones"
+          ],
+          "comentario": "Cumple con lo que se espera del puesto. Destaca en iniciativa. A mejorar: documentar el trabajo.",
+          "evaluador": "Montse Roca"
+        }
+      ],
+      "logros_registrados": [],
+      "feedback_de_companeros": [
+        {
+          "de_persona_id": "R134",
+          "de_nombre": "Sergio C.",
+          "coincidencia": "2021-06 – 2023-06",
+          "relacion": "Sin relación registrada",
+          "volveria_a_trabajar": "Sin opinión",
+          "texto": "Coincidimos en Logiva, en equipos distintos. Confirmo que estaba allí en esas fechas; de su trabajo no puedo opinar con detalle."
+        }
+      ],
+      "recontratable": "Sí"
+    },
+    {
+      "empleado_id": "E040-002",
+      "persona_id": "R033",
+      "nombre": "Marc B.",
+      "titulacion_acreditada": [
+        "Doble grado en ADE y Derecho"
+      ],
+      "periodos": [
+        {
+          "puesto_oficial": "Comercial",
+          "departamento": "Comercial",
+          "centro": "Barcelona",
+          "fecha_alta": "2018-07",
+          "fecha_baja": "2018-12",
+          "tipo_contrato": "Indefinido",
+          "responsable": {
+            "nombre": "Teresa Lorenzo",
+            "persona_id": null
+          },
+          "motivo_baja": "Baja voluntaria",
+          "evidencia": "historial R033#1"
+        }
+      ],
+      "evaluaciones": [
+        {
+          "anio": 2018,
+          "valoracion": 4.5,
+          "resultado": "Excepcional",
+          "fortalezas": [
+            "Orden y documentación",
+            "Trato con el cliente"
+          ],
+          "areas_de_mejora": [
+            "Presentar resultados a dirección"
+          ],
+          "comentario": "Año excelente, referente en el equipo. Destaca en orden y documentación. A mejorar: presentar resultados a dirección.",
+          "evaluador": "Teresa Lorenzo"
+        }
+      ],
+      "logros_registrados": [],
+      "feedback_de_companeros": [],
+      "recontratable": "Sí"
+    },
+    {
+      "empleado_id": "E040-003",
+      "persona_id": "R134",
+      "nombre": "Sergio C.",
+      "titulacion_acreditada": [
+        "ESO",
+        "cursos de carretillero, PRL y Excel"
+      ],
+      "periodos": [
+        {
+          "puesto_oficial": "Mozo de almacén",
+          "departamento": "Logística",
+          "centro": "Valencia",
+          "fecha_alta": "2019-09",
+          "fecha_baja": "2024-01",
+          "tipo_contrato": "Indefinido",
+          "responsable": {
+            "nombre": "Teresa Lorenzo",
+            "persona_id": null
+          },
+          "motivo_baja": "Baja voluntaria (cambio de empresa)",
+          "evidencia": "historial R134#2"
+        }
+      ],
+      "evaluaciones": [
+        {
+          "anio": 2019,
+          "valoracion": 4.5,
+          "resultado": "Excepcional",
+          "fortalezas": [
+            "Iniciativa",
+            "Fiabilidad en los plazos"
+          ],
+          "areas_de_mejora": [
+            "Presentar resultados a dirección"
+          ],
+          "comentario": "Año excelente, referente en el equipo. Destaca en iniciativa. A mejorar: presentar resultados a dirección.",
+          "evaluador": "Teresa Lorenzo"
+        },
+        {
+          "anio": 2020,
+          "valoracion": 4,
+          "resultado": "Supera lo esperado",
+          "fortalezas": [
+            "Autonomía",
+            "Iniciativa"
+          ],
+          "areas_de_mejora": [
+            "Avisar antes de los retrasos",
+            "Delegar más"
+          ],
+          "comentario": "Buen año, por encima de lo esperado. Destaca en autonomía. A mejorar: avisar antes de los retrasos.",
+          "evaluador": "Teresa Lorenzo"
+        },
+        {
+          "anio": 2021,
+          "valoracion": 3.5,
+          "resultado": "Supera lo esperado",
+          "fortalezas": [
+            "Trato con el cliente",
+            "Orden y documentación"
+          ],
+          "areas_de_mejora": [
+            "Decir que no a lo que queda fuera de alcance",
+            "Priorizar cuando hay varias urgencias"
+          ],
+          "comentario": "Buen año, por encima de lo esperado. Destaca en trato con el cliente. A mejorar: decir que no a lo que queda fuera de alcance.",
+          "evaluador": "Teresa Lorenzo"
+        },
+        {
+          "anio": 2022,
+          "valoracion": 4,
+          "resultado": "Supera lo esperado",
+          "fortalezas": [
+            "Fiabilidad en los plazos",
+            "Trabajo en equipo"
+          ],
+          "areas_de_mejora": [
+            "Visión de negocio",
+            "Avisar antes de los retrasos"
+          ],
+          "comentario": "Buen año, por encima de lo esperado. Destaca en fiabilidad en los plazos. A mejorar: visión de negocio.",
+          "evaluador": "Teresa Lorenzo"
+        },
+        {
+          "anio": 2023,
+          "valoracion": 4,
+          "resultado": "Supera lo esperado",
+          "fortalezas": [
+            "Formación de compañeros nuevos",
+            "Calma bajo presión"
+          ],
+          "areas_de_mejora": [
+            "Visión de negocio",
+            "Documentar el trabajo"
+          ],
+          "comentario": "Buen año, por encima de lo esperado. Destaca en formación de compañeros nuevos. A mejorar: visión de negocio.",
+          "evaluador": "Teresa Lorenzo"
+        }
+      ],
+      "logros_registrados": [],
+      "feedback_de_companeros": [
+        {
+          "de_persona_id": "R191",
+          "de_nombre": "Marcos G.",
+          "coincidencia": "2023-06 – 2023-12",
+          "relacion": "Excompañeros/as (débil)",
+          "volveria_a_trabajar": "Sin opinión",
+          "texto": "Coincidimos en Logiva, en equipos distintos. Confirmo que estaba allí en esas fechas; de su trabajo no puedo opinar con detalle."
+        },
+        {
+          "de_persona_id": "R021",
+          "de_nombre": "Kevin M.",
+          "coincidencia": "2021-06 – 2023-06",
+          "relacion": "Sin relación registrada",
+          "volveria_a_trabajar": "Sin opinión",
+          "texto": "Coincidimos en Logiva, en equipos distintos. Confirmo que estaba allí en esas fechas; de su trabajo no puedo opinar con detalle."
+        }
+      ],
+      "recontratable": "Sí"
+    },
+    {
+      "empleado_id": "E040-004",
+      "persona_id": "R139",
+      "nombre": "Rocío B.",
+      "titulacion_acreditada": [
+        "Ingeniería Aeronáutica",
+        "máster en gestión de calidad"
+      ],
+      "periodos": [
+        {
+          "puesto_oficial": "Ingeniera de soporte",
+          "departamento": "Proyectos e ingeniería",
+          "centro": "Sevilla",
+          "fecha_alta": "2013-09",
+          "fecha_baja": "2018-09",
+          "tipo_contrato": "Indefinido",
+          "responsable": {
+            "nombre": "Andrés Pascual",
+            "persona_id": null
+          },
+          "motivo_baja": "Reestructuración",
+          "evidencia": "historial R139#3"
+        }
+      ],
+      "evaluaciones": [
+        {
+          "anio": 2013,
+          "valoracion": 4,
+          "resultado": "Supera lo esperado",
+          "fortalezas": [
+            "Comunicación con otras áreas",
+            "Formación de compañeros nuevos"
+          ],
+          "areas_de_mejora": [
+            "Planificación a medio plazo",
+            "Decir que no a lo que queda fuera de alcance"
+          ],
+          "comentario": "Buen año, por encima de lo esperado. Destaca en comunicación con otras áreas. A mejorar: planificación a medio plazo.",
+          "evaluador": "Andrés Pascual"
+        },
+        {
+          "anio": 2014,
+          "valoracion": 3,
+          "resultado": "Cumple lo esperado",
+          "fortalezas": [
+            "Atención al detalle",
+            "Fiabilidad en los plazos"
+          ],
+          "areas_de_mejora": [
+            "Documentar el trabajo",
+            "Avisar antes de los retrasos"
+          ],
+          "comentario": "Cumple con lo que se espera del puesto. Destaca en atención al detalle. A mejorar: documentar el trabajo.",
+          "evaluador": "Andrés Pascual"
+        },
+        {
+          "anio": 2015,
+          "valoracion": 3.5,
+          "resultado": "Supera lo esperado",
+          "fortalezas": [
+            "Atención al detalle",
+            "Fiabilidad en los plazos"
+          ],
+          "areas_de_mejora": [
+            "Priorizar cuando hay varias urgencias",
+            "Dar feedback a su equipo"
+          ],
+          "comentario": "Buen año, por encima de lo esperado. Destaca en atención al detalle. A mejorar: priorizar cuando hay varias urgencias.",
+          "evaluador": "Andrés Pascual"
+        },
+        {
+          "anio": 2016,
+          "valoracion": 3.5,
+          "resultado": "Supera lo esperado",
+          "fortalezas": [
+            "Orden y documentación",
+            "Fiabilidad en los plazos"
+          ],
+          "areas_de_mejora": [
+            "Decir que no a lo que queda fuera de alcance",
+            "Avisar antes de los retrasos"
+          ],
+          "comentario": "Buen año, por encima de lo esperado. Destaca en orden y documentación. A mejorar: decir que no a lo que queda fuera de alcance.",
+          "evaluador": "Andrés Pascual"
+        },
+        {
+          "anio": 2017,
+          "valoracion": 3.5,
+          "resultado": "Supera lo esperado",
+          "fortalezas": [
+            "Formación de compañeros nuevos",
+            "Trabajo en equipo"
+          ],
+          "areas_de_mejora": [
+            "Decir que no a lo que queda fuera de alcance",
+            "Dar feedback a su equipo"
+          ],
+          "comentario": "Buen año, por encima de lo esperado. Destaca en formación de compañeros nuevos. A mejorar: decir que no a lo que queda fuera de alcance.",
+          "evaluador": "Andrés Pascual"
+        },
+        {
+          "anio": 2018,
+          "valoracion": 3.5,
+          "resultado": "Supera lo esperado",
+          "fortalezas": [
+            "Capacidad de aprendizaje",
+            "Trato con el cliente"
+          ],
+          "areas_de_mejora": [
+            "Documentar el trabajo",
+            "Inglés en reuniones"
+          ],
+          "comentario": "Buen año, por encima de lo esperado. Destaca en capacidad de aprendizaje. A mejorar: documentar el trabajo.",
+          "evaluador": "Andrés Pascual"
+        }
+      ],
+      "logros_registrados": [],
+      "feedback_de_companeros": [],
+      "recontratable": "Sí"
+    },
+    {
+      "empleado_id": "E040-005",
+      "persona_id": "R160",
+      "nombre": "Jaime L.",
+      "titulacion_acreditada": [
+        "Ingeniería",
+        "MBA a distancia"
+      ],
+      "periodos": [
+        {
+          "puesto_oficial": "Jefe de proyectos",
+          "departamento": "Tecnología",
+          "centro": "Madrid",
+          "fecha_alta": "2001-09",
+          "fecha_baja": "2007-06",
+          "tipo_contrato": "Indefinido",
+          "responsable": {
+            "nombre": "Sergio Cano",
+            "persona_id": null
+          },
+          "motivo_baja": "Baja voluntaria",
+          "evidencia": "historial R160#1"
+        }
+      ],
+      "evaluaciones": [],
+      "logros_registrados": [],
+      "feedback_de_companeros": [],
+      "recontratable": null
+    },
+    {
+      "empleado_id": "E040-006",
+      "persona_id": "R191",
+      "nombre": "Marcos G.",
+      "titulacion_acreditada": [
+        "Grado en Ingeniería Electrónica Industrial"
+      ],
+      "periodos": [
+        {
+          "puesto_oficial": "Repartidor",
+          "departamento": "Logística",
+          "centro": "León",
+          "fecha_alta": "2023-06",
+          "fecha_baja": "2023-12",
+          "tipo_contrato": "Indefinido",
+          "responsable": {
+            "nombre": "Javier Molina",
+            "persona_id": null
+          },
+          "motivo_baja": "Baja voluntaria (cambio de empresa)",
+          "evidencia": "historial R191#1"
+        }
+      ],
+      "evaluaciones": [
+        {
+          "anio": 2023,
+          "valoracion": 3.5,
+          "resultado": "Supera lo esperado",
+          "fortalezas": [
+            "Comunicación con otras áreas",
+            "Capacidad de aprendizaje"
+          ],
+          "areas_de_mejora": [
+            "Planificación a medio plazo",
+            "Avisar antes de los retrasos"
+          ],
+          "comentario": "Buen año, por encima de lo esperado. Destaca en comunicación con otras áreas. A mejorar: planificación a medio plazo.",
+          "evaluador": "Javier Molina"
+        }
+      ],
+      "logros_registrados": [],
+      "feedback_de_companeros": [
+        {
+          "de_persona_id": "R134",
+          "de_nombre": "Sergio C.",
+          "coincidencia": "2023-06 – 2023-12",
+          "relacion": "Excompañeros/as (débil)",
+          "volveria_a_trabajar": "Sin opinión",
+          "texto": "Coincidimos en Logiva, en equipos distintos. Confirmo que estaba allí en esas fechas; de su trabajo no puedo opinar con detalle."
+        }
+      ],
+      "recontratable": "Sí"
+    }
+  ]
+}

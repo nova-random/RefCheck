@@ -1,0 +1,244 @@
+{
+  "empresa_id": "E022",
+  "nombre": "Enercia",
+  "descripcion": "Gran eléctrica",
+  "area": "Industria y energía",
+  "tamano": "Gran empresa (250+)",
+  "ciudad": "Varias ciudades",
+  "sistema_rrhh": "Factorial",
+  "contacto_rrhh": "personas@enercia.example",
+  "nivel_de_respuesta": "completo",
+  "comparte": [
+    "fechas",
+    "puesto",
+    "responsable",
+    "titulación acreditada",
+    "evaluaciones",
+    "logros registrados",
+    "feedback de compañeros"
+  ],
+  "requiere_consentimiento_del_candidato": true,
+  "nota": "Evaluaciones digitales solo desde 2012. Registro ficticio generado a partir del kit del hackathon.",
+  "empleados": [
+    {
+      "empleado_id": "E022-001",
+      "persona_id": "R022",
+      "nombre": "Diego F.",
+      "titulacion_acreditada": [
+        "Grado en Matemáticas",
+        "máster en estadística para ciencia de datos"
+      ],
+      "periodos": [
+        {
+          "puesto_oficial": "Científico de datos",
+          "departamento": "Tecnología",
+          "centro": "Madrid",
+          "fecha_alta": "2020-07",
+          "fecha_baja": "2022-09",
+          "tipo_contrato": "Indefinido",
+          "responsable": {
+            "nombre": "Pablo Herrero",
+            "persona_id": null
+          },
+          "motivo_baja": "Baja voluntaria",
+          "evidencia": "historial R022#2"
+        }
+      ],
+      "evaluaciones": [
+        {
+          "anio": 2020,
+          "valoracion": 3.5,
+          "resultado": "Supera lo esperado",
+          "fortalezas": [
+            "Iniciativa",
+            "Autonomía"
+          ],
+          "areas_de_mejora": [
+            "Documentar el trabajo",
+            "Delegar más"
+          ],
+          "comentario": "Buen año, por encima de lo esperado. Destaca en iniciativa. A mejorar: documentar el trabajo.",
+          "evaluador": "Pablo Herrero"
+        },
+        {
+          "anio": 2021,
+          "valoracion": 3.5,
+          "resultado": "Supera lo esperado",
+          "fortalezas": [
+            "Trato con el cliente",
+            "Autonomía"
+          ],
+          "areas_de_mejora": [
+            "Documentar el trabajo",
+            "Delegar más"
+          ],
+          "comentario": "Buen año, por encima de lo esperado. Destaca en trato con el cliente. A mejorar: documentar el trabajo.",
+          "evaluador": "Pablo Herrero"
+        },
+        {
+          "anio": 2022,
+          "valoracion": 4,
+          "resultado": "Supera lo esperado",
+          "fortalezas": [
+            "Fiabilidad en los plazos",
+            "Formación de compañeros nuevos"
+          ],
+          "areas_de_mejora": [
+            "Inglés en reuniones",
+            "Presentar resultados a dirección"
+          ],
+          "comentario": "Buen año, por encima de lo esperado. Destaca en fiabilidad en los plazos. A mejorar: inglés en reuniones.",
+          "evaluador": "Pablo Herrero"
+        }
+      ],
+      "logros_registrados": [
+        {
+          "anio": 2022,
+          "descripcion": "Participó en el modelo de previsión de demanda que redujo el error medio un 8 %",
+          "papel": "Participante en un trabajo de equipo"
+        }
+      ],
+      "feedback_de_companeros": [
+        {
+          "de_persona_id": "R193",
+          "de_nombre": "Inmaculada M.",
+          "coincidencia": "2021-10 – 2022-09",
+          "relacion": "Excompañeros/as (débil)",
+          "volveria_a_trabajar": "Sin opinión",
+          "texto": "Coincidimos en Enercia, en equipos distintos. Confirmo que estaba allí en esas fechas; de su trabajo no puedo opinar con detalle."
+        },
+        {
+          "de_persona_id": "R029",
+          "de_nombre": "Claudia R.",
+          "coincidencia": "2020-09 – 2021-02",
+          "relacion": "Sin relación registrada",
+          "volveria_a_trabajar": "Sin opinión",
+          "texto": "Coincidimos en Enercia, en equipos distintos. Confirmo que estaba allí en esas fechas; de su trabajo no puedo opinar con detalle."
+        }
+      ],
+      "recontratable": "Sí"
+    },
+    {
+      "empleado_id": "E022-002",
+      "persona_id": "R029",
+      "nombre": "Claudia R.",
+      "titulacion_acreditada": [
+        "Grado en Derecho",
+        "máster de acceso a la abogacía",
+        "máster en sectores regulados"
+      ],
+      "periodos": [
+        {
+          "puesto_oficial": "Prácticas en la asesoría jurídica",
+          "departamento": "Industria y energía",
+          "centro": "Madrid",
+          "fecha_alta": "2020-09",
+          "fecha_baja": "2021-02",
+          "tipo_contrato": "Prácticas",
+          "responsable": {
+            "nombre": "Marta Iglesias",
+            "persona_id": null
+          },
+          "motivo_baja": "Fin de contrato",
+          "evidencia": "historial R029#1"
+        }
+      ],
+      "evaluaciones": [
+        {
+          "anio": 2020,
+          "valoracion": 4.5,
+          "resultado": "Excepcional",
+          "fortalezas": [
+            "Atención al detalle",
+            "Fiabilidad en los plazos"
+          ],
+          "areas_de_mejora": [
+            "Avisar antes de los retrasos"
+          ],
+          "comentario": "Año excelente, referente en el equipo. Destaca en atención al detalle. A mejorar: avisar antes de los retrasos.",
+          "evaluador": "Marta Iglesias"
+        }
+      ],
+      "logros_registrados": [],
+      "feedback_de_companeros": [
+        {
+          "de_persona_id": "R022",
+          "de_nombre": "Diego F.",
+          "coincidencia": "2020-09 – 2021-02",
+          "relacion": "Sin relación registrada",
+          "volveria_a_trabajar": "Sin opinión",
+          "texto": "Coincidimos en Enercia, en equipos distintos. Confirmo que estaba allí en esas fechas; de su trabajo no puedo opinar con detalle."
+        }
+      ],
+      "recontratable": "Sí"
+    },
+    {
+      "empleado_id": "E022-003",
+      "persona_id": "R193",
+      "nombre": "Inmaculada M.",
+      "titulacion_acreditada": [
+        "FP de grado superior en Marketing y Publicidad"
+      ],
+      "periodos": [
+        {
+          "puesto_oficial": "Administrativa",
+          "departamento": "Industria y energía",
+          "centro": "Madrid",
+          "fecha_alta": "2021-10",
+          "fecha_baja": "2023-12",
+          "tipo_contrato": "Indefinido",
+          "responsable": {
+            "nombre": "Elena Quintana",
+            "persona_id": null
+          },
+          "motivo_baja": "Baja voluntaria",
+          "evidencia": "historial R193#4"
+        }
+      ],
+      "evaluaciones": [
+        {
+          "anio": 2022,
+          "valoracion": 3,
+          "resultado": "Cumple lo esperado",
+          "fortalezas": [
+            "Fiabilidad en los plazos",
+            "Comunicación con otras áreas"
+          ],
+          "areas_de_mejora": [
+            "Delegar más",
+            "Documentar el trabajo"
+          ],
+          "comentario": "Cumple con lo que se espera del puesto. Destaca en fiabilidad en los plazos. A mejorar: delegar más.",
+          "evaluador": "Elena Quintana"
+        },
+        {
+          "anio": 2023,
+          "valoracion": 3,
+          "resultado": "Cumple lo esperado",
+          "fortalezas": [
+            "Calma bajo presión",
+            "Orden y documentación"
+          ],
+          "areas_de_mejora": [
+            "Priorizar cuando hay varias urgencias",
+            "Visión de negocio"
+          ],
+          "comentario": "Cumple con lo que se espera del puesto. Destaca en calma bajo presión. A mejorar: priorizar cuando hay varias urgencias.",
+          "evaluador": "Elena Quintana"
+        }
+      ],
+      "logros_registrados": [],
+      "feedback_de_companeros": [
+        {
+          "de_persona_id": "R022",
+          "de_nombre": "Diego F.",
+          "coincidencia": "2021-10 – 2022-09",
+          "relacion": "Excompañeros/as (débil)",
+          "volveria_a_trabajar": "Sin opinión",
+          "texto": "Coincidimos en Enercia, en equipos distintos. Confirmo que estaba allí en esas fechas; de su trabajo no puedo opinar con detalle."
+        }
+      ],
+      "recontratable": "Sí"
+    }
+  ]
+}

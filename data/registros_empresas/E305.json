@@ -1,0 +1,97 @@
+{
+  "empresa_id": "E305",
+  "nombre": "Hotel Pinfalia",
+  "descripcion": "Cadena hotelera mallorquina",
+  "area": "Hostelería, turismo y ocio",
+  "tamano": "Pyme (50-250)",
+  "ciudad": "Palma",
+  "sistema_rrhh": "Factorial",
+  "contacto_rrhh": "personas@hotelpinfalia.example",
+  "nivel_de_respuesta": "completo",
+  "comparte": [
+    "fechas",
+    "puesto",
+    "responsable",
+    "titulación acreditada",
+    "evaluaciones",
+    "logros registrados",
+    "feedback de compañeros"
+  ],
+  "requiere_consentimiento_del_candidato": true,
+  "nota": "Evaluaciones digitales solo desde 2012. Registro ficticio generado a partir del kit del hackathon.",
+  "empleados": [
+    {
+      "empleado_id": "E305-001",
+      "persona_id": "R107",
+      "nombre": "Daniela C.",
+      "titulacion_acreditada": [
+        "Técnico superior en Turismo (cursado en Latinoamérica)"
+      ],
+      "periodos": [
+        {
+          "puesto_oficial": "Subdirectora de hotel",
+          "departamento": "Tecnología",
+          "centro": "Palma",
+          "fecha_alta": "2024-10",
+          "fecha_baja": "2026-02",
+          "tipo_contrato": "Indefinido",
+          "responsable": {
+            "nombre": "Nuria Vidal",
+            "persona_id": null
+          },
+          "motivo_baja": "Cambio de puesto o nueva contratación en la empresa",
+          "evidencia": "historial R107#4"
+        },
+        {
+          "puesto_oficial": "Directora de hotel",
+          "departamento": "Tecnología",
+          "centro": "Palma",
+          "fecha_alta": "2026-03",
+          "fecha_baja": null,
+          "tipo_contrato": "Indefinido",
+          "responsable": {
+            "nombre": "Sergio Cano",
+            "persona_id": null
+          },
+          "motivo_baja": null,
+          "evidencia": "historial R107#5"
+        }
+      ],
+      "evaluaciones": [
+        {
+          "anio": 2025,
+          "valoracion": 3,
+          "resultado": "Cumple lo esperado",
+          "fortalezas": [
+            "Trato con el cliente",
+            "Trabajo en equipo"
+          ],
+          "areas_de_mejora": [
+            "Avisar antes de los retrasos",
+            "Dar feedback a su equipo"
+          ],
+          "comentario": "Subdirectora del hotel durante dieciséis meses. Buen control de operaciones.",
+          "evaluador": "Nuria Vidal"
+        },
+        {
+          "anio": 2026,
+          "valoracion": 3,
+          "resultado": "Cumple lo esperado",
+          "fortalezas": [
+            "Trato con el cliente",
+            "Orden y documentación"
+          ],
+          "areas_de_mejora": [
+            "Decir que no a lo que queda fuera de alcance",
+            "Delegar más"
+          ],
+          "comentario": "Promocionada a directora en marzo de 2026.",
+          "evaluador": "Sergio Cano"
+        }
+      ],
+      "logros_registrados": [],
+      "feedback_de_companeros": [],
+      "recontratable": "Sí"
+    }
+  ]
+}

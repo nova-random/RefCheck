@@ -1,0 +1,537 @@
+{
+  "_nota": "Contenido redactado para dar cuerpo a los CV: resumen, tareas y logros por etapa (clave = orden en historial_laboral). No sale del kit: es ficción coherente con el historial. Cada logro tiene la versión real y la inflada que usa la clase 'adornado'. Las claves 'registro' (comentario de evaluación por etapa) y 'feedback' (opinión de un compañero del kit) alimentan los registros de empresa de las tres personas de la demo.",
+  "R132": {
+    "resumen": "Ingeniero de caminos con toda mi carrera en obra, siempre en la misma constructora. He llevado producción en naves logísticas, una obra en Reino Unido y ahora una promoción de viviendas en Madrid.",
+    "competencias": [
+      "Planificación de obra",
+      "Control de costes",
+      "Gestión de subcontratas",
+      "MS Project",
+      "AutoCAD",
+      "Prevención de riesgos"
+    ],
+    "idiomas": [
+      "Español (nativo)",
+      "Inglés (C1)"
+    ],
+    "etapas": {
+      "1": {
+        "tareas": [
+          "Apoyo al jefe de obra en mediciones y certificaciones mensuales",
+          "Seguimiento diario de partes de trabajo"
+        ]
+      },
+      "2": {
+        "tareas": [
+          "Planificación semanal de estructura y cerramientos en dos naves logísticas",
+          "Coordinación de ocho subcontratas en obra"
+        ],
+        "logro": {
+          "real": "Formé parte del equipo que entregó una nave de 32.000 m² tres semanas antes de plazo",
+          "inflado": "Dirigí la entrega de una nave de 32.000 m² dos meses antes de plazo"
+        }
+      },
+      "3": {
+        "tareas": [
+          "Producción de la fase de cimentación y estructura en una obra industrial",
+          "Informes semanales al cliente en inglés"
+        ]
+      },
+      "4": {
+        "tareas": [
+          "Producción de una promoción de 96 viviendas",
+          "Control de calidad de acabados y repasos con la propiedad"
+        ]
+      }
+    },
+    "registro": {
+      "1": "Prácticas bien aprovechadas. Aprende rápido y pregunta lo que no sabe. Se le ofrece contrato.",
+      "2": "Lleva la producción de estructura con orden y cumple plazos. La nave se entregó tres semanas antes de fecha, mérito de todo el equipo de obra. Debe delegar más en los encargados.",
+      "3": "Se adaptó bien a la obra de Reino Unido y al cliente. Informes puntuales. Al principio le costó la normativa local.",
+      "4": "Buen arranque en residencial. Riguroso con la calidad y los repasos."
+    },
+    "feedback": [
+      {
+        "de": "R198",
+        "empresa_id": "E030",
+        "texto": "Fui su HR business partner en Cimenta durante cinco años. Entró de becario y se quedó por méritos. Lo que pone en su CV es lo que hizo; lo recomendaría sin dudar."
+      }
+    ]
+  },
+  "R054": {
+    "resumen": "Enfermera con experiencia en reanimación, urgencias, UCI y cuidados paliativos en hospitales públicos y privados de Valencia. Actualmente en quirófano.",
+    "competencias": [
+      "Paciente crítico",
+      "Urgencias y triaje",
+      "Cuidados paliativos",
+      "Gestión de casos",
+      "Instrumentación quirúrgica"
+    ],
+    "idiomas": [
+      "Español y valenciano (nativos)",
+      "Inglés (B2)"
+    ],
+    "etapas": {
+      "1": {
+        "tareas": [
+          "Contratos eventuales en reanimación posquirúrgica y urgencias",
+          "Turnos rotatorios de mañana, tarde y noche"
+        ]
+      },
+      "2": {
+        "tareas": [
+          "Cuidado de pacientes críticos con ventilación mecánica",
+          "Acogida de enfermeras de nueva incorporación"
+        ]
+      },
+      "3": {
+        "tareas": [
+          "Control de síntomas y acompañamiento a familias",
+          "Coordinación con el equipo de atención domiciliaria"
+        ]
+      },
+      "4": {
+        "tareas": [
+          "Seguimiento telefónico de pacientes crónicos de la aseguradora"
+        ]
+      },
+      "5": {
+        "tareas": [
+          "Triaje y atención en boxes de urgencias",
+          "Participación en el grupo de mejora del circuito de sepsis"
+        ],
+        "logro": {
+          "real": "Colaboré en la revisión del protocolo de triaje del servicio",
+          "inflado": "Lideré la implantación del nuevo protocolo de triaje del servicio"
+        }
+      },
+      "6": {
+        "tareas": [
+          "Enfermera circulante e instrumentista en cirugía general"
+        ]
+      }
+    }
+  },
+  "R079": {
+    "resumen": "Director de fotografía y operador de cámara con una larga trayectoria en series, programas de televisión y documentales.",
+    "competencias": [
+      "Dirección de fotografía",
+      "Operación de cámara",
+      "Iluminación en plató y exteriores",
+      "Documental",
+      "Multicámara"
+    ],
+    "idiomas": [
+      "Catalán y español (nativos)",
+      "Inglés (intermedio)"
+    ],
+    "etapas": {
+      "1": {
+        "tareas": [
+          "Operador de cámara en programas y series para televisión autonómica y nacional",
+          "Dirección de fotografía en documentales de actualidad"
+        ]
+      },
+      "2": {
+        "tareas": [
+          "Clases de fotografía e iluminación a jóvenes en un proyecto formativo"
+        ]
+      },
+      "3": {
+        "tareas": [
+          "Dirección de fotografía en documentales y teatro grabado",
+          "Rodajes en exteriores con equipo reducido"
+        ],
+        "logro": {
+          "real": "Director de fotografía de un documental seleccionado en dos festivales nacionales",
+          "inflado": "Director de fotografía de un documental premiado en festivales internacionales"
+        }
+      },
+      "4": {
+        "tareas": [
+          "Socio de un pequeño estudio de audio y locuciones"
+        ]
+      }
+    }
+  },
+  "R137": {
+    "resumen": "Técnico electromecánico: mantenimiento eléctrico en central térmica e inspección y mantenimiento de parques eólicos en Argentina. En Pamplona desde 2026.",
+    "competencias": [
+      "Mantenimiento de aerogeneradores",
+      "Inspección de palas y multiplicadoras",
+      "Alta y media tensión",
+      "Trabajos en altura",
+      "Lectura de esquemas eléctricos"
+    ],
+    "idiomas": [
+      "Español (nativo)",
+      "Inglés técnico"
+    ],
+    "etapas": {
+      "1": {
+        "tareas": [
+          "Mantenimiento preventivo y correctivo de equipos eléctricos de la central",
+          "Guardias de retén en paradas programadas"
+        ]
+      },
+      "2": {
+        "tareas": [
+          "Inspección de palas, multiplicadoras y sistemas de orientación",
+          "Mantenimiento programado de un parque de 40 aerogeneradores"
+        ],
+        "logro": {
+          "real": "Participé en la campaña de inspección de palas de dos parques, más de 70 máquinas revisadas",
+          "inflado": "Coordiné la campaña de inspección de palas de cinco parques, más de 200 máquinas revisadas"
+        }
+      },
+      "3": {
+        "tareas": [
+          "Mantenimiento electromecánico en plantas industriales de clientes",
+          "Títulos de alta tensión y trabajos en altura en curso"
+        ]
+      }
+    }
+  },
+  "R022": {
+    "resumen": "Matemático y científico de datos. He trabajado en consultoría, energía y telecomunicaciones, y desde 2025 dirijo la tecnología de una startup de software e IA en Madrid.",
+    "competencias": [
+      "Python",
+      "SQL",
+      "Machine learning",
+      "MLOps",
+      "AWS",
+      "Gestión de equipos técnicos"
+    ],
+    "idiomas": [
+      "Español (nativo)",
+      "Inglés (C1)"
+    ],
+    "etapas": {
+      "1": {
+        "tareas": [
+          "Modelos de riesgo y segmentación para clientes de banca y seguros",
+          "Automatización de informes con Python y SQL"
+        ]
+      },
+      "2": {
+        "tareas": [
+          "Modelos de previsión de demanda eléctrica",
+          "Detección de fraude en consumo"
+        ],
+        "logro": {
+          "real": "Participé en el modelo de previsión de demanda que redujo el error medio un 8 %",
+          "inflado": "Diseñé el modelo de previsión de demanda que redujo el error medio un 25 %"
+        }
+      },
+      "3": {
+        "tareas": [
+          "Coordinación de un equipo de cinco científicos de datos",
+          "Modelos de propensión de baja y recomendación de tarifas"
+        ],
+        "logro": {
+          "real": "El equipo puso en producción un modelo de bajas que mejoró la retención en campañas un 4 %",
+          "inflado": "Lideré un modelo de bajas que mejoró la retención de clientes un 15 %"
+        }
+      },
+      "4": {
+        "tareas": [
+          "Responsable de producto técnico, arquitectura y contratación",
+          "Equipo de seis ingenieros"
+        ]
+      }
+    }
+  },
+  "R126": {
+    "resumen": "Ingeniera de procesos en una planta de componentes de automoción, en líneas de estampación y soldadura. Base eléctrica y formación en prevención.",
+    "competencias": [
+      "Estampación y soldadura",
+      "Lean manufacturing",
+      "AMFE",
+      "Control estadístico de procesos",
+      "Prevención de riesgos"
+    ],
+    "idiomas": [
+      "Español y gallego (nativos)",
+      "Inglés (B2)",
+      "Alemán (básico)"
+    ],
+    "etapas": {
+      "1": {
+        "tareas": [
+          "Puesta a punto y mejora de líneas de estampación y soldadura",
+          "Análisis de paradas y defectos con el equipo de calidad"
+        ],
+        "logro": {
+          "real": "Participé en el proyecto que redujo el rechazo de una línea de soldadura del 3,1 % al 2,2 %",
+          "inflado": "Lideré el proyecto que redujo el rechazo de una línea de soldadura del 3,1 % al 0,9 %"
+        }
+      }
+    }
+  },
+  "R107": {
+    "resumen": "Carrera completa en hotelería vacacional en Mallorca, de atención al cliente a dirección. Experiencia en hoteles de cuatro y cinco estrellas.",
+    "competencias": [
+      "Dirección hotelera",
+      "Revenue management",
+      "Gestión de equipos",
+      "Calidad y reputación online",
+      "Opera PMS"
+    ],
+    "idiomas": [
+      "Español (nativo)",
+      "Inglés (C1)",
+      "Alemán (B1)"
+    ],
+    "etapas": {
+      "1": {
+        "tareas": [
+          "Atención a huéspedes y gestión de incidencias"
+        ]
+      },
+      "2": {
+        "tareas": [
+          "Equipo de recepción de doce personas",
+          "Cierres diarios y control de overbooking"
+        ]
+      },
+      "3": {
+        "tareas": [
+          "Apoyo a la dirección en operaciones, personal y presupuesto",
+          "Seguimiento de auditorías de calidad de la cadena"
+        ],
+        "logro": {
+          "real": "El hotel subió de 8,1 a 8,6 en satisfacción de clientes durante mi etapa",
+          "inflado": "Llevé el hotel de 8,1 a 9,2 en satisfacción de clientes"
+        }
+      },
+      "4": {
+        "tareas": [
+          "Subdirección de un hotel de cuatro estrellas de 180 habitaciones"
+        ]
+      },
+      "5": {
+        "tareas": [
+          "Dirección del hotel: resultados, equipo y relación con la propiedad"
+        ]
+      }
+    },
+    "registro": {
+      "1": "Muy buena con el huésped. Resuelve incidencias sin escalar.",
+      "2": "Lleva bien al equipo de recepción. Cierres sin descuadres.",
+      "3": "Apoyo sólido a la dirección. La satisfacción del hotel subió de 8,1 a 8,6 en su etapa, resultado de todo el equipo. Lista para dirigir un hotel pequeño.",
+      "4": "Subdirectora del hotel durante dieciséis meses. Buen control de operaciones.",
+      "5": "Promocionada a directora en marzo de 2026."
+    },
+    "feedback": [
+      {
+        "de": "R108",
+        "empresa_id": "E036",
+        "texto": "Coincidimos en Marenta cuando ella estaba en atención al cliente. Trabajadora y muy correcta con los grupos. De su etapa de subdirectora no puedo hablar."
+      },
+      {
+        "de": "R097",
+        "empresa_id": "E036",
+        "texto": "Trabajé con ella cuando era subdirectora. Exigente y justa. El dato de satisfacción lo conseguimos entre todos, no fue cosa de una sola persona."
+      }
+    ]
+  },
+  "R198": {
+    "resumen": "Selección y recursos humanos en industria, tecnología y construcción. Desde 2026 trabajo por mi cuenta para pymes industriales.",
+    "competencias": [
+      "Selección técnica",
+      "Relaciones laborales",
+      "HR business partner",
+      "Entrevista por competencias",
+      "Planes de acogida"
+    ],
+    "idiomas": [
+      "Español (nativo)",
+      "Inglés (C1)"
+    ],
+    "etapas": {
+      "1": {
+        "tareas": [
+          "Selección de perfiles técnicos y de planta"
+        ]
+      },
+      "2": {
+        "tareas": [
+          "Selección de perfiles IT para proyectos de consultoría"
+        ]
+      },
+      "3": {
+        "tareas": [
+          "Recursos humanos de una oficina de 60 personas",
+          "Selección, acogida y relaciones laborales"
+        ]
+      },
+      "4": {
+        "tareas": [
+          "Apoyo a negocio en plantilla, desempeño y selección de obra",
+          "Soporte a proyectos en Norteamérica"
+        ],
+        "logro": {
+          "real": "Participé en el rediseño del proceso de acogida de jefes de obra",
+          "inflado": "Diseñé y dirigí el nuevo proceso de acogida de jefes de obra para toda la compañía"
+        }
+      },
+      "5": {
+        "tareas": [
+          "Apoyo a la dirección de planta en plantilla y selección"
+        ]
+      },
+      "6": {
+        "tareas": [
+          "Selección y consultoría de recursos humanos para pymes industriales"
+        ]
+      }
+    },
+    "registro": {
+      "1": "Selección técnica correcta. Se incorporó en septiembre de 2011.",
+      "2": "Buen volumen de contratación de perfiles IT.",
+      "3": "Lleva sola los recursos humanos de la oficina. Cumple.",
+      "4": "Participó en el rediseño de la acogida de jefes de obra, que lideró la dirección de personas. Cercana a negocio.",
+      "5": "Seis meses como HR business partner de planta. Baja voluntaria para trabajar por su cuenta. No ocupó ningún puesto directivo."
+    },
+    "feedback": [
+      {
+        "de": "R132",
+        "empresa_id": "E030",
+        "texto": "Fue mi HR business partner en Cimenta. Cercana y resolutiva con la gente de obra. No me consta que dirigiera el área de personas."
+      },
+      {
+        "de": "R126",
+        "empresa_id": "E024",
+        "texto": "Coincidimos unos meses en Motoria. Era la HR business partner de planta; directora no fue."
+      }
+    ]
+  },
+  "R152": {
+    "resumen": "Comercial con experiencia en venta directa y B2B. Empecé en tienda y en una agencia en Venezuela y hoy vendo software a empresas en Madrid.",
+    "competencias": [
+      "Prospección",
+      "Venta consultiva B2B",
+      "HubSpot",
+      "Demostraciones de producto",
+      "Negociación"
+    ],
+    "idiomas": [
+      "Español (nativo)",
+      "Inglés (avanzado)"
+    ],
+    "etapas": {
+      "1": {
+        "tareas": [
+          "Venta en tienda y atención al cliente"
+        ]
+      },
+      "2": {
+        "tareas": [
+          "Cierre de ventas para clientes de la agencia por teléfono y videollamada"
+        ]
+      },
+      "3": {
+        "tareas": [
+          "Prospección en frío y cualificación de oportunidades"
+        ],
+        "logro": {
+          "real": "Entre los tres SDR con más reuniones generadas en dos trimestres",
+          "inflado": "SDR número uno de la empresa durante todo el año"
+        }
+      },
+      "4": {
+        "tareas": [
+          "Ciclo de venta completo con pymes de servicios"
+        ]
+      }
+    }
+  },
+  "R002": {
+    "resumen": "Arquitecta y doctora en ejercicio libre en Sevilla: proyectos de pequeña escala, direcciones de obra y certificación energética.",
+    "competencias": [
+      "Certificación energética",
+      "Dirección de obra",
+      "Rehabilitación",
+      "CE3X",
+      "AutoCAD"
+    ],
+    "idiomas": [
+      "Español (nativo)",
+      "Inglés (B2)"
+    ],
+    "etapas": {
+      "1": {
+        "tareas": [
+          "Proyectos de vivienda unifamiliar y reformas",
+          "Direcciones de obra"
+        ]
+      },
+      "2": {
+        "tareas": [
+          "Consultoría de calidad y medio ambiente para empresas de construcción"
+        ]
+      },
+      "3": {
+        "tareas": [
+          "Certificados energéticos para particulares y plataformas",
+          "Proyectos de reforma y rehabilitación"
+        ],
+        "logro": {
+          "real": "Más de 900 certificados energéticos emitidos desde 2014",
+          "inflado": "Más de 3.000 certificados energéticos emitidos desde 2014"
+        }
+      }
+    }
+  },
+  "R045": {
+    "resumen": "Economista. Fundé mi asesoría fiscal y contable en 1997 y la dirijo desde entonces, con un equipo pequeño y una cartera estable de pymes y autónomos.",
+    "competencias": [
+      "Fiscalidad de pymes",
+      "Contabilidad",
+      "Planificación sucesoria",
+      "Laboral",
+      "Dirección de despacho"
+    ],
+    "idiomas": [
+      "Español (nativo)"
+    ],
+    "etapas": {
+      "1": {
+        "tareas": [
+          "Dirección del despacho y relación con los clientes principales",
+          "Asesoramiento fiscal y contable a pymes y autónomos"
+        ],
+        "logro": {
+          "real": "Cartera de unos 140 clientes recurrentes",
+          "inflado": "Cartera de más de 400 clientes recurrentes"
+        }
+      }
+    }
+  },
+  "R127": {
+    "resumen": "Ingeniero técnico mecánico especializado en fundición inyectada de aluminio para componentes de seguridad de automoción.",
+    "competencias": [
+      "Inyección de aluminio",
+      "Diseño y puesta a punto de moldes",
+      "Análisis de porosidad",
+      "AMFE de proceso",
+      "Formación de operarios"
+    ],
+    "idiomas": [
+      "Gallego y español (nativos)",
+      "Inglés (básico)"
+    ],
+    "etapas": {
+      "1": {
+        "tareas": [
+          "Proceso de inyección de aluminio: parámetros, moldes y arranques de serie",
+          "Formación de técnicos y operarios nuevos"
+        ],
+        "logro": {
+          "real": "Participé en el arranque de más de 30 referencias nuevas",
+          "inflado": "Responsable del arranque de más de 80 referencias nuevas"
+        }
+      }
+    }
+  }
+}

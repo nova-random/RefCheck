@@ -1,0 +1,736 @@
+{
+  "empresa_id": "E002",
+  "nombre": "Indarta",
+  "descripcion": "Consultora tecnológica española grande",
+  "area": "Tecnología",
+  "tamano": "Gran empresa (250+)",
+  "ciudad": "Varias ciudades",
+  "sistema_rrhh": "Personio",
+  "contacto_rrhh": "personas@indarta.example",
+  "nivel_de_respuesta": "completo",
+  "comparte": [
+    "fechas",
+    "puesto",
+    "responsable",
+    "titulación acreditada",
+    "evaluaciones",
+    "logros registrados",
+    "feedback de compañeros"
+  ],
+  "requiere_consentimiento_del_candidato": true,
+  "nota": "Evaluaciones digitales solo desde 2012. Registro ficticio generado a partir del kit del hackathon.",
+  "empleados": [
+    {
+      "empleado_id": "E002-001",
+      "persona_id": "R004",
+      "nombre": "Rafael C.",
+      "titulacion_acreditada": [
+        "Grado en Periodismo",
+        "formación intensiva en desarrollo de software"
+      ],
+      "periodos": [
+        {
+          "puesto_oficial": "Desarrollador backend en prácticas",
+          "departamento": "Tecnología",
+          "centro": "Madrid",
+          "fecha_alta": "2024-03",
+          "fecha_baja": "2024-08",
+          "tipo_contrato": "Prácticas",
+          "responsable": {
+            "nombre": "Pablo Herrero",
+            "persona_id": null
+          },
+          "motivo_baja": "Cambio de puesto o nueva contratación en la empresa",
+          "evidencia": "historial R004#3"
+        },
+        {
+          "puesto_oficial": "Desarrollador backend Java",
+          "departamento": "Tecnología",
+          "centro": "Madrid",
+          "fecha_alta": "2024-09",
+          "fecha_baja": null,
+          "tipo_contrato": "Indefinido",
+          "responsable": {
+            "nombre": "Lucía Ferrer",
+            "persona_id": null
+          },
+          "motivo_baja": null,
+          "evidencia": "historial R004#4"
+        }
+      ],
+      "evaluaciones": [
+        {
+          "anio": 2024,
+          "valoracion": 3,
+          "resultado": "Cumple lo esperado",
+          "fortalezas": [
+            "Comunicación con otras áreas",
+            "Trato con el cliente"
+          ],
+          "areas_de_mejora": [
+            "Visión de negocio",
+            "Delegar más"
+          ],
+          "comentario": "Cumple con lo que se espera del puesto. Destaca en comunicación con otras áreas. A mejorar: visión de negocio.",
+          "evaluador": "Pablo Herrero"
+        },
+        {
+          "anio": 2025,
+          "valoracion": 3.5,
+          "resultado": "Supera lo esperado",
+          "fortalezas": [
+            "Trabajo en equipo",
+            "Formación de compañeros nuevos"
+          ],
+          "areas_de_mejora": [
+            "Presentar resultados a dirección",
+            "Delegar más"
+          ],
+          "comentario": "Buen año, por encima de lo esperado. Destaca en trabajo en equipo. A mejorar: presentar resultados a dirección.",
+          "evaluador": "Lucía Ferrer"
+        },
+        {
+          "anio": 2026,
+          "valoracion": 3.5,
+          "resultado": "Supera lo esperado",
+          "fortalezas": [
+            "Orden y documentación",
+            "Calma bajo presión"
+          ],
+          "areas_de_mejora": [
+            "Priorizar cuando hay varias urgencias",
+            "Decir que no a lo que queda fuera de alcance"
+          ],
+          "comentario": "Buen año, por encima de lo esperado. Destaca en orden y documentación. A mejorar: priorizar cuando hay varias urgencias.",
+          "evaluador": "Lucía Ferrer"
+        }
+      ],
+      "logros_registrados": [],
+      "feedback_de_companeros": [
+        {
+          "de_persona_id": "R010",
+          "de_nombre": "Héctor V.",
+          "coincidencia": "2024-03 – 2024-08",
+          "relacion": "Excompañeros/as (débil)",
+          "volveria_a_trabajar": "Sin opinión",
+          "texto": "Coincidimos en Indarta, en equipos distintos. Confirmo que estaba allí en esas fechas; de su trabajo no puedo opinar con detalle."
+        },
+        {
+          "de_persona_id": "R019",
+          "de_nombre": "Begoña L.",
+          "coincidencia": "2024-09 – 2025-11",
+          "relacion": "Excompañeros/as (media)",
+          "volveria_a_trabajar": "Sí",
+          "texto": "Coincidí con Rafael en Indarta. Cumple con lo suyo, aunque no trabajamos mucho juntos."
+        },
+        {
+          "de_persona_id": "R190",
+          "de_nombre": "Álvaro N.",
+          "coincidencia": "2025-07 – actualidad",
+          "relacion": "Compañeros/as de trabajo ahora (débil)",
+          "volveria_a_trabajar": "Sin opinión",
+          "texto": "Coincidimos en Indarta, en equipos distintos. Confirmo que estaba allí en esas fechas; de su trabajo no puedo opinar con detalle."
+        }
+      ],
+      "recontratable": "Sí"
+    },
+    {
+      "empleado_id": "E002-002",
+      "persona_id": "R010",
+      "nombre": "Héctor V.",
+      "titulacion_acreditada": [
+        "Grado universitario",
+        "máster en análisis de datos aplicado al deporte"
+      ],
+      "periodos": [
+        {
+          "puesto_oficial": "Consultor de business intelligence",
+          "departamento": "Tecnología",
+          "centro": "Valencia",
+          "fecha_alta": "2023-09",
+          "fecha_baja": "2025-01",
+          "tipo_contrato": "Indefinido",
+          "responsable": {
+            "nombre": "Guillermo Prats",
+            "persona_id": null
+          },
+          "motivo_baja": "Baja voluntaria (cambio de empresa)",
+          "evidencia": "historial R010#1"
+        }
+      ],
+      "evaluaciones": [
+        {
+          "anio": 2023,
+          "valoracion": 3,
+          "resultado": "Cumple lo esperado",
+          "fortalezas": [
+            "Autonomía",
+            "Capacidad de aprendizaje"
+          ],
+          "areas_de_mejora": [
+            "Dar feedback a su equipo",
+            "Planificación a medio plazo"
+          ],
+          "comentario": "Cumple con lo que se espera del puesto. Destaca en autonomía. A mejorar: dar feedback a su equipo.",
+          "evaluador": "Guillermo Prats"
+        },
+        {
+          "anio": 2024,
+          "valoracion": 3.5,
+          "resultado": "Supera lo esperado",
+          "fortalezas": [
+            "Fiabilidad en los plazos",
+            "Atención al detalle"
+          ],
+          "areas_de_mejora": [
+            "Inglés en reuniones",
+            "Documentar el trabajo"
+          ],
+          "comentario": "Buen año, por encima de lo esperado. Destaca en fiabilidad en los plazos. A mejorar: inglés en reuniones.",
+          "evaluador": "Guillermo Prats"
+        }
+      ],
+      "logros_registrados": [],
+      "feedback_de_companeros": [
+        {
+          "de_persona_id": "R004",
+          "de_nombre": "Rafael C.",
+          "coincidencia": "2024-03 – 2024-08",
+          "relacion": "Excompañeros/as (débil)",
+          "volveria_a_trabajar": "Sin opinión",
+          "texto": "Coincidimos en Indarta, en equipos distintos. Confirmo que estaba allí en esas fechas; de su trabajo no puedo opinar con detalle."
+        },
+        {
+          "de_persona_id": "R019",
+          "de_nombre": "Begoña L.",
+          "coincidencia": "2023-09 – 2025-01",
+          "relacion": "Sin relación registrada",
+          "volveria_a_trabajar": "Sin opinión",
+          "texto": "Coincidimos en Indarta, en equipos distintos. Confirmo que estaba allí en esas fechas; de su trabajo no puedo opinar con detalle."
+        }
+      ],
+      "recontratable": "Sí"
+    },
+    {
+      "empleado_id": "E002-003",
+      "persona_id": "R019",
+      "nombre": "Begoña L.",
+      "titulacion_acreditada": [
+        "Licenciatura en Ciencias",
+        "bootcamp de programación",
+        "curso de análisis de datos"
+      ],
+      "periodos": [
+        {
+          "puesto_oficial": "Desarrolladora front-end (externa en un banco)",
+          "departamento": "Tecnología",
+          "centro": "Madrid",
+          "fecha_alta": "2018-03",
+          "fecha_baja": "2025-11",
+          "tipo_contrato": "Indefinido",
+          "responsable": {
+            "nombre": "Raúl Bermejo",
+            "persona_id": null
+          },
+          "motivo_baja": "Baja voluntaria",
+          "evidencia": "historial R019#5"
+        }
+      ],
+      "evaluaciones": [
+        {
+          "anio": 2018,
+          "valoracion": 4,
+          "resultado": "Supera lo esperado",
+          "fortalezas": [
+            "Orden y documentación",
+            "Autonomía"
+          ],
+          "areas_de_mejora": [
+            "Planificación a medio plazo",
+            "Delegar más"
+          ],
+          "comentario": "Buen año, por encima de lo esperado. Destaca en orden y documentación. A mejorar: planificación a medio plazo.",
+          "evaluador": "Raúl Bermejo"
+        },
+        {
+          "anio": 2019,
+          "valoracion": 4,
+          "resultado": "Supera lo esperado",
+          "fortalezas": [
+            "Autonomía",
+            "Rigor técnico"
+          ],
+          "areas_de_mejora": [
+            "Presentar resultados a dirección",
+            "Planificación a medio plazo"
+          ],
+          "comentario": "Buen año, por encima de lo esperado. Destaca en autonomía. A mejorar: presentar resultados a dirección.",
+          "evaluador": "Raúl Bermejo"
+        },
+        {
+          "anio": 2020,
+          "valoracion": 4,
+          "resultado": "Supera lo esperado",
+          "fortalezas": [
+            "Comunicación con otras áreas",
+            "Trato con el cliente"
+          ],
+          "areas_de_mejora": [
+            "Delegar más",
+            "Presentar resultados a dirección"
+          ],
+          "comentario": "Buen año, por encima de lo esperado. Destaca en comunicación con otras áreas. A mejorar: delegar más.",
+          "evaluador": "Raúl Bermejo"
+        },
+        {
+          "anio": 2021,
+          "valoracion": 4,
+          "resultado": "Supera lo esperado",
+          "fortalezas": [
+            "Autonomía",
+            "Iniciativa"
+          ],
+          "areas_de_mejora": [
+            "Planificación a medio plazo",
+            "Avisar antes de los retrasos"
+          ],
+          "comentario": "Buen año, por encima de lo esperado. Destaca en autonomía. A mejorar: planificación a medio plazo.",
+          "evaluador": "Raúl Bermejo"
+        },
+        {
+          "anio": 2022,
+          "valoracion": 4,
+          "resultado": "Supera lo esperado",
+          "fortalezas": [
+            "Rigor técnico",
+            "Comunicación con otras áreas"
+          ],
+          "areas_de_mejora": [
+            "Decir que no a lo que queda fuera de alcance",
+            "Dar feedback a su equipo"
+          ],
+          "comentario": "Buen año, por encima de lo esperado. Destaca en rigor técnico. A mejorar: decir que no a lo que queda fuera de alcance.",
+          "evaluador": "Raúl Bermejo"
+        },
+        {
+          "anio": 2023,
+          "valoracion": 4.5,
+          "resultado": "Excepcional",
+          "fortalezas": [
+            "Capacidad de aprendizaje",
+            "Orden y documentación"
+          ],
+          "areas_de_mejora": [
+            "Presentar resultados a dirección"
+          ],
+          "comentario": "Año excelente, referente en el equipo. Destaca en capacidad de aprendizaje. A mejorar: presentar resultados a dirección.",
+          "evaluador": "Raúl Bermejo"
+        },
+        {
+          "anio": 2024,
+          "valoracion": 4,
+          "resultado": "Supera lo esperado",
+          "fortalezas": [
+            "Fiabilidad en los plazos",
+            "Calma bajo presión"
+          ],
+          "areas_de_mejora": [
+            "Dar feedback a su equipo",
+            "Priorizar cuando hay varias urgencias"
+          ],
+          "comentario": "Buen año, por encima de lo esperado. Destaca en fiabilidad en los plazos. A mejorar: dar feedback a su equipo.",
+          "evaluador": "Raúl Bermejo"
+        },
+        {
+          "anio": 2025,
+          "valoracion": 4,
+          "resultado": "Supera lo esperado",
+          "fortalezas": [
+            "Fiabilidad en los plazos",
+            "Iniciativa"
+          ],
+          "areas_de_mejora": [
+            "Visión de negocio",
+            "Inglés en reuniones"
+          ],
+          "comentario": "Buen año, por encima de lo esperado. Destaca en fiabilidad en los plazos. A mejorar: visión de negocio.",
+          "evaluador": "Raúl Bermejo"
+        }
+      ],
+      "logros_registrados": [],
+      "feedback_de_companeros": [
+        {
+          "de_persona_id": "R004",
+          "de_nombre": "Rafael C.",
+          "coincidencia": "2024-09 – 2025-11",
+          "relacion": "Excompañeros/as (media)",
+          "volveria_a_trabajar": "Sí",
+          "texto": "Trabajé con Begoña en Indarta. Trabaja de forma resolutiva y es fácil de tratar; volvería a trabajar con ella."
+        },
+        {
+          "de_persona_id": "R010",
+          "de_nombre": "Héctor V.",
+          "coincidencia": "2023-09 – 2025-01",
+          "relacion": "Sin relación registrada",
+          "volveria_a_trabajar": "Sin opinión",
+          "texto": "Coincidimos en Indarta, en equipos distintos. Confirmo que estaba allí en esas fechas; de su trabajo no puedo opinar con detalle."
+        },
+        {
+          "de_persona_id": "R075",
+          "de_nombre": "Elisa C.",
+          "coincidencia": "2021-09 – 2022-12",
+          "relacion": "Sin relación registrada",
+          "volveria_a_trabajar": "Sin opinión",
+          "texto": "Coincidimos en Indarta, en equipos distintos. Confirmo que estaba allí en esas fechas; de su trabajo no puedo opinar con detalle."
+        }
+      ],
+      "recontratable": "Sí"
+    },
+    {
+      "empleado_id": "E002-004",
+      "persona_id": "R075",
+      "nombre": "Elisa C.",
+      "titulacion_acreditada": [
+        "Grado en Biotecnología",
+        "máster en biología computacional"
+      ],
+      "periodos": [
+        {
+          "puesto_oficial": "Data scientist en proyectos de salud",
+          "departamento": "Tecnología",
+          "centro": "Madrid",
+          "fecha_alta": "2021-09",
+          "fecha_baja": "2022-12",
+          "tipo_contrato": "Indefinido",
+          "responsable": {
+            "nombre": "Pablo Herrero",
+            "persona_id": null
+          },
+          "motivo_baja": "Reestructuración",
+          "evidencia": "historial R075#3"
+        }
+      ],
+      "evaluaciones": [
+        {
+          "anio": 2021,
+          "valoracion": 3.5,
+          "resultado": "Supera lo esperado",
+          "fortalezas": [
+            "Trato con el cliente",
+            "Iniciativa"
+          ],
+          "areas_de_mejora": [
+            "Presentar resultados a dirección",
+            "Visión de negocio"
+          ],
+          "comentario": "Buen año, por encima de lo esperado. Destaca en trato con el cliente. A mejorar: presentar resultados a dirección.",
+          "evaluador": "Pablo Herrero"
+        },
+        {
+          "anio": 2022,
+          "valoracion": 4,
+          "resultado": "Supera lo esperado",
+          "fortalezas": [
+            "Trato con el cliente",
+            "Fiabilidad en los plazos"
+          ],
+          "areas_de_mejora": [
+            "Documentar el trabajo",
+            "Dar feedback a su equipo"
+          ],
+          "comentario": "Buen año, por encima de lo esperado. Destaca en trato con el cliente. A mejorar: documentar el trabajo.",
+          "evaluador": "Pablo Herrero"
+        }
+      ],
+      "logros_registrados": [],
+      "feedback_de_companeros": [
+        {
+          "de_persona_id": "R019",
+          "de_nombre": "Begoña L.",
+          "coincidencia": "2021-09 – 2022-12",
+          "relacion": "Sin relación registrada",
+          "volveria_a_trabajar": "Sin opinión",
+          "texto": "Coincidimos en Indarta, en equipos distintos. Confirmo que estaba allí en esas fechas; de su trabajo no puedo opinar con detalle."
+        }
+      ],
+      "recontratable": "Sí"
+    },
+    {
+      "empleado_id": "E002-005",
+      "persona_id": "R122",
+      "nombre": "Óscar M.",
+      "titulacion_acreditada": [
+        "Formación en informática",
+        "MBA"
+      ],
+      "periodos": [
+        {
+          "puesto_oficial": "Técnico de sistemas",
+          "departamento": "Tecnología",
+          "centro": "Málaga",
+          "fecha_alta": "2001-09",
+          "fecha_baja": "2005-06",
+          "tipo_contrato": "Indefinido",
+          "responsable": {
+            "nombre": "Rocío Maldonado",
+            "persona_id": null
+          },
+          "motivo_baja": "Reestructuración",
+          "evidencia": "historial R122#1"
+        }
+      ],
+      "evaluaciones": [],
+      "logros_registrados": [],
+      "feedback_de_companeros": [
+        {
+          "de_persona_id": "R169",
+          "de_nombre": "Jordi R.",
+          "coincidencia": "2001-09 – 2003-12",
+          "relacion": "Sin relación registrada",
+          "volveria_a_trabajar": "Sin opinión",
+          "texto": "Coincidimos en Indarta, en equipos distintos. Confirmo que estaba allí en esas fechas; de su trabajo no puedo opinar con detalle."
+        }
+      ],
+      "recontratable": null
+    },
+    {
+      "empleado_id": "E002-006",
+      "persona_id": "R138",
+      "nombre": "Daniel O.",
+      "titulacion_acreditada": [
+        "Ingeniería Aeronáutica",
+        "máster en sistemas aéreos no tripulados"
+      ],
+      "periodos": [
+        {
+          "puesto_oficial": "Consultor de ingeniería aeronáutica",
+          "departamento": "Proyectos e ingeniería",
+          "centro": "Madrid",
+          "fecha_alta": "2016-06",
+          "fecha_baja": "2018-08",
+          "tipo_contrato": "Indefinido",
+          "responsable": {
+            "nombre": "Pablo Herrero",
+            "persona_id": null
+          },
+          "motivo_baja": "Reestructuración",
+          "evidencia": "historial R138#3"
+        }
+      ],
+      "evaluaciones": [
+        {
+          "anio": 2016,
+          "valoracion": 3.5,
+          "resultado": "Supera lo esperado",
+          "fortalezas": [
+            "Autonomía",
+            "Calma bajo presión"
+          ],
+          "areas_de_mejora": [
+            "Presentar resultados a dirección",
+            "Delegar más"
+          ],
+          "comentario": "Buen año, por encima de lo esperado. Destaca en autonomía. A mejorar: presentar resultados a dirección.",
+          "evaluador": "Pablo Herrero"
+        },
+        {
+          "anio": 2017,
+          "valoracion": 3.5,
+          "resultado": "Supera lo esperado",
+          "fortalezas": [
+            "Orden y documentación",
+            "Comunicación con otras áreas"
+          ],
+          "areas_de_mejora": [
+            "Dar feedback a su equipo",
+            "Inglés en reuniones"
+          ],
+          "comentario": "Buen año, por encima de lo esperado. Destaca en orden y documentación. A mejorar: dar feedback a su equipo.",
+          "evaluador": "Pablo Herrero"
+        },
+        {
+          "anio": 2018,
+          "valoracion": 3.5,
+          "resultado": "Supera lo esperado",
+          "fortalezas": [
+            "Atención al detalle",
+            "Trato con el cliente"
+          ],
+          "areas_de_mejora": [
+            "Documentar el trabajo",
+            "Planificación a medio plazo"
+          ],
+          "comentario": "Buen año, por encima de lo esperado. Destaca en atención al detalle. A mejorar: documentar el trabajo.",
+          "evaluador": "Pablo Herrero"
+        }
+      ],
+      "logros_registrados": [],
+      "feedback_de_companeros": [
+        {
+          "de_persona_id": "R019",
+          "de_nombre": "Begoña L.",
+          "coincidencia": "2018-03 – 2018-08",
+          "relacion": "Sin relación registrada",
+          "volveria_a_trabajar": "Sin opinión",
+          "texto": "Coincidimos en Indarta, en equipos distintos. Confirmo que estaba allí en esas fechas; de su trabajo no puedo opinar con detalle."
+        }
+      ],
+      "recontratable": "Sí"
+    },
+    {
+      "empleado_id": "E002-007",
+      "persona_id": "R169",
+      "nombre": "Jordi R.",
+      "titulacion_acreditada": [
+        "FP de Electricidad",
+        "certificaciones técnicas"
+      ],
+      "periodos": [
+        {
+          "puesto_oficial": "Administrador de sistemas",
+          "departamento": "Tecnología",
+          "centro": "Barcelona",
+          "fecha_alta": "2001-03",
+          "fecha_baja": "2003-12",
+          "tipo_contrato": "Indefinido",
+          "responsable": {
+            "nombre": "Javier Molina",
+            "persona_id": null
+          },
+          "motivo_baja": "Baja voluntaria (cambio de empresa)",
+          "evidencia": "historial R169#1"
+        }
+      ],
+      "evaluaciones": [],
+      "logros_registrados": [],
+      "feedback_de_companeros": [
+        {
+          "de_persona_id": "R122",
+          "de_nombre": "Óscar M.",
+          "coincidencia": "2001-09 – 2003-12",
+          "relacion": "Sin relación registrada",
+          "volveria_a_trabajar": "Sin opinión",
+          "texto": "Coincidimos en Indarta, en equipos distintos. Confirmo que estaba allí en esas fechas; de su trabajo no puedo opinar con detalle."
+        }
+      ],
+      "recontratable": null
+    },
+    {
+      "empleado_id": "E002-008",
+      "persona_id": "R173",
+      "nombre": "Jaume R.",
+      "titulacion_acreditada": [
+        "Licenciatura en Economía y Empresa"
+      ],
+      "periodos": [
+        {
+          "puesto_oficial": "Consultor SAP FI/CO sénior",
+          "departamento": "Tecnología",
+          "centro": "Barcelona",
+          "fecha_alta": "2005-07",
+          "fecha_baja": "2012-02",
+          "tipo_contrato": "Indefinido",
+          "responsable": {
+            "nombre": "Raúl Bermejo",
+            "persona_id": null
+          },
+          "motivo_baja": "Reestructuración",
+          "evidencia": "historial R173#3"
+        }
+      ],
+      "evaluaciones": [],
+      "logros_registrados": [],
+      "feedback_de_companeros": [],
+      "recontratable": null
+    },
+    {
+      "empleado_id": "E002-009",
+      "persona_id": "R190",
+      "nombre": "Álvaro N.",
+      "titulacion_acreditada": [
+        "Grado en Ingeniería Informática"
+      ],
+      "periodos": [
+        {
+          "puesto_oficial": "Desarrollador backend en prácticas",
+          "departamento": "Tecnología",
+          "centro": "Granada",
+          "fecha_alta": "2025-02",
+          "fecha_baja": "2025-07",
+          "tipo_contrato": "Prácticas",
+          "responsable": {
+            "nombre": "Javier Molina",
+            "persona_id": null
+          },
+          "motivo_baja": "Cambio de puesto o nueva contratación en la empresa",
+          "evidencia": "historial R190#1"
+        },
+        {
+          "puesto_oficial": "Desarrollador backend junior",
+          "departamento": "Tecnología",
+          "centro": "Granada",
+          "fecha_alta": "2025-07",
+          "fecha_baja": null,
+          "tipo_contrato": "Indefinido",
+          "responsable": {
+            "nombre": "Marta Iglesias",
+            "persona_id": null
+          },
+          "motivo_baja": null,
+          "evidencia": "historial R190#2"
+        }
+      ],
+      "evaluaciones": [
+        {
+          "anio": 2025,
+          "valoracion": 4,
+          "resultado": "Supera lo esperado",
+          "fortalezas": [
+            "Fiabilidad en los plazos",
+            "Calma bajo presión"
+          ],
+          "areas_de_mejora": [
+            "Dar feedback a su equipo",
+            "Documentar el trabajo"
+          ],
+          "comentario": "Buen año, por encima de lo esperado. Destaca en fiabilidad en los plazos. A mejorar: dar feedback a su equipo.",
+          "evaluador": "Javier Molina"
+        },
+        {
+          "anio": 2026,
+          "valoracion": 4.5,
+          "resultado": "Excepcional",
+          "fortalezas": [
+            "Rigor técnico",
+            "Comunicación con otras áreas"
+          ],
+          "areas_de_mejora": [
+            "Documentar el trabajo"
+          ],
+          "comentario": "Año excelente, referente en el equipo. Destaca en rigor técnico. A mejorar: documentar el trabajo.",
+          "evaluador": "Marta Iglesias"
+        }
+      ],
+      "logros_registrados": [],
+      "feedback_de_companeros": [
+        {
+          "de_persona_id": "R004",
+          "de_nombre": "Rafael C.",
+          "coincidencia": "2025-07 – actualidad",
+          "relacion": "Compañeros/as de trabajo ahora (débil)",
+          "volveria_a_trabajar": "Sin opinión",
+          "texto": "Coincidimos en Indarta, en equipos distintos. Confirmo que estaba allí en esas fechas; de su trabajo no puedo opinar con detalle."
+        },
+        {
+          "de_persona_id": "R019",
+          "de_nombre": "Begoña L.",
+          "coincidencia": "2025-02 – 2025-07",
+          "relacion": "Sin relación registrada",
+          "volveria_a_trabajar": "Sin opinión",
+          "texto": "Coincidimos en Indarta, en equipos distintos. Confirmo que estaba allí en esas fechas; de su trabajo no puedo opinar con detalle."
+        }
+      ],
+      "recontratable": "Sí"
+    }
+  ]
+}

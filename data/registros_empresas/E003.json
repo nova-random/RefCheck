@@ -1,0 +1,252 @@
+{
+  "empresa_id": "E003",
+  "nombre": "Teselia",
+  "descripcion": "Consultora de software y datos de tamaño medio",
+  "area": "Tecnología",
+  "tamano": "Pyme (50-250)",
+  "ciudad": "Varias ciudades",
+  "sistema_rrhh": "Meta4",
+  "contacto_rrhh": "personas@teselia.example",
+  "nivel_de_respuesta": "completo",
+  "comparte": [
+    "fechas",
+    "puesto",
+    "responsable",
+    "titulación acreditada",
+    "evaluaciones",
+    "logros registrados",
+    "feedback de compañeros"
+  ],
+  "requiere_consentimiento_del_candidato": true,
+  "nota": "Evaluaciones digitales solo desde 2012. Registro ficticio generado a partir del kit del hackathon.",
+  "empleados": [
+    {
+      "empleado_id": "E003-001",
+      "persona_id": "R024",
+      "nombre": "Ainhoa Z.",
+      "titulacion_acreditada": [
+        "Ciclo superior de realización audiovisual",
+        "formación en desarrollo web"
+      ],
+      "periodos": [
+        {
+          "puesto_oficial": "QA / tester",
+          "departamento": "Tecnología",
+          "centro": "Bilbao",
+          "fecha_alta": "2019-09",
+          "fecha_baja": "2023-02",
+          "tipo_contrato": "Indefinido",
+          "responsable": {
+            "nombre": "Guillermo Prats",
+            "persona_id": null
+          },
+          "motivo_baja": "Baja voluntaria",
+          "evidencia": "historial R024#2"
+        }
+      ],
+      "evaluaciones": [
+        {
+          "anio": 2019,
+          "valoracion": 3,
+          "resultado": "Cumple lo esperado",
+          "fortalezas": [
+            "Formación de compañeros nuevos",
+            "Iniciativa"
+          ],
+          "areas_de_mejora": [
+            "Inglés en reuniones",
+            "Avisar antes de los retrasos"
+          ],
+          "comentario": "Cumple con lo que se espera del puesto. Destaca en formación de compañeros nuevos. A mejorar: inglés en reuniones.",
+          "evaluador": "Guillermo Prats"
+        },
+        {
+          "anio": 2020,
+          "valoracion": 3,
+          "resultado": "Cumple lo esperado",
+          "fortalezas": [
+            "Trabajo en equipo",
+            "Atención al detalle"
+          ],
+          "areas_de_mejora": [
+            "Avisar antes de los retrasos",
+            "Inglés en reuniones"
+          ],
+          "comentario": "Cumple con lo que se espera del puesto. Destaca en trabajo en equipo. A mejorar: avisar antes de los retrasos.",
+          "evaluador": "Guillermo Prats"
+        },
+        {
+          "anio": 2021,
+          "valoracion": 3.5,
+          "resultado": "Supera lo esperado",
+          "fortalezas": [
+            "Rigor técnico",
+            "Calma bajo presión"
+          ],
+          "areas_de_mejora": [
+            "Presentar resultados a dirección",
+            "Decir que no a lo que queda fuera de alcance"
+          ],
+          "comentario": "Buen año, por encima de lo esperado. Destaca en rigor técnico. A mejorar: presentar resultados a dirección.",
+          "evaluador": "Guillermo Prats"
+        },
+        {
+          "anio": 2022,
+          "valoracion": 3,
+          "resultado": "Cumple lo esperado",
+          "fortalezas": [
+            "Autonomía",
+            "Fiabilidad en los plazos"
+          ],
+          "areas_de_mejora": [
+            "Presentar resultados a dirección",
+            "Documentar el trabajo"
+          ],
+          "comentario": "Cumple con lo que se espera del puesto. Destaca en autonomía. A mejorar: presentar resultados a dirección.",
+          "evaluador": "Guillermo Prats"
+        }
+      ],
+      "logros_registrados": [],
+      "feedback_de_companeros": [
+        {
+          "de_persona_id": "R025",
+          "de_nombre": "Asier B.",
+          "coincidencia": "2021-06 – 2023-02",
+          "relacion": "Excompañeros/as (débil)",
+          "volveria_a_trabajar": "Sin opinión",
+          "texto": "Coincidimos en Teselia, en equipos distintos. Confirmo que estaba allí en esas fechas; de su trabajo no puedo opinar con detalle."
+        }
+      ],
+      "recontratable": "Sí"
+    },
+    {
+      "empleado_id": "E003-002",
+      "persona_id": "R025",
+      "nombre": "Asier B.",
+      "titulacion_acreditada": [
+        "Bachillerato",
+        "cursos de desarrollo web y testing"
+      ],
+      "periodos": [
+        {
+          "puesto_oficial": "QA automation engineer",
+          "departamento": "Tecnología",
+          "centro": "Bilbao",
+          "fecha_alta": "2021-06",
+          "fecha_baja": null,
+          "tipo_contrato": "Indefinido",
+          "responsable": {
+            "nombre": "Rocío Maldonado",
+            "persona_id": null
+          },
+          "motivo_baja": null,
+          "evidencia": "historial R025#3"
+        }
+      ],
+      "evaluaciones": [
+        {
+          "anio": 2021,
+          "valoracion": 2.5,
+          "resultado": "Cumple lo esperado",
+          "fortalezas": [
+            "Fiabilidad en los plazos",
+            "Orden y documentación"
+          ],
+          "areas_de_mejora": [
+            "Avisar antes de los retrasos",
+            "Planificación a medio plazo"
+          ],
+          "comentario": "Cumple con lo que se espera del puesto. Destaca en fiabilidad en los plazos. A mejorar: avisar antes de los retrasos.",
+          "evaluador": "Rocío Maldonado"
+        },
+        {
+          "anio": 2022,
+          "valoracion": 3,
+          "resultado": "Cumple lo esperado",
+          "fortalezas": [
+            "Calma bajo presión",
+            "Atención al detalle"
+          ],
+          "areas_de_mejora": [
+            "Delegar más",
+            "Presentar resultados a dirección"
+          ],
+          "comentario": "Cumple con lo que se espera del puesto. Destaca en calma bajo presión. A mejorar: delegar más.",
+          "evaluador": "Rocío Maldonado"
+        },
+        {
+          "anio": 2023,
+          "valoracion": 3,
+          "resultado": "Cumple lo esperado",
+          "fortalezas": [
+            "Rigor técnico",
+            "Fiabilidad en los plazos"
+          ],
+          "areas_de_mejora": [
+            "Documentar el trabajo",
+            "Inglés en reuniones"
+          ],
+          "comentario": "Cumple con lo que se espera del puesto. Destaca en rigor técnico. A mejorar: documentar el trabajo.",
+          "evaluador": "Rocío Maldonado"
+        },
+        {
+          "anio": 2024,
+          "valoracion": 2.5,
+          "resultado": "Cumple lo esperado",
+          "fortalezas": [
+            "Orden y documentación",
+            "Rigor técnico"
+          ],
+          "areas_de_mejora": [
+            "Visión de negocio",
+            "Inglés en reuniones"
+          ],
+          "comentario": "Cumple con lo que se espera del puesto. Destaca en orden y documentación. A mejorar: visión de negocio.",
+          "evaluador": "Rocío Maldonado"
+        },
+        {
+          "anio": 2025,
+          "valoracion": 2.5,
+          "resultado": "Cumple lo esperado",
+          "fortalezas": [
+            "Atención al detalle",
+            "Trato con el cliente"
+          ],
+          "areas_de_mejora": [
+            "Dar feedback a su equipo",
+            "Priorizar cuando hay varias urgencias"
+          ],
+          "comentario": "Cumple con lo que se espera del puesto. Destaca en atención al detalle. A mejorar: dar feedback a su equipo.",
+          "evaluador": "Rocío Maldonado"
+        },
+        {
+          "anio": 2026,
+          "valoracion": 3,
+          "resultado": "Cumple lo esperado",
+          "fortalezas": [
+            "Capacidad de aprendizaje",
+            "Trabajo en equipo"
+          ],
+          "areas_de_mejora": [
+            "Planificación a medio plazo",
+            "Inglés en reuniones"
+          ],
+          "comentario": "Cumple con lo que se espera del puesto. Destaca en capacidad de aprendizaje. A mejorar: planificación a medio plazo.",
+          "evaluador": "Rocío Maldonado"
+        }
+      ],
+      "logros_registrados": [],
+      "feedback_de_companeros": [
+        {
+          "de_persona_id": "R024",
+          "de_nombre": "Ainhoa Z.",
+          "coincidencia": "2021-06 – 2023-02",
+          "relacion": "Excompañeros/as (débil)",
+          "volveria_a_trabajar": "Sin opinión",
+          "texto": "Coincidimos en Teselia, en equipos distintos. Confirmo que estaba allí en esas fechas; de su trabajo no puedo opinar con detalle."
+        }
+      ],
+      "recontratable": "Con reservas"
+    }
+  ]
+}

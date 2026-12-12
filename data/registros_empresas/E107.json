@@ -1,0 +1,238 @@
+{
+  "empresa_id": "E107",
+  "nombre": "Bransera",
+  "descripcion": "Startup de software e IA",
+  "area": "Tecnología",
+  "tamano": "Pequeña empresa o startup (<50)",
+  "ciudad": "Madrid",
+  "sistema_rrhh": "Workday",
+  "contacto_rrhh": "personas@bransera.example",
+  "nivel_de_respuesta": "completo",
+  "comparte": [
+    "fechas",
+    "puesto",
+    "responsable",
+    "titulación acreditada",
+    "evaluaciones",
+    "logros registrados",
+    "feedback de compañeros"
+  ],
+  "requiere_consentimiento_del_candidato": true,
+  "nota": "Evaluaciones digitales solo desde 2012. Registro ficticio generado a partir del kit del hackathon.",
+  "empleados": [
+    {
+      "empleado_id": "E107-001",
+      "persona_id": "R022",
+      "nombre": "Diego F.",
+      "titulacion_acreditada": [
+        "Grado en Matemáticas",
+        "máster en estadística para ciencia de datos"
+      ],
+      "periodos": [
+        {
+          "puesto_oficial": "CTO",
+          "departamento": "Tecnología",
+          "centro": "Madrid",
+          "fecha_alta": "2025-01",
+          "fecha_baja": null,
+          "tipo_contrato": "Indefinido",
+          "responsable": {
+            "nombre": "Raúl Bermejo",
+            "persona_id": null
+          },
+          "motivo_baja": null,
+          "evidencia": "historial R022#4"
+        }
+      ],
+      "evaluaciones": [
+        {
+          "anio": 2025,
+          "valoracion": 4.5,
+          "resultado": "Excepcional",
+          "fortalezas": [
+            "Rigor técnico",
+            "Calma bajo presión"
+          ],
+          "areas_de_mejora": [
+            "Inglés en reuniones"
+          ],
+          "comentario": "Año excelente, referente en el equipo. Destaca en rigor técnico. A mejorar: inglés en reuniones.",
+          "evaluador": "Raúl Bermejo"
+        },
+        {
+          "anio": 2026,
+          "valoracion": 4,
+          "resultado": "Supera lo esperado",
+          "fortalezas": [
+            "Iniciativa",
+            "Comunicación con otras áreas"
+          ],
+          "areas_de_mejora": [
+            "Planificación a medio plazo",
+            "Avisar antes de los retrasos"
+          ],
+          "comentario": "Buen año, por encima de lo esperado. Destaca en iniciativa. A mejorar: planificación a medio plazo.",
+          "evaluador": "Raúl Bermejo"
+        }
+      ],
+      "logros_registrados": [],
+      "feedback_de_companeros": [
+        {
+          "de_persona_id": "R152",
+          "de_nombre": "Óscar P.",
+          "coincidencia": "2026-01 – actualidad",
+          "relacion": "Excompañeros/as (débil)",
+          "volveria_a_trabajar": "Sin opinión",
+          "texto": "Coincidimos en Bransera, en equipos distintos. Confirmo que estaba allí en esas fechas; de su trabajo no puedo opinar con detalle."
+        }
+      ],
+      "recontratable": "Sí"
+    },
+    {
+      "empleado_id": "E107-002",
+      "persona_id": "R151",
+      "nombre": "Álvaro M.",
+      "titulacion_acreditada": [
+        "Bachillerato de Ciencias",
+        "cursos de ventas B2B"
+      ],
+      "periodos": [
+        {
+          "puesto_oficial": "SDR",
+          "departamento": "Comercial",
+          "centro": "Madrid",
+          "fecha_alta": "2020-06",
+          "fecha_baja": "2022-01",
+          "tipo_contrato": "Indefinido",
+          "responsable": {
+            "nombre": "Raúl Bermejo",
+            "persona_id": null
+          },
+          "motivo_baja": "Reestructuración",
+          "evidencia": "historial R151#3"
+        }
+      ],
+      "evaluaciones": [
+        {
+          "anio": 2020,
+          "valoracion": 4.5,
+          "resultado": "Excepcional",
+          "fortalezas": [
+            "Trato con el cliente",
+            "Trabajo en equipo"
+          ],
+          "areas_de_mejora": [
+            "Avisar antes de los retrasos"
+          ],
+          "comentario": "Año excelente, referente en el equipo. Destaca en trato con el cliente. A mejorar: avisar antes de los retrasos.",
+          "evaluador": "Raúl Bermejo"
+        },
+        {
+          "anio": 2021,
+          "valoracion": 4.5,
+          "resultado": "Excepcional",
+          "fortalezas": [
+            "Autonomía",
+            "Atención al detalle"
+          ],
+          "areas_de_mejora": [
+            "Avisar antes de los retrasos"
+          ],
+          "comentario": "Año excelente, referente en el equipo. Destaca en autonomía. A mejorar: avisar antes de los retrasos.",
+          "evaluador": "Raúl Bermejo"
+        }
+      ],
+      "logros_registrados": [],
+      "feedback_de_companeros": [],
+      "recontratable": "Sí"
+    },
+    {
+      "empleado_id": "E107-003",
+      "persona_id": "R152",
+      "nombre": "Óscar P.",
+      "titulacion_acreditada": [
+        "Certificación de inglés avanzado",
+        "cursos online de ventas B2B y prospección"
+      ],
+      "periodos": [
+        {
+          "puesto_oficial": "SDR",
+          "departamento": "Comercial",
+          "centro": "Madrid",
+          "fecha_alta": "2025-03",
+          "fecha_baja": "2025-12",
+          "tipo_contrato": "Indefinido",
+          "responsable": {
+            "nombre": "Diego F.",
+            "persona_id": "R022"
+          },
+          "motivo_baja": "Cambio de puesto o nueva contratación en la empresa",
+          "evidencia": "historial R152#3"
+        },
+        {
+          "puesto_oficial": "Ejecutivo de cuentas",
+          "departamento": "Comercial",
+          "centro": "Madrid",
+          "fecha_alta": "2026-01",
+          "fecha_baja": null,
+          "tipo_contrato": "Indefinido",
+          "responsable": {
+            "nombre": "Diego F.",
+            "persona_id": "R022"
+          },
+          "motivo_baja": null,
+          "evidencia": "historial R152#4"
+        }
+      ],
+      "evaluaciones": [
+        {
+          "anio": 2025,
+          "valoracion": 4.5,
+          "resultado": "Excepcional",
+          "fortalezas": [
+            "Capacidad de aprendizaje",
+            "Trabajo en equipo"
+          ],
+          "areas_de_mejora": [
+            "Planificación a medio plazo"
+          ],
+          "comentario": "Año excelente, referente en el equipo. Destaca en capacidad de aprendizaje. A mejorar: planificación a medio plazo.",
+          "evaluador": "Diego F."
+        },
+        {
+          "anio": 2026,
+          "valoracion": 3.5,
+          "resultado": "Supera lo esperado",
+          "fortalezas": [
+            "Orden y documentación",
+            "Comunicación con otras áreas"
+          ],
+          "areas_de_mejora": [
+            "Dar feedback a su equipo",
+            "Decir que no a lo que queda fuera de alcance"
+          ],
+          "comentario": "Buen año, por encima de lo esperado. Destaca en orden y documentación. A mejorar: dar feedback a su equipo.",
+          "evaluador": "Diego F."
+        }
+      ],
+      "logros_registrados": [
+        {
+          "anio": 2025,
+          "descripcion": "Entre los tres SDR con más reuniones generadas en dos trimestres",
+          "papel": "Participante en un trabajo de equipo"
+        }
+      ],
+      "feedback_de_companeros": [
+        {
+          "de_persona_id": "R022",
+          "de_nombre": "Diego F.",
+          "coincidencia": "2026-01 – actualidad",
+          "relacion": "Excompañeros/as (débil)",
+          "volveria_a_trabajar": "Sin opinión",
+          "texto": "Coincidimos en Bransera, en equipos distintos. Confirmo que estaba allí en esas fechas; de su trabajo no puedo opinar con detalle."
+        }
+      ],
+      "recontratable": "Sí"
+    }
+  ]
+}

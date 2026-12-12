@@ -1,0 +1,72 @@
+{
+  "empresa_id": "E032",
+  "nombre": "Viventa",
+  "descripcion": "Promotora inmobiliaria",
+  "area": "Construcción e inmobiliaria",
+  "tamano": "Pyme (50-250)",
+  "ciudad": "Varias ciudades",
+  "sistema_rrhh": "Workday",
+  "contacto_rrhh": "personas@viventa.example",
+  "nivel_de_respuesta": "solo_fechas_y_puesto",
+  "comparte": [
+    "fechas",
+    "puesto",
+    "responsable"
+  ],
+  "requiere_consentimiento_del_candidato": true,
+  "nota": "Evaluaciones digitales solo desde 2012. Registro ficticio generado a partir del kit del hackathon.",
+  "empleados": [
+    {
+      "empleado_id": "E032-001",
+      "persona_id": "R119",
+      "nombre": "Mercè R.",
+      "titulacion_acreditada": null,
+      "periodos": [
+        {
+          "puesto_oficial": "Directora comercial",
+          "departamento": "Comercial",
+          "centro": "Barcelona",
+          "fecha_alta": "2007-03",
+          "fecha_baja": "2011-10",
+          "tipo_contrato": "Indefinido",
+          "responsable": {
+            "nombre": "Javier Molina",
+            "persona_id": null
+          },
+          "motivo_baja": "Reestructuración",
+          "evidencia": "historial R119#3"
+        }
+      ],
+      "evaluaciones": [],
+      "logros_registrados": [],
+      "feedback_de_companeros": [],
+      "recontratable": null
+    },
+    {
+      "empleado_id": "E032-002",
+      "persona_id": "R160",
+      "nombre": "Jaime L.",
+      "titulacion_acreditada": null,
+      "periodos": [
+        {
+          "puesto_oficial": "Asesor comercial de obra nueva",
+          "departamento": "Comercial",
+          "centro": "Málaga",
+          "fecha_alta": "2018-03",
+          "fecha_baja": null,
+          "tipo_contrato": "Indefinido",
+          "responsable": {
+            "nombre": "Alberto Sanz",
+            "persona_id": null
+          },
+          "motivo_baja": null,
+          "evidencia": "historial R160#4"
+        }
+      ],
+      "evaluaciones": [],
+      "logros_registrados": [],
+      "feedback_de_companeros": [],
+      "recontratable": null
+    }
+  ]
+}

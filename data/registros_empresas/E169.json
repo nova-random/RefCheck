@@ -1,0 +1,609 @@
+{
+  "empresa_id": "E169",
+  "nombre": "Hospital público · Madrid",
+  "descripcion": "Hospital público",
+  "area": "Salud",
+  "tamano": "Sector público",
+  "ciudad": "Madrid",
+  "sistema_rrhh": "Personio",
+  "contacto_rrhh": "personas@hospitalpublicomadrid.example",
+  "nivel_de_respuesta": "completo",
+  "comparte": [
+    "fechas",
+    "puesto",
+    "responsable",
+    "titulación acreditada",
+    "evaluaciones",
+    "logros registrados",
+    "feedback de compañeros"
+  ],
+  "requiere_consentimiento_del_candidato": true,
+  "nota": "Evaluaciones digitales solo desde 2012. Registro ficticio generado a partir del kit del hackathon.",
+  "empleados": [
+    {
+      "empleado_id": "E169-001",
+      "persona_id": "R051",
+      "nombre": "Andrés V.",
+      "titulacion_acreditada": [
+        "Licenciatura en Medicina (homologada)",
+        "especialidad MIR en Medicina Familiar y Comunitaria"
+      ],
+      "periodos": [
+        {
+          "puesto_oficial": "Médico residente de Medicina Familiar y Comunitaria",
+          "departamento": "Asistencial",
+          "centro": "Madrid",
+          "fecha_alta": "2020-05",
+          "fecha_baja": "2024-05",
+          "tipo_contrato": "Indefinido",
+          "responsable": {
+            "nombre": "Lucía Ferrer",
+            "persona_id": null
+          },
+          "motivo_baja": "Reestructuración",
+          "evidencia": "historial R051#2"
+        }
+      ],
+      "evaluaciones": [
+        {
+          "anio": 2020,
+          "valoracion": 3.5,
+          "resultado": "Supera lo esperado",
+          "fortalezas": [
+            "Atención al detalle",
+            "Fiabilidad en los plazos"
+          ],
+          "areas_de_mejora": [
+            "Delegar más",
+            "Decir que no a lo que queda fuera de alcance"
+          ],
+          "comentario": "Buen año, por encima de lo esperado. Destaca en atención al detalle. A mejorar: delegar más.",
+          "evaluador": "Lucía Ferrer"
+        },
+        {
+          "anio": 2021,
+          "valoracion": 3,
+          "resultado": "Cumple lo esperado",
+          "fortalezas": [
+            "Formación de compañeros nuevos",
+            "Trabajo en equipo"
+          ],
+          "areas_de_mejora": [
+            "Documentar el trabajo",
+            "Decir que no a lo que queda fuera de alcance"
+          ],
+          "comentario": "Cumple con lo que se espera del puesto. Destaca en formación de compañeros nuevos. A mejorar: documentar el trabajo.",
+          "evaluador": "Lucía Ferrer"
+        },
+        {
+          "anio": 2022,
+          "valoracion": 3.5,
+          "resultado": "Supera lo esperado",
+          "fortalezas": [
+            "Trato con el cliente",
+            "Iniciativa"
+          ],
+          "areas_de_mejora": [
+            "Planificación a medio plazo",
+            "Decir que no a lo que queda fuera de alcance"
+          ],
+          "comentario": "Buen año, por encima de lo esperado. Destaca en trato con el cliente. A mejorar: planificación a medio plazo.",
+          "evaluador": "Lucía Ferrer"
+        },
+        {
+          "anio": 2023,
+          "valoracion": 3.5,
+          "resultado": "Supera lo esperado",
+          "fortalezas": [
+            "Iniciativa",
+            "Orden y documentación"
+          ],
+          "areas_de_mejora": [
+            "Avisar antes de los retrasos",
+            "Visión de negocio"
+          ],
+          "comentario": "Buen año, por encima de lo esperado. Destaca en iniciativa. A mejorar: avisar antes de los retrasos.",
+          "evaluador": "Lucía Ferrer"
+        },
+        {
+          "anio": 2024,
+          "valoracion": 3,
+          "resultado": "Cumple lo esperado",
+          "fortalezas": [
+            "Calma bajo presión",
+            "Iniciativa"
+          ],
+          "areas_de_mejora": [
+            "Avisar antes de los retrasos",
+            "Dar feedback a su equipo"
+          ],
+          "comentario": "Cumple con lo que se espera del puesto. Destaca en calma bajo presión. A mejorar: avisar antes de los retrasos.",
+          "evaluador": "Lucía Ferrer"
+        }
+      ],
+      "logros_registrados": [],
+      "feedback_de_companeros": [
+        {
+          "de_persona_id": "R052",
+          "de_nombre": "Mercedes A.",
+          "coincidencia": "2020-05 – 2024-05",
+          "relacion": "Excompañeros/as (media)",
+          "volveria_a_trabajar": "Sí",
+          "texto": "Coincidí con Andrés en Hospital público · Madrid. Cumple con lo suyo, aunque no trabajamos mucho juntos."
+        },
+        {
+          "de_persona_id": "R053",
+          "de_nombre": "Iker S.",
+          "coincidencia": "2021-05 – 2024-05",
+          "relacion": "Se conocieron en eventos o comunidades del sector (débil)",
+          "volveria_a_trabajar": "Sin opinión",
+          "texto": "Coincidimos en Hospital público · Madrid, en equipos distintos. Confirmo que estaba allí en esas fechas; de su trabajo no puedo opinar con detalle."
+        }
+      ],
+      "recontratable": "Sí"
+    },
+    {
+      "empleado_id": "E169-002",
+      "persona_id": "R052",
+      "nombre": "Mercedes A.",
+      "titulacion_acreditada": [
+        "Licenciatura en Medicina",
+        "especialidad MIR en Anestesiología",
+        "doctorado"
+      ],
+      "periodos": [
+        {
+          "puesto_oficial": "Médica residente de Anestesiología",
+          "departamento": "Asistencial",
+          "centro": "Madrid",
+          "fecha_alta": "2001-05",
+          "fecha_baja": "2005-05",
+          "tipo_contrato": "Indefinido",
+          "responsable": {
+            "nombre": "Javier Molina",
+            "persona_id": null
+          },
+          "motivo_baja": "Cambio de puesto o nueva contratación en la empresa",
+          "evidencia": "historial R052#1"
+        },
+        {
+          "puesto_oficial": "Adjunta de Anestesiología (contratos eventuales)",
+          "departamento": "Salud",
+          "centro": "Madrid",
+          "fecha_alta": "2005-06",
+          "fecha_baja": "2009-09",
+          "tipo_contrato": "Temporal",
+          "responsable": {
+            "nombre": "Teresa Lorenzo",
+            "persona_id": null
+          },
+          "motivo_baja": "Cambio de puesto o nueva contratación en la empresa",
+          "evidencia": "historial R052#2"
+        },
+        {
+          "puesto_oficial": "Adjunta de Anestesiología",
+          "departamento": "Salud",
+          "centro": "Madrid",
+          "fecha_alta": "2009-10",
+          "fecha_baja": "2013-08",
+          "tipo_contrato": "Indefinido",
+          "responsable": {
+            "nombre": "Montse Roca",
+            "persona_id": null
+          },
+          "motivo_baja": "Cambio de puesto o nueva contratación en la empresa",
+          "evidencia": "historial R052#3"
+        },
+        {
+          "puesto_oficial": "Adjunta de Anestesiología en hospital universitario",
+          "departamento": "Salud",
+          "centro": "Madrid",
+          "fecha_alta": "2013-09",
+          "fecha_baja": null,
+          "tipo_contrato": "Indefinido",
+          "responsable": {
+            "nombre": "Andrés Pascual",
+            "persona_id": null
+          },
+          "motivo_baja": null,
+          "evidencia": "historial R052#4"
+        }
+      ],
+      "evaluaciones": [
+        {
+          "anio": 2012,
+          "valoracion": 3,
+          "resultado": "Cumple lo esperado",
+          "fortalezas": [
+            "Trabajo en equipo",
+            "Capacidad de aprendizaje"
+          ],
+          "areas_de_mejora": [
+            "Documentar el trabajo",
+            "Avisar antes de los retrasos"
+          ],
+          "comentario": "Cumple con lo que se espera del puesto. Destaca en trabajo en equipo. A mejorar: documentar el trabajo.",
+          "evaluador": "Montse Roca"
+        },
+        {
+          "anio": 2013,
+          "valoracion": 3,
+          "resultado": "Cumple lo esperado",
+          "fortalezas": [
+            "Formación de compañeros nuevos",
+            "Fiabilidad en los plazos"
+          ],
+          "areas_de_mejora": [
+            "Dar feedback a su equipo",
+            "Priorizar cuando hay varias urgencias"
+          ],
+          "comentario": "Cumple con lo que se espera del puesto. Destaca en formación de compañeros nuevos. A mejorar: dar feedback a su equipo.",
+          "evaluador": "Montse Roca"
+        },
+        {
+          "anio": 2014,
+          "valoracion": 2.5,
+          "resultado": "Cumple lo esperado",
+          "fortalezas": [
+            "Calma bajo presión",
+            "Autonomía"
+          ],
+          "areas_de_mejora": [
+            "Priorizar cuando hay varias urgencias",
+            "Decir que no a lo que queda fuera de alcance"
+          ],
+          "comentario": "Cumple con lo que se espera del puesto. Destaca en calma bajo presión. A mejorar: priorizar cuando hay varias urgencias.",
+          "evaluador": "Andrés Pascual"
+        },
+        {
+          "anio": 2015,
+          "valoracion": 3,
+          "resultado": "Cumple lo esperado",
+          "fortalezas": [
+            "Calma bajo presión",
+            "Atención al detalle"
+          ],
+          "areas_de_mejora": [
+            "Priorizar cuando hay varias urgencias",
+            "Decir que no a lo que queda fuera de alcance"
+          ],
+          "comentario": "Cumple con lo que se espera del puesto. Destaca en calma bajo presión. A mejorar: priorizar cuando hay varias urgencias.",
+          "evaluador": "Andrés Pascual"
+        },
+        {
+          "anio": 2016,
+          "valoracion": 3,
+          "resultado": "Cumple lo esperado",
+          "fortalezas": [
+            "Trabajo en equipo",
+            "Formación de compañeros nuevos"
+          ],
+          "areas_de_mejora": [
+            "Decir que no a lo que queda fuera de alcance",
+            "Dar feedback a su equipo"
+          ],
+          "comentario": "Cumple con lo que se espera del puesto. Destaca en trabajo en equipo. A mejorar: decir que no a lo que queda fuera de alcance.",
+          "evaluador": "Andrés Pascual"
+        },
+        {
+          "anio": 2017,
+          "valoracion": 3,
+          "resultado": "Cumple lo esperado",
+          "fortalezas": [
+            "Autonomía",
+            "Iniciativa"
+          ],
+          "areas_de_mejora": [
+            "Presentar resultados a dirección",
+            "Dar feedback a su equipo"
+          ],
+          "comentario": "Cumple con lo que se espera del puesto. Destaca en autonomía. A mejorar: presentar resultados a dirección.",
+          "evaluador": "Andrés Pascual"
+        },
+        {
+          "anio": 2018,
+          "valoracion": 3,
+          "resultado": "Cumple lo esperado",
+          "fortalezas": [
+            "Fiabilidad en los plazos",
+            "Autonomía"
+          ],
+          "areas_de_mejora": [
+            "Priorizar cuando hay varias urgencias",
+            "Decir que no a lo que queda fuera de alcance"
+          ],
+          "comentario": "Cumple con lo que se espera del puesto. Destaca en fiabilidad en los plazos. A mejorar: priorizar cuando hay varias urgencias.",
+          "evaluador": "Andrés Pascual"
+        },
+        {
+          "anio": 2019,
+          "valoracion": 3,
+          "resultado": "Cumple lo esperado",
+          "fortalezas": [
+            "Fiabilidad en los plazos",
+            "Formación de compañeros nuevos"
+          ],
+          "areas_de_mejora": [
+            "Presentar resultados a dirección",
+            "Documentar el trabajo"
+          ],
+          "comentario": "Cumple con lo que se espera del puesto. Destaca en fiabilidad en los plazos. A mejorar: presentar resultados a dirección.",
+          "evaluador": "Andrés Pascual"
+        },
+        {
+          "anio": 2020,
+          "valoracion": 3.5,
+          "resultado": "Supera lo esperado",
+          "fortalezas": [
+            "Atención al detalle",
+            "Rigor técnico"
+          ],
+          "areas_de_mejora": [
+            "Priorizar cuando hay varias urgencias",
+            "Presentar resultados a dirección"
+          ],
+          "comentario": "Buen año, por encima de lo esperado. Destaca en atención al detalle. A mejorar: priorizar cuando hay varias urgencias.",
+          "evaluador": "Andrés Pascual"
+        },
+        {
+          "anio": 2021,
+          "valoracion": 3,
+          "resultado": "Cumple lo esperado",
+          "fortalezas": [
+            "Fiabilidad en los plazos",
+            "Comunicación con otras áreas"
+          ],
+          "areas_de_mejora": [
+            "Delegar más",
+            "Visión de negocio"
+          ],
+          "comentario": "Cumple con lo que se espera del puesto. Destaca en fiabilidad en los plazos. A mejorar: delegar más.",
+          "evaluador": "Andrés Pascual"
+        },
+        {
+          "anio": 2022,
+          "valoracion": 2.5,
+          "resultado": "Cumple lo esperado",
+          "fortalezas": [
+            "Trato con el cliente",
+            "Iniciativa"
+          ],
+          "areas_de_mejora": [
+            "Avisar antes de los retrasos",
+            "Decir que no a lo que queda fuera de alcance"
+          ],
+          "comentario": "Cumple con lo que se espera del puesto. Destaca en trato con el cliente. A mejorar: avisar antes de los retrasos.",
+          "evaluador": "Andrés Pascual"
+        },
+        {
+          "anio": 2023,
+          "valoracion": 3.5,
+          "resultado": "Supera lo esperado",
+          "fortalezas": [
+            "Formación de compañeros nuevos",
+            "Comunicación con otras áreas"
+          ],
+          "areas_de_mejora": [
+            "Priorizar cuando hay varias urgencias",
+            "Inglés en reuniones"
+          ],
+          "comentario": "Buen año, por encima de lo esperado. Destaca en formación de compañeros nuevos. A mejorar: priorizar cuando hay varias urgencias.",
+          "evaluador": "Andrés Pascual"
+        },
+        {
+          "anio": 2024,
+          "valoracion": 3.5,
+          "resultado": "Supera lo esperado",
+          "fortalezas": [
+            "Fiabilidad en los plazos",
+            "Orden y documentación"
+          ],
+          "areas_de_mejora": [
+            "Visión de negocio",
+            "Avisar antes de los retrasos"
+          ],
+          "comentario": "Buen año, por encima de lo esperado. Destaca en fiabilidad en los plazos. A mejorar: visión de negocio.",
+          "evaluador": "Andrés Pascual"
+        },
+        {
+          "anio": 2025,
+          "valoracion": 3,
+          "resultado": "Cumple lo esperado",
+          "fortalezas": [
+            "Trato con el cliente",
+            "Formación de compañeros nuevos"
+          ],
+          "areas_de_mejora": [
+            "Planificación a medio plazo",
+            "Delegar más"
+          ],
+          "comentario": "Cumple con lo que se espera del puesto. Destaca en trato con el cliente. A mejorar: planificación a medio plazo.",
+          "evaluador": "Andrés Pascual"
+        },
+        {
+          "anio": 2026,
+          "valoracion": 3,
+          "resultado": "Cumple lo esperado",
+          "fortalezas": [
+            "Fiabilidad en los plazos",
+            "Formación de compañeros nuevos"
+          ],
+          "areas_de_mejora": [
+            "Dar feedback a su equipo",
+            "Documentar el trabajo"
+          ],
+          "comentario": "Cumple con lo que se espera del puesto. Destaca en fiabilidad en los plazos. A mejorar: dar feedback a su equipo.",
+          "evaluador": "Andrés Pascual"
+        }
+      ],
+      "logros_registrados": [],
+      "feedback_de_companeros": [
+        {
+          "de_persona_id": "R051",
+          "de_nombre": "Andrés V.",
+          "coincidencia": "2020-05 – 2024-05",
+          "relacion": "Excompañeros/as (media)",
+          "volveria_a_trabajar": "Con reservas",
+          "texto": "Coincidí con Mercedes en Hospital público · Madrid. Cumple con lo suyo, aunque no trabajamos mucho juntos."
+        },
+        {
+          "de_persona_id": "R053",
+          "de_nombre": "Iker S.",
+          "coincidencia": "2021-05 – 2025-05",
+          "relacion": "Se conocieron en eventos o comunidades del sector (débil)",
+          "volveria_a_trabajar": "Sin opinión",
+          "texto": "Coincidimos en Hospital público · Madrid, en equipos distintos. Confirmo que estaba allí en esas fechas; de su trabajo no puedo opinar con detalle."
+        }
+      ],
+      "recontratable": "Sí"
+    },
+    {
+      "empleado_id": "E169-003",
+      "persona_id": "R053",
+      "nombre": "Iker S.",
+      "titulacion_acreditada": [
+        "Grado en Medicina",
+        "especialidad MIR en Medicina Física y Rehabilitación"
+      ],
+      "periodos": [
+        {
+          "puesto_oficial": "Médico residente de Medicina Física y Rehabilitación",
+          "departamento": "Asistencial",
+          "centro": "Madrid",
+          "fecha_alta": "2021-05",
+          "fecha_baja": "2025-05",
+          "tipo_contrato": "Indefinido",
+          "responsable": {
+            "nombre": "Sergio Cano",
+            "persona_id": null
+          },
+          "motivo_baja": "Cambio de puesto o nueva contratación en la empresa",
+          "evidencia": "historial R053#1"
+        },
+        {
+          "puesto_oficial": "Médico adjunto eventual de Rehabilitación",
+          "departamento": "Asistencial",
+          "centro": "Madrid",
+          "fecha_alta": "2025-06",
+          "fecha_baja": null,
+          "tipo_contrato": "Temporal",
+          "responsable": {
+            "nombre": "Rocío Maldonado",
+            "persona_id": null
+          },
+          "motivo_baja": null,
+          "evidencia": "historial R053#2"
+        }
+      ],
+      "evaluaciones": [
+        {
+          "anio": 2021,
+          "valoracion": 4,
+          "resultado": "Supera lo esperado",
+          "fortalezas": [
+            "Orden y documentación",
+            "Autonomía"
+          ],
+          "areas_de_mejora": [
+            "Decir que no a lo que queda fuera de alcance",
+            "Presentar resultados a dirección"
+          ],
+          "comentario": "Buen año, por encima de lo esperado. Destaca en orden y documentación. A mejorar: decir que no a lo que queda fuera de alcance.",
+          "evaluador": "Sergio Cano"
+        },
+        {
+          "anio": 2022,
+          "valoracion": 4,
+          "resultado": "Supera lo esperado",
+          "fortalezas": [
+            "Calma bajo presión",
+            "Trato con el cliente"
+          ],
+          "areas_de_mejora": [
+            "Avisar antes de los retrasos",
+            "Planificación a medio plazo"
+          ],
+          "comentario": "Buen año, por encima de lo esperado. Destaca en calma bajo presión. A mejorar: avisar antes de los retrasos.",
+          "evaluador": "Sergio Cano"
+        },
+        {
+          "anio": 2023,
+          "valoracion": 4.5,
+          "resultado": "Excepcional",
+          "fortalezas": [
+            "Trato con el cliente",
+            "Orden y documentación"
+          ],
+          "areas_de_mejora": [
+            "Dar feedback a su equipo"
+          ],
+          "comentario": "Año excelente, referente en el equipo. Destaca en trato con el cliente. A mejorar: dar feedback a su equipo.",
+          "evaluador": "Sergio Cano"
+        },
+        {
+          "anio": 2024,
+          "valoracion": 4,
+          "resultado": "Supera lo esperado",
+          "fortalezas": [
+            "Atención al detalle",
+            "Calma bajo presión"
+          ],
+          "areas_de_mejora": [
+            "Avisar antes de los retrasos",
+            "Dar feedback a su equipo"
+          ],
+          "comentario": "Buen año, por encima de lo esperado. Destaca en atención al detalle. A mejorar: avisar antes de los retrasos.",
+          "evaluador": "Sergio Cano"
+        },
+        {
+          "anio": 2025,
+          "valoracion": 4.5,
+          "resultado": "Excepcional",
+          "fortalezas": [
+            "Atención al detalle",
+            "Trabajo en equipo"
+          ],
+          "areas_de_mejora": [
+            "Delegar más"
+          ],
+          "comentario": "Año excelente, referente en el equipo. Destaca en atención al detalle. A mejorar: delegar más.",
+          "evaluador": "Sergio Cano"
+        },
+        {
+          "anio": 2026,
+          "valoracion": 4.5,
+          "resultado": "Excepcional",
+          "fortalezas": [
+            "Atención al detalle",
+            "Autonomía"
+          ],
+          "areas_de_mejora": [
+            "Priorizar cuando hay varias urgencias"
+          ],
+          "comentario": "Año excelente, referente en el equipo. Destaca en atención al detalle. A mejorar: priorizar cuando hay varias urgencias.",
+          "evaluador": "Rocío Maldonado"
+        }
+      ],
+      "logros_registrados": [],
+      "feedback_de_companeros": [
+        {
+          "de_persona_id": "R051",
+          "de_nombre": "Andrés V.",
+          "coincidencia": "2021-05 – 2024-05",
+          "relacion": "Se conocieron en eventos o comunidades del sector (débil)",
+          "volveria_a_trabajar": "Sin opinión",
+          "texto": "Coincidimos en Hospital público · Madrid, en equipos distintos. Confirmo que estaba allí en esas fechas; de su trabajo no puedo opinar con detalle."
+        },
+        {
+          "de_persona_id": "R052",
+          "de_nombre": "Mercedes A.",
+          "coincidencia": "2021-05 – 2025-05",
+          "relacion": "Se conocieron en eventos o comunidades del sector (débil)",
+          "volveria_a_trabajar": "Sin opinión",
+          "texto": "Coincidimos en Hospital público · Madrid, en equipos distintos. Confirmo que estaba allí en esas fechas; de su trabajo no puedo opinar con detalle."
+        }
+      ],
+      "recontratable": "Sí"
+    }
+  ]
+}

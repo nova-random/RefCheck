@@ -1,0 +1,82 @@
+{
+  "empresa_id": "E019",
+  "nombre": "Farmavía",
+  "descripcion": "Farmacéutica multinacional",
+  "area": "Salud",
+  "tamano": "Gran empresa (250+)",
+  "ciudad": "Varias ciudades",
+  "sistema_rrhh": "Personio",
+  "contacto_rrhh": "personas@farmavia.example",
+  "nivel_de_respuesta": "completo",
+  "comparte": [
+    "fechas",
+    "puesto",
+    "responsable",
+    "titulación acreditada",
+    "evaluaciones",
+    "logros registrados",
+    "feedback de compañeros"
+  ],
+  "requiere_consentimiento_del_candidato": true,
+  "nota": "Evaluaciones digitales solo desde 2012. Registro ficticio generado a partir del kit del hackathon.",
+  "empleados": [
+    {
+      "empleado_id": "E019-001",
+      "persona_id": "R056",
+      "nombre": "Clara B.",
+      "titulacion_acreditada": [
+        "Grado en Biotecnología",
+        "máster en industria farmacéutica y biotecnológica"
+      ],
+      "periodos": [
+        {
+          "puesto_oficial": "Medical Science Liaison (MSL)",
+          "departamento": "Asistencial",
+          "centro": "Barcelona",
+          "fecha_alta": "2026-10",
+          "fecha_baja": null,
+          "tipo_contrato": "Indefinido",
+          "responsable": {
+            "nombre": "Montse Roca",
+            "persona_id": null
+          },
+          "motivo_baja": null,
+          "evidencia": "historial R056#3"
+        }
+      ],
+      "evaluaciones": [],
+      "logros_registrados": [],
+      "feedback_de_companeros": [],
+      "recontratable": null
+    },
+    {
+      "empleado_id": "E019-002",
+      "persona_id": "R057",
+      "nombre": "Montse R.",
+      "titulacion_acreditada": [
+        "Licenciatura en Farmacia",
+        "máster en investigación clínica"
+      ],
+      "periodos": [
+        {
+          "puesto_oficial": "Visitadora médica",
+          "departamento": "Asistencial",
+          "centro": "Barcelona",
+          "fecha_alta": "2001-04",
+          "fecha_baja": "2007-12",
+          "tipo_contrato": "Indefinido",
+          "responsable": {
+            "nombre": "Alberto Sanz",
+            "persona_id": null
+          },
+          "motivo_baja": "Baja voluntaria",
+          "evidencia": "historial R057#2"
+        }
+      ],
+      "evaluaciones": [],
+      "logros_registrados": [],
+      "feedback_de_companeros": [],
+      "recontratable": null
+    }
+  ]
+}

@@ -1,0 +1,111 @@
+{
+  "empresa_id": "E287",
+  "nombre": "Restaurante Ganmasol",
+  "descripcion": "Bar de pintxos",
+  "area": "Hostelería, turismo y ocio",
+  "tamano": "Pequeña empresa o startup (<50)",
+  "ciudad": "San Sebastián",
+  "sistema_rrhh": "Personio",
+  "contacto_rrhh": "personas@restauranteganmasol.example",
+  "nivel_de_respuesta": "completo",
+  "comparte": [
+    "fechas",
+    "puesto",
+    "responsable",
+    "titulación acreditada",
+    "evaluaciones",
+    "logros registrados",
+    "feedback de compañeros"
+  ],
+  "requiere_consentimiento_del_candidato": true,
+  "nota": "Evaluaciones digitales solo desde 2012. Registro ficticio generado a partir del kit del hackathon.",
+  "empleados": [
+    {
+      "empleado_id": "E287-001",
+      "persona_id": "R101",
+      "nombre": "Koldo E.",
+      "titulacion_acreditada": [
+        "Ciclo superior de cocina"
+      ],
+      "periodos": [
+        {
+          "puesto_oficial": "Ayudante de cocina",
+          "departamento": "Operaciones",
+          "centro": "San Sebastián",
+          "fecha_alta": "2001-09",
+          "fecha_baja": "2004-05",
+          "tipo_contrato": "Indefinido",
+          "responsable": {
+            "nombre": "Rocío Maldonado",
+            "persona_id": null
+          },
+          "motivo_baja": "Baja voluntaria",
+          "evidencia": "historial R101#1"
+        }
+      ],
+      "evaluaciones": [],
+      "logros_registrados": [],
+      "feedback_de_companeros": [],
+      "recontratable": null
+    },
+    {
+      "empleado_id": "E287-002",
+      "persona_id": "R102",
+      "nombre": "Andrés P.",
+      "titulacion_acreditada": [
+        "Formación profesional en gastronomía (cursada en Latinoamérica)"
+      ],
+      "periodos": [
+        {
+          "puesto_oficial": "Cocinero",
+          "departamento": "Hostelería, turismo y ocio",
+          "centro": "San Sebastián",
+          "fecha_alta": "2018-03",
+          "fecha_baja": "2020-02",
+          "tipo_contrato": "Indefinido",
+          "responsable": {
+            "nombre": "Lucía Ferrer",
+            "persona_id": null
+          },
+          "motivo_baja": "Reestructuración",
+          "evidencia": "historial R102#1"
+        }
+      ],
+      "evaluaciones": [
+        {
+          "anio": 2018,
+          "valoracion": 4,
+          "resultado": "Supera lo esperado",
+          "fortalezas": [
+            "Autonomía",
+            "Calma bajo presión"
+          ],
+          "areas_de_mejora": [
+            "Inglés en reuniones",
+            "Documentar el trabajo"
+          ],
+          "comentario": "Buen año, por encima de lo esperado. Destaca en autonomía. A mejorar: inglés en reuniones.",
+          "evaluador": "Lucía Ferrer"
+        },
+        {
+          "anio": 2019,
+          "valoracion": 4,
+          "resultado": "Supera lo esperado",
+          "fortalezas": [
+            "Autonomía",
+            "Trato con el cliente"
+          ],
+          "areas_de_mejora": [
+            "Priorizar cuando hay varias urgencias",
+            "Presentar resultados a dirección"
+          ],
+          "comentario": "Buen año, por encima de lo esperado. Destaca en autonomía. A mejorar: priorizar cuando hay varias urgencias.",
+          "evaluador": "Lucía Ferrer"
+        }
+      ],
+      "logros_registrados": [],
+      "feedback_de_companeros": [],
+      "recontratable": "Sí"
+    }
+  ]
+}

@@ -1,0 +1,72 @@
+{
+  "empresa_id": "E034",
+  "nombre": "Mercanta",
+  "descripcion": "Cadena de supermercados",
+  "area": "Retail y moda",
+  "tamano": "Gran empresa (250+)",
+  "ciudad": "Varias ciudades",
+  "sistema_rrhh": "Meta4",
+  "contacto_rrhh": "personas@mercanta.example",
+  "nivel_de_respuesta": "solo_fechas_y_puesto",
+  "comparte": [
+    "fechas",
+    "puesto",
+    "responsable"
+  ],
+  "requiere_consentimiento_del_candidato": true,
+  "nota": "Evaluaciones digitales solo desde 2012. Registro ficticio generado a partir del kit del hackathon.",
+  "empleados": [
+    {
+      "empleado_id": "E034-001",
+      "persona_id": "R159",
+      "nombre": "Camila M.",
+      "titulacion_acreditada": null,
+      "periodos": [
+        {
+          "puesto_oficial": "Atención al cliente",
+          "departamento": "Operaciones",
+          "centro": "Barcelona",
+          "fecha_alta": "2022-01",
+          "fecha_baja": "2023-08",
+          "tipo_contrato": "Indefinido",
+          "responsable": {
+            "nombre": "Sergio Cano",
+            "persona_id": null
+          },
+          "motivo_baja": "Baja voluntaria",
+          "evidencia": "historial R159#1"
+        }
+      ],
+      "evaluaciones": [],
+      "logros_registrados": [],
+      "feedback_de_companeros": [],
+      "recontratable": null
+    },
+    {
+      "empleado_id": "E034-002",
+      "persona_id": "R176",
+      "nombre": "Raúl M.",
+      "titulacion_acreditada": null,
+      "periodos": [
+        {
+          "puesto_oficial": "Encargado de tienda",
+          "departamento": "Retail y moda",
+          "centro": "Valencia",
+          "fecha_alta": "2015-09",
+          "fecha_baja": "2016-09",
+          "tipo_contrato": "Indefinido",
+          "responsable": {
+            "nombre": "Raúl Bermejo",
+            "persona_id": null
+          },
+          "motivo_baja": "Baja voluntaria",
+          "evidencia": "historial R176#2"
+        }
+      ],
+      "evaluaciones": [],
+      "logros_registrados": [],
+      "feedback_de_companeros": [],
+      "recontratable": null
+    }
+  ]
+}

@@ -1,0 +1,175 @@
+{
+  "empresa_id": "E013",
+  "nombre": "Vantel",
+  "descripcion": "Firma de auditoría y consultoría (Big Four)",
+  "area": "Finanzas y seguros",
+  "tamano": "Gran empresa (250+)",
+  "ciudad": "Varias ciudades",
+  "sistema_rrhh": "Meta4",
+  "contacto_rrhh": "personas@vantel.example",
+  "nivel_de_respuesta": "completo",
+  "comparte": [
+    "fechas",
+    "puesto",
+    "responsable",
+    "titulación acreditada",
+    "evaluaciones",
+    "logros registrados",
+    "feedback de compañeros"
+  ],
+  "requiere_consentimiento_del_candidato": true,
+  "nota": "Evaluaciones digitales solo desde 2012. Registro ficticio generado a partir del kit del hackathon.",
+  "empleados": [
+    {
+      "empleado_id": "E013-001",
+      "persona_id": "R022",
+      "nombre": "Diego F.",
+      "titulacion_acreditada": [
+        "Grado en Matemáticas",
+        "máster en estadística para ciencia de datos"
+      ],
+      "periodos": [
+        {
+          "puesto_oficial": "Científico de datos",
+          "departamento": "Tecnología",
+          "centro": "Madrid",
+          "fecha_alta": "2018-07",
+          "fecha_baja": "2020-06",
+          "tipo_contrato": "Indefinido",
+          "responsable": {
+            "nombre": "Pablo Herrero",
+            "persona_id": null
+          },
+          "motivo_baja": "Baja voluntaria",
+          "evidencia": "historial R022#1"
+        }
+      ],
+      "evaluaciones": [
+        {
+          "anio": 2018,
+          "valoracion": 4,
+          "resultado": "Supera lo esperado",
+          "fortalezas": [
+            "Capacidad de aprendizaje",
+            "Comunicación con otras áreas"
+          ],
+          "areas_de_mejora": [
+            "Decir que no a lo que queda fuera de alcance",
+            "Presentar resultados a dirección"
+          ],
+          "comentario": "Buen año, por encima de lo esperado. Destaca en capacidad de aprendizaje. A mejorar: decir que no a lo que queda fuera de alcance.",
+          "evaluador": "Pablo Herrero"
+        },
+        {
+          "anio": 2019,
+          "valoracion": 4,
+          "resultado": "Supera lo esperado",
+          "fortalezas": [
+            "Trato con el cliente",
+            "Iniciativa"
+          ],
+          "areas_de_mejora": [
+            "Planificación a medio plazo",
+            "Visión de negocio"
+          ],
+          "comentario": "Buen año, por encima de lo esperado. Destaca en trato con el cliente. A mejorar: planificación a medio plazo.",
+          "evaluador": "Pablo Herrero"
+        },
+        {
+          "anio": 2020,
+          "valoracion": 3.5,
+          "resultado": "Supera lo esperado",
+          "fortalezas": [
+            "Formación de compañeros nuevos",
+            "Trabajo en equipo"
+          ],
+          "areas_de_mejora": [
+            "Planificación a medio plazo",
+            "Presentar resultados a dirección"
+          ],
+          "comentario": "Buen año, por encima de lo esperado. Destaca en formación de compañeros nuevos. A mejorar: planificación a medio plazo.",
+          "evaluador": "Pablo Herrero"
+        }
+      ],
+      "logros_registrados": [],
+      "feedback_de_companeros": [],
+      "recontratable": "Sí"
+    },
+    {
+      "empleado_id": "E013-002",
+      "persona_id": "R030",
+      "nombre": "Daniel S.",
+      "titulacion_acreditada": [
+        "Grado en Derecho",
+        "máster de acceso a la abogacía",
+        "curso de especialización en reestructuraciones"
+      ],
+      "periodos": [
+        {
+          "puesto_oficial": "Abogado asociado de reestructuraciones e insolvencias",
+          "departamento": "Finanzas y seguros",
+          "centro": "Madrid",
+          "fecha_alta": "2023-11",
+          "fecha_baja": null,
+          "tipo_contrato": "Indefinido",
+          "responsable": {
+            "nombre": "Elena Quintana",
+            "persona_id": null
+          },
+          "motivo_baja": null,
+          "evidencia": "historial R030#2"
+        }
+      ],
+      "evaluaciones": [
+        {
+          "anio": 2024,
+          "valoracion": 3.5,
+          "resultado": "Supera lo esperado",
+          "fortalezas": [
+            "Trabajo en equipo",
+            "Comunicación con otras áreas"
+          ],
+          "areas_de_mejora": [
+            "Decir que no a lo que queda fuera de alcance",
+            "Planificación a medio plazo"
+          ],
+          "comentario": "Buen año, por encima de lo esperado. Destaca en trabajo en equipo. A mejorar: decir que no a lo que queda fuera de alcance.",
+          "evaluador": "Elena Quintana"
+        },
+        {
+          "anio": 2025,
+          "valoracion": 3.5,
+          "resultado": "Supera lo esperado",
+          "fortalezas": [
+            "Trato con el cliente",
+            "Comunicación con otras áreas"
+          ],
+          "areas_de_mejora": [
+            "Decir que no a lo que queda fuera de alcance",
+            "Dar feedback a su equipo"
+          ],
+          "comentario": "Buen año, por encima de lo esperado. Destaca en trato con el cliente. A mejorar: decir que no a lo que queda fuera de alcance.",
+          "evaluador": "Elena Quintana"
+        },
+        {
+          "anio": 2026,
+          "valoracion": 4,
+          "resultado": "Supera lo esperado",
+          "fortalezas": [
+            "Calma bajo presión",
+            "Trabajo en equipo"
+          ],
+          "areas_de_mejora": [
+            "Avisar antes de los retrasos",
+            "Decir que no a lo que queda fuera de alcance"
+          ],
+          "comentario": "Buen año, por encima de lo esperado. Destaca en calma bajo presión. A mejorar: avisar antes de los retrasos.",
+          "evaluador": "Elena Quintana"
+        }
+      ],
+      "logros_registrados": [],
+      "feedback_de_companeros": [],
+      "recontratable": "Sí"
+    }
+  ]
+}

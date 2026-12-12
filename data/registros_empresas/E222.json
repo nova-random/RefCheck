@@ -1,0 +1,172 @@
+{
+  "empresa_id": "E222",
+  "nombre": "Administración General del Estado · Madrid",
+  "descripcion": "Administración General del Estado",
+  "area": "Sector público y tercer sector",
+  "tamano": "Sector público",
+  "ciudad": "Madrid",
+  "sistema_rrhh": "SAP SuccessFactors",
+  "contacto_rrhh": "personas@administraciongeneraldelestadomadrid.example",
+  "nivel_de_respuesta": "completo",
+  "comparte": [
+    "fechas",
+    "puesto",
+    "responsable",
+    "titulación acreditada",
+    "evaluaciones",
+    "logros registrados",
+    "feedback de compañeros"
+  ],
+  "requiere_consentimiento_del_candidato": true,
+  "nota": "Evaluaciones digitales solo desde 2012. Registro ficticio generado a partir del kit del hackathon.",
+  "empleados": [
+    {
+      "empleado_id": "E222-001",
+      "persona_id": "R072",
+      "nombre": "Hugo M.",
+      "titulacion_acreditada": [
+        "Grado en Economía",
+        "curso de gestión de proyectos de I+D+i"
+      ],
+      "periodos": [
+        {
+          "puesto_oficial": "Técnico de gestión de fondos europeos",
+          "departamento": "Sector público y tercer sector",
+          "centro": "Madrid",
+          "fecha_alta": "2026-04",
+          "fecha_baja": null,
+          "tipo_contrato": "Indefinido",
+          "responsable": {
+            "nombre": "Marta Iglesias",
+            "persona_id": null
+          },
+          "motivo_baja": null,
+          "evidencia": "historial R072#5"
+        }
+      ],
+      "evaluaciones": [
+        {
+          "anio": 2026,
+          "valoracion": 4.5,
+          "resultado": "Excepcional",
+          "fortalezas": [
+            "Fiabilidad en los plazos",
+            "Atención al detalle"
+          ],
+          "areas_de_mejora": [
+            "Dar feedback a su equipo"
+          ],
+          "comentario": "Año excelente, referente en el equipo. Destaca en fiabilidad en los plazos. A mejorar: dar feedback a su equipo.",
+          "evaluador": "Marta Iglesias"
+        }
+      ],
+      "logros_registrados": [],
+      "feedback_de_companeros": [],
+      "recontratable": "Sí"
+    },
+    {
+      "empleado_id": "E222-002",
+      "persona_id": "R160",
+      "nombre": "Jaime L.",
+      "titulacion_acreditada": [
+        "Ingeniería",
+        "MBA a distancia"
+      ],
+      "periodos": [
+        {
+          "puesto_oficial": "Técnico del área comercial de un gestor de infraestructuras",
+          "departamento": "Comercial",
+          "centro": "Madrid",
+          "fecha_alta": "2013-01",
+          "fecha_baja": "2017-10",
+          "tipo_contrato": "Indefinido",
+          "responsable": {
+            "nombre": "Íñigo Arrieta",
+            "persona_id": null
+          },
+          "motivo_baja": "Baja voluntaria",
+          "evidencia": "historial R160#3"
+        }
+      ],
+      "evaluaciones": [
+        {
+          "anio": 2013,
+          "valoracion": 4,
+          "resultado": "Supera lo esperado",
+          "fortalezas": [
+            "Formación de compañeros nuevos",
+            "Calma bajo presión"
+          ],
+          "areas_de_mejora": [
+            "Inglés en reuniones",
+            "Documentar el trabajo"
+          ],
+          "comentario": "Buen año, por encima de lo esperado. Destaca en formación de compañeros nuevos. A mejorar: inglés en reuniones.",
+          "evaluador": "Íñigo Arrieta"
+        },
+        {
+          "anio": 2014,
+          "valoracion": 4.5,
+          "resultado": "Excepcional",
+          "fortalezas": [
+            "Capacidad de aprendizaje",
+            "Fiabilidad en los plazos"
+          ],
+          "areas_de_mejora": [
+            "Priorizar cuando hay varias urgencias"
+          ],
+          "comentario": "Año excelente, referente en el equipo. Destaca en capacidad de aprendizaje. A mejorar: priorizar cuando hay varias urgencias.",
+          "evaluador": "Íñigo Arrieta"
+        },
+        {
+          "anio": 2015,
+          "valoracion": 4,
+          "resultado": "Supera lo esperado",
+          "fortalezas": [
+            "Rigor técnico",
+            "Fiabilidad en los plazos"
+          ],
+          "areas_de_mejora": [
+            "Presentar resultados a dirección",
+            "Dar feedback a su equipo"
+          ],
+          "comentario": "Buen año, por encima de lo esperado. Destaca en rigor técnico. A mejorar: presentar resultados a dirección.",
+          "evaluador": "Íñigo Arrieta"
+        },
+        {
+          "anio": 2016,
+          "valoracion": 4,
+          "resultado": "Supera lo esperado",
+          "fortalezas": [
+            "Autonomía",
+            "Rigor técnico"
+          ],
+          "areas_de_mejora": [
+            "Inglés en reuniones",
+            "Presentar resultados a dirección"
+          ],
+          "comentario": "Buen año, por encima de lo esperado. Destaca en autonomía. A mejorar: inglés en reuniones.",
+          "evaluador": "Íñigo Arrieta"
+        },
+        {
+          "anio": 2017,
+          "valoracion": 3.5,
+          "resultado": "Supera lo esperado",
+          "fortalezas": [
+            "Autonomía",
+            "Atención al detalle"
+          ],
+          "areas_de_mejora": [
+            "Presentar resultados a dirección",
+            "Documentar el trabajo"
+          ],
+          "comentario": "Buen año, por encima de lo esperado. Destaca en autonomía. A mejorar: presentar resultados a dirección.",
+          "evaluador": "Íñigo Arrieta"
+        }
+      ],
+      "logros_registrados": [],
+      "feedback_de_companeros": [],
+      "recontratable": "Sí"
+    }
+  ]
+}

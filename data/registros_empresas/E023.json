@@ -1,0 +1,201 @@
+{
+  "empresa_id": "E023",
+  "nombre": "Solenta",
+  "descripcion": "Empresa de energías renovables",
+  "area": "Industria y energía",
+  "tamano": "Gran empresa (250+)",
+  "ciudad": "Varias ciudades",
+  "sistema_rrhh": "A3 Equipo",
+  "contacto_rrhh": "personas@solenta.example",
+  "nivel_de_respuesta": "completo",
+  "comparte": [
+    "fechas",
+    "puesto",
+    "responsable",
+    "titulación acreditada",
+    "evaluaciones",
+    "logros registrados",
+    "feedback de compañeros"
+  ],
+  "requiere_consentimiento_del_candidato": true,
+  "nota": "Evaluaciones digitales solo desde 2012. Registro ficticio generado a partir del kit del hackathon.",
+  "empleados": [
+    {
+      "empleado_id": "E023-001",
+      "persona_id": "R136",
+      "nombre": "Ainhoa L.",
+      "titulacion_acreditada": [
+        "FP de grado superior en diseño y amueblamiento",
+        "curso de delineación"
+      ],
+      "periodos": [
+        {
+          "puesto_oficial": "Delineante",
+          "departamento": "Proyectos e ingeniería",
+          "centro": "Pamplona",
+          "fecha_alta": "2021-06",
+          "fecha_baja": "2022-05",
+          "tipo_contrato": "Indefinido",
+          "responsable": {
+            "nombre": "Jorge T.",
+            "persona_id": "R200"
+          },
+          "motivo_baja": "Baja voluntaria",
+          "evidencia": "historial R136#4"
+        }
+      ],
+      "evaluaciones": [
+        {
+          "anio": 2021,
+          "valoracion": 4,
+          "resultado": "Supera lo esperado",
+          "fortalezas": [
+            "Orden y documentación",
+            "Trabajo en equipo"
+          ],
+          "areas_de_mejora": [
+            "Inglés en reuniones",
+            "Decir que no a lo que queda fuera de alcance"
+          ],
+          "comentario": "Buen año, por encima de lo esperado. Destaca en orden y documentación. A mejorar: inglés en reuniones.",
+          "evaluador": "Jorge T."
+        },
+        {
+          "anio": 2022,
+          "valoracion": 4.5,
+          "resultado": "Excepcional",
+          "fortalezas": [
+            "Rigor técnico",
+            "Trabajo en equipo"
+          ],
+          "areas_de_mejora": [
+            "Presentar resultados a dirección"
+          ],
+          "comentario": "Año excelente, referente en el equipo. Destaca en rigor técnico. A mejorar: presentar resultados a dirección.",
+          "evaluador": "Jorge T."
+        }
+      ],
+      "logros_registrados": [],
+      "feedback_de_companeros": [],
+      "recontratable": "Sí"
+    },
+    {
+      "empleado_id": "E023-002",
+      "persona_id": "R200",
+      "nombre": "Jorge T.",
+      "titulacion_acreditada": [
+        "Bachillerato artístico",
+        "estudios de diseño gráfico en escuela de arte"
+      ],
+      "periodos": [
+        {
+          "puesto_oficial": "Director de arte y responsable de marketing",
+          "departamento": "Tecnología",
+          "centro": "Alicante",
+          "fecha_alta": "2016-07",
+          "fecha_baja": "2021-06",
+          "tipo_contrato": "Indefinido",
+          "responsable": {
+            "nombre": "Andrés Pascual",
+            "persona_id": null
+          },
+          "motivo_baja": "Reestructuración",
+          "evidencia": "historial R200#2"
+        }
+      ],
+      "evaluaciones": [
+        {
+          "anio": 2016,
+          "valoracion": 4,
+          "resultado": "Supera lo esperado",
+          "fortalezas": [
+            "Trabajo en equipo",
+            "Trato con el cliente"
+          ],
+          "areas_de_mejora": [
+            "Documentar el trabajo",
+            "Planificación a medio plazo"
+          ],
+          "comentario": "Buen año, por encima de lo esperado. Destaca en trabajo en equipo. A mejorar: documentar el trabajo.",
+          "evaluador": "Andrés Pascual"
+        },
+        {
+          "anio": 2017,
+          "valoracion": 4.5,
+          "resultado": "Excepcional",
+          "fortalezas": [
+            "Orden y documentación",
+            "Comunicación con otras áreas"
+          ],
+          "areas_de_mejora": [
+            "Priorizar cuando hay varias urgencias"
+          ],
+          "comentario": "Año excelente, referente en el equipo. Destaca en orden y documentación. A mejorar: priorizar cuando hay varias urgencias.",
+          "evaluador": "Andrés Pascual"
+        },
+        {
+          "anio": 2018,
+          "valoracion": 3.5,
+          "resultado": "Supera lo esperado",
+          "fortalezas": [
+            "Capacidad de aprendizaje",
+            "Orden y documentación"
+          ],
+          "areas_de_mejora": [
+            "Delegar más",
+            "Priorizar cuando hay varias urgencias"
+          ],
+          "comentario": "Buen año, por encima de lo esperado. Destaca en capacidad de aprendizaje. A mejorar: delegar más.",
+          "evaluador": "Andrés Pascual"
+        },
+        {
+          "anio": 2019,
+          "valoracion": 4.5,
+          "resultado": "Excepcional",
+          "fortalezas": [
+            "Trabajo en equipo",
+            "Trato con el cliente"
+          ],
+          "areas_de_mejora": [
+            "Documentar el trabajo"
+          ],
+          "comentario": "Año excelente, referente en el equipo. Destaca en trabajo en equipo. A mejorar: documentar el trabajo.",
+          "evaluador": "Andrés Pascual"
+        },
+        {
+          "anio": 2020,
+          "valoracion": 3.5,
+          "resultado": "Supera lo esperado",
+          "fortalezas": [
+            "Formación de compañeros nuevos",
+            "Orden y documentación"
+          ],
+          "areas_de_mejora": [
+            "Decir que no a lo que queda fuera de alcance",
+            "Presentar resultados a dirección"
+          ],
+          "comentario": "Buen año, por encima de lo esperado. Destaca en formación de compañeros nuevos. A mejorar: decir que no a lo que queda fuera de alcance.",
+          "evaluador": "Andrés Pascual"
+        },
+        {
+          "anio": 2021,
+          "valoracion": 4,
+          "resultado": "Supera lo esperado",
+          "fortalezas": [
+            "Iniciativa",
+            "Orden y documentación"
+          ],
+          "areas_de_mejora": [
+            "Presentar resultados a dirección",
+            "Visión de negocio"
+          ],
+          "comentario": "Buen año, por encima de lo esperado. Destaca en iniciativa. A mejorar: presentar resultados a dirección.",
+          "evaluador": "Andrés Pascual"
+        }
+      ],
+      "logros_registrados": [],
+      "feedback_de_companeros": [],
+      "recontratable": "Sí"
+    }
+  ]
+}

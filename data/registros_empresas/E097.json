@@ -1,0 +1,128 @@
+{
+  "empresa_id": "E097",
+  "nombre": "Universidad pública · Madrid",
+  "descripcion": "Universidad pública",
+  "area": "Educación",
+  "tamano": "Sector público",
+  "ciudad": "Madrid",
+  "sistema_rrhh": "A3 Equipo",
+  "contacto_rrhh": "personas@universidadpublicamadrid.example",
+  "nivel_de_respuesta": "completo",
+  "comparte": [
+    "fechas",
+    "puesto",
+    "responsable",
+    "titulación acreditada",
+    "evaluaciones",
+    "logros registrados",
+    "feedback de compañeros"
+  ],
+  "requiere_consentimiento_del_candidato": true,
+  "nota": "Evaluaciones digitales solo desde 2012. Registro ficticio generado a partir del kit del hackathon.",
+  "empleados": [
+    {
+      "empleado_id": "E097-001",
+      "persona_id": "R019",
+      "nombre": "Begoña L.",
+      "titulacion_acreditada": [
+        "Licenciatura en Ciencias",
+        "bootcamp de programación",
+        "curso de análisis de datos"
+      ],
+      "periodos": [
+        {
+          "puesto_oficial": "Investigadora (bases de datos geográficas)",
+          "departamento": "Tecnología",
+          "centro": "Madrid",
+          "fecha_alta": "2000-10",
+          "fecha_baja": "2005-09",
+          "tipo_contrato": "Indefinido",
+          "responsable": {
+            "nombre": "Sergio Cano",
+            "persona_id": null
+          },
+          "motivo_baja": "Reestructuración",
+          "evidencia": "historial R019#1"
+        }
+      ],
+      "evaluaciones": [],
+      "logros_registrados": [],
+      "feedback_de_companeros": [],
+      "recontratable": null
+    },
+    {
+      "empleado_id": "E097-002",
+      "persona_id": "R067",
+      "nombre": "Noelia C.",
+      "titulacion_acreditada": [
+        "Grado en Psicología",
+        "máster en Psicología General Sanitaria",
+        "máster en sexología y terapia de pareja"
+      ],
+      "periodos": [
+        {
+          "puesto_oficial": "Psicóloga en prácticas (clínica universitaria)",
+          "departamento": "Asistencial",
+          "centro": "Madrid",
+          "fecha_alta": "2023-10",
+          "fecha_baja": "2024-02",
+          "tipo_contrato": "Prácticas",
+          "responsable": {
+            "nombre": "Sergio Cano",
+            "persona_id": null
+          },
+          "motivo_baja": "Fin de contrato",
+          "evidencia": "historial R067#1"
+        }
+      ],
+      "evaluaciones": [],
+      "logros_registrados": [],
+      "feedback_de_companeros": [],
+      "recontratable": null
+    },
+    {
+      "empleado_id": "E097-003",
+      "persona_id": "R095",
+      "nombre": "Adrián L.",
+      "titulacion_acreditada": [
+        "Grado en Ingeniería Informática"
+      ],
+      "periodos": [
+        {
+          "puesto_oficial": "Programador en prácticas (laboratorio de realidad virtual)",
+          "departamento": "Educación",
+          "centro": "Madrid",
+          "fecha_alta": "2023-02",
+          "fecha_baja": "2023-07",
+          "tipo_contrato": "Prácticas",
+          "responsable": {
+            "nombre": "Carmen Ortega",
+            "persona_id": null
+          },
+          "motivo_baja": "Fin de contrato",
+          "evidencia": "historial R095#1"
+        }
+      ],
+      "evaluaciones": [
+        {
+          "anio": 2023,
+          "valoracion": 4,
+          "resultado": "Supera lo esperado",
+          "fortalezas": [
+            "Rigor técnico",
+            "Capacidad de aprendizaje"
+          ],
+          "areas_de_mejora": [
+            "Documentar el trabajo",
+            "Decir que no a lo que queda fuera de alcance"
+          ],
+          "comentario": "Buen año, por encima de lo esperado. Destaca en rigor técnico. A mejorar: documentar el trabajo.",
+          "evaluador": "Carmen Ortega"
+        }
+      ],
+      "logros_registrados": [],
+      "feedback_de_companeros": [],
+      "recontratable": "Sí"
+    }
+  ]
+}

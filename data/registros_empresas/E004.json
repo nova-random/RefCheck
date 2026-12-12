@@ -1,0 +1,417 @@
+{
+  "empresa_id": "E004",
+  "nombre": "Vortel",
+  "descripcion": "Operadora de telecomunicaciones",
+  "area": "Tecnología",
+  "tamano": "Gran empresa (250+)",
+  "ciudad": "Varias ciudades",
+  "sistema_rrhh": "SAP SuccessFactors",
+  "contacto_rrhh": "personas@vortel.example",
+  "nivel_de_respuesta": "completo",
+  "comparte": [
+    "fechas",
+    "puesto",
+    "responsable",
+    "titulación acreditada",
+    "evaluaciones",
+    "logros registrados",
+    "feedback de compañeros"
+  ],
+  "requiere_consentimiento_del_candidato": true,
+  "nota": "Evaluaciones digitales solo desde 2012. Registro ficticio generado a partir del kit del hackathon.",
+  "empleados": [
+    {
+      "empleado_id": "E004-001",
+      "persona_id": "R015",
+      "nombre": "Elisa H.",
+      "titulacion_acreditada": [
+        "Grado en Ciencias",
+        "máster en matemáticas aplicadas (en curso)"
+      ],
+      "periodos": [
+        {
+          "puesto_oficial": "Desarrolladora en prácticas",
+          "departamento": "Tecnología",
+          "centro": "Zaragoza",
+          "fecha_alta": "2014-09",
+          "fecha_baja": "2015-06",
+          "tipo_contrato": "Prácticas",
+          "responsable": {
+            "nombre": "Sergio Cano",
+            "persona_id": null
+          },
+          "motivo_baja": "Fin de contrato",
+          "evidencia": "historial R015#1"
+        }
+      ],
+      "evaluaciones": [
+        {
+          "anio": 2014,
+          "valoracion": 4,
+          "resultado": "Supera lo esperado",
+          "fortalezas": [
+            "Autonomía",
+            "Atención al detalle"
+          ],
+          "areas_de_mejora": [
+            "Avisar antes de los retrasos",
+            "Decir que no a lo que queda fuera de alcance"
+          ],
+          "comentario": "Buen año, por encima de lo esperado. Destaca en autonomía. A mejorar: avisar antes de los retrasos.",
+          "evaluador": "Sergio Cano"
+        },
+        {
+          "anio": 2015,
+          "valoracion": 4,
+          "resultado": "Supera lo esperado",
+          "fortalezas": [
+            "Capacidad de aprendizaje",
+            "Atención al detalle"
+          ],
+          "areas_de_mejora": [
+            "Presentar resultados a dirección",
+            "Priorizar cuando hay varias urgencias"
+          ],
+          "comentario": "Buen año, por encima de lo esperado. Destaca en capacidad de aprendizaje. A mejorar: presentar resultados a dirección.",
+          "evaluador": "Sergio Cano"
+        }
+      ],
+      "logros_registrados": [],
+      "feedback_de_companeros": [],
+      "recontratable": "Sí"
+    },
+    {
+      "empleado_id": "E004-002",
+      "persona_id": "R022",
+      "nombre": "Diego F.",
+      "titulacion_acreditada": [
+        "Grado en Matemáticas",
+        "máster en estadística para ciencia de datos"
+      ],
+      "periodos": [
+        {
+          "puesto_oficial": "Líder de equipo de ciencia de datos",
+          "departamento": "Tecnología",
+          "centro": "Madrid",
+          "fecha_alta": "2022-10",
+          "fecha_baja": "2024-12",
+          "tipo_contrato": "Indefinido",
+          "responsable": {
+            "nombre": "Pablo Herrero",
+            "persona_id": null
+          },
+          "motivo_baja": "Baja voluntaria",
+          "evidencia": "historial R022#3"
+        }
+      ],
+      "evaluaciones": [
+        {
+          "anio": 2023,
+          "valoracion": 4.5,
+          "resultado": "Excepcional",
+          "fortalezas": [
+            "Calma bajo presión",
+            "Orden y documentación"
+          ],
+          "areas_de_mejora": [
+            "Delegar más"
+          ],
+          "comentario": "Año excelente, referente en el equipo. Destaca en calma bajo presión. A mejorar: delegar más.",
+          "evaluador": "Pablo Herrero"
+        },
+        {
+          "anio": 2024,
+          "valoracion": 4.5,
+          "resultado": "Excepcional",
+          "fortalezas": [
+            "Rigor técnico",
+            "Trabajo en equipo"
+          ],
+          "areas_de_mejora": [
+            "Priorizar cuando hay varias urgencias"
+          ],
+          "comentario": "Año excelente, referente en el equipo. Destaca en rigor técnico. A mejorar: priorizar cuando hay varias urgencias.",
+          "evaluador": "Pablo Herrero"
+        }
+      ],
+      "logros_registrados": [
+        {
+          "anio": 2024,
+          "descripcion": "El equipo puso en producción un modelo de bajas que mejoró la retención en campañas un 4 %",
+          "papel": "Participante en un trabajo de equipo"
+        }
+      ],
+      "feedback_de_companeros": [
+        {
+          "de_persona_id": "R086",
+          "de_nombre": "Juliana R.",
+          "coincidencia": "2024-01 – 2024-12",
+          "relacion": "Sin relación registrada",
+          "volveria_a_trabajar": "Sin opinión",
+          "texto": "Coincidimos en Vortel, en equipos distintos. Confirmo que estaba allí en esas fechas; de su trabajo no puedo opinar con detalle."
+        },
+        {
+          "de_persona_id": "R197",
+          "de_nombre": "Iván O.",
+          "coincidencia": "2022-10 – 2024-12",
+          "relacion": "Sin relación registrada",
+          "volveria_a_trabajar": "Sin opinión",
+          "texto": "Coincidimos en Vortel, en equipos distintos. Confirmo que estaba allí en esas fechas; de su trabajo no puedo opinar con detalle."
+        }
+      ],
+      "recontratable": "Sí"
+    },
+    {
+      "empleado_id": "E004-003",
+      "persona_id": "R086",
+      "nombre": "Juliana R.",
+      "titulacion_acreditada": [
+        "Ciclo de diseño gráfico",
+        "bootcamp de UX/UI"
+      ],
+      "periodos": [
+        {
+          "puesto_oficial": "Comercial y atención al cliente",
+          "departamento": "Comercial",
+          "centro": "Bilbao",
+          "fecha_alta": "2024-01",
+          "fecha_baja": "2026-10",
+          "tipo_contrato": "Indefinido",
+          "responsable": {
+            "nombre": "Iván O.",
+            "persona_id": "R197"
+          },
+          "motivo_baja": "Baja voluntaria",
+          "evidencia": "historial R086#1"
+        }
+      ],
+      "evaluaciones": [
+        {
+          "anio": 2024,
+          "valoracion": 4,
+          "resultado": "Supera lo esperado",
+          "fortalezas": [
+            "Capacidad de aprendizaje",
+            "Iniciativa"
+          ],
+          "areas_de_mejora": [
+            "Presentar resultados a dirección",
+            "Priorizar cuando hay varias urgencias"
+          ],
+          "comentario": "Buen año, por encima de lo esperado. Destaca en capacidad de aprendizaje. A mejorar: presentar resultados a dirección.",
+          "evaluador": "Iván O."
+        },
+        {
+          "anio": 2025,
+          "valoracion": 4.5,
+          "resultado": "Excepcional",
+          "fortalezas": [
+            "Autonomía",
+            "Calma bajo presión"
+          ],
+          "areas_de_mejora": [
+            "Inglés en reuniones"
+          ],
+          "comentario": "Año excelente, referente en el equipo. Destaca en autonomía. A mejorar: inglés en reuniones.",
+          "evaluador": "Iván O."
+        },
+        {
+          "anio": 2026,
+          "valoracion": 4.5,
+          "resultado": "Excepcional",
+          "fortalezas": [
+            "Iniciativa",
+            "Capacidad de aprendizaje"
+          ],
+          "areas_de_mejora": [
+            "Documentar el trabajo"
+          ],
+          "comentario": "Año excelente, referente en el equipo. Destaca en iniciativa. A mejorar: documentar el trabajo.",
+          "evaluador": "Iván O."
+        }
+      ],
+      "logros_registrados": [],
+      "feedback_de_companeros": [
+        {
+          "de_persona_id": "R022",
+          "de_nombre": "Diego F.",
+          "coincidencia": "2024-01 – 2024-12",
+          "relacion": "Sin relación registrada",
+          "volveria_a_trabajar": "Sin opinión",
+          "texto": "Coincidimos en Vortel, en equipos distintos. Confirmo que estaba allí en esas fechas; de su trabajo no puedo opinar con detalle."
+        },
+        {
+          "de_persona_id": "R197",
+          "de_nombre": "Iván O.",
+          "coincidencia": "2024-01 – 2026-10",
+          "relacion": "Sin relación registrada",
+          "volveria_a_trabajar": "Sin opinión",
+          "texto": "Coincidimos en Vortel, en equipos distintos. Confirmo que estaba allí en esas fechas; de su trabajo no puedo opinar con detalle."
+        }
+      ],
+      "recontratable": "Sí"
+    },
+    {
+      "empleado_id": "E004-004",
+      "persona_id": "R197",
+      "nombre": "Iván O.",
+      "titulacion_acreditada": [
+        "FP de grado medio en Comercio y Marketing"
+      ],
+      "periodos": [
+        {
+          "puesto_oficial": "Responsable de tienda",
+          "departamento": "Tecnología",
+          "centro": "Barcelona",
+          "fecha_alta": "2019-07",
+          "fecha_baja": "2026-10",
+          "tipo_contrato": "Indefinido",
+          "responsable": {
+            "nombre": "Teresa Lorenzo",
+            "persona_id": null
+          },
+          "motivo_baja": "Baja voluntaria",
+          "evidencia": "historial R197#4"
+        }
+      ],
+      "evaluaciones": [
+        {
+          "anio": 2019,
+          "valoracion": 4,
+          "resultado": "Supera lo esperado",
+          "fortalezas": [
+            "Iniciativa",
+            "Comunicación con otras áreas"
+          ],
+          "areas_de_mejora": [
+            "Avisar antes de los retrasos",
+            "Delegar más"
+          ],
+          "comentario": "Buen año, por encima de lo esperado. Destaca en iniciativa. A mejorar: avisar antes de los retrasos.",
+          "evaluador": "Teresa Lorenzo"
+        },
+        {
+          "anio": 2020,
+          "valoracion": 4.5,
+          "resultado": "Excepcional",
+          "fortalezas": [
+            "Rigor técnico",
+            "Capacidad de aprendizaje"
+          ],
+          "areas_de_mejora": [
+            "Dar feedback a su equipo"
+          ],
+          "comentario": "Año excelente, referente en el equipo. Destaca en rigor técnico. A mejorar: dar feedback a su equipo.",
+          "evaluador": "Teresa Lorenzo"
+        },
+        {
+          "anio": 2021,
+          "valoracion": 4.5,
+          "resultado": "Excepcional",
+          "fortalezas": [
+            "Orden y documentación",
+            "Calma bajo presión"
+          ],
+          "areas_de_mejora": [
+            "Delegar más"
+          ],
+          "comentario": "Año excelente, referente en el equipo. Destaca en orden y documentación. A mejorar: delegar más.",
+          "evaluador": "Teresa Lorenzo"
+        },
+        {
+          "anio": 2022,
+          "valoracion": 3.5,
+          "resultado": "Supera lo esperado",
+          "fortalezas": [
+            "Calma bajo presión",
+            "Atención al detalle"
+          ],
+          "areas_de_mejora": [
+            "Documentar el trabajo",
+            "Decir que no a lo que queda fuera de alcance"
+          ],
+          "comentario": "Buen año, por encima de lo esperado. Destaca en calma bajo presión. A mejorar: documentar el trabajo.",
+          "evaluador": "Teresa Lorenzo"
+        },
+        {
+          "anio": 2023,
+          "valoracion": 4,
+          "resultado": "Supera lo esperado",
+          "fortalezas": [
+            "Rigor técnico",
+            "Iniciativa"
+          ],
+          "areas_de_mejora": [
+            "Decir que no a lo que queda fuera de alcance",
+            "Priorizar cuando hay varias urgencias"
+          ],
+          "comentario": "Buen año, por encima de lo esperado. Destaca en rigor técnico. A mejorar: decir que no a lo que queda fuera de alcance.",
+          "evaluador": "Teresa Lorenzo"
+        },
+        {
+          "anio": 2024,
+          "valoracion": 4.5,
+          "resultado": "Excepcional",
+          "fortalezas": [
+            "Trato con el cliente",
+            "Fiabilidad en los plazos"
+          ],
+          "areas_de_mejora": [
+            "Decir que no a lo que queda fuera de alcance"
+          ],
+          "comentario": "Año excelente, referente en el equipo. Destaca en trato con el cliente. A mejorar: decir que no a lo que queda fuera de alcance.",
+          "evaluador": "Teresa Lorenzo"
+        },
+        {
+          "anio": 2025,
+          "valoracion": 4.5,
+          "resultado": "Excepcional",
+          "fortalezas": [
+            "Formación de compañeros nuevos",
+            "Fiabilidad en los plazos"
+          ],
+          "areas_de_mejora": [
+            "Planificación a medio plazo"
+          ],
+          "comentario": "Año excelente, referente en el equipo. Destaca en formación de compañeros nuevos. A mejorar: planificación a medio plazo.",
+          "evaluador": "Teresa Lorenzo"
+        },
+        {
+          "anio": 2026,
+          "valoracion": 4,
+          "resultado": "Supera lo esperado",
+          "fortalezas": [
+            "Autonomía",
+            "Atención al detalle"
+          ],
+          "areas_de_mejora": [
+            "Priorizar cuando hay varias urgencias",
+            "Inglés en reuniones"
+          ],
+          "comentario": "Buen año, por encima de lo esperado. Destaca en autonomía. A mejorar: priorizar cuando hay varias urgencias.",
+          "evaluador": "Teresa Lorenzo"
+        }
+      ],
+      "logros_registrados": [],
+      "feedback_de_companeros": [
+        {
+          "de_persona_id": "R022",
+          "de_nombre": "Diego F.",
+          "coincidencia": "2022-10 – 2024-12",
+          "relacion": "Sin relación registrada",
+          "volveria_a_trabajar": "Sin opinión",
+          "texto": "Coincidimos en Vortel, en equipos distintos. Confirmo que estaba allí en esas fechas; de su trabajo no puedo opinar con detalle."
+        },
+        {
+          "de_persona_id": "R086",
+          "de_nombre": "Juliana R.",
+          "coincidencia": "2024-01 – 2026-10",
+          "relacion": "Sin relación registrada",
+          "volveria_a_trabajar": "Sin opinión",
+          "texto": "Coincidimos en Vortel, en equipos distintos. Confirmo que estaba allí en esas fechas; de su trabajo no puedo opinar con detalle."
+        }
+      ],
+      "recontratable": "Sí"
+    }
+  ]
+}

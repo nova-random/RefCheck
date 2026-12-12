@@ -1,0 +1,250 @@
+{
+  "empresa_id": "E021",
+  "nombre": "Grupo Sanare",
+  "descripcion": "Grupo hospitalario privado",
+  "area": "Salud",
+  "tamano": "Gran empresa (250+)",
+  "ciudad": "Varias ciudades",
+  "sistema_rrhh": "Factorial",
+  "contacto_rrhh": "personas@gruposanare.example",
+  "nivel_de_respuesta": "completo",
+  "comparte": [
+    "fechas",
+    "puesto",
+    "responsable",
+    "titulación acreditada",
+    "evaluaciones",
+    "logros registrados",
+    "feedback de compañeros"
+  ],
+  "requiere_consentimiento_del_candidato": true,
+  "nota": "Evaluaciones digitales solo desde 2012. Registro ficticio generado a partir del kit del hackathon.",
+  "empleados": [
+    {
+      "empleado_id": "E021-001",
+      "persona_id": "R054",
+      "nombre": "Daniela P.",
+      "titulacion_acreditada": [
+        "Grado en Enfermería",
+        "experto universitario en gestión de casos"
+      ],
+      "periodos": [
+        {
+          "puesto_oficial": "Enfermera de UCI",
+          "departamento": "Asistencial",
+          "centro": "Valencia",
+          "fecha_alta": "2021-07",
+          "fecha_baja": "2022-10",
+          "tipo_contrato": "Indefinido",
+          "responsable": {
+            "nombre": "Andrés Pascual",
+            "persona_id": null
+          },
+          "motivo_baja": "Baja voluntaria",
+          "evidencia": "historial R054#2"
+        }
+      ],
+      "evaluaciones": [
+        {
+          "anio": 2021,
+          "valoracion": 4.5,
+          "resultado": "Excepcional",
+          "fortalezas": [
+            "Autonomía",
+            "Trato con el cliente"
+          ],
+          "areas_de_mejora": [
+            "Priorizar cuando hay varias urgencias"
+          ],
+          "comentario": "Año excelente, referente en el equipo. Destaca en autonomía. A mejorar: priorizar cuando hay varias urgencias.",
+          "evaluador": "Andrés Pascual"
+        },
+        {
+          "anio": 2022,
+          "valoracion": 4.5,
+          "resultado": "Excepcional",
+          "fortalezas": [
+            "Comunicación con otras áreas",
+            "Trato con el cliente"
+          ],
+          "areas_de_mejora": [
+            "Delegar más"
+          ],
+          "comentario": "Año excelente, referente en el equipo. Destaca en comunicación con otras áreas. A mejorar: delegar más.",
+          "evaluador": "Andrés Pascual"
+        }
+      ],
+      "logros_registrados": [],
+      "feedback_de_companeros": [
+        {
+          "de_persona_id": "R055",
+          "de_nombre": "Rebeca F.",
+          "coincidencia": "2021-07 – 2022-10",
+          "relacion": "Excompañeros/as (media)",
+          "volveria_a_trabajar": "Sí",
+          "texto": "Trabajé con Daniela en Grupo Sanare. Trabaja de forma resolutiva y es fácil de tratar; volvería a trabajar con ella."
+        }
+      ],
+      "recontratable": "Sí"
+    },
+    {
+      "empleado_id": "E021-002",
+      "persona_id": "R055",
+      "nombre": "Rebeca F.",
+      "titulacion_acreditada": [
+        "Grado en Enfermería",
+        "certificado de docencia de la formación profesional para el empleo"
+      ],
+      "periodos": [
+        {
+          "puesto_oficial": "Enfermera de planta",
+          "departamento": "Producción",
+          "centro": "Valencia",
+          "fecha_alta": "2021-06",
+          "fecha_baja": "2023-01",
+          "tipo_contrato": "Indefinido",
+          "responsable": {
+            "nombre": "Sergio Cano",
+            "persona_id": null
+          },
+          "motivo_baja": "Reestructuración",
+          "evidencia": "historial R055#1"
+        }
+      ],
+      "evaluaciones": [
+        {
+          "anio": 2021,
+          "valoracion": 3,
+          "resultado": "Cumple lo esperado",
+          "fortalezas": [
+            "Autonomía",
+            "Calma bajo presión"
+          ],
+          "areas_de_mejora": [
+            "Priorizar cuando hay varias urgencias",
+            "Planificación a medio plazo"
+          ],
+          "comentario": "Cumple con lo que se espera del puesto. Destaca en autonomía. A mejorar: priorizar cuando hay varias urgencias.",
+          "evaluador": "Sergio Cano"
+        },
+        {
+          "anio": 2022,
+          "valoracion": 3.5,
+          "resultado": "Supera lo esperado",
+          "fortalezas": [
+            "Trabajo en equipo",
+            "Calma bajo presión"
+          ],
+          "areas_de_mejora": [
+            "Visión de negocio",
+            "Presentar resultados a dirección"
+          ],
+          "comentario": "Buen año, por encima de lo esperado. Destaca en trabajo en equipo. A mejorar: visión de negocio.",
+          "evaluador": "Sergio Cano"
+        }
+      ],
+      "logros_registrados": [],
+      "feedback_de_companeros": [
+        {
+          "de_persona_id": "R054",
+          "de_nombre": "Daniela P.",
+          "coincidencia": "2021-07 – 2022-10",
+          "relacion": "Excompañeros/as (media)",
+          "volveria_a_trabajar": "Sí",
+          "texto": "Coincidí con Rebeca en Grupo Sanare. Cumple con lo suyo, aunque no trabajamos mucho juntos."
+        }
+      ],
+      "recontratable": "Sí"
+    },
+    {
+      "empleado_id": "E021-003",
+      "persona_id": "R068",
+      "nombre": "Brais T.",
+      "titulacion_acreditada": [
+        "Grado en Fisioterapia",
+        "cursos de fisioterapia neurológica y pediátrica"
+      ],
+      "periodos": [
+        {
+          "puesto_oficial": "Fisioterapeuta",
+          "departamento": "Asistencial",
+          "centro": "A Coruña",
+          "fecha_alta": "2023-09",
+          "fecha_baja": "2024-01",
+          "tipo_contrato": "Indefinido",
+          "responsable": {
+            "nombre": "Sergio Cano",
+            "persona_id": null
+          },
+          "motivo_baja": "Reestructuración",
+          "evidencia": "historial R068#2"
+        }
+      ],
+      "evaluaciones": [
+        {
+          "anio": 2023,
+          "valoracion": 3,
+          "resultado": "Cumple lo esperado",
+          "fortalezas": [
+            "Atención al detalle",
+            "Calma bajo presión"
+          ],
+          "areas_de_mejora": [
+            "Dar feedback a su equipo",
+            "Avisar antes de los retrasos"
+          ],
+          "comentario": "Cumple con lo que se espera del puesto. Destaca en atención al detalle. A mejorar: dar feedback a su equipo.",
+          "evaluador": "Sergio Cano"
+        }
+      ],
+      "logros_registrados": [],
+      "feedback_de_companeros": [],
+      "recontratable": "Sí"
+    },
+    {
+      "empleado_id": "E021-004",
+      "persona_id": "R069",
+      "nombre": "Uxía M.",
+      "titulacion_acreditada": [
+        "Grado en Fisioterapia",
+        "máster en osteopatía"
+      ],
+      "periodos": [
+        {
+          "puesto_oficial": "Fisioterapeuta",
+          "departamento": "Asistencial",
+          "centro": "A Coruña",
+          "fecha_alta": "2017-03",
+          "fecha_baja": "2017-07",
+          "tipo_contrato": "Indefinido",
+          "responsable": {
+            "nombre": "Elena Quintana",
+            "persona_id": null
+          },
+          "motivo_baja": "Baja voluntaria",
+          "evidencia": "historial R069#1"
+        }
+      ],
+      "evaluaciones": [
+        {
+          "anio": 2017,
+          "valoracion": 3,
+          "resultado": "Cumple lo esperado",
+          "fortalezas": [
+            "Calma bajo presión",
+            "Formación de compañeros nuevos"
+          ],
+          "areas_de_mejora": [
+            "Dar feedback a su equipo",
+            "Avisar antes de los retrasos"
+          ],
+          "comentario": "Cumple con lo que se espera del puesto. Destaca en calma bajo presión. A mejorar: dar feedback a su equipo.",
+          "evaluador": "Elena Quintana"
+        }
+      ],
+      "logros_registrados": [],
+      "feedback_de_companeros": [],
+      "recontratable": "Sí"
+    }
+  ]
+}

@@ -1,0 +1,448 @@
+{
+  "empresa_id": "E001",
+  "nombre": "Nubeca",
+  "descripcion": "Gran consultora tecnológica multinacional",
+  "area": "Tecnología",
+  "tamano": "Gran empresa (250+)",
+  "ciudad": "Varias ciudades",
+  "sistema_rrhh": "Factorial",
+  "contacto_rrhh": "personas@nubeca.example",
+  "nivel_de_respuesta": "completo",
+  "comparte": [
+    "fechas",
+    "puesto",
+    "responsable",
+    "titulación acreditada",
+    "evaluaciones",
+    "logros registrados",
+    "feedback de compañeros"
+  ],
+  "requiere_consentimiento_del_candidato": true,
+  "nota": "Evaluaciones digitales solo desde 2012. Registro ficticio generado a partir del kit del hackathon.",
+  "empleados": [
+    {
+      "empleado_id": "E001-001",
+      "persona_id": "R010",
+      "nombre": "Héctor V.",
+      "titulacion_acreditada": [
+        "Grado universitario",
+        "máster en análisis de datos aplicado al deporte"
+      ],
+      "periodos": [
+        {
+          "puesto_oficial": "Analista de datos / BI",
+          "departamento": "Tecnología",
+          "centro": "Valencia",
+          "fecha_alta": "2025-09",
+          "fecha_baja": null,
+          "tipo_contrato": "Indefinido",
+          "responsable": {
+            "nombre": "Lucía Ferrer",
+            "persona_id": null
+          },
+          "motivo_baja": null,
+          "evidencia": "historial R010#3"
+        }
+      ],
+      "evaluaciones": [
+        {
+          "anio": 2025,
+          "valoracion": 3.5,
+          "resultado": "Supera lo esperado",
+          "fortalezas": [
+            "Atención al detalle",
+            "Trabajo en equipo"
+          ],
+          "areas_de_mejora": [
+            "Inglés en reuniones",
+            "Presentar resultados a dirección"
+          ],
+          "comentario": "Buen año, por encima de lo esperado. Destaca en atención al detalle. A mejorar: inglés en reuniones.",
+          "evaluador": "Lucía Ferrer"
+        },
+        {
+          "anio": 2026,
+          "valoracion": 3.5,
+          "resultado": "Supera lo esperado",
+          "fortalezas": [
+            "Calma bajo presión",
+            "Capacidad de aprendizaje"
+          ],
+          "areas_de_mejora": [
+            "Planificación a medio plazo",
+            "Visión de negocio"
+          ],
+          "comentario": "Buen año, por encima de lo esperado. Destaca en calma bajo presión. A mejorar: planificación a medio plazo.",
+          "evaluador": "Lucía Ferrer"
+        }
+      ],
+      "logros_registrados": [],
+      "feedback_de_companeros": [],
+      "recontratable": "Sí"
+    },
+    {
+      "empleado_id": "E001-002",
+      "persona_id": "R011",
+      "nombre": "Toni E.",
+      "titulacion_acreditada": [
+        "Grado en Ingeniería Informática",
+        "curso corto de machine learning"
+      ],
+      "periodos": [
+        {
+          "puesto_oficial": "Analista de datos junior",
+          "departamento": "Tecnología",
+          "centro": "Valencia",
+          "fecha_alta": "2026-09",
+          "fecha_baja": null,
+          "tipo_contrato": "Indefinido",
+          "responsable": {
+            "nombre": "Sergio Cano",
+            "persona_id": null
+          },
+          "motivo_baja": null,
+          "evidencia": "historial R011#2"
+        }
+      ],
+      "evaluaciones": [
+        {
+          "anio": 2026,
+          "valoracion": 3.5,
+          "resultado": "Supera lo esperado",
+          "fortalezas": [
+            "Rigor técnico",
+            "Capacidad de aprendizaje"
+          ],
+          "areas_de_mejora": [
+            "Avisar antes de los retrasos",
+            "Delegar más"
+          ],
+          "comentario": "Buen año, por encima de lo esperado. Destaca en rigor técnico. A mejorar: avisar antes de los retrasos.",
+          "evaluador": "Sergio Cano"
+        }
+      ],
+      "logros_registrados": [],
+      "feedback_de_companeros": [],
+      "recontratable": "Sí"
+    },
+    {
+      "empleado_id": "E001-003",
+      "persona_id": "R020",
+      "nombre": "Gonzalo R.",
+      "titulacion_acreditada": [
+        "Grado en Química",
+        "doctorado en química en el extranjero",
+        "formación intensiva en desarrollo web"
+      ],
+      "periodos": [
+        {
+          "puesto_oficial": "Desarrollador front-end",
+          "departamento": "Tecnología",
+          "centro": "Madrid",
+          "fecha_alta": "2021-11",
+          "fecha_baja": "2023-03",
+          "tipo_contrato": "Indefinido",
+          "responsable": {
+            "nombre": "Marta Iglesias",
+            "persona_id": null
+          },
+          "motivo_baja": "Baja voluntaria (cambio de empresa)",
+          "evidencia": "historial R020#2"
+        }
+      ],
+      "evaluaciones": [
+        {
+          "anio": 2022,
+          "valoracion": 4.5,
+          "resultado": "Excepcional",
+          "fortalezas": [
+            "Rigor técnico",
+            "Fiabilidad en los plazos"
+          ],
+          "areas_de_mejora": [
+            "Documentar el trabajo"
+          ],
+          "comentario": "Año excelente, referente en el equipo. Destaca en rigor técnico. A mejorar: documentar el trabajo.",
+          "evaluador": "Marta Iglesias"
+        }
+      ],
+      "logros_registrados": [],
+      "feedback_de_companeros": [
+        {
+          "de_persona_id": "R026",
+          "de_nombre": "Lucía P.",
+          "coincidencia": "2021-11 – 2023-01",
+          "relacion": "Sin relación registrada",
+          "volveria_a_trabajar": "Sin opinión",
+          "texto": "Coincidimos en Nubeca, en equipos distintos. Confirmo que estaba allí en esas fechas; de su trabajo no puedo opinar con detalle."
+        }
+      ],
+      "recontratable": "Sí"
+    },
+    {
+      "empleado_id": "E001-004",
+      "persona_id": "R026",
+      "nombre": "Lucía P.",
+      "titulacion_acreditada": [
+        "Grado en Ingeniería Industrial",
+        "máster habilitante"
+      ],
+      "periodos": [
+        {
+          "puesto_oficial": "Analista de consultoría tecnológica (sector energía)",
+          "departamento": "Tecnología",
+          "centro": "Madrid",
+          "fecha_alta": "2020-09",
+          "fecha_baja": "2023-01",
+          "tipo_contrato": "Indefinido",
+          "responsable": {
+            "nombre": "Íñigo Arrieta",
+            "persona_id": null
+          },
+          "motivo_baja": "Baja voluntaria",
+          "evidencia": "historial R026#1"
+        }
+      ],
+      "evaluaciones": [
+        {
+          "anio": 2020,
+          "valoracion": 3.5,
+          "resultado": "Supera lo esperado",
+          "fortalezas": [
+            "Comunicación con otras áreas",
+            "Autonomía"
+          ],
+          "areas_de_mejora": [
+            "Decir que no a lo que queda fuera de alcance",
+            "Priorizar cuando hay varias urgencias"
+          ],
+          "comentario": "Buen año, por encima de lo esperado. Destaca en comunicación con otras áreas. A mejorar: decir que no a lo que queda fuera de alcance.",
+          "evaluador": "Íñigo Arrieta"
+        },
+        {
+          "anio": 2021,
+          "valoracion": 3,
+          "resultado": "Cumple lo esperado",
+          "fortalezas": [
+            "Trabajo en equipo",
+            "Fiabilidad en los plazos"
+          ],
+          "areas_de_mejora": [
+            "Avisar antes de los retrasos",
+            "Visión de negocio"
+          ],
+          "comentario": "Cumple con lo que se espera del puesto. Destaca en trabajo en equipo. A mejorar: avisar antes de los retrasos.",
+          "evaluador": "Íñigo Arrieta"
+        },
+        {
+          "anio": 2022,
+          "valoracion": 3,
+          "resultado": "Cumple lo esperado",
+          "fortalezas": [
+            "Capacidad de aprendizaje",
+            "Atención al detalle"
+          ],
+          "areas_de_mejora": [
+            "Decir que no a lo que queda fuera de alcance",
+            "Dar feedback a su equipo"
+          ],
+          "comentario": "Cumple con lo que se espera del puesto. Destaca en capacidad de aprendizaje. A mejorar: decir que no a lo que queda fuera de alcance.",
+          "evaluador": "Íñigo Arrieta"
+        }
+      ],
+      "logros_registrados": [],
+      "feedback_de_companeros": [
+        {
+          "de_persona_id": "R020",
+          "de_nombre": "Gonzalo R.",
+          "coincidencia": "2021-11 – 2023-01",
+          "relacion": "Sin relación registrada",
+          "volveria_a_trabajar": "Sin opinión",
+          "texto": "Coincidimos en Nubeca, en equipos distintos. Confirmo que estaba allí en esas fechas; de su trabajo no puedo opinar con detalle."
+        }
+      ],
+      "recontratable": "Sí"
+    },
+    {
+      "empleado_id": "E001-005",
+      "persona_id": "R173",
+      "nombre": "Jaume R.",
+      "titulacion_acreditada": [
+        "Licenciatura en Economía y Empresa"
+      ],
+      "periodos": [
+        {
+          "puesto_oficial": "Consultor SAP de finanzas y control",
+          "departamento": "Tecnología",
+          "centro": "Barcelona",
+          "fecha_alta": "1999-10",
+          "fecha_baja": "2005-06",
+          "tipo_contrato": "Indefinido",
+          "responsable": {
+            "nombre": "Guillermo Prats",
+            "persona_id": null
+          },
+          "motivo_baja": "Baja voluntaria",
+          "evidencia": "historial R173#2"
+        }
+      ],
+      "evaluaciones": [],
+      "logros_registrados": [],
+      "feedback_de_companeros": [],
+      "recontratable": null
+    },
+    {
+      "empleado_id": "E001-006",
+      "persona_id": "R175",
+      "nombre": "Montse L.",
+      "titulacion_acreditada": [
+        "Grado en ADE",
+        "máster en sistemas de información en Reino Unido"
+      ],
+      "periodos": [
+        {
+          "puesto_oficial": "Consultora SAP de finanzas",
+          "departamento": "Tecnología",
+          "centro": "Barcelona",
+          "fecha_alta": "2014-10",
+          "fecha_baja": "2016-05",
+          "tipo_contrato": "Indefinido",
+          "responsable": {
+            "nombre": "Íñigo Arrieta",
+            "persona_id": null
+          },
+          "motivo_baja": "Baja voluntaria (cambio de empresa)",
+          "evidencia": "historial R175#1"
+        }
+      ],
+      "evaluaciones": [
+        {
+          "anio": 2015,
+          "valoracion": 3,
+          "resultado": "Cumple lo esperado",
+          "fortalezas": [
+            "Atención al detalle",
+            "Capacidad de aprendizaje"
+          ],
+          "areas_de_mejora": [
+            "Decir que no a lo que queda fuera de alcance",
+            "Delegar más"
+          ],
+          "comentario": "Cumple con lo que se espera del puesto. Destaca en atención al detalle. A mejorar: decir que no a lo que queda fuera de alcance.",
+          "evaluador": "Íñigo Arrieta"
+        },
+        {
+          "anio": 2016,
+          "valoracion": 3,
+          "resultado": "Cumple lo esperado",
+          "fortalezas": [
+            "Orden y documentación",
+            "Calma bajo presión"
+          ],
+          "areas_de_mejora": [
+            "Visión de negocio",
+            "Delegar más"
+          ],
+          "comentario": "Cumple con lo que se espera del puesto. Destaca en orden y documentación. A mejorar: visión de negocio.",
+          "evaluador": "Íñigo Arrieta"
+        }
+      ],
+      "logros_registrados": [],
+      "feedback_de_companeros": [
+        {
+          "de_persona_id": "R198",
+          "de_nombre": "Beatriz V.",
+          "coincidencia": "2014-10 – 2016-05",
+          "relacion": "Sin relación registrada",
+          "volveria_a_trabajar": "Sin opinión",
+          "texto": "Coincidimos en Nubeca, en equipos distintos. Confirmo que estaba allí en esas fechas; de su trabajo no puedo opinar con detalle."
+        }
+      ],
+      "recontratable": "Sí"
+    },
+    {
+      "empleado_id": "E001-007",
+      "persona_id": "R198",
+      "nombre": "Beatriz V.",
+      "titulacion_acreditada": [
+        "Grado en Relaciones Laborales",
+        "máster en desarrollo profesional"
+      ],
+      "periodos": [
+        {
+          "puesto_oficial": "Técnica de selección IT",
+          "departamento": "Personas",
+          "centro": "Madrid",
+          "fecha_alta": "2014-04",
+          "fecha_baja": "2016-12",
+          "tipo_contrato": "Indefinido",
+          "responsable": {
+            "nombre": "Andrés Pascual",
+            "persona_id": null
+          },
+          "motivo_baja": "Reestructuración",
+          "evidencia": "historial R198#2"
+        }
+      ],
+      "evaluaciones": [
+        {
+          "anio": 2014,
+          "valoracion": 3.5,
+          "resultado": "Supera lo esperado",
+          "fortalezas": [
+            "Capacidad de aprendizaje",
+            "Trabajo en equipo"
+          ],
+          "areas_de_mejora": [
+            "Decir que no a lo que queda fuera de alcance",
+            "Delegar más"
+          ],
+          "comentario": "Buen año, por encima de lo esperado. Destaca en capacidad de aprendizaje. A mejorar: decir que no a lo que queda fuera de alcance.",
+          "evaluador": "Andrés Pascual"
+        },
+        {
+          "anio": 2015,
+          "valoracion": 4,
+          "resultado": "Supera lo esperado",
+          "fortalezas": [
+            "Formación de compañeros nuevos",
+            "Atención al detalle"
+          ],
+          "areas_de_mejora": [
+            "Priorizar cuando hay varias urgencias",
+            "Decir que no a lo que queda fuera de alcance"
+          ],
+          "comentario": "Buen año, por encima de lo esperado. Destaca en formación de compañeros nuevos. A mejorar: priorizar cuando hay varias urgencias.",
+          "evaluador": "Andrés Pascual"
+        },
+        {
+          "anio": 2016,
+          "valoracion": 3.5,
+          "resultado": "Supera lo esperado",
+          "fortalezas": [
+            "Iniciativa",
+            "Rigor técnico"
+          ],
+          "areas_de_mejora": [
+            "Planificación a medio plazo",
+            "Inglés en reuniones"
+          ],
+          "comentario": "Buen volumen de contratación de perfiles IT.",
+          "evaluador": "Andrés Pascual"
+        }
+      ],
+      "logros_registrados": [],
+      "feedback_de_companeros": [
+        {
+          "de_persona_id": "R175",
+          "de_nombre": "Montse L.",
+          "coincidencia": "2014-10 – 2016-05",
+          "relacion": "Sin relación registrada",
+          "volveria_a_trabajar": "Sin opinión",
+          "texto": "Coincidimos en Nubeca, en equipos distintos. Confirmo que estaba allí en esas fechas; de su trabajo no puedo opinar con detalle."
+        }
+      ],
+      "recontratable": "Sí"
+    }
+  ]
+}

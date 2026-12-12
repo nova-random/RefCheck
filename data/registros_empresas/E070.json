@@ -1,0 +1,98 @@
+{
+  "empresa_id": "E070",
+  "nombre": "Administración autonómica · Valencia",
+  "descripcion": "Administración autonómica",
+  "area": "Sector público y tercer sector",
+  "tamano": "Sector público",
+  "ciudad": "Valencia",
+  "sistema_rrhh": "Personio",
+  "contacto_rrhh": "personas@administracionautonomicavalencia.example",
+  "nivel_de_respuesta": "completo",
+  "comparte": [
+    "fechas",
+    "puesto",
+    "responsable",
+    "titulación acreditada",
+    "evaluaciones",
+    "logros registrados",
+    "feedback de compañeros"
+  ],
+  "requiere_consentimiento_del_candidato": true,
+  "nota": "Evaluaciones digitales solo desde 2012. Registro ficticio generado a partir del kit del hackathon.",
+  "empleados": [
+    {
+      "empleado_id": "E070-001",
+      "persona_id": "R010",
+      "nombre": "Héctor V.",
+      "titulacion_acreditada": [
+        "Grado universitario",
+        "máster en análisis de datos aplicado al deporte"
+      ],
+      "periodos": [
+        {
+          "puesto_oficial": "Analista de datos",
+          "departamento": "Tecnología",
+          "centro": "Valencia",
+          "fecha_alta": "2025-02",
+          "fecha_baja": "2025-07",
+          "tipo_contrato": "Indefinido",
+          "responsable": {
+            "nombre": "Raúl Bermejo",
+            "persona_id": null
+          },
+          "motivo_baja": "Reestructuración",
+          "evidencia": "historial R010#2"
+        }
+      ],
+      "evaluaciones": [
+        {
+          "anio": 2025,
+          "valoracion": 3.5,
+          "resultado": "Supera lo esperado",
+          "fortalezas": [
+            "Calma bajo presión",
+            "Orden y documentación"
+          ],
+          "areas_de_mejora": [
+            "Avisar antes de los retrasos",
+            "Inglés en reuniones"
+          ],
+          "comentario": "Buen año, por encima de lo esperado. Destaca en calma bajo presión. A mejorar: avisar antes de los retrasos.",
+          "evaluador": "Raúl Bermejo"
+        }
+      ],
+      "logros_registrados": [],
+      "feedback_de_companeros": [],
+      "recontratable": "Sí"
+    },
+    {
+      "empleado_id": "E070-002",
+      "persona_id": "R047",
+      "nombre": "Amparo T.",
+      "titulacion_acreditada": [
+        "Licenciatura en Derecho",
+        "licenciatura en Criminología"
+      ],
+      "periodos": [
+        {
+          "puesto_oficial": "Interina en la administración de justicia",
+          "departamento": "Sector público y tercer sector",
+          "centro": "Valencia",
+          "fecha_alta": "2010-07",
+          "fecha_baja": "2011-09",
+          "tipo_contrato": "Temporal",
+          "responsable": {
+            "nombre": "Elena Quintana",
+            "persona_id": null
+          },
+          "motivo_baja": "Fin de contrato",
+          "evidencia": "historial R047#2"
+        }
+      ],
+      "evaluaciones": [],
+      "logros_registrados": [],
+      "feedback_de_companeros": [],
+      "recontratable": null
+    }
+  ]
+}
