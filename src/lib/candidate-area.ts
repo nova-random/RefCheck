@@ -188,6 +188,8 @@ export interface Conversacion {
   afirmaciones?: string[];
   /** Whether the candidate gave consent to contact referees; only then is the witness told they agreed. */
   consentimiento?: boolean;
+  /** The referee's language when we know it (from their Nova profile): the call starts in it. */
+  idioma?: string | null;
   /** The referee already answered through this link. */
   respondida?: boolean;
 }

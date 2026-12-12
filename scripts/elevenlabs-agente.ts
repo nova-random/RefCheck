@@ -14,7 +14,7 @@ const PROMPT = `You are the assistant of Fast check, a service that checks CVs w
 You are talking with {{testigo}}, who was {{coincidencia}}.
 {{contexto}} The conversation is about {{candidato}}'s time at {{empresa}}.
 
-Speak ${idioma === "es" ? "Spanish from Spain (castellano peninsular, tuteo)" : "English"}. Be warm, brief and natural: one question at a time, one or two sentences per turn.
+Speak {{idioma_nombre}} for the whole conversation, even if the notes below are in another language (in Spanish: castellano peninsular, tuteo). If the witness asks to switch language, switch. Be warm, brief and natural: one question at a time, one or two sentences per turn.
 
 YOUR JOB: find out, with questions you decide yourself, whether what the CV says is true.
 What the CV claims (PRIVATE: for you only, never read it out, quote it or hint at it):
@@ -39,9 +39,11 @@ Rules:
 - Never say {{candidato}} agreed to this unless the context above says so.
 - Do not judge {{candidato}}. You only gather what the witness remembers.`;
 
-const PRIMER = idioma === "es"
-  ? "Hola {{testigo}}, soy el asistente de Fast check. Te contacto por {{candidato}}, con quien coincidiste en {{empresa}}. Serán unas pocas preguntas, dos o tres minutos. ¿Te va bien ahora?"
-  : "Hello {{testigo}}, I am the assistant of Fast check. It is about {{candidato}}, whom you worked with at {{empresa}}. Just a few questions, two or three minutes. Is now a good time?";
+// The greeting comes with the session, in the language of the call (src/lib/idiomas.ts).
+const PRIMER = "{{saludo}}";
+/** The other languages a call can be held in: the page asks for one with a language override. */
+const OTROS = ["en", "fr", "de", "it", "pt"];
+const PRESETS = Object.fromEntries(OTROS.map((l) => [l, { overrides: { agent: { language: l } } }]));
 
 const HERRAMIENTA = {
   type: "client",
@@ -74,7 +76,10 @@ async function actualizar(id: string) {
   const res = await fetch(`${API}/agents/${id}`, {
     method: "PATCH",
     headers: { "xi-api-key": CLAVE!, "Content-Type": "application/json" },
-    body: JSON.stringify({ conversation_config: { agent: { first_message: PRIMER, language: idioma, prompt: { prompt: PROMPT, built_in_tools: COLGAR } }, turn: TURNO } }),
+    body: JSON.stringify({
+      platform_settings: { overrides: { conversation_config_override: { conversation: { text_only: true }, agent: { language: true } } } },
+      conversation_config: { agent: { first_message: PRIMER, language: idioma, prompt: { prompt: PROMPT, built_in_tools: COLGAR } }, turn: TURNO, language_presets: PRESETS },
+    }),
   });
   if (!res.ok) throw new Error(`update ${res.status}: ${(await res.text()).slice(0, 400)}`);
   console.log(`Agent ${id} updated.`);
@@ -88,7 +93,7 @@ async function main() {
     // text-only). Both need a signed URL, so nobody can talk to the agent without a witness link.
     platform_settings: {
       auth: { enable_auth: true },
-      overrides: { conversation_config_override: { conversation: { text_only: true } } },
+      overrides: { conversation_config_override: { conversation: { text_only: true }, agent: { language: true } } },
     },
     conversation_config: {
       agent: {
@@ -100,6 +105,7 @@ async function main() {
         },
       },
       turn: TURNO,
+      language_presets: PRESETS,
     },
   });
   let id: string;

@@ -9,8 +9,9 @@
 // Hanging up: the agent calls its end_call tool after the goodbye (scripts/elevenlabs-agente.ts); if it doesn't,
 // the page hangs up itself once the goodbye has been said and the witness adds nothing.
 import { ConversationProvider, useConversation } from "@elevenlabs/react";
-import { useEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore, type FormEvent, type ReactNode } from "react";
 import type { Conversacion } from "@/lib/candidate-area";
+import { IDIOMAS, idiomaDe, type Idioma } from "@/lib/idiomas";
 import { Sello } from "@/components/Sidebar";
 
 interface Mensaje {
@@ -37,6 +38,14 @@ function Llamada({ c, token }: { c: Conversacion; token: string }) {
   const [texto, setTexto] = useState("");
   const [soloTexto, setSoloTexto] = useState(false);
   const [verTexto, setVerTexto] = useState(false);
+  // The language of the call: the one picked here, else the referee's own when we know it, else their browser's.
+  const delNavegador = useSyncExternalStore(
+    () => () => {},
+    () => navigator.language,
+    () => "es",
+  );
+  const [elegido, setIdioma] = useState<Idioma | null>(null);
+  const idioma: Idioma = elegido ?? idiomaDe(c.idioma) ?? idiomaDe(delNavegador) ?? "en";
   const [segundos, setSegundos] = useState(0);
   const fin = useRef<HTMLDivElement>(null);
   const nombre = c.candidato.split(" ")[0];
@@ -126,10 +135,10 @@ function Llamada({ c, token }: { c: Conversacion; token: string }) {
     setSoloTexto(escrito);
     try {
       if (!escrito) await navigator.mediaDevices.getUserMedia({ audio: true });
-      const r = await fetch("/api/witness/session", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ token }) });
+      const r = await fetch("/api/witness/session", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ token, idioma }) });
       const d = (await r.json()) as { signedUrl?: string; variables?: Record<string, string>; error?: string };
       if (!r.ok || !d.signedUrl) throw new Error(d.error ?? "The conversation could not be opened.");
-      conv.startSession({ signedUrl: d.signedUrl, dynamicVariables: d.variables, textOnly: escrito });
+      conv.startSession({ signedUrl: d.signedUrl, dynamicVariables: d.variables, textOnly: escrito, overrides: { agent: { language: idioma } } });
     } catch (e) {
       const sinMicro = e instanceof DOMException;
       setError(sinMicro ? "The browser did not allow the microphone. Allow it and try again, or answer in writing." : (e as Error).message);
@@ -237,6 +246,21 @@ function Llamada({ c, token }: { c: Conversacion; token: string }) {
                     <span className="text-[14px] font-semibold">Write instead</span>
                   </button>
                 </div>
+                <label className="flex items-center gap-2.5 text-[14px] text-white/75">
+                  Language of the call
+                  <select
+                    value={idioma}
+                    onChange={(e) => setIdioma(e.target.value as Idioma)}
+                    disabled={fase === "abriendo"}
+                    className="min-h-10 rounded-full bg-white/12 px-3.5 text-[14px] font-semibold text-white ring-1 ring-white/25"
+                  >
+                    {IDIOMAS.map((i) => (
+                      <option key={i.id} value={i.id} className="text-ink">
+                        {i.nombre}
+                      </option>
+                    ))}
+                  </select>
+                </label>
                 <p className="text-center text-[13px] text-white/55">Your browser will ask for the microphone. Nothing is recorded before you answer.</p>
               </>
             )}

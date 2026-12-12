@@ -118,6 +118,7 @@ export async function conversacionTestigo(token: string): Promise<Conversacion |
     preguntas: ct.preguntas.map((p) => p.texto),
     afirmaciones: ct.preguntas.map((p) => `${QUE_AFIRMA[p.tipo]}: ${p.afirmacion}`),
     consentimiento: c.autorizacion === "si",
+    idioma: ct.email?.idioma ?? null,
     respondida: ct.estado === "respondido",
   };
 }
