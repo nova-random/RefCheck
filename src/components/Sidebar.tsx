@@ -69,6 +69,16 @@ const SECCIONES: { titulo: string; rol: Rol; entradas: Entrada[] }[] = [
           </Icono>
         ),
       },
+      {
+        href: "/connect",
+        texto: "Connect Claude",
+        activa: (r) => r.startsWith("/connect"),
+        icono: (
+          <Icono>
+            <path d="M7 3v3.5M13 3v3.5M5 6.5h10v3a5 5 0 0 1-10 0zM10 14.5V17" />
+          </Icono>
+        ),
+      },
     ],
   },
   {

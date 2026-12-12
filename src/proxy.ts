@@ -5,7 +5,8 @@ import { NextResponse, type NextRequest } from "next/server";
 import { COOKIE_ACCESO, COOKIE_REFRESCO, COOKIE_ROL, INICIO, cookiesDeSesion, hayCuentas, leerToken, refrescar, rolDe, rutaPermitida } from "@/lib/auth";
 
 // The witness arrives from an e-mail link and has no account.
-const PUBLICAS = ["/login", "/api/auth/", "/witness/", "/api/witness/"];
+// /api/mcp checks its own key (Authorization: Bearer fc_…) instead of the session cookie.
+const PUBLICAS = ["/login", "/api/auth/", "/witness/", "/api/witness/", "/api/mcp"];
 
 export async function proxy(request: NextRequest) {
   if (!hayCuentas) return NextResponse.next();
