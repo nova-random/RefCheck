@@ -43,7 +43,6 @@ export function FromAts({
   const [trayendo, setTrayendo] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [elegidos, setElegidos] = useState<Set<string>>(new Set());
-  const [verTodas, setVerTodas] = useState(false);
   const ultimo = useRef<string | null>(null);
 
   function abrir(id: string) {
@@ -144,20 +143,33 @@ export function FromAts({
   // doesn't use stay folded behind "+N more" until asked for (or one of them is the open one).
   const todas = usadasPrimero(grupos.flatMap((g) => g.lista));
   const sinUsar = todas.filter((c) => !c.usada);
-  const verSinUsar = verTodas || sinUsar.some((c) => c.id === sel);
+  const verSinUsar = sinUsar.some((c) => c.id === sel);
+  const actual = todas.find((c) => c.id === sel);
   const selector = (
     <nav aria-label="Platforms">
-      <div className={`flex flex-wrap gap-1 md:hidden ${columna ? "lg:flex" : ""}`}>
-        {(verSinUsar ? todas : todas.filter((c) => c.usada)).map(boton)}
-        {sinUsar.length > 0 && !verSinUsar && (
-          <button
-            onClick={() => setVerTodas(true)}
-            className="flex min-h-11 items-center rounded-panel px-3 text-sm font-medium text-muted hover:bg-surface"
-          >
-            +{sinUsar.length} more
-          </button>
-        )}
-      </div>
+      {/* Compact layout: one dropdown, the platforms the company uses first. */}
+      <label className={`flex items-center gap-2.5 md:hidden ${columna ? "lg:flex" : ""}`}>
+        {actual && <PlatformLogo id={actual.id} nombre={actual.nombre} apagado={!actual.usada} />}
+        <span className="sr-only">Platform</span>
+        <select value={sel ?? ""} onChange={(e) => abrir(e.target.value)} className="min-h-10 min-w-0 flex-1 rounded-full border border-rule bg-surface px-3.5 text-sm font-semibold text-ink">
+          <optgroup label="Your platforms">
+            {todas.filter((c) => c.usada).map((c) => (
+              <option key={c.id} value={c.id}>
+                {c.nombre}
+              </option>
+            ))}
+          </optgroup>
+          {sinUsar.length > 0 && (
+            <optgroup label="Not used by your company">
+              {sinUsar.map((c) => (
+                <option key={c.id} value={c.id}>
+                  {c.nombre}
+                </option>
+              ))}
+            </optgroup>
+          )}
+        </select>
+      </label>
       <div className={`hidden flex-col gap-3 md:flex ${columna ? "lg:hidden" : ""}`}>
         {grupos.map((g) => (
           <div key={g.titulo} className="flex flex-col gap-0.5">

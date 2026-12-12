@@ -162,7 +162,7 @@ export function Ficha({
         migas={migas}
         referencias={contactos.some((ct) => ct.estado === "respondido") ? "replied" : contactos.some((ct) => ct.estado !== "borrador") ? "asked" : "none"}
       />
-      <section className="mx-auto w-full max-w-6xl px-6 pb-16" aria-labelledby="referees">
+      <section className="mx-auto w-full max-w-4xl px-4 pb-16 sm:px-7" aria-labelledby="referees">
         <div className={`${tarjeta} flex flex-col gap-4 p-5`}>
           <div className="flex flex-wrap items-start justify-between gap-3">
             <div className="flex max-w-2xl flex-col gap-1">
