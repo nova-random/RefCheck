@@ -276,10 +276,11 @@ export async function evaluarCv(
     // fechas
     if (periodo) {
       // Compare against the combined span of the periods overlapping the CV entry (several roles in one entry).
+      // Sharing only the handover month (intern until July, junior from July) is the next entry, not this one.
       const ini = aMeses(x.inicio);
       const fin = aMeses(x.fin ?? HOY)!;
       const solapan = etapas[i].empleado!.periodos.filter(
-        (p) => Math.min(fin, aMeses(p.fecha_baja ?? HOY)!) - Math.max(ini ?? -Infinity, aMeses(p.fecha_alta)!) >= 0,
+        (p) => p === periodo || Math.min(fin, aMeses(p.fecha_baja ?? HOY)!) - Math.max(ini ?? -Infinity, aMeses(p.fecha_alta)!) > 0,
       );
       const alta = Math.min(...solapan.map((p) => aMeses(p.fecha_alta)!), aMeses(periodo.fecha_alta)!);
       const baja = Math.max(...solapan.map((p) => aMeses(p.fecha_baja ?? HOY)!), aMeses(periodo.fecha_baja ?? HOY)!);

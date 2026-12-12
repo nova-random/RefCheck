@@ -2,7 +2,7 @@
 // over the profile screen (profile.ts). Achievements go to the Claude judge when there is a key.
 // Never throws: on any failure the profile keeps the original engine's checks.
 import type { Perfil } from "@/app/candidate-profile/data";
-import { aplicarAgente, iniciarAgente, puedeAgente } from "./agente";
+import { agenteGuardado, aplicarAgente, iniciarAgente, puedeAgente } from "./agente";
 import { conCache } from "./cache-verificaciones";
 import { hayClave, juzgarLogros, revisarCv } from "./claude";
 import { evaluarCv, type CheckVerificado } from "./evaluar";
@@ -124,4 +124,26 @@ export async function arrancarAgente(c: CandidatoPos, pos: Posicion, empresa: st
     }
   }
   await recalcularResultado(c, pos, empresa);
+}
+
+/**
+ * The sample candidates' overall verdict from their full profile, with no network and no Claude: the HR
+ * records and the agent's saved run (data/agente-guardado.json) when there is one. For the positions the
+ * app starts with, so the list matches the profiles from the first load.
+ */
+export async function combinarEjemplos(posiciones: Posicion[]): Promise<Posicion[]> {
+  for (const pos of posiciones)
+    for (const c of pos.candidatos) {
+      if (!c.claims || !c.resultado || c.estado !== "listo") continue;
+      try {
+        const { checks } = await evaluarCv(c.claims, { personaId: c.personaId });
+        const base = perfilDe(c, pos, "", checks);
+        if (!base) continue;
+        const perfil = resolverDerivadas(aplicarAgente(base, c.agente ?? agenteGuardado(c)), c.claims, c.resultado.hallazgos);
+        c.resultado = combinarResultado(c.resultado, perfil);
+      } catch (error) {
+        console.error(`Couldn't combine the verdict of sample candidate ${c.id}:`, error);
+      }
+    }
+  return posiciones;
 }
