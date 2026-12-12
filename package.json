@@ -7,6 +7,8 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
+    "test": "tsx --test src/lib/*.test.ts",
+    "perfil-demo": "tsx scripts/perfil-demo.ts",
     "eval": "tsx scripts/eval.ts red && tsx scripts/eval.ts fuera"
   },
   "dependencies": {
