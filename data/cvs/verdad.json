@@ -94,10 +94,10 @@
         {
           "empresa": "Nova Talent",
           "puesto": "Head of Customer Success",
-          "ciudad": "Remoto",
+          "ciudad": "Varias ciudades",
           "inicio": "2024-10",
           "fin": "2026-02",
-          "descripcion": "Plataforma de talento"
+          "descripcion": "Plataforma de talento que conecta empresas con profesionales a través de su red"
         },
         {
           "empresa": "Hotel Pinfalia",
@@ -120,7 +120,7 @@
         "tipo": "puesto_un_escalon",
         "gravedad": "adorno",
         "afirmado": "\"Head of Customer Success\" en Nova Talent",
-        "verdad": "El puesto era \"Customer Success Manager\", en el equipo de Cristian (CPO)",
+        "verdad": "El puesto era \"Customer Success Manager\"",
         "evidencia": [
           "historial R107#4"
         ],
