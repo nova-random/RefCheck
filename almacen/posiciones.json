@@ -1,0 +1,3284 @@
+[
+  {
+    "id": "backend",
+    "titulo": "Desarrollador/a backend",
+    "departamento": "Ingeniería",
+    "ubicacion": "Madrid",
+    "fuente": "ejemplo",
+    "url": null,
+    "descripcion": "Buscamos una persona para el equipo de plataforma de pagos. Al menos 2 años desarrollando backend, idealmente en Java o Kotlin. Valoramos experiencia en consultora o producto de software.",
+    "requisitos": [
+      {
+        "id": "req1",
+        "texto": "2+ años de desarrollo backend",
+        "palabras": [
+          "backend",
+          "api",
+          "apis",
+          "microservicios",
+          "servidor",
+          "server"
+        ],
+        "anos_minimos": 2,
+        "critico": true
+      },
+      {
+        "id": "req2",
+        "texto": "Java o Kotlin",
+        "palabras": [
+          "java",
+          "kotlin",
+          "spring"
+        ],
+        "anos_minimos": null,
+        "critico": true
+      },
+      {
+        "id": "req3",
+        "texto": "Consultora o producto de software",
+        "palabras": [
+          "consultora",
+          "software",
+          "saas",
+          "startup",
+          "tecnologica"
+        ],
+        "anos_minimos": null,
+        "critico": false
+      }
+    ],
+    "requisitosEstado": "listo",
+    "documentos": [],
+    "candidatos": [
+      {
+        "id": "r004",
+        "nombre": "Rafael C.",
+        "titular": "Tech lead backend Java",
+        "ciudad": "Madrid",
+        "personaId": "R004",
+        "fuente": "ejemplo",
+        "fichero": null,
+        "estado": "listo",
+        "error": null,
+        "claims": {
+          "nombre": "Rafael C.",
+          "titular": "Tech lead backend Java",
+          "ciudad": "Madrid",
+          "anos_experiencia_declarados": 13,
+          "experiencias": [
+            {
+              "empresa": "Helixmont Advisory",
+              "puesto": "Consultor senior",
+              "ciudad": "Madrid",
+              "inicio": "2013-06",
+              "fin": "2015-09",
+              "descripcion": "Consultoría estratégica para clientes del IBEX 35"
+            },
+            {
+              "empresa": "Diario Tipuris",
+              "puesto": "Periodista",
+              "ciudad": "Sevilla",
+              "inicio": "2017-02",
+              "fin": "2021-12",
+              "descripcion": "Diario local"
+            },
+            {
+              "empresa": "Restaurante Memiris",
+              "puesto": "Camarero",
+              "ciudad": "Sevilla",
+              "inicio": "2022-01",
+              "fin": "2024-01",
+              "descripcion": "Bar restaurante"
+            },
+            {
+              "empresa": "Indarta",
+              "puesto": "Desarrollador backend en prácticas",
+              "ciudad": "Madrid",
+              "inicio": "2022-09",
+              "fin": "2024-08",
+              "descripcion": "Consultora tecnológica española grande"
+            },
+            {
+              "empresa": "Indarta",
+              "puesto": "Tech lead backend Java",
+              "ciudad": "Madrid",
+              "inicio": "2024-09",
+              "fin": null,
+              "descripcion": "Consultora tecnológica española grande"
+            }
+          ],
+          "formacion": [
+            "Grado en Periodismo + formación intensiva en desarrollo de software"
+          ],
+          "logros": []
+        },
+        "resultado": {
+          "candidato": {
+            "persona_id": "R004",
+            "nombre": "Rafael C.",
+            "rol_actual": "Desarrollador backend Java",
+            "metodo": "Elegido a mano"
+          },
+          "puntuacion": 20,
+          "veredicto": "Alto riesgo",
+          "hallazgos": [
+            {
+              "codigo": "EMPRESA_NO_ENCONTRADA",
+              "nivel": "alerta",
+              "titulo": "Empresa no encontrada",
+              "detalle": "\"Helixmont Advisory\" no está en el registro de empresas ni en el historial del candidato.",
+              "etapa": 0,
+              "evidencia": []
+            },
+            {
+              "codigo": "ETAPA_NO_EN_HISTORIAL",
+              "nivel": "alerta",
+              "titulo": "Etapa que no consta",
+              "detalle": "Consultor senior en Helixmont Advisory no aparece en el historial registrado del candidato.",
+              "etapa": 0,
+              "evidencia": [
+                "historial R004"
+              ]
+            },
+            {
+              "codigo": "FECHAS_DISTINTAS",
+              "nivel": "alerta",
+              "titulo": "Fechas distintas a las registradas",
+              "detalle": "El CV dice 2022-09 – 2024-08; el historial dice 2024-03 – 2024-08 (18 meses de diferencia).",
+              "etapa": 3,
+              "evidencia": [
+                "historial R004#3"
+              ]
+            },
+            {
+              "codigo": "TITULO_INFLADO",
+              "nivel": "alerta",
+              "titulo": "Puesto por encima del registrado",
+              "detalle": "El CV dice \"Tech lead backend Java\"; el historial dice \"Desarrollador backend Java\".",
+              "etapa": 4,
+              "evidencia": [
+                "historial R004#4"
+              ]
+            },
+            {
+              "codigo": "ANOS_INFLADOS",
+              "nivel": "alerta",
+              "titulo": "Más años de los que declaró a Nova",
+              "detalle": "El CV dice 13 años; en su perfil de Nova dijo 9.",
+              "etapa": null,
+              "evidencia": [
+                "respuestas R004.anos_experiencia_total"
+              ]
+            },
+            {
+              "codigo": "SOLAPAMIENTO",
+              "nivel": "aviso",
+              "titulo": "Dos trabajos a la vez",
+              "detalle": "Restaurante Memiris y Indarta se solapan 16 meses. Puede ser legítimo (media jornada, freelance): pregúntalo.",
+              "etapa": 3,
+              "evidencia": []
+            },
+            {
+              "codigo": "HUECO",
+              "nivel": "info",
+              "titulo": "Hueco en la trayectoria",
+              "detalle": "17 meses entre Helixmont Advisory y Diario Tipuris.",
+              "etapa": 1,
+              "evidencia": []
+            },
+            {
+              "codigo": "EMPRESA_VERIFICADA",
+              "nivel": "ok",
+              "titulo": "La empresa existe",
+              "detalle": "Diario Tipuris: diario local (Pequeña empresa o startup (<50), Sevilla).",
+              "etapa": 1,
+              "evidencia": [
+                "empresas E056"
+              ]
+            },
+            {
+              "codigo": "ETAPA_CONFIRMADA",
+              "nivel": "ok",
+              "titulo": "Etapa confirmada por su historial",
+              "detalle": "Periodista en Diario Tipuris, 2017-02 – 2021-12.",
+              "etapa": 1,
+              "evidencia": [
+                "historial R004#1"
+              ]
+            },
+            {
+              "codigo": "EMPRESA_VERIFICADA",
+              "nivel": "ok",
+              "titulo": "La empresa existe",
+              "detalle": "Restaurante Memiris: bar restaurante (Pequeña empresa o startup (<50), Sevilla).",
+              "etapa": 2,
+              "evidencia": [
+                "empresas E057"
+              ]
+            },
+            {
+              "codigo": "ETAPA_CONFIRMADA",
+              "nivel": "ok",
+              "titulo": "Etapa confirmada por su historial",
+              "detalle": "Camarero en Restaurante Memiris, 2022-01 – 2024-01.",
+              "etapa": 2,
+              "evidencia": [
+                "historial R004#2"
+              ]
+            },
+            {
+              "codigo": "EMPRESA_VERIFICADA",
+              "nivel": "ok",
+              "titulo": "La empresa existe",
+              "detalle": "Indarta: consultora tecnológica española grande (Gran empresa (250+), Varias ciudades).",
+              "etapa": 3,
+              "evidencia": [
+                "empresas E002"
+              ]
+            },
+            {
+              "codigo": "EMPRESA_VERIFICADA",
+              "nivel": "ok",
+              "titulo": "La empresa existe",
+              "detalle": "Indarta: consultora tecnológica española grande (Gran empresa (250+), Varias ciudades).",
+              "etapa": 4,
+              "evidencia": [
+                "empresas E002"
+              ]
+            }
+          ],
+          "etapas": [
+            {
+              "etapa": 0,
+              "empresa_id": null,
+              "empresa_registro": null,
+              "estado": "contradicha",
+              "referentes": 0
+            },
+            {
+              "etapa": 1,
+              "empresa_id": "E056",
+              "empresa_registro": "Diario Tipuris",
+              "estado": "confirmada",
+              "referentes": 0
+            },
+            {
+              "etapa": 2,
+              "empresa_id": "E057",
+              "empresa_registro": "Restaurante Memiris",
+              "estado": "confirmada",
+              "referentes": 0
+            },
+            {
+              "etapa": 3,
+              "empresa_id": "E002",
+              "empresa_registro": "Indarta",
+              "estado": "contradicha",
+              "referentes": 3
+            },
+            {
+              "etapa": 4,
+              "empresa_id": "E002",
+              "empresa_registro": "Indarta",
+              "estado": "contradicha",
+              "referentes": 3
+            }
+          ],
+          "referentes": [
+            {
+              "persona_id": "R010",
+              "nombre": "Héctor V.",
+              "rol_actual": "Analista de datos / BI",
+              "empresa": "Indarta",
+              "coincidencia": "2023-09 – 2024-08",
+              "via": "directa",
+              "detalle_via": "Excompañeros/as (débil, ¿pedir ayuda? No)",
+              "etapa": 3
+            },
+            {
+              "persona_id": "R019",
+              "nombre": "Begoña L.",
+              "rol_actual": "Desarrolladora front-end",
+              "empresa": "Indarta",
+              "coincidencia": "2022-09 – 2024-08",
+              "via": "directa",
+              "detalle_via": "Excompañeros/as (media, ¿pedir ayuda? Quizá)",
+              "etapa": 3
+            },
+            {
+              "persona_id": "R075",
+              "nombre": "Elisa C.",
+              "rol_actual": "Responsable de equipo de ciencia de datos",
+              "empresa": "Indarta",
+              "coincidencia": "2022-09 – 2022-12",
+              "via": "dos_saltos",
+              "detalle_via": "A través de Héctor V. (excompañeros/as)",
+              "etapa": 3
+            },
+            {
+              "persona_id": "R010",
+              "nombre": "Héctor V.",
+              "rol_actual": "Analista de datos / BI",
+              "empresa": "Indarta",
+              "coincidencia": "2024-09 – 2025-01",
+              "via": "directa",
+              "detalle_via": "Excompañeros/as (débil, ¿pedir ayuda? No)",
+              "etapa": 4
+            },
+            {
+              "persona_id": "R019",
+              "nombre": "Begoña L.",
+              "rol_actual": "Desarrolladora front-end",
+              "empresa": "Indarta",
+              "coincidencia": "2024-09 – 2025-11",
+              "via": "directa",
+              "detalle_via": "Excompañeros/as (media, ¿pedir ayuda? Quizá)",
+              "etapa": 4
+            },
+            {
+              "persona_id": "R190",
+              "nombre": "Álvaro N.",
+              "rol_actual": "Desarrollador backend junior",
+              "empresa": "Indarta",
+              "coincidencia": "2025-02 – 2025-07",
+              "via": "directa",
+              "detalle_via": "Compañeros/as de trabajo ahora (débil, ¿pedir ayuda? No)",
+              "etapa": 4
+            }
+          ]
+        },
+        "texto": null,
+        "mentiras": [
+          {
+            "tipo": "titulo_inflado",
+            "descripcion": "\"Desarrollador backend Java\" pasa a \"Tech lead backend Java\" en Indarta",
+            "etapa": 4,
+            "detectadaPor": [
+              "TITULO_INFLADO"
+            ]
+          },
+          {
+            "tipo": "fechas_estiradas",
+            "descripcion": "Prácticas en Indarta desde 2022-09 en vez de 2024-03",
+            "etapa": 3,
+            "detectadaPor": [
+              "FECHAS_DISTINTAS",
+              "SOLAPAMIENTO"
+            ]
+          },
+          {
+            "tipo": "empresa_inventada",
+            "descripcion": "Helixmont Advisory (2013-06 – 2015-09) no existe",
+            "etapa": 0,
+            "detectadaPor": [
+              "EMPRESA_NO_ENCONTRADA",
+              "ETAPA_NO_EN_HISTORIAL"
+            ]
+          },
+          {
+            "tipo": "anos_inflados",
+            "descripcion": "Declara 13 años en vez de 9",
+            "etapa": null,
+            "detectadaPor": [
+              "ANOS_INFLADOS"
+            ]
+          }
+        ],
+        "autorizacion": "no",
+        "creado": "2026-12-10T09:00:00.000Z"
+      },
+      {
+        "id": "r190",
+        "nombre": "Álvaro N.",
+        "titular": "Desarrollador backend junior",
+        "ciudad": "Granada",
+        "personaId": "R190",
+        "fuente": "ejemplo",
+        "fichero": null,
+        "estado": "listo",
+        "error": null,
+        "claims": {
+          "nombre": "Álvaro N.",
+          "titular": "Desarrollador backend junior",
+          "ciudad": "Granada",
+          "anos_experiencia_declarados": 1,
+          "experiencias": [
+            {
+              "empresa": "Indarta",
+              "puesto": "Desarrollador backend en prácticas",
+              "ciudad": "Granada",
+              "inicio": "2025-02",
+              "fin": "2025-07",
+              "descripcion": "Consultora tecnológica española grande"
+            },
+            {
+              "empresa": "Indarta",
+              "puesto": "Desarrollador backend junior",
+              "ciudad": "Granada",
+              "inicio": "2025-07",
+              "fin": null,
+              "descripcion": "Consultora tecnológica española grande"
+            }
+          ],
+          "formacion": [
+            "Grado en Ingeniería Informática"
+          ],
+          "logros": []
+        },
+        "resultado": {
+          "candidato": {
+            "persona_id": "R190",
+            "nombre": "Álvaro N.",
+            "rol_actual": "Desarrollador backend junior",
+            "metodo": "Elegido a mano"
+          },
+          "puntuacion": 100,
+          "veredicto": "Consistente",
+          "hallazgos": [
+            {
+              "codigo": "EMPRESA_VERIFICADA",
+              "nivel": "ok",
+              "titulo": "La empresa existe",
+              "detalle": "Indarta: consultora tecnológica española grande (Gran empresa (250+), Varias ciudades).",
+              "etapa": 0,
+              "evidencia": [
+                "empresas E002"
+              ]
+            },
+            {
+              "codigo": "ETAPA_CONFIRMADA",
+              "nivel": "ok",
+              "titulo": "Etapa confirmada por su historial",
+              "detalle": "Desarrollador backend en prácticas en Indarta, 2025-02 – 2025-07.",
+              "etapa": 0,
+              "evidencia": [
+                "historial R190#1"
+              ]
+            },
+            {
+              "codigo": "EMPRESA_VERIFICADA",
+              "nivel": "ok",
+              "titulo": "La empresa existe",
+              "detalle": "Indarta: consultora tecnológica española grande (Gran empresa (250+), Varias ciudades).",
+              "etapa": 1,
+              "evidencia": [
+                "empresas E002"
+              ]
+            },
+            {
+              "codigo": "ETAPA_CONFIRMADA",
+              "nivel": "ok",
+              "titulo": "Etapa confirmada por su historial",
+              "detalle": "Desarrollador backend junior en Indarta, 2025-07 – actualidad.",
+              "etapa": 1,
+              "evidencia": [
+                "historial R190#2"
+              ]
+            }
+          ],
+          "etapas": [
+            {
+              "etapa": 0,
+              "empresa_id": "E002",
+              "empresa_registro": "Indarta",
+              "estado": "confirmada",
+              "referentes": 2
+            },
+            {
+              "etapa": 1,
+              "empresa_id": "E002",
+              "empresa_registro": "Indarta",
+              "estado": "confirmada",
+              "referentes": 2
+            }
+          ],
+          "referentes": [
+            {
+              "persona_id": "R004",
+              "nombre": "Rafael C.",
+              "rol_actual": "Desarrollador backend Java",
+              "empresa": "Indarta",
+              "coincidencia": "2025-02 – 2025-07",
+              "via": "directa",
+              "detalle_via": "Compañeros/as de trabajo ahora (débil, ¿pedir ayuda? No)",
+              "etapa": 0
+            },
+            {
+              "persona_id": "R019",
+              "nombre": "Begoña L.",
+              "rol_actual": "Desarrolladora front-end",
+              "empresa": "Indarta",
+              "coincidencia": "2025-02 – 2025-07",
+              "via": "dos_saltos",
+              "detalle_via": "A través de Rafael C. (compañeros/as de trabajo ahora)",
+              "etapa": 0
+            },
+            {
+              "persona_id": "R004",
+              "nombre": "Rafael C.",
+              "rol_actual": "Desarrollador backend Java",
+              "empresa": "Indarta",
+              "coincidencia": "2025-07 – actualidad",
+              "via": "directa",
+              "detalle_via": "Compañeros/as de trabajo ahora (débil, ¿pedir ayuda? No)",
+              "etapa": 1
+            },
+            {
+              "persona_id": "R019",
+              "nombre": "Begoña L.",
+              "rol_actual": "Desarrolladora front-end",
+              "empresa": "Indarta",
+              "coincidencia": "2025-07 – 2025-11",
+              "via": "dos_saltos",
+              "detalle_via": "A través de Rafael C. (compañeros/as de trabajo ahora)",
+              "etapa": 1
+            }
+          ]
+        },
+        "texto": null,
+        "mentiras": null,
+        "autorizacion": "si",
+        "creado": "2026-12-10T09:00:00.000Z"
+      },
+      {
+        "id": "r006",
+        "nombre": "Rubén L.",
+        "titular": "Desarrollador backend",
+        "ciudad": "Madrid",
+        "personaId": "R006",
+        "fuente": "ejemplo",
+        "fichero": null,
+        "estado": "listo",
+        "error": null,
+        "claims": {
+          "nombre": "Rubén L.",
+          "titular": "Desarrollador backend",
+          "ciudad": "Madrid",
+          "anos_experiencia_declarados": 6,
+          "experiencias": [
+            {
+              "empresa": "Norvia",
+              "puesto": "Desarrollador en prácticas",
+              "ciudad": "Madrid",
+              "inicio": "2020-09",
+              "fin": "2021-06",
+              "descripcion": "Firma de auditoría y consultoría (Big Four)"
+            },
+            {
+              "empresa": "Palteris",
+              "puesto": "Desarrollador backend",
+              "ciudad": "Madrid",
+              "inicio": "2021-07",
+              "fin": null,
+              "descripcion": "Fintech de inversión"
+            }
+          ],
+          "formacion": [
+            "Grado en Ingeniería Informática"
+          ],
+          "logros": []
+        },
+        "resultado": {
+          "candidato": {
+            "persona_id": "R006",
+            "nombre": "Rubén L.",
+            "rol_actual": "Desarrollador backend",
+            "metodo": "Elegido a mano"
+          },
+          "puntuacion": 100,
+          "veredicto": "Consistente",
+          "hallazgos": [
+            {
+              "codigo": "EMPRESA_VERIFICADA",
+              "nivel": "ok",
+              "titulo": "La empresa existe",
+              "detalle": "Norvia: firma de auditoría y consultoría (big four) (Gran empresa (250+), Varias ciudades).",
+              "etapa": 0,
+              "evidencia": [
+                "empresas E014"
+              ]
+            },
+            {
+              "codigo": "ETAPA_CONFIRMADA",
+              "nivel": "ok",
+              "titulo": "Etapa confirmada por su historial",
+              "detalle": "Desarrollador en prácticas en Norvia, 2020-09 – 2021-06.",
+              "etapa": 0,
+              "evidencia": [
+                "historial R006#1"
+              ]
+            },
+            {
+              "codigo": "EMPRESA_VERIFICADA",
+              "nivel": "ok",
+              "titulo": "La empresa existe",
+              "detalle": "Palteris: fintech de inversión (Pyme (50-250), Madrid).",
+              "etapa": 1,
+              "evidencia": [
+                "empresas E060"
+              ]
+            },
+            {
+              "codigo": "ETAPA_CONFIRMADA",
+              "nivel": "ok",
+              "titulo": "Etapa confirmada por su historial",
+              "detalle": "Desarrollador backend en Palteris, 2021-07 – actualidad.",
+              "etapa": 1,
+              "evidencia": [
+                "historial R006#2"
+              ]
+            }
+          ],
+          "etapas": [
+            {
+              "etapa": 0,
+              "empresa_id": "E014",
+              "empresa_registro": "Norvia",
+              "estado": "confirmada",
+              "referentes": 1
+            },
+            {
+              "etapa": 1,
+              "empresa_id": "E060",
+              "empresa_registro": "Palteris",
+              "estado": "confirmada",
+              "referentes": 0
+            }
+          ],
+          "referentes": [
+            {
+              "persona_id": "R033",
+              "nombre": "Marc B.",
+              "rol_actual": "Gerente de auditoría",
+              "empresa": "Norvia",
+              "coincidencia": "2021-01 – 2021-06",
+              "via": "directa",
+              "detalle_via": "Excompañeros/as (débil, ¿pedir ayuda? No)",
+              "etapa": 0
+            }
+          ]
+        },
+        "texto": null,
+        "mentiras": null,
+        "autorizacion": "no",
+        "creado": "2026-12-10T09:00:00.000Z"
+      },
+      {
+        "id": "r005",
+        "nombre": "Yanelis O.",
+        "titular": "Desarrolladora backend",
+        "ciudad": "Madrid",
+        "personaId": "R005",
+        "fuente": "ejemplo",
+        "fichero": null,
+        "estado": "pendiente",
+        "error": null,
+        "claims": {
+          "nombre": "Yanelis O.",
+          "titular": "Desarrolladora backend",
+          "ciudad": "Madrid",
+          "anos_experiencia_declarados": 6,
+          "experiencias": [
+            {
+              "empresa": "Dergoto",
+              "puesto": "Desarrolladora",
+              "ciudad": "Extranjero (Latinoamérica)",
+              "inicio": "2020-07",
+              "fin": "2021-05",
+              "descripcion": "Empresa pública de software"
+            },
+            {
+              "empresa": "Talleres Lebolo",
+              "puesto": "Desarrolladora backend",
+              "ciudad": "Madrid",
+              "inicio": "2021-12",
+              "fin": null,
+              "descripcion": "Cadena de talleres y recambios del automóvil"
+            }
+          ],
+          "formacion": [
+            "Licenciatura en Ciencias de la Computación (homologada)"
+          ],
+          "logros": []
+        },
+        "resultado": null,
+        "texto": "YANELIS O.\nDesarrolladora backend · Madrid\n\nPERFIL\n6 años de experiencia. Estudió informática en Latinoamérica y trabajó unos meses en una empresa pública de software allí. Llegó a Madrid en 2021 y desde entonces es desarrolladora backend en el área de tecnología de una gran cadena de talleres y recambios.\n\nEXPERIENCIA\nDesarrolladora backend — Talleres Lebolo (Madrid)\n12/2021 – actualidad\nCadena de talleres y recambios del automóvil.\n\nDesarrolladora — Dergoto (Extranjero (Latinoamérica))\n07/2020 – 05/2021\nEmpresa pública de software.\n\nFORMACIÓN\nLicenciatura en Ciencias de la Computación (homologada)",
+        "mentiras": null,
+        "autorizacion": "no",
+        "creado": "2026-12-10T09:00:00.000Z"
+      }
+    ],
+    "creada": "2026-12-10T09:00:00.000Z"
+  },
+  {
+    "id": "datos",
+    "titulo": "Analista de datos",
+    "departamento": "Datos",
+    "ubicacion": "Madrid",
+    "fuente": "ejemplo",
+    "url": null,
+    "descripcion": "Analista para el equipo de negocio: SQL, cuadros de mando y algo de Python. Al menos 1 año como analista.",
+    "requisitos": [
+      {
+        "id": "req4",
+        "texto": "1+ año como analista de datos o BI",
+        "palabras": [
+          "datos",
+          "data",
+          "bi",
+          "analista",
+          "analytics",
+          "business intelligence"
+        ],
+        "anos_minimos": 1,
+        "critico": true
+      },
+      {
+        "id": "req5",
+        "texto": "Python o ciencia de datos",
+        "palabras": [
+          "python",
+          "ciencia de datos",
+          "data scientist",
+          "machine learning"
+        ],
+        "anos_minimos": null,
+        "critico": false
+      }
+    ],
+    "requisitosEstado": "listo",
+    "documentos": [],
+    "candidatos": [
+      {
+        "id": "r010",
+        "nombre": "Héctor V.",
+        "titular": "Analista de datos / BI",
+        "ciudad": "Valencia",
+        "personaId": "R010",
+        "fuente": "ejemplo",
+        "fichero": null,
+        "estado": "listo",
+        "error": null,
+        "claims": {
+          "nombre": "Héctor V.",
+          "titular": "Analista de datos / BI",
+          "ciudad": "Valencia",
+          "anos_experiencia_declarados": 3,
+          "experiencias": [
+            {
+              "empresa": "Indarta",
+              "puesto": "Consultor de business intelligence",
+              "ciudad": "Valencia",
+              "inicio": "2023-09",
+              "fin": "2025-01",
+              "descripcion": "Consultora tecnológica española grande"
+            },
+            {
+              "empresa": "Administración autonómica · Valencia",
+              "puesto": "Analista de datos",
+              "ciudad": "Valencia",
+              "inicio": "2025-02",
+              "fin": "2025-07",
+              "descripcion": "Administración autonómica"
+            },
+            {
+              "empresa": "Nubeca",
+              "puesto": "Analista de datos / BI",
+              "ciudad": "Valencia",
+              "inicio": "2025-09",
+              "fin": null,
+              "descripcion": "Gran consultora tecnológica multinacional"
+            }
+          ],
+          "formacion": [
+            "Grado universitario + máster en análisis de datos aplicado al deporte"
+          ],
+          "logros": []
+        },
+        "resultado": {
+          "candidato": {
+            "persona_id": "R010",
+            "nombre": "Héctor V.",
+            "rol_actual": "Analista de datos / BI",
+            "metodo": "Elegido a mano"
+          },
+          "puntuacion": 100,
+          "veredicto": "Consistente",
+          "hallazgos": [
+            {
+              "codigo": "EMPRESA_VERIFICADA",
+              "nivel": "ok",
+              "titulo": "La empresa existe",
+              "detalle": "Indarta: consultora tecnológica española grande (Gran empresa (250+), Varias ciudades).",
+              "etapa": 0,
+              "evidencia": [
+                "empresas E002"
+              ]
+            },
+            {
+              "codigo": "ETAPA_CONFIRMADA",
+              "nivel": "ok",
+              "titulo": "Etapa confirmada por su historial",
+              "detalle": "Consultor de business intelligence en Indarta, 2023-09 – 2025-01.",
+              "etapa": 0,
+              "evidencia": [
+                "historial R010#1"
+              ]
+            },
+            {
+              "codigo": "EMPRESA_VERIFICADA",
+              "nivel": "ok",
+              "titulo": "La empresa existe",
+              "detalle": "Administración autonómica · Valencia: administración autonómica (Sector público, Valencia).",
+              "etapa": 1,
+              "evidencia": [
+                "empresas E070"
+              ]
+            },
+            {
+              "codigo": "ETAPA_CONFIRMADA",
+              "nivel": "ok",
+              "titulo": "Etapa confirmada por su historial",
+              "detalle": "Analista de datos en Administración autonómica · Valencia, 2025-02 – 2025-07.",
+              "etapa": 1,
+              "evidencia": [
+                "historial R010#2"
+              ]
+            },
+            {
+              "codigo": "EMPRESA_VERIFICADA",
+              "nivel": "ok",
+              "titulo": "La empresa existe",
+              "detalle": "Nubeca: gran consultora tecnológica multinacional (Gran empresa (250+), Varias ciudades).",
+              "etapa": 2,
+              "evidencia": [
+                "empresas E001"
+              ]
+            },
+            {
+              "codigo": "ETAPA_CONFIRMADA",
+              "nivel": "ok",
+              "titulo": "Etapa confirmada por su historial",
+              "detalle": "Analista de datos / BI en Nubeca, 2025-09 – actualidad.",
+              "etapa": 2,
+              "evidencia": [
+                "historial R010#3"
+              ]
+            }
+          ],
+          "etapas": [
+            {
+              "etapa": 0,
+              "empresa_id": "E002",
+              "empresa_registro": "Indarta",
+              "estado": "confirmada",
+              "referentes": 2
+            },
+            {
+              "etapa": 1,
+              "empresa_id": "E070",
+              "empresa_registro": "Administración autonómica · Valencia",
+              "estado": "confirmada",
+              "referentes": 0
+            },
+            {
+              "etapa": 2,
+              "empresa_id": "E001",
+              "empresa_registro": "Nubeca",
+              "estado": "confirmada",
+              "referentes": 1
+            }
+          ],
+          "referentes": [
+            {
+              "persona_id": "R004",
+              "nombre": "Rafael C.",
+              "rol_actual": "Desarrollador backend Java",
+              "empresa": "Indarta",
+              "coincidencia": "2024-03 – 2024-08",
+              "via": "directa",
+              "detalle_via": "Excompañeros/as (débil, ¿pedir ayuda? No)",
+              "etapa": 0
+            },
+            {
+              "persona_id": "R019",
+              "nombre": "Begoña L.",
+              "rol_actual": "Desarrolladora front-end",
+              "empresa": "Indarta",
+              "coincidencia": "2023-09 – 2025-01",
+              "via": "dos_saltos",
+              "detalle_via": "A través de Rafael C. (excompañeros/as)",
+              "etapa": 0
+            },
+            {
+              "persona_id": "R011",
+              "nombre": "Toni E.",
+              "rol_actual": "Analista de datos junior",
+              "empresa": "Nubeca",
+              "coincidencia": "2026-09 – actualidad",
+              "via": "directa",
+              "detalle_via": "Se conocieron en eventos o comunidades del sector (débil, ¿pedir ayuda? Quizá)",
+              "etapa": 2
+            }
+          ]
+        },
+        "texto": null,
+        "mentiras": null,
+        "autorizacion": "si",
+        "creado": "2026-12-10T09:00:00.000Z"
+      },
+      {
+        "id": "r009",
+        "nombre": "Andrea S.",
+        "titular": "Analista de datos junior",
+        "ciudad": "Valencia",
+        "personaId": "R009",
+        "fuente": "ejemplo",
+        "fichero": null,
+        "estado": "listo",
+        "error": null,
+        "claims": {
+          "nombre": "Andrea S.",
+          "titular": "Analista de datos junior",
+          "ciudad": "Valencia",
+          "anos_experiencia_declarados": 2,
+          "experiencias": [
+            {
+              "empresa": "Crenbasa",
+              "puesto": "Analista de datos en prácticas",
+              "ciudad": "Valencia",
+              "inicio": "2024-09",
+              "fin": "2025-01",
+              "descripcion": "Startup de software de gestión para restaurantes"
+            },
+            {
+              "empresa": "Crenbasa",
+              "puesto": "Analista de datos junior",
+              "ciudad": "Valencia",
+              "inicio": "2025-02",
+              "fin": null,
+              "descripcion": "Startup de software de gestión para restaurantes"
+            }
+          ],
+          "formacion": [
+            "Grado en Matemáticas"
+          ],
+          "logros": []
+        },
+        "resultado": {
+          "candidato": {
+            "persona_id": "R009",
+            "nombre": "Andrea S.",
+            "rol_actual": "Analista de datos junior",
+            "metodo": "Elegido a mano"
+          },
+          "puntuacion": 100,
+          "veredicto": "Consistente",
+          "hallazgos": [
+            {
+              "codigo": "EMPRESA_VERIFICADA",
+              "nivel": "ok",
+              "titulo": "La empresa existe",
+              "detalle": "Crenbasa: startup de software de gestión para restaurantes (Pequeña empresa o startup (<50), Valencia).",
+              "etapa": 0,
+              "evidencia": [
+                "empresas E069"
+              ]
+            },
+            {
+              "codigo": "ETAPA_CONFIRMADA",
+              "nivel": "ok",
+              "titulo": "Etapa confirmada por su historial",
+              "detalle": "Analista de datos en prácticas en Crenbasa, 2024-09 – 2025-01.",
+              "etapa": 0,
+              "evidencia": [
+                "historial R009#1"
+              ]
+            },
+            {
+              "codigo": "EMPRESA_VERIFICADA",
+              "nivel": "ok",
+              "titulo": "La empresa existe",
+              "detalle": "Crenbasa: startup de software de gestión para restaurantes (Pequeña empresa o startup (<50), Valencia).",
+              "etapa": 1,
+              "evidencia": [
+                "empresas E069"
+              ]
+            },
+            {
+              "codigo": "ETAPA_CONFIRMADA",
+              "nivel": "ok",
+              "titulo": "Etapa confirmada por su historial",
+              "detalle": "Analista de datos junior en Crenbasa, 2025-02 – actualidad.",
+              "etapa": 1,
+              "evidencia": [
+                "historial R009#2"
+              ]
+            }
+          ],
+          "etapas": [
+            {
+              "etapa": 0,
+              "empresa_id": "E069",
+              "empresa_registro": "Crenbasa",
+              "estado": "confirmada",
+              "referentes": 0
+            },
+            {
+              "etapa": 1,
+              "empresa_id": "E069",
+              "empresa_registro": "Crenbasa",
+              "estado": "confirmada",
+              "referentes": 0
+            }
+          ],
+          "referentes": []
+        },
+        "texto": null,
+        "mentiras": null,
+        "autorizacion": "no",
+        "creado": "2026-12-10T09:00:00.000Z"
+      },
+      {
+        "id": "r011",
+        "nombre": "Toni E.",
+        "titular": "Analista de datos junior",
+        "ciudad": "Valencia",
+        "personaId": "R011",
+        "fuente": "ejemplo",
+        "fichero": null,
+        "estado": "listo",
+        "error": null,
+        "claims": {
+          "nombre": "Toni E.",
+          "titular": "Analista de datos junior",
+          "ciudad": "Valencia",
+          "anos_experiencia_declarados": 2,
+          "experiencias": [
+            {
+              "empresa": "Grupo Nutralia",
+              "puesto": "Programa de talento joven (área comercial)",
+              "ciudad": "Valencia",
+              "inicio": "2024-01",
+              "fin": "2026-01",
+              "descripcion": "Multinacional de alimentación y bebidas"
+            },
+            {
+              "empresa": "Nubeca",
+              "puesto": "Analista de datos junior",
+              "ciudad": "Valencia",
+              "inicio": "2026-09",
+              "fin": null,
+              "descripcion": "Gran consultora tecnológica multinacional"
+            }
+          ],
+          "formacion": [
+            "Grado en Ingeniería Informática + curso corto de machine learning"
+          ],
+          "logros": []
+        },
+        "resultado": {
+          "candidato": {
+            "persona_id": "R011",
+            "nombre": "Toni E.",
+            "rol_actual": "Analista de datos junior",
+            "metodo": "Elegido a mano"
+          },
+          "puntuacion": 100,
+          "veredicto": "Consistente",
+          "hallazgos": [
+            {
+              "codigo": "EMPRESA_VERIFICADA",
+              "nivel": "ok",
+              "titulo": "La empresa existe",
+              "detalle": "Grupo Nutralia: multinacional de alimentación y bebidas (Gran empresa (250+), Varias ciudades).",
+              "etapa": 0,
+              "evidencia": [
+                "empresas E049"
+              ]
+            },
+            {
+              "codigo": "ETAPA_CONFIRMADA",
+              "nivel": "ok",
+              "titulo": "Etapa confirmada por su historial",
+              "detalle": "Programa de talento joven (área comercial) en Grupo Nutralia, 2024-01 – 2026-01.",
+              "etapa": 0,
+              "evidencia": [
+                "historial R011#1"
+              ]
+            },
+            {
+              "codigo": "EMPRESA_VERIFICADA",
+              "nivel": "ok",
+              "titulo": "La empresa existe",
+              "detalle": "Nubeca: gran consultora tecnológica multinacional (Gran empresa (250+), Varias ciudades).",
+              "etapa": 1,
+              "evidencia": [
+                "empresas E001"
+              ]
+            },
+            {
+              "codigo": "ETAPA_CONFIRMADA",
+              "nivel": "ok",
+              "titulo": "Etapa confirmada por su historial",
+              "detalle": "Analista de datos junior en Nubeca, 2026-09 – actualidad.",
+              "etapa": 1,
+              "evidencia": [
+                "historial R011#2"
+              ]
+            }
+          ],
+          "etapas": [
+            {
+              "etapa": 0,
+              "empresa_id": "E049",
+              "empresa_registro": "Grupo Nutralia",
+              "estado": "confirmada",
+              "referentes": 0
+            },
+            {
+              "etapa": 1,
+              "empresa_id": "E001",
+              "empresa_registro": "Nubeca",
+              "estado": "confirmada",
+              "referentes": 1
+            }
+          ],
+          "referentes": [
+            {
+              "persona_id": "R010",
+              "nombre": "Héctor V.",
+              "rol_actual": "Analista de datos / BI",
+              "empresa": "Nubeca",
+              "coincidencia": "2026-09 – actualidad",
+              "via": "directa",
+              "detalle_via": "Se conocieron en eventos o comunidades del sector (débil, ¿pedir ayuda? Quizá)",
+              "etapa": 1
+            }
+          ]
+        },
+        "texto": null,
+        "mentiras": null,
+        "autorizacion": "no",
+        "creado": "2026-12-10T09:00:00.000Z"
+      },
+      {
+        "id": "r075",
+        "nombre": "Elisa C.",
+        "titular": "Responsable de equipo de ciencia de datos",
+        "ciudad": "Valencia",
+        "personaId": "R075",
+        "fuente": "ejemplo",
+        "fichero": null,
+        "estado": "listo",
+        "error": null,
+        "claims": {
+          "nombre": "Elisa C.",
+          "titular": "Responsable de equipo de ciencia de datos",
+          "ciudad": "Valencia",
+          "anos_experiencia_declarados": 8,
+          "experiencias": [
+            {
+              "empresa": "Centro de investigación público · Madrid",
+              "puesto": "Bioinformática",
+              "ciudad": "Madrid",
+              "inicio": "2018-09",
+              "fin": "2020-08",
+              "descripcion": "Centro de investigación público"
+            },
+            {
+              "empresa": "Gildania",
+              "puesto": "Data scientist",
+              "ciudad": "Madrid",
+              "inicio": "2020-09",
+              "fin": "2021-08",
+              "descripcion": "Empresa de ciberseguridad"
+            },
+            {
+              "empresa": "Indarta",
+              "puesto": "Data scientist en proyectos de salud",
+              "ciudad": "Madrid",
+              "inicio": "2021-09",
+              "fin": "2022-12",
+              "descripcion": "Consultora tecnológica española grande"
+            },
+            {
+              "empresa": "Curtasa",
+              "puesto": "Data scientist",
+              "ciudad": "Madrid",
+              "inicio": "2023-01",
+              "fin": "2024-10",
+              "descripcion": "Startup de IA aplicada a cardiología"
+            },
+            {
+              "empresa": "Aulea",
+              "puesto": "Profesora a tiempo parcial de big data",
+              "ciudad": "Madrid",
+              "inicio": "2023-02",
+              "fin": "2024-06",
+              "descripcion": "Escuela de negocios y grupo de educación privada"
+            },
+            {
+              "empresa": "Cellelia",
+              "puesto": "Responsable de equipo de ciencia de datos",
+              "ciudad": "Valencia",
+              "inicio": "2024-11",
+              "fin": null,
+              "descripcion": "Startup de salud materna"
+            }
+          ],
+          "formacion": [
+            "Grado en Biotecnología + máster en biología computacional"
+          ],
+          "logros": []
+        },
+        "resultado": {
+          "candidato": {
+            "persona_id": "R075",
+            "nombre": "Elisa C.",
+            "rol_actual": "Responsable de equipo de ciencia de datos",
+            "metodo": "Elegido a mano"
+          },
+          "puntuacion": 93,
+          "veredicto": "Consistente",
+          "hallazgos": [
+            {
+              "codigo": "SOLAPAMIENTO",
+              "nivel": "aviso",
+              "titulo": "Dos trabajos a la vez",
+              "detalle": "Curtasa y Aulea se solapan 16 meses. Puede ser legítimo (media jornada, freelance): pregúntalo.",
+              "etapa": 4,
+              "evidencia": []
+            },
+            {
+              "codigo": "EMPRESA_VERIFICADA",
+              "nivel": "ok",
+              "titulo": "La empresa existe",
+              "detalle": "Centro de investigación público · Madrid: centro de investigación público (Sector público, Madrid).",
+              "etapa": 0,
+              "evidencia": [
+                "empresas E230"
+              ]
+            },
+            {
+              "codigo": "ETAPA_CONFIRMADA",
+              "nivel": "ok",
+              "titulo": "Etapa confirmada por su historial",
+              "detalle": "Bioinformática en Centro de investigación público · Madrid, 2018-09 – 2020-08.",
+              "etapa": 0,
+              "evidencia": [
+                "historial R075#1"
+              ]
+            },
+            {
+              "codigo": "EMPRESA_VERIFICADA",
+              "nivel": "ok",
+              "titulo": "La empresa existe",
+              "detalle": "Gildania: empresa de ciberseguridad (Pyme (50-250), Madrid).",
+              "etapa": 1,
+              "evidencia": [
+                "empresas E231"
+              ]
+            },
+            {
+              "codigo": "ETAPA_CONFIRMADA",
+              "nivel": "ok",
+              "titulo": "Etapa confirmada por su historial",
+              "detalle": "Data scientist en Gildania, 2020-09 – 2021-08.",
+              "etapa": 1,
+              "evidencia": [
+                "historial R075#2"
+              ]
+            },
+            {
+              "codigo": "EMPRESA_VERIFICADA",
+              "nivel": "ok",
+              "titulo": "La empresa existe",
+              "detalle": "Indarta: consultora tecnológica española grande (Gran empresa (250+), Varias ciudades).",
+              "etapa": 2,
+              "evidencia": [
+                "empresas E002"
+              ]
+            },
+            {
+              "codigo": "ETAPA_CONFIRMADA",
+              "nivel": "ok",
+              "titulo": "Etapa confirmada por su historial",
+              "detalle": "Data scientist en proyectos de salud en Indarta, 2021-09 – 2022-12.",
+              "etapa": 2,
+              "evidencia": [
+                "historial R075#3"
+              ]
+            },
+            {
+              "codigo": "EMPRESA_VERIFICADA",
+              "nivel": "ok",
+              "titulo": "La empresa existe",
+              "detalle": "Curtasa: startup de ia aplicada a cardiología (Pequeña empresa o startup (<50), Madrid).",
+              "etapa": 3,
+              "evidencia": [
+                "empresas E232"
+              ]
+            },
+            {
+              "codigo": "ETAPA_CONFIRMADA",
+              "nivel": "ok",
+              "titulo": "Etapa confirmada por su historial",
+              "detalle": "Data scientist en Curtasa, 2023-01 – 2024-10.",
+              "etapa": 3,
+              "evidencia": [
+                "historial R075#4"
+              ]
+            },
+            {
+              "codigo": "EMPRESA_VERIFICADA",
+              "nivel": "ok",
+              "titulo": "La empresa existe",
+              "detalle": "Aulea: escuela de negocios y grupo de educación privada (Gran empresa (250+), Varias ciudades).",
+              "etapa": 4,
+              "evidencia": [
+                "empresas E046"
+              ]
+            },
+            {
+              "codigo": "ETAPA_CONFIRMADA",
+              "nivel": "ok",
+              "titulo": "Etapa confirmada por su historial",
+              "detalle": "Profesora a tiempo parcial de big data en Aulea, 2023-02 – 2024-06.",
+              "etapa": 4,
+              "evidencia": [
+                "historial R075#5"
+              ]
+            },
+            {
+              "codigo": "EMPRESA_VERIFICADA",
+              "nivel": "ok",
+              "titulo": "La empresa existe",
+              "detalle": "Cellelia: startup de salud materna (Pequeña empresa o startup (<50), Valencia).",
+              "etapa": 5,
+              "evidencia": [
+                "empresas E233"
+              ]
+            },
+            {
+              "codigo": "ETAPA_CONFIRMADA",
+              "nivel": "ok",
+              "titulo": "Etapa confirmada por su historial",
+              "detalle": "Responsable de equipo de ciencia de datos en Cellelia, 2024-11 – actualidad.",
+              "etapa": 5,
+              "evidencia": [
+                "historial R075#6"
+              ]
+            }
+          ],
+          "etapas": [
+            {
+              "etapa": 0,
+              "empresa_id": "E230",
+              "empresa_registro": "Centro de investigación público · Madrid",
+              "estado": "confirmada",
+              "referentes": 0
+            },
+            {
+              "etapa": 1,
+              "empresa_id": "E231",
+              "empresa_registro": "Gildania",
+              "estado": "confirmada",
+              "referentes": 0
+            },
+            {
+              "etapa": 2,
+              "empresa_id": "E002",
+              "empresa_registro": "Indarta",
+              "estado": "confirmada",
+              "referentes": 1
+            },
+            {
+              "etapa": 3,
+              "empresa_id": "E232",
+              "empresa_registro": "Curtasa",
+              "estado": "confirmada",
+              "referentes": 0
+            },
+            {
+              "etapa": 4,
+              "empresa_id": "E046",
+              "empresa_registro": "Aulea",
+              "estado": "confirmada",
+              "referentes": 0
+            },
+            {
+              "etapa": 5,
+              "empresa_id": "E233",
+              "empresa_registro": "Cellelia",
+              "estado": "confirmada",
+              "referentes": 0
+            }
+          ],
+          "referentes": [
+            {
+              "persona_id": "R019",
+              "nombre": "Begoña L.",
+              "rol_actual": "Desarrolladora front-end",
+              "empresa": "Indarta",
+              "coincidencia": "2021-09 – 2022-12",
+              "via": "sin_camino",
+              "detalle_via": "No hay camino en la red: contacto en frío",
+              "etapa": 2
+            }
+          ]
+        },
+        "texto": null,
+        "mentiras": null,
+        "autorizacion": "no",
+        "creado": "2026-12-10T09:00:00.000Z"
+      }
+    ],
+    "creada": "2026-12-10T09:00:00.000Z"
+  },
+  {
+    "id": "frontend",
+    "titulo": "Desarrollador/a front-end",
+    "departamento": "Ingeniería",
+    "ubicacion": "Remoto",
+    "fuente": "ejemplo",
+    "url": null,
+    "descripcion": "Front-end para la app web de clientes. 3 años o más con frameworks modernos.",
+    "requisitos": [
+      {
+        "id": "req6",
+        "texto": "3+ años de front-end",
+        "palabras": [
+          "front end",
+          "frontend",
+          "front",
+          "web",
+          "react",
+          "javascript",
+          "typescript",
+          "angular",
+          "vue"
+        ],
+        "anos_minimos": 3,
+        "critico": true
+      }
+    ],
+    "requisitosEstado": "listo",
+    "documentos": [],
+    "candidatos": [
+      {
+        "id": "r019",
+        "nombre": "Begoña L.",
+        "titular": "Desarrolladora front-end",
+        "ciudad": "Madrid",
+        "personaId": "R019",
+        "fuente": "ejemplo",
+        "fichero": null,
+        "estado": "listo",
+        "error": null,
+        "claims": {
+          "nombre": "Begoña L.",
+          "titular": "Desarrolladora front-end",
+          "ciudad": "Madrid",
+          "anos_experiencia_declarados": 26,
+          "experiencias": [
+            {
+              "empresa": "Universidad pública · Madrid",
+              "puesto": "Investigadora (bases de datos geográficas)",
+              "ciudad": "Madrid",
+              "inicio": "2000-10",
+              "fin": "2005-09",
+              "descripcion": "Universidad pública"
+            },
+            {
+              "empresa": "Senvilia",
+              "puesto": "Auxiliar administrativa",
+              "ciudad": "Madrid",
+              "inicio": "2005-11",
+              "fin": "2011-03",
+              "descripcion": "Empresas de servicios (contratos temporales)"
+            },
+            {
+              "empresa": "Gortusa",
+              "puesto": "Auxiliar de residencia",
+              "ciudad": "Extranjero (Reino Unido)",
+              "inicio": "2011-05",
+              "fin": "2014-06",
+              "descripcion": "Residencia de mayores"
+            },
+            {
+              "empresa": "Grevana",
+              "puesto": "Administrativa",
+              "ciudad": "Madrid",
+              "inicio": "2014-09",
+              "fin": "2017-09",
+              "descripcion": "Empresa de servicios"
+            },
+            {
+              "empresa": "Indarta",
+              "puesto": "Desarrolladora front-end (externa en un banco)",
+              "ciudad": "Madrid",
+              "inicio": "2018-03",
+              "fin": "2025-11",
+              "descripcion": "Consultora tecnológica española grande"
+            },
+            {
+              "empresa": "Banco Meridia",
+              "puesto": "Desarrolladora front-end",
+              "ciudad": "Madrid",
+              "inicio": "2025-12",
+              "fin": null,
+              "descripcion": "Gran banco español"
+            }
+          ],
+          "formacion": [
+            "Licenciatura en Ciencias + bootcamp de programación + curso de análisis de datos"
+          ],
+          "logros": []
+        },
+        "resultado": {
+          "candidato": {
+            "persona_id": "R019",
+            "nombre": "Begoña L.",
+            "rol_actual": "Desarrolladora front-end",
+            "metodo": "Elegido a mano"
+          },
+          "puntuacion": 100,
+          "veredicto": "Consistente",
+          "hallazgos": [
+            {
+              "codigo": "EMPRESA_VERIFICADA",
+              "nivel": "ok",
+              "titulo": "La empresa existe",
+              "detalle": "Universidad pública · Madrid: universidad pública (Sector público, Madrid).",
+              "etapa": 0,
+              "evidencia": [
+                "empresas E097"
+              ]
+            },
+            {
+              "codigo": "ETAPA_CONFIRMADA",
+              "nivel": "ok",
+              "titulo": "Etapa confirmada por su historial",
+              "detalle": "Investigadora (bases de datos geográficas) en Universidad pública · Madrid, 2000-10 – 2005-09.",
+              "etapa": 0,
+              "evidencia": [
+                "historial R019#1"
+              ]
+            },
+            {
+              "codigo": "EMPRESA_VERIFICADA",
+              "nivel": "ok",
+              "titulo": "La empresa existe",
+              "detalle": "Senvilia: empresas de servicios (contratos temporales) (Pyme (50-250), Madrid).",
+              "etapa": 1,
+              "evidencia": [
+                "empresas E098"
+              ]
+            },
+            {
+              "codigo": "ETAPA_CONFIRMADA",
+              "nivel": "ok",
+              "titulo": "Etapa confirmada por su historial",
+              "detalle": "Auxiliar administrativa en Senvilia, 2005-11 – 2011-03.",
+              "etapa": 1,
+              "evidencia": [
+                "historial R019#2"
+              ]
+            },
+            {
+              "codigo": "EMPRESA_VERIFICADA",
+              "nivel": "ok",
+              "titulo": "La empresa existe",
+              "detalle": "Gortusa: residencia de mayores (Pyme (50-250), Extranjero (Reino Unido)).",
+              "etapa": 2,
+              "evidencia": [
+                "empresas E099"
+              ]
+            },
+            {
+              "codigo": "ETAPA_CONFIRMADA",
+              "nivel": "ok",
+              "titulo": "Etapa confirmada por su historial",
+              "detalle": "Auxiliar de residencia en Gortusa, 2011-05 – 2014-06.",
+              "etapa": 2,
+              "evidencia": [
+                "historial R019#3"
+              ]
+            },
+            {
+              "codigo": "EMPRESA_VERIFICADA",
+              "nivel": "ok",
+              "titulo": "La empresa existe",
+              "detalle": "Grevana: empresa de servicios (Pequeña empresa o startup (<50), Madrid).",
+              "etapa": 3,
+              "evidencia": [
+                "empresas E100"
+              ]
+            },
+            {
+              "codigo": "ETAPA_CONFIRMADA",
+              "nivel": "ok",
+              "titulo": "Etapa confirmada por su historial",
+              "detalle": "Administrativa en Grevana, 2014-09 – 2017-09.",
+              "etapa": 3,
+              "evidencia": [
+                "historial R019#4"
+              ]
+            },
+            {
+              "codigo": "EMPRESA_VERIFICADA",
+              "nivel": "ok",
+              "titulo": "La empresa existe",
+              "detalle": "Indarta: consultora tecnológica española grande (Gran empresa (250+), Varias ciudades).",
+              "etapa": 4,
+              "evidencia": [
+                "empresas E002"
+              ]
+            },
+            {
+              "codigo": "ETAPA_CONFIRMADA",
+              "nivel": "ok",
+              "titulo": "Etapa confirmada por su historial",
+              "detalle": "Desarrolladora front-end (externa en un banco) en Indarta, 2018-03 – 2025-11.",
+              "etapa": 4,
+              "evidencia": [
+                "historial R019#5"
+              ]
+            },
+            {
+              "codigo": "EMPRESA_VERIFICADA",
+              "nivel": "ok",
+              "titulo": "La empresa existe",
+              "detalle": "Banco Meridia: gran banco español (Gran empresa (250+), Varias ciudades).",
+              "etapa": 5,
+              "evidencia": [
+                "empresas E010"
+              ]
+            },
+            {
+              "codigo": "ETAPA_CONFIRMADA",
+              "nivel": "ok",
+              "titulo": "Etapa confirmada por su historial",
+              "detalle": "Desarrolladora front-end en Banco Meridia, 2025-12 – actualidad.",
+              "etapa": 5,
+              "evidencia": [
+                "historial R019#6"
+              ]
+            }
+          ],
+          "etapas": [
+            {
+              "etapa": 0,
+              "empresa_id": "E097",
+              "empresa_registro": "Universidad pública · Madrid",
+              "estado": "confirmada",
+              "referentes": 0
+            },
+            {
+              "etapa": 1,
+              "empresa_id": "E098",
+              "empresa_registro": "Senvilia",
+              "estado": "confirmada",
+              "referentes": 0
+            },
+            {
+              "etapa": 2,
+              "empresa_id": "E099",
+              "empresa_registro": "Gortusa",
+              "estado": "confirmada",
+              "referentes": 0
+            },
+            {
+              "etapa": 3,
+              "empresa_id": "E100",
+              "empresa_registro": "Grevana",
+              "estado": "confirmada",
+              "referentes": 0
+            },
+            {
+              "etapa": 4,
+              "empresa_id": "E002",
+              "empresa_registro": "Indarta",
+              "estado": "confirmada",
+              "referentes": 5
+            },
+            {
+              "etapa": 5,
+              "empresa_id": "E010",
+              "empresa_registro": "Banco Meridia",
+              "estado": "confirmada",
+              "referentes": 2
+            }
+          ],
+          "referentes": [
+            {
+              "persona_id": "R004",
+              "nombre": "Rafael C.",
+              "rol_actual": "Desarrollador backend Java",
+              "empresa": "Indarta",
+              "coincidencia": "2024-03 – 2024-08",
+              "via": "directa",
+              "detalle_via": "Excompañeros/as (media, ¿pedir ayuda? Quizá)",
+              "etapa": 4
+            },
+            {
+              "persona_id": "R010",
+              "nombre": "Héctor V.",
+              "rol_actual": "Analista de datos / BI",
+              "empresa": "Indarta",
+              "coincidencia": "2023-09 – 2025-01",
+              "via": "dos_saltos",
+              "detalle_via": "A través de Rafael C. (excompañeros/as)",
+              "etapa": 4
+            },
+            {
+              "persona_id": "R190",
+              "nombre": "Álvaro N.",
+              "rol_actual": "Desarrollador backend junior",
+              "empresa": "Indarta",
+              "coincidencia": "2025-02 – 2025-07",
+              "via": "dos_saltos",
+              "detalle_via": "A través de Rafael C. (excompañeros/as)",
+              "etapa": 4
+            },
+            {
+              "persona_id": "R075",
+              "nombre": "Elisa C.",
+              "rol_actual": "Responsable de equipo de ciencia de datos",
+              "empresa": "Indarta",
+              "coincidencia": "2021-09 – 2022-12",
+              "via": "sin_camino",
+              "detalle_via": "No hay camino en la red: contacto en frío",
+              "etapa": 4
+            },
+            {
+              "persona_id": "R138",
+              "nombre": "Daniel O.",
+              "rol_actual": "Ingeniero aeronáutico",
+              "empresa": "Indarta",
+              "coincidencia": "2018-03 – 2018-08",
+              "via": "sin_camino",
+              "detalle_via": "No hay camino en la red: contacto en frío",
+              "etapa": 4
+            },
+            {
+              "persona_id": "R034",
+              "nombre": "Inma L.",
+              "rol_actual": "Gestora de banca personal",
+              "empresa": "Banco Meridia",
+              "coincidencia": "2025-12 – actualidad",
+              "via": "sin_camino",
+              "detalle_via": "No hay camino en la red: contacto en frío",
+              "etapa": 5
+            },
+            {
+              "persona_id": "R035",
+              "nombre": "Jon A.",
+              "rol_actual": "Gestor de banca personal",
+              "empresa": "Banco Meridia",
+              "coincidencia": "2025-12 – actualidad",
+              "via": "sin_camino",
+              "detalle_via": "No hay camino en la red: contacto en frío",
+              "etapa": 5
+            }
+          ]
+        },
+        "texto": null,
+        "mentiras": null,
+        "autorizacion": "no",
+        "creado": "2026-12-10T09:00:00.000Z"
+      },
+      {
+        "id": "r020",
+        "nombre": "Gonzalo R.",
+        "titular": "Desarrollador front-end",
+        "ciudad": "Madrid",
+        "personaId": "R020",
+        "fuente": "ejemplo",
+        "fichero": null,
+        "estado": "listo",
+        "error": null,
+        "claims": {
+          "nombre": "Gonzalo R.",
+          "titular": "Desarrollador front-end",
+          "ciudad": "Madrid",
+          "anos_experiencia_declarados": 9,
+          "experiencias": [
+            {
+              "empresa": "Branpira",
+              "puesto": "Investigador y profesor de química",
+              "ciudad": "Extranjero (Alemania)",
+              "inicio": "2017-03",
+              "fin": "2021-03",
+              "descripcion": "Universidad"
+            },
+            {
+              "empresa": "Nubeca",
+              "puesto": "Desarrollador front-end",
+              "ciudad": "Madrid",
+              "inicio": "2021-11",
+              "fin": "2023-03",
+              "descripcion": "Gran consultora tecnológica multinacional"
+            },
+            {
+              "empresa": "Gelgalena",
+              "puesto": "Desarrollador front-end",
+              "ciudad": "Madrid",
+              "inicio": "2023-04",
+              "fin": "2024-01",
+              "descripcion": "Startup de salud digital"
+            },
+            {
+              "empresa": "Plulbania",
+              "puesto": "Desarrollador front-end",
+              "ciudad": "Madrid",
+              "inicio": "2024-02",
+              "fin": null,
+              "descripcion": "Startup de software científico"
+            }
+          ],
+          "formacion": [
+            "Grado en Química + doctorado en química en el extranjero + formación intensiva en desarrollo web"
+          ],
+          "logros": []
+        },
+        "resultado": {
+          "candidato": {
+            "persona_id": "R020",
+            "nombre": "Gonzalo R.",
+            "rol_actual": "Desarrollador front-end",
+            "metodo": "Elegido a mano"
+          },
+          "puntuacion": 100,
+          "veredicto": "Consistente",
+          "hallazgos": [
+            {
+              "codigo": "EMPRESA_VERIFICADA",
+              "nivel": "ok",
+              "titulo": "La empresa existe",
+              "detalle": "Branpira: universidad (Universidad / centro de investigación, Extranjero (Alemania)).",
+              "etapa": 0,
+              "evidencia": [
+                "empresas E101"
+              ]
+            },
+            {
+              "codigo": "ETAPA_CONFIRMADA",
+              "nivel": "ok",
+              "titulo": "Etapa confirmada por su historial",
+              "detalle": "Investigador y profesor de química en Branpira, 2017-03 – 2021-03.",
+              "etapa": 0,
+              "evidencia": [
+                "historial R020#1"
+              ]
+            },
+            {
+              "codigo": "EMPRESA_VERIFICADA",
+              "nivel": "ok",
+              "titulo": "La empresa existe",
+              "detalle": "Nubeca: gran consultora tecnológica multinacional (Gran empresa (250+), Varias ciudades).",
+              "etapa": 1,
+              "evidencia": [
+                "empresas E001"
+              ]
+            },
+            {
+              "codigo": "ETAPA_CONFIRMADA",
+              "nivel": "ok",
+              "titulo": "Etapa confirmada por su historial",
+              "detalle": "Desarrollador front-end en Nubeca, 2021-11 – 2023-03.",
+              "etapa": 1,
+              "evidencia": [
+                "historial R020#2"
+              ]
+            },
+            {
+              "codigo": "EMPRESA_VERIFICADA",
+              "nivel": "ok",
+              "titulo": "La empresa existe",
+              "detalle": "Gelgalena: startup de salud digital (Pequeña empresa o startup (<50), Madrid).",
+              "etapa": 2,
+              "evidencia": [
+                "empresas E102"
+              ]
+            },
+            {
+              "codigo": "ETAPA_CONFIRMADA",
+              "nivel": "ok",
+              "titulo": "Etapa confirmada por su historial",
+              "detalle": "Desarrollador front-end en Gelgalena, 2023-04 – 2024-01.",
+              "etapa": 2,
+              "evidencia": [
+                "historial R020#3"
+              ]
+            },
+            {
+              "codigo": "EMPRESA_VERIFICADA",
+              "nivel": "ok",
+              "titulo": "La empresa existe",
+              "detalle": "Plulbania: startup de software científico (Pequeña empresa o startup (<50), Madrid).",
+              "etapa": 3,
+              "evidencia": [
+                "empresas E103"
+              ]
+            },
+            {
+              "codigo": "ETAPA_CONFIRMADA",
+              "nivel": "ok",
+              "titulo": "Etapa confirmada por su historial",
+              "detalle": "Desarrollador front-end en Plulbania, 2024-02 – actualidad.",
+              "etapa": 3,
+              "evidencia": [
+                "historial R020#4"
+              ]
+            }
+          ],
+          "etapas": [
+            {
+              "etapa": 0,
+              "empresa_id": "E101",
+              "empresa_registro": "Branpira",
+              "estado": "confirmada",
+              "referentes": 0
+            },
+            {
+              "etapa": 1,
+              "empresa_id": "E001",
+              "empresa_registro": "Nubeca",
+              "estado": "confirmada",
+              "referentes": 1
+            },
+            {
+              "etapa": 2,
+              "empresa_id": "E102",
+              "empresa_registro": "Gelgalena",
+              "estado": "confirmada",
+              "referentes": 0
+            },
+            {
+              "etapa": 3,
+              "empresa_id": "E103",
+              "empresa_registro": "Plulbania",
+              "estado": "confirmada",
+              "referentes": 0
+            }
+          ],
+          "referentes": [
+            {
+              "persona_id": "R026",
+              "nombre": "Lucía P.",
+              "rol_actual": "Consultora de estrategia y operaciones",
+              "empresa": "Nubeca",
+              "coincidencia": "2021-11 – 2023-01",
+              "via": "sin_camino",
+              "detalle_via": "No hay camino en la red: contacto en frío",
+              "etapa": 1
+            }
+          ]
+        },
+        "texto": null,
+        "mentiras": null,
+        "autorizacion": "si",
+        "creado": "2026-12-10T09:00:00.000Z"
+      }
+    ],
+    "creada": "2026-12-10T09:00:00.000Z"
+  },
+  {
+    "id": "pm",
+    "titulo": "Product manager",
+    "departamento": "Producto",
+    "ubicacion": "Madrid",
+    "fuente": "ejemplo",
+    "url": null,
+    "descripcion": "Product manager para la línea de pagos. 3 años gestionando producto digital.",
+    "requisitos": [
+      {
+        "id": "req7",
+        "texto": "3+ años en gestión de producto",
+        "palabras": [
+          "product manager",
+          "producto",
+          "product owner",
+          "pm"
+        ],
+        "anos_minimos": 3,
+        "critico": true
+      },
+      {
+        "id": "req8",
+        "texto": "Producto digital o SaaS",
+        "palabras": [
+          "saas",
+          "software",
+          "app",
+          "digital",
+          "plataforma",
+          "fintech"
+        ],
+        "anos_minimos": null,
+        "critico": false
+      }
+    ],
+    "requisitosEstado": "listo",
+    "documentos": [],
+    "candidatos": [
+      {
+        "id": "r007",
+        "nombre": "Iryna D.",
+        "titular": "Senior product manager",
+        "ciudad": "Barcelona",
+        "personaId": "R007",
+        "fuente": "ejemplo",
+        "fichero": null,
+        "estado": "listo",
+        "error": null,
+        "claims": {
+          "nombre": "Iryna D.",
+          "titular": "Senior product manager",
+          "ciudad": "Barcelona",
+          "anos_experiencia_declarados": 14,
+          "experiencias": [
+            {
+              "empresa": "Venmemar",
+              "puesto": "Comercial de productos digitales",
+              "ciudad": "Extranjero (Europa del Este)",
+              "inicio": "2012-09",
+              "fin": "2014-12",
+              "descripcion": "Gran banco"
+            },
+            {
+              "empresa": "Venmemar",
+              "puesto": "Jefa de proyectos digitales",
+              "ciudad": "Extranjero (Europa del Este)",
+              "inicio": "2015-01",
+              "fin": "2016-12",
+              "descripcion": "Gran banco"
+            },
+            {
+              "empresa": "Crarsana",
+              "puesto": "Product manager",
+              "ciudad": "Extranjero (Europa del Este)",
+              "inicio": "2017-01",
+              "fin": "2022-03",
+              "descripcion": "Plataforma de pagos"
+            },
+            {
+              "empresa": "Tunduris",
+              "puesto": "Senior product manager (en remoto)",
+              "ciudad": "Barcelona",
+              "inicio": "2022-05",
+              "fin": "2024-05",
+              "descripcion": "Fintech de pagos con sede fuera de España"
+            },
+            {
+              "empresa": "Varnaris",
+              "puesto": "Senior product manager (en remoto)",
+              "ciudad": "Barcelona",
+              "inicio": "2024-06",
+              "fin": null,
+              "descripcion": "Startup fintech de pagos con equipo internacional"
+            }
+          ],
+          "formacion": [
+            "Máster en gestión turística + certificaciones de gestión de producto"
+          ],
+          "logros": []
+        },
+        "resultado": {
+          "candidato": {
+            "persona_id": "R007",
+            "nombre": "Iryna D.",
+            "rol_actual": "Senior product manager",
+            "metodo": "Elegido a mano"
+          },
+          "puntuacion": 100,
+          "veredicto": "Consistente",
+          "hallazgos": [
+            {
+              "codigo": "EMPRESA_VERIFICADA",
+              "nivel": "ok",
+              "titulo": "La empresa existe",
+              "detalle": "Venmemar: gran banco (Gran empresa (250+), Extranjero (Europa del Este)).",
+              "etapa": 0,
+              "evidencia": [
+                "empresas E061"
+              ]
+            },
+            {
+              "codigo": "ETAPA_CONFIRMADA",
+              "nivel": "ok",
+              "titulo": "Etapa confirmada por su historial",
+              "detalle": "Comercial de productos digitales en Venmemar, 2012-09 – 2014-12.",
+              "etapa": 0,
+              "evidencia": [
+                "historial R007#1"
+              ]
+            },
+            {
+              "codigo": "EMPRESA_VERIFICADA",
+              "nivel": "ok",
+              "titulo": "La empresa existe",
+              "detalle": "Venmemar: gran banco (Gran empresa (250+), Extranjero (Europa del Este)).",
+              "etapa": 1,
+              "evidencia": [
+                "empresas E061"
+              ]
+            },
+            {
+              "codigo": "ETAPA_CONFIRMADA",
+              "nivel": "ok",
+              "titulo": "Etapa confirmada por su historial",
+              "detalle": "Jefa de proyectos digitales en Venmemar, 2015-01 – 2016-12.",
+              "etapa": 1,
+              "evidencia": [
+                "historial R007#2"
+              ]
+            },
+            {
+              "codigo": "EMPRESA_VERIFICADA",
+              "nivel": "ok",
+              "titulo": "La empresa existe",
+              "detalle": "Crarsana: plataforma de pagos (Pyme (50-250), Extranjero (Europa del Este)).",
+              "etapa": 2,
+              "evidencia": [
+                "empresas E062"
+              ]
+            },
+            {
+              "codigo": "ETAPA_CONFIRMADA",
+              "nivel": "ok",
+              "titulo": "Etapa confirmada por su historial",
+              "detalle": "Product manager en Crarsana, 2017-01 – 2022-03.",
+              "etapa": 2,
+              "evidencia": [
+                "historial R007#3"
+              ]
+            },
+            {
+              "codigo": "EMPRESA_VERIFICADA",
+              "nivel": "ok",
+              "titulo": "La empresa existe",
+              "detalle": "Tunduris: fintech de pagos con sede fuera de españa (Pyme (50-250), Barcelona).",
+              "etapa": 3,
+              "evidencia": [
+                "empresas E063"
+              ]
+            },
+            {
+              "codigo": "ETAPA_CONFIRMADA",
+              "nivel": "ok",
+              "titulo": "Etapa confirmada por su historial",
+              "detalle": "Senior product manager (en remoto) en Tunduris, 2022-05 – 2024-05.",
+              "etapa": 3,
+              "evidencia": [
+                "historial R007#4"
+              ]
+            },
+            {
+              "codigo": "EMPRESA_VERIFICADA",
+              "nivel": "ok",
+              "titulo": "La empresa existe",
+              "detalle": "Varnaris: startup fintech de pagos con equipo internacional (Pequeña empresa o startup (<50), Barcelona).",
+              "etapa": 4,
+              "evidencia": [
+                "empresas E064"
+              ]
+            },
+            {
+              "codigo": "ETAPA_CONFIRMADA",
+              "nivel": "ok",
+              "titulo": "Etapa confirmada por su historial",
+              "detalle": "Senior product manager (en remoto) en Varnaris, 2024-06 – actualidad.",
+              "etapa": 4,
+              "evidencia": [
+                "historial R007#5"
+              ]
+            }
+          ],
+          "etapas": [
+            {
+              "etapa": 0,
+              "empresa_id": "E061",
+              "empresa_registro": "Venmemar",
+              "estado": "confirmada",
+              "referentes": 0
+            },
+            {
+              "etapa": 1,
+              "empresa_id": "E061",
+              "empresa_registro": "Venmemar",
+              "estado": "confirmada",
+              "referentes": 0
+            },
+            {
+              "etapa": 2,
+              "empresa_id": "E062",
+              "empresa_registro": "Crarsana",
+              "estado": "confirmada",
+              "referentes": 0
+            },
+            {
+              "etapa": 3,
+              "empresa_id": "E063",
+              "empresa_registro": "Tunduris",
+              "estado": "confirmada",
+              "referentes": 0
+            },
+            {
+              "etapa": 4,
+              "empresa_id": "E064",
+              "empresa_registro": "Varnaris",
+              "estado": "confirmada",
+              "referentes": 0
+            }
+          ],
+          "referentes": []
+        },
+        "texto": null,
+        "mentiras": null,
+        "autorizacion": "si",
+        "creado": "2026-12-10T09:00:00.000Z"
+      },
+      {
+        "id": "r008",
+        "nombre": "Pol V.",
+        "titular": "Senior product manager",
+        "ciudad": "Barcelona",
+        "personaId": "R008",
+        "fuente": "ejemplo",
+        "fichero": null,
+        "estado": "listo",
+        "error": null,
+        "claims": {
+          "nombre": "Pol V.",
+          "titular": "Senior product manager",
+          "ciudad": "Barcelona",
+          "anos_experiencia_declarados": 7,
+          "experiencias": [
+            {
+              "empresa": "Hospital público · Barcelona",
+              "puesto": "Investigador en ingeniería biomédica",
+              "ciudad": "Barcelona",
+              "inicio": "2019-09",
+              "fin": "2021-08",
+              "descripcion": "Hospital público"
+            },
+            {
+              "empresa": "Estudio Relporo",
+              "puesto": "Diseñador de innovación de producto y profesor de taller",
+              "ciudad": "Extranjero (Reino Unido)",
+              "inicio": "2022-01",
+              "fin": "2023-04",
+              "descripcion": "Estudio de diseño e innovación de producto"
+            },
+            {
+              "empresa": "Dolemar",
+              "puesto": "Product manager junior",
+              "ciudad": "Barcelona",
+              "inicio": "2023-05",
+              "fin": "2026-04",
+              "descripcion": "Startup de dispositivos médicos"
+            },
+            {
+              "empresa": "Quolsedia",
+              "puesto": "Senior product manager",
+              "ciudad": "Barcelona",
+              "inicio": "2026-05",
+              "fin": null,
+              "descripcion": "Multinacional de datos de salud"
+            }
+          ],
+          "formacion": [
+            "Grado en Ingeniería Biomédica + máster en diseño e ingeniería en el extranjero"
+          ],
+          "logros": []
+        },
+        "resultado": {
+          "candidato": {
+            "persona_id": "R008",
+            "nombre": "Pol V.",
+            "rol_actual": "Senior product manager",
+            "metodo": "Elegido a mano"
+          },
+          "puntuacion": 93,
+          "veredicto": "Consistente",
+          "hallazgos": [
+            {
+              "codigo": "SALTO_SENIORITY",
+              "nivel": "aviso",
+              "titulo": "Ascenso muy rápido",
+              "detalle": "De \"Diseñador de innovación de producto y profesor de taller\" a \"Product manager junior\" en 16 meses.",
+              "etapa": 2,
+              "evidencia": []
+            },
+            {
+              "codigo": "EMPRESA_VERIFICADA",
+              "nivel": "ok",
+              "titulo": "La empresa existe",
+              "detalle": "Hospital público · Barcelona: hospital público (Sector público, Barcelona).",
+              "etapa": 0,
+              "evidencia": [
+                "empresas E065"
+              ]
+            },
+            {
+              "codigo": "ETAPA_CONFIRMADA",
+              "nivel": "ok",
+              "titulo": "Etapa confirmada por su historial",
+              "detalle": "Investigador en ingeniería biomédica en Hospital público · Barcelona, 2019-09 – 2021-08.",
+              "etapa": 0,
+              "evidencia": [
+                "historial R008#1"
+              ]
+            },
+            {
+              "codigo": "EMPRESA_VERIFICADA",
+              "nivel": "ok",
+              "titulo": "La empresa existe",
+              "detalle": "Estudio Relporo: estudio de diseño e innovación de producto (Pequeña empresa o startup (<50), Extranjero (Reino Unido)).",
+              "etapa": 1,
+              "evidencia": [
+                "empresas E066"
+              ]
+            },
+            {
+              "codigo": "ETAPA_CONFIRMADA",
+              "nivel": "ok",
+              "titulo": "Etapa confirmada por su historial",
+              "detalle": "Diseñador de innovación de producto y profesor de taller en Estudio Relporo, 2022-01 – 2023-04.",
+              "etapa": 1,
+              "evidencia": [
+                "historial R008#2"
+              ]
+            },
+            {
+              "codigo": "EMPRESA_VERIFICADA",
+              "nivel": "ok",
+              "titulo": "La empresa existe",
+              "detalle": "Dolemar: startup de dispositivos médicos (Pequeña empresa o startup (<50), Barcelona).",
+              "etapa": 2,
+              "evidencia": [
+                "empresas E067"
+              ]
+            },
+            {
+              "codigo": "ETAPA_CONFIRMADA",
+              "nivel": "ok",
+              "titulo": "Etapa confirmada por su historial",
+              "detalle": "Product manager junior en Dolemar, 2023-05 – 2026-04.",
+              "etapa": 2,
+              "evidencia": [
+                "historial R008#3"
+              ]
+            },
+            {
+              "codigo": "EMPRESA_VERIFICADA",
+              "nivel": "ok",
+              "titulo": "La empresa existe",
+              "detalle": "Quolsedia: multinacional de datos de salud (Gran empresa (250+), Barcelona).",
+              "etapa": 3,
+              "evidencia": [
+                "empresas E068"
+              ]
+            },
+            {
+              "codigo": "ETAPA_CONFIRMADA",
+              "nivel": "ok",
+              "titulo": "Etapa confirmada por su historial",
+              "detalle": "Senior product manager en Quolsedia, 2026-05 – actualidad.",
+              "etapa": 3,
+              "evidencia": [
+                "historial R008#4"
+              ]
+            }
+          ],
+          "etapas": [
+            {
+              "etapa": 0,
+              "empresa_id": "E065",
+              "empresa_registro": "Hospital público · Barcelona",
+              "estado": "confirmada",
+              "referentes": 0
+            },
+            {
+              "etapa": 1,
+              "empresa_id": "E066",
+              "empresa_registro": "Estudio Relporo",
+              "estado": "confirmada",
+              "referentes": 0
+            },
+            {
+              "etapa": 2,
+              "empresa_id": "E067",
+              "empresa_registro": "Dolemar",
+              "estado": "confirmada",
+              "referentes": 0
+            },
+            {
+              "etapa": 3,
+              "empresa_id": "E068",
+              "empresa_registro": "Quolsedia",
+              "estado": "confirmada",
+              "referentes": 0
+            }
+          ],
+          "referentes": []
+        },
+        "texto": null,
+        "mentiras": null,
+        "autorizacion": "no",
+        "creado": "2026-12-10T09:00:00.000Z"
+      }
+    ],
+    "creada": "2026-12-10T09:00:00.000Z"
+  },
+  {
+    "id": "qa",
+    "titulo": "QA automation engineer",
+    "departamento": "Ingeniería",
+    "ubicacion": "Barcelona",
+    "fuente": "ejemplo",
+    "url": null,
+    "descripcion": "Automatización de pruebas end-to-end y de API. 3 años de experiencia en QA.",
+    "requisitos": [
+      {
+        "id": "req9",
+        "texto": "3+ años en QA o testing",
+        "palabras": [
+          "qa",
+          "testing",
+          "tester",
+          "test",
+          "pruebas",
+          "calidad",
+          "automation"
+        ],
+        "anos_minimos": 3,
+        "critico": true
+      }
+    ],
+    "requisitosEstado": "listo",
+    "documentos": [],
+    "candidatos": [
+      {
+        "id": "r024",
+        "nombre": "Ainhoa Z.",
+        "titular": "QA automation engineer",
+        "ciudad": "Bilbao",
+        "personaId": "R024",
+        "fuente": "ejemplo",
+        "fichero": null,
+        "estado": "listo",
+        "error": null,
+        "claims": {
+          "nombre": "Ainhoa Z.",
+          "titular": "QA automation engineer",
+          "ciudad": "Bilbao",
+          "anos_experiencia_declarados": 13,
+          "experiencias": [
+            {
+              "empresa": "Agencia Gerbadia",
+              "puesto": "Desarrolladora web",
+              "ciudad": "Bilbao",
+              "inicio": "2013-09",
+              "fin": "2019-08",
+              "descripcion": "Agencia de desarrollo web"
+            },
+            {
+              "empresa": "Teselia",
+              "puesto": "QA / tester",
+              "ciudad": "Bilbao",
+              "inicio": "2019-09",
+              "fin": "2023-02",
+              "descripcion": "Consultora de software y datos de tamaño medio"
+            },
+            {
+              "empresa": "Leltura",
+              "puesto": "QA automation engineer",
+              "ciudad": "Bilbao",
+              "inicio": "2023-03",
+              "fin": null,
+              "descripcion": "Empresa de tecnología educativa"
+            }
+          ],
+          "formacion": [
+            "Ciclo superior de realización audiovisual + formación en desarrollo web"
+          ],
+          "logros": []
+        },
+        "resultado": {
+          "candidato": {
+            "persona_id": "R024",
+            "nombre": "Ainhoa Z.",
+            "rol_actual": "QA automation engineer",
+            "metodo": "Elegido a mano"
+          },
+          "puntuacion": 100,
+          "veredicto": "Consistente",
+          "hallazgos": [
+            {
+              "codigo": "EMPRESA_VERIFICADA",
+              "nivel": "ok",
+              "titulo": "La empresa existe",
+              "detalle": "Agencia Gerbadia: agencia de desarrollo web (Pequeña empresa o startup (<50), Bilbao).",
+              "etapa": 0,
+              "evidencia": [
+                "empresas E113"
+              ]
+            },
+            {
+              "codigo": "ETAPA_CONFIRMADA",
+              "nivel": "ok",
+              "titulo": "Etapa confirmada por su historial",
+              "detalle": "Desarrolladora web en Agencia Gerbadia, 2013-09 – 2019-08.",
+              "etapa": 0,
+              "evidencia": [
+                "historial R024#1"
+              ]
+            },
+            {
+              "codigo": "EMPRESA_VERIFICADA",
+              "nivel": "ok",
+              "titulo": "La empresa existe",
+              "detalle": "Teselia: consultora de software y datos de tamaño medio (Pyme (50-250), Varias ciudades).",
+              "etapa": 1,
+              "evidencia": [
+                "empresas E003"
+              ]
+            },
+            {
+              "codigo": "ETAPA_CONFIRMADA",
+              "nivel": "ok",
+              "titulo": "Etapa confirmada por su historial",
+              "detalle": "QA / tester en Teselia, 2019-09 – 2023-02.",
+              "etapa": 1,
+              "evidencia": [
+                "historial R024#2"
+              ]
+            },
+            {
+              "codigo": "EMPRESA_VERIFICADA",
+              "nivel": "ok",
+              "titulo": "La empresa existe",
+              "detalle": "Leltura: empresa de tecnología educativa (Pyme (50-250), Bilbao).",
+              "etapa": 2,
+              "evidencia": [
+                "empresas E114"
+              ]
+            },
+            {
+              "codigo": "ETAPA_CONFIRMADA",
+              "nivel": "ok",
+              "titulo": "Etapa confirmada por su historial",
+              "detalle": "QA automation engineer en Leltura, 2023-03 – actualidad.",
+              "etapa": 2,
+              "evidencia": [
+                "historial R024#3"
+              ]
+            }
+          ],
+          "etapas": [
+            {
+              "etapa": 0,
+              "empresa_id": "E113",
+              "empresa_registro": "Agencia Gerbadia",
+              "estado": "confirmada",
+              "referentes": 0
+            },
+            {
+              "etapa": 1,
+              "empresa_id": "E003",
+              "empresa_registro": "Teselia",
+              "estado": "confirmada",
+              "referentes": 1
+            },
+            {
+              "etapa": 2,
+              "empresa_id": "E114",
+              "empresa_registro": "Leltura",
+              "estado": "confirmada",
+              "referentes": 0
+            }
+          ],
+          "referentes": [
+            {
+              "persona_id": "R025",
+              "nombre": "Asier B.",
+              "rol_actual": "QA automation engineer",
+              "empresa": "Teselia",
+              "coincidencia": "2021-06 – 2023-02",
+              "via": "directa",
+              "detalle_via": "Excompañeros/as (débil, ¿pedir ayuda? No)",
+              "etapa": 1
+            }
+          ]
+        },
+        "texto": null,
+        "mentiras": null,
+        "autorizacion": "si",
+        "creado": "2026-12-10T09:00:00.000Z"
+      },
+      {
+        "id": "r025",
+        "nombre": "Asier B.",
+        "titular": "QA automation engineer",
+        "ciudad": "Bilbao",
+        "personaId": "R025",
+        "fuente": "ejemplo",
+        "fichero": null,
+        "estado": "listo",
+        "error": null,
+        "claims": {
+          "nombre": "Asier B.",
+          "titular": "QA automation engineer",
+          "ciudad": "Bilbao",
+          "anos_experiencia_declarados": 12,
+          "experiencias": [
+            {
+              "empresa": "Autónomo/a",
+              "puesto": "Webs y redes sociales para pequeños negocios",
+              "ciudad": "Bilbao",
+              "inicio": "2014-09",
+              "fin": "2021-05",
+              "descripcion": "Trabajo por cuenta propia"
+            },
+            {
+              "empresa": "Grupo Fogón",
+              "puesto": "Empleado de comida rápida (media jornada)",
+              "ciudad": "Bilbao",
+              "inicio": "2014-09",
+              "fin": "2023-03",
+              "descripcion": "Grupo de restauración"
+            },
+            {
+              "empresa": "Teselia",
+              "puesto": "QA automation engineer",
+              "ciudad": "Bilbao",
+              "inicio": "2021-06",
+              "fin": null,
+              "descripcion": "Consultora de software y datos de tamaño medio"
+            }
+          ],
+          "formacion": [
+            "Bachillerato + cursos de desarrollo web y testing"
+          ],
+          "logros": []
+        },
+        "resultado": {
+          "candidato": {
+            "persona_id": "R025",
+            "nombre": "Asier B.",
+            "rol_actual": "QA automation engineer",
+            "metodo": "Elegido a mano"
+          },
+          "puntuacion": 100,
+          "veredicto": "Consistente",
+          "hallazgos": [
+            {
+              "codigo": "SOLAPAMIENTO",
+              "nivel": "info",
+              "titulo": "Dos trabajos a la vez",
+              "detalle": "Autónomo/a y Grupo Fogón se solapan 80 meses. Puede ser legítimo (media jornada, freelance): pregúntalo.",
+              "etapa": 1,
+              "evidencia": []
+            },
+            {
+              "codigo": "SOLAPAMIENTO",
+              "nivel": "info",
+              "titulo": "Dos trabajos a la vez",
+              "detalle": "Grupo Fogón y Teselia se solapan 21 meses. Puede ser legítimo (media jornada, freelance): pregúntalo.",
+              "etapa": 2,
+              "evidencia": []
+            },
+            {
+              "codigo": "ETAPA_CONFIRMADA",
+              "nivel": "ok",
+              "titulo": "Etapa confirmada por su historial",
+              "detalle": "Webs y redes sociales para pequeños negocios en Por cuenta propia, 2014-09 – 2021-05.",
+              "etapa": 0,
+              "evidencia": [
+                "historial R025#1"
+              ]
+            },
+            {
+              "codigo": "EMPRESA_VERIFICADA",
+              "nivel": "ok",
+              "titulo": "La empresa existe",
+              "detalle": "Grupo Fogón: grupo de restauración (Gran empresa (250+), Varias ciudades).",
+              "etapa": 1,
+              "evidencia": [
+                "empresas E037"
+              ]
+            },
+            {
+              "codigo": "ETAPA_CONFIRMADA",
+              "nivel": "ok",
+              "titulo": "Etapa confirmada por su historial",
+              "detalle": "Empleado de comida rápida (media jornada) en Grupo Fogón, 2014-09 – 2023-03.",
+              "etapa": 1,
+              "evidencia": [
+                "historial R025#2"
+              ]
+            },
+            {
+              "codigo": "EMPRESA_VERIFICADA",
+              "nivel": "ok",
+              "titulo": "La empresa existe",
+              "detalle": "Teselia: consultora de software y datos de tamaño medio (Pyme (50-250), Varias ciudades).",
+              "etapa": 2,
+              "evidencia": [
+                "empresas E003"
+              ]
+            },
+            {
+              "codigo": "ETAPA_CONFIRMADA",
+              "nivel": "ok",
+              "titulo": "Etapa confirmada por su historial",
+              "detalle": "QA automation engineer en Teselia, 2021-06 – actualidad.",
+              "etapa": 2,
+              "evidencia": [
+                "historial R025#3"
+              ]
+            }
+          ],
+          "etapas": [
+            {
+              "etapa": 0,
+              "empresa_id": null,
+              "empresa_registro": null,
+              "estado": "confirmada",
+              "referentes": 0
+            },
+            {
+              "etapa": 1,
+              "empresa_id": "E037",
+              "empresa_registro": "Grupo Fogón",
+              "estado": "confirmada",
+              "referentes": 0
+            },
+            {
+              "etapa": 2,
+              "empresa_id": "E003",
+              "empresa_registro": "Teselia",
+              "estado": "confirmada",
+              "referentes": 1
+            }
+          ],
+          "referentes": [
+            {
+              "persona_id": "R024",
+              "nombre": "Ainhoa Z.",
+              "rol_actual": "QA automation engineer",
+              "empresa": "Teselia",
+              "coincidencia": "2021-06 – 2023-02",
+              "via": "directa",
+              "detalle_via": "Excompañeros/as (débil, ¿pedir ayuda? No)",
+              "etapa": 2
+            }
+          ]
+        },
+        "texto": null,
+        "mentiras": null,
+        "autorizacion": "no",
+        "creado": "2026-12-10T09:00:00.000Z"
+      }
+    ],
+    "creada": "2026-12-10T09:00:00.000Z"
+  },
+  {
+    "id": "sre",
+    "titulo": "Platform engineer / SRE",
+    "departamento": "Ingeniería",
+    "ubicacion": "Remoto",
+    "fuente": "ejemplo",
+    "url": null,
+    "descripcion": "SRE para la plataforma en la nube. 4 años en infraestructura o sistemas.",
+    "requisitos": [
+      {
+        "id": "req10",
+        "texto": "4+ años en infraestructura, SRE o DevOps",
+        "palabras": [
+          "sre",
+          "devops",
+          "platform",
+          "plataforma",
+          "infraestructura",
+          "sistemas",
+          "cloud"
+        ],
+        "anos_minimos": 4,
+        "critico": true
+      }
+    ],
+    "requisitosEstado": "listo",
+    "documentos": [],
+    "candidatos": [
+      {
+        "id": "r014",
+        "nombre": "Enrique L.",
+        "titular": "Staff SRE en remoto",
+        "ciudad": "Zaragoza",
+        "personaId": "R014",
+        "fuente": "ejemplo",
+        "fichero": null,
+        "estado": "listo",
+        "error": null,
+        "claims": {
+          "nombre": "Enrique L.",
+          "titular": "Staff SRE en remoto",
+          "ciudad": "Zaragoza",
+          "anos_experiencia_declarados": 20,
+          "experiencias": [
+            {
+              "empresa": "Donlalo Consultores",
+              "puesto": "Consultor de gestión documental",
+              "ciudad": "Madrid",
+              "inicio": "2006-09",
+              "fin": "2012-03",
+              "descripcion": "Consultora de gestión documental"
+            },
+            {
+              "empresa": "Mennelena Consultores",
+              "puesto": "Consultor técnico",
+              "ciudad": "Extranjero (Reino Unido)",
+              "inicio": "2012-05",
+              "fin": "2014-08",
+              "descripcion": "Consultora tecnológica"
+            },
+            {
+              "empresa": "Cirgeta",
+              "puesto": "Ingeniero de sistemas",
+              "ciudad": "Extranjero (Reino Unido)",
+              "inicio": "2014-09",
+              "fin": "2017-02",
+              "descripcion": "Administración pública (servicios digitales)"
+            },
+            {
+              "empresa": "Taldeta",
+              "puesto": "Ingeniero de fiabilidad (SRE)",
+              "ciudad": "Extranjero (Reino Unido)",
+              "inicio": "2017-03",
+              "fin": "2020-04",
+              "descripcion": "Banco digital"
+            },
+            {
+              "empresa": "Flardisol",
+              "puesto": "SRE sénior (en remoto)",
+              "ciudad": "Zaragoza",
+              "inicio": "2020-05",
+              "fin": "2023-08",
+              "descripcion": "Plataforma de inversión en criptoactivos"
+            },
+            {
+              "empresa": "Flardisol",
+              "puesto": "Staff SRE (en remoto)",
+              "ciudad": "Zaragoza",
+              "inicio": "2023-09",
+              "fin": null,
+              "descripcion": "Plataforma de inversión en criptoactivos"
+            }
+          ],
+          "formacion": [
+            "Ingeniería Técnica en Informática"
+          ],
+          "logros": []
+        },
+        "resultado": {
+          "candidato": {
+            "persona_id": "R014",
+            "nombre": "Enrique L.",
+            "rol_actual": "Staff SRE en remoto",
+            "metodo": "Elegido a mano"
+          },
+          "puntuacion": 100,
+          "veredicto": "Consistente",
+          "hallazgos": [
+            {
+              "codigo": "EMPRESA_VERIFICADA",
+              "nivel": "ok",
+              "titulo": "La empresa existe",
+              "detalle": "Donlalo Consultores: consultora de gestión documental (Pyme (50-250), Madrid).",
+              "etapa": 0,
+              "evidencia": [
+                "empresas E080"
+              ]
+            },
+            {
+              "codigo": "ETAPA_CONFIRMADA",
+              "nivel": "ok",
+              "titulo": "Etapa confirmada por su historial",
+              "detalle": "Consultor de gestión documental en Donlalo Consultores, 2006-09 – 2012-03.",
+              "etapa": 0,
+              "evidencia": [
+                "historial R014#1"
+              ]
+            },
+            {
+              "codigo": "EMPRESA_VERIFICADA",
+              "nivel": "ok",
+              "titulo": "La empresa existe",
+              "detalle": "Mennelena Consultores: consultora tecnológica (Gran empresa (250+), Extranjero (Reino Unido)).",
+              "etapa": 1,
+              "evidencia": [
+                "empresas E081"
+              ]
+            },
+            {
+              "codigo": "ETAPA_CONFIRMADA",
+              "nivel": "ok",
+              "titulo": "Etapa confirmada por su historial",
+              "detalle": "Consultor técnico en Mennelena Consultores, 2012-05 – 2014-08.",
+              "etapa": 1,
+              "evidencia": [
+                "historial R014#2"
+              ]
+            },
+            {
+              "codigo": "EMPRESA_VERIFICADA",
+              "nivel": "ok",
+              "titulo": "La empresa existe",
+              "detalle": "Cirgeta: administración pública (servicios digitales) (Gran empresa (250+), Extranjero (Reino Unido)).",
+              "etapa": 2,
+              "evidencia": [
+                "empresas E082"
+              ]
+            },
+            {
+              "codigo": "ETAPA_CONFIRMADA",
+              "nivel": "ok",
+              "titulo": "Etapa confirmada por su historial",
+              "detalle": "Ingeniero de sistemas en Cirgeta, 2014-09 – 2017-02.",
+              "etapa": 2,
+              "evidencia": [
+                "historial R014#3"
+              ]
+            },
+            {
+              "codigo": "EMPRESA_VERIFICADA",
+              "nivel": "ok",
+              "titulo": "La empresa existe",
+              "detalle": "Taldeta: banco digital (Gran empresa (250+), Extranjero (Reino Unido)).",
+              "etapa": 3,
+              "evidencia": [
+                "empresas E083"
+              ]
+            },
+            {
+              "codigo": "ETAPA_CONFIRMADA",
+              "nivel": "ok",
+              "titulo": "Etapa confirmada por su historial",
+              "detalle": "Ingeniero de fiabilidad (SRE) en Taldeta, 2017-03 – 2020-04.",
+              "etapa": 3,
+              "evidencia": [
+                "historial R014#4"
+              ]
+            },
+            {
+              "codigo": "EMPRESA_VERIFICADA",
+              "nivel": "ok",
+              "titulo": "La empresa existe",
+              "detalle": "Flardisol: plataforma de inversión en criptoactivos (Gran empresa (250+), Zaragoza).",
+              "etapa": 4,
+              "evidencia": [
+                "empresas E084"
+              ]
+            },
+            {
+              "codigo": "ETAPA_CONFIRMADA",
+              "nivel": "ok",
+              "titulo": "Etapa confirmada por su historial",
+              "detalle": "SRE sénior (en remoto) en Flardisol, 2020-05 – 2023-08.",
+              "etapa": 4,
+              "evidencia": [
+                "historial R014#5"
+              ]
+            },
+            {
+              "codigo": "EMPRESA_VERIFICADA",
+              "nivel": "ok",
+              "titulo": "La empresa existe",
+              "detalle": "Flardisol: plataforma de inversión en criptoactivos (Gran empresa (250+), Zaragoza).",
+              "etapa": 5,
+              "evidencia": [
+                "empresas E084"
+              ]
+            },
+            {
+              "codigo": "ETAPA_CONFIRMADA",
+              "nivel": "ok",
+              "titulo": "Etapa confirmada por su historial",
+              "detalle": "Staff SRE (en remoto) en Flardisol, 2023-09 – actualidad.",
+              "etapa": 5,
+              "evidencia": [
+                "historial R014#6"
+              ]
+            }
+          ],
+          "etapas": [
+            {
+              "etapa": 0,
+              "empresa_id": "E080",
+              "empresa_registro": "Donlalo Consultores",
+              "estado": "confirmada",
+              "referentes": 0
+            },
+            {
+              "etapa": 1,
+              "empresa_id": "E081",
+              "empresa_registro": "Mennelena Consultores",
+              "estado": "confirmada",
+              "referentes": 0
+            },
+            {
+              "etapa": 2,
+              "empresa_id": "E082",
+              "empresa_registro": "Cirgeta",
+              "estado": "confirmada",
+              "referentes": 0
+            },
+            {
+              "etapa": 3,
+              "empresa_id": "E083",
+              "empresa_registro": "Taldeta",
+              "estado": "confirmada",
+              "referentes": 0
+            },
+            {
+              "etapa": 4,
+              "empresa_id": "E084",
+              "empresa_registro": "Flardisol",
+              "estado": "confirmada",
+              "referentes": 0
+            },
+            {
+              "etapa": 5,
+              "empresa_id": "E084",
+              "empresa_registro": "Flardisol",
+              "estado": "confirmada",
+              "referentes": 0
+            }
+          ],
+          "referentes": []
+        },
+        "texto": null,
+        "mentiras": null,
+        "autorizacion": "no",
+        "creado": "2026-12-10T09:00:00.000Z"
+      },
+      {
+        "id": "r015",
+        "nombre": "Elisa H.",
+        "titular": "Platform engineer",
+        "ciudad": "Zaragoza",
+        "personaId": "R015",
+        "fuente": "ejemplo",
+        "fichero": null,
+        "estado": "listo",
+        "error": null,
+        "claims": {
+          "nombre": "Elisa H.",
+          "titular": "Platform engineer",
+          "ciudad": "Zaragoza",
+          "anos_experiencia_declarados": 12,
+          "experiencias": [
+            {
+              "empresa": "Vortel",
+              "puesto": "Desarrolladora en prácticas",
+              "ciudad": "Zaragoza",
+              "inicio": "2014-09",
+              "fin": "2015-06",
+              "descripcion": "Operadora de telecomunicaciones"
+            },
+            {
+              "empresa": "Quadra",
+              "puesto": "Desarrolladora",
+              "ciudad": "Zaragoza",
+              "inicio": "2015-07",
+              "fin": "2018-03",
+              "descripcion": "Firma de auditoría y consultoría (Big Four)"
+            },
+            {
+              "empresa": "Vuelia",
+              "puesto": "Desarrolladora y DevOps",
+              "ciudad": "Zaragoza",
+              "inicio": "2018-04",
+              "fin": "2022-02",
+              "descripcion": "Aerolínea"
+            },
+            {
+              "empresa": "Crarcona",
+              "puesto": "Platform engineer",
+              "ciudad": "Zaragoza",
+              "inicio": "2022-03",
+              "fin": null,
+              "descripcion": "Multinacional de artículos deportivos"
+            }
+          ],
+          "formacion": [
+            "Grado en Ciencias + máster en matemáticas aplicadas (en curso)"
+          ],
+          "logros": []
+        },
+        "resultado": {
+          "candidato": {
+            "persona_id": "R015",
+            "nombre": "Elisa H.",
+            "rol_actual": "Platform engineer",
+            "metodo": "Elegido a mano"
+          },
+          "puntuacion": 100,
+          "veredicto": "Consistente",
+          "hallazgos": [
+            {
+              "codigo": "EMPRESA_VERIFICADA",
+              "nivel": "ok",
+              "titulo": "La empresa existe",
+              "detalle": "Vortel: operadora de telecomunicaciones (Gran empresa (250+), Varias ciudades).",
+              "etapa": 0,
+              "evidencia": [
+                "empresas E004"
+              ]
+            },
+            {
+              "codigo": "ETAPA_CONFIRMADA",
+              "nivel": "ok",
+              "titulo": "Etapa confirmada por su historial",
+              "detalle": "Desarrolladora en prácticas en Vortel, 2014-09 – 2015-06.",
+              "etapa": 0,
+              "evidencia": [
+                "historial R015#1"
+              ]
+            },
+            {
+              "codigo": "EMPRESA_VERIFICADA",
+              "nivel": "ok",
+              "titulo": "La empresa existe",
+              "detalle": "Quadra: firma de auditoría y consultoría (big four) (Gran empresa (250+), Varias ciudades).",
+              "etapa": 1,
+              "evidencia": [
+                "empresas E015"
+              ]
+            },
+            {
+              "codigo": "ETAPA_CONFIRMADA",
+              "nivel": "ok",
+              "titulo": "Etapa confirmada por su historial",
+              "detalle": "Desarrolladora en Quadra, 2015-07 – 2018-03.",
+              "etapa": 1,
+              "evidencia": [
+                "historial R015#2"
+              ]
+            },
+            {
+              "codigo": "EMPRESA_VERIFICADA",
+              "nivel": "ok",
+              "titulo": "La empresa existe",
+              "detalle": "Vuelia: aerolínea (Gran empresa (250+), Varias ciudades).",
+              "etapa": 2,
+              "evidencia": [
+                "empresas E038"
+              ]
+            },
+            {
+              "codigo": "ETAPA_CONFIRMADA",
+              "nivel": "ok",
+              "titulo": "Etapa confirmada por su historial",
+              "detalle": "Desarrolladora y DevOps en Vuelia, 2018-04 – 2022-02.",
+              "etapa": 2,
+              "evidencia": [
+                "historial R015#3"
+              ]
+            },
+            {
+              "codigo": "EMPRESA_VERIFICADA",
+              "nivel": "ok",
+              "titulo": "La empresa existe",
+              "detalle": "Crarcona: multinacional de artículos deportivos (Gran empresa (250+), Zaragoza).",
+              "etapa": 3,
+              "evidencia": [
+                "empresas E085"
+              ]
+            },
+            {
+              "codigo": "ETAPA_CONFIRMADA",
+              "nivel": "ok",
+              "titulo": "Etapa confirmada por su historial",
+              "detalle": "Platform engineer en Crarcona, 2022-03 – actualidad.",
+              "etapa": 3,
+              "evidencia": [
+                "historial R015#4"
+              ]
+            }
+          ],
+          "etapas": [
+            {
+              "etapa": 0,
+              "empresa_id": "E004",
+              "empresa_registro": "Vortel",
+              "estado": "confirmada",
+              "referentes": 0
+            },
+            {
+              "etapa": 1,
+              "empresa_id": "E015",
+              "empresa_registro": "Quadra",
+              "estado": "confirmada",
+              "referentes": 0
+            },
+            {
+              "etapa": 2,
+              "empresa_id": "E038",
+              "empresa_registro": "Vuelia",
+              "estado": "confirmada",
+              "referentes": 0
+            },
+            {
+              "etapa": 3,
+              "empresa_id": "E085",
+              "empresa_registro": "Crarcona",
+              "estado": "confirmada",
+              "referentes": 0
+            }
+          ],
+          "referentes": []
+        },
+        "texto": null,
+        "mentiras": null,
+        "autorizacion": "si",
+        "creado": "2026-12-10T09:00:00.000Z"
+      }
+    ],
+    "creada": "2026-12-10T09:00:00.000Z"
+  },
+  {
+    "id": "diseno",
+    "titulo": "Diseñador/a de producto",
+    "departamento": "Producto",
+    "ubicacion": "Madrid",
+    "fuente": "ejemplo",
+    "url": null,
+    "descripcion": "Diseño de producto para la app de clientes. 3 años en UX/UI.",
+    "requisitos": [
+      {
+        "id": "req11",
+        "texto": "3+ años en diseño UX/UI",
+        "palabras": [
+          "ux",
+          "ui",
+          "diseno",
+          "disenador",
+          "disenadora",
+          "product designer"
+        ],
+        "anos_minimos": 3,
+        "critico": true
+      }
+    ],
+    "requisitosEstado": "listo",
+    "documentos": [],
+    "candidatos": [],
+    "creada": "2026-12-10T09:00:00.000Z"
+  }
+]

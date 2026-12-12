@@ -119,3 +119,63 @@ export async function redactarInforme(claims: CvClaims, check: ResultadoCheck): 
   if (!res.parsed_output) throw new Error("No se ha podido redactar el informe.");
   return res.parsed_output;
 }
+
+const OfertaSchema = z.object({
+  titulo: z.string().describe("Nombre del puesto, corto, como lo diría un reclutador"),
+  departamento: z.string().nullable(),
+  ubicacion: z.string().nullable().describe("Ciudad, o 'Remoto' / 'Híbrido'"),
+  resumen: z.string().describe("Una o dos frases sobre el puesto"),
+  requisitos: z
+    .array(
+      z.object({
+        texto: z.string().describe("El requisito en pocas palabras, p. ej. '3+ años de backend en Java'"),
+        palabras: z
+          .array(z.string())
+          .describe(
+            "De 3 a 8 palabras o frases cortas, en minúsculas y en español e inglés, que aparecerían en el título de un puesto o en la descripción de una empresa de alguien que lo cumple. Ej.: ['backend', 'java', 'spring', 'microservicios']",
+          ),
+        anos_minimos: z.number().nullable().describe("Años mínimos de experiencia que pide para esto; null si no lo dice"),
+        critico: z.boolean().describe("true si es imprescindible para el puesto; false si es un plus"),
+      }),
+    )
+    .describe("De 1 a 6 requisitos, los imprescindibles primero"),
+});
+
+const SYSTEM_OFERTA = `Lees ofertas de empleo y documentos de una posición (descripción del puesto, scorecard, notas del hiring manager) para decidir qué hay que validar antes en los CV de los candidatos.
+Solo te interesan los requisitos que se pueden comprobar con la trayectoria profesional: experiencia en un tipo de puesto, tecnologías o funciones que aparecen en el nombre de un puesto, sectores o tipos de empresa, años de experiencia. Ignora las habilidades blandas, los idiomas y los beneficios.
+Si te dan requisitos previos, devuelve la lista completa actualizada: conserva los que siguen valiendo y ajusta o añade según el documento nuevo.
+No inventes nada que el texto no diga. Escribe en español.`;
+
+export type OfertaLeidaClaude = z.infer<typeof OfertaSchema>;
+
+export async function leerOferta(doc: {
+  texto?: string;
+  pdfBase64?: string;
+  previos?: { titulo: string; requisitos: unknown[] };
+}): Promise<OfertaLeidaClaude> {
+  const content: Anthropic.Beta.BetaContentBlockParam[] = [];
+  if (doc.pdfBase64)
+    content.push({ type: "document", source: { type: "base64", media_type: "application/pdf", data: doc.pdfBase64 } });
+  const partes = [];
+  if (doc.previos)
+    partes.push(`<posicion_actual>\n${JSON.stringify(doc.previos, null, 2)}\n</posicion_actual>`);
+  if (doc.texto) partes.push(`<documento>\n${doc.texto.slice(0, 40000)}\n</documento>`);
+  partes.push(
+    doc.previos
+      ? "Actualiza los requisitos de esta posición con el documento."
+      : "Saca el puesto y sus requisitos comprobables.",
+  );
+  content.push({ type: "text", text: partes.join("\n\n") });
+
+  const res = await client().beta.messages.parse({
+    model: MODEL,
+    max_tokens: 8000,
+    ...FALLBACK,
+    output_config: { effort: "low", format: betaZodOutputFormat(OfertaSchema) },
+    system: SYSTEM_OFERTA,
+    messages: [{ role: "user", content }],
+  });
+  if (res.stop_reason === "refusal") throw new Error("Claude no ha podido leer este documento.");
+  if (!res.parsed_output) throw new Error("No se ha podido leer la oferta.");
+  return res.parsed_output;
+}

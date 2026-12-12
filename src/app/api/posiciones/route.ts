@@ -1,0 +1,49 @@
+// GET  /api/posiciones — every position with its candidates.
+// POST /api/posiciones — create positions: { posiciones: [{ titulo, departamento, ubicacion, descripcion, url, requisitos? }], fuente }
+import { listar, modificar } from "@/lib/almacen";
+import { nuevoId, type FuentePosicion, type Posicion, type Requisito } from "@/lib/posiciones";
+import { ErrorUsuario, respuestaError } from "@/lib/servidor";
+
+export async function GET() {
+  return Response.json({ posiciones: await listar() });
+}
+
+interface Entrada {
+  titulo?: string;
+  departamento?: string | null;
+  ubicacion?: string | null;
+  descripcion?: string;
+  url?: string | null;
+  requisitos?: Omit<Requisito, "id">[];
+  documento?: string | null;
+}
+
+export async function POST(request: Request) {
+  try {
+    const body = (await request.json()) as { posiciones?: Entrada[]; fuente?: FuentePosicion };
+    const entradas = (body.posiciones ?? []).filter((e) => e.titulo?.trim());
+    if (!entradas.length) throw new ErrorUsuario("Falta el nombre del puesto.");
+    const ahora = new Date().toISOString();
+    const nuevas: Posicion[] = entradas.map((e) => ({
+      id: nuevoId(),
+      titulo: e.titulo!.trim(),
+      departamento: e.departamento?.trim() || null,
+      ubicacion: e.ubicacion?.trim() || null,
+      fuente: body.fuente ?? "manual",
+      url: e.url ?? null,
+      descripcion: e.descripcion?.trim() ?? "",
+      requisitos: (e.requisitos ?? []).map((r) => ({ ...r, id: nuevoId() })),
+      // Imported postings come with a description: their requirements are read right after.
+      requisitosEstado: e.requisitos?.length ? "listo" : e.descripcion?.trim() ? "leyendo" : "sin_leer",
+      documentos: e.documento ? [e.documento] : [],
+      candidatos: [],
+      creada: ahora,
+    }));
+    await modificar((ps) => {
+      ps.unshift(...nuevas);
+    });
+    return Response.json({ posiciones: nuevas });
+  } catch (e) {
+    return respuestaError(e);
+  }
+}
