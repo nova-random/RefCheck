@@ -91,8 +91,17 @@ export async function actualizarEmails(c: CandidatoPos): Promise<CandidatoPos> {
   };
 }
 
-/** A referee's reply: typed by someone (texto) or simulated from what really happened. */
-export async function responderReferente(c: CandidatoPos, contactoId: string, texto?: string | null): Promise<CandidatoPos> {
+/**
+ * A referee's reply: typed by someone (texto), simulated from what really happened, or given by the referee
+ * through their link (origen "testigo"). `porPregunta`, when the chat collected one answer per question,
+ * lets the rules read each answer on its own when Claude isn't there.
+ */
+export async function responderReferente(
+  c: CandidatoPos,
+  contactoId: string,
+  texto?: string | null,
+  { origen, porPregunta }: { origen?: "manual" | "testigo"; porPregunta?: (string | null)[] } = {},
+): Promise<CandidatoPos> {
   const ct = c.referentes?.find((x) => x.id === contactoId);
   if (!ct || !c.claims) throw new ErrorUsuario("That message doesn't exist.", 404);
   if (ct.estado === "borrador") throw new ErrorUsuario("That message hasn't been approved and sent yet.", 409);
@@ -139,7 +148,14 @@ export async function responderReferente(c: CandidatoPos, contactoId: string, te
     }
   }
   const preguntas = ct.preguntas.map((p, k) => {
-    const porReglas = manual ? clasificarDeterminista(manual) : { clasificacion: deterministas[k].clasificacion, cita: deterministas[k].frase };
+    const suya = porPregunta?.[k]?.trim();
+    const porReglas: { clasificacion: Clasificacion; cita: string } = suya
+      ? clasificarDeterminista(suya)
+      : porPregunta
+        ? { clasificacion: "no_sabe", cita: "(skipped)" }
+        : manual
+          ? clasificarDeterminista(manual)
+          : { clasificacion: deterministas[k].clasificacion, cita: deterministas[k].frase };
     const l = leidas?.[String(k)];
     // A quote that isn't really in the reply is no quote.
     const r = l && respuesta.includes(l.cita) ? l : l ? { ...l, cita: porReglas.cita } : porReglas;
@@ -150,7 +166,7 @@ export async function responderReferente(c: CandidatoPos, contactoId: string, te
     ...ct,
     preguntas,
     estado: "respondido",
-    respuesta: { texto: respuesta, origen: manual ? "manual" : "simulada", en: new Date().toISOString() },
+    respuesta: { texto: respuesta, origen: manual ? (origen ?? "manual") : "simulada", en: new Date().toISOString() },
   };
   return { ...c, referentes: c.referentes!.map((x) => (x.id === ct.id ? nuevo : x)) };
 }

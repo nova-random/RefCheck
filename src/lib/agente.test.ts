@@ -129,3 +129,26 @@ test("without the contacts agent, approved messages get a labelled guess and dra
   assert.equal(out.referentes?.[0].email?.fuente, "deducido");
   assert.equal(out.referentes?.[1].email, undefined);
 });
+
+test("saved runs: the CV fingerprint ignores case and accents, and an unknown CV has none", async () => {
+  const { agenteGuardado, huellaCv } = await import("./agente");
+  const cv = (nombre: string, empresa: string) =>
+    ({ nombre, claims: { nombre, experiencias: [{ empresa, inicio: "2020-01" }] } }) as unknown as CandidatoPos;
+  assert.equal(huellaCv(cv("Íñigo S.", "Marenta Hoteles")), huellaCv(cv("inigo s.", "MARENTA HOTELES")));
+  assert.equal(agenteGuardado(cv("Nadie Nunca", "Ninguna")), null);
+});
+
+test("Plan B: with AGENTE_SOLO_GUARDADO=1 and no saved run, no session starts and the profile keeps our data", async () => {
+  const { iniciarAgente } = await import("./agente");
+  process.env.AGENTE_SOLO_GUARDADO = "1";
+  try {
+    const c = { id: "x", nombre: "Nadie", claims: { nombre: "Nadie", experiencias: [] } } as unknown as CandidatoPos;
+    const perfil = { checks: { x: check() }, checkOrder: ["x"] } as unknown as Perfil;
+    const e = await iniciarAgente(c, { titulo: "T" } as never, perfil);
+    assert.equal(e.sesion, null);
+    assert.equal(e.estado, "listo");
+    assert.deepEqual(e.resultados, []);
+  } finally {
+    delete process.env.AGENTE_SOLO_GUARDADO;
+  }
+});

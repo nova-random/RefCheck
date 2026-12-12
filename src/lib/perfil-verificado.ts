@@ -2,7 +2,7 @@
 // over the profile screen (profile.ts). Achievements go to the Claude judge when there is a key.
 // Never throws: on any failure the profile keeps the original engine's checks.
 import type { Perfil } from "@/app/candidate-profile/data";
-import { aplicarAgente, hayAgente, iniciarAgente } from "./agente";
+import { aplicarAgente, iniciarAgente, puedeAgente } from "./agente";
 import { conCache } from "./cache-verificaciones";
 import { hayClave, juzgarLogros, revisarCv } from "./claude";
 import { evaluarCv, type CheckVerificado } from "./evaluar";
@@ -95,7 +95,7 @@ export async function perfilCompleto(c: CandidatoPos, pos: Posicion, empresa: st
  * recruiter finds it working (or done) when they open the profile. Never fails the upload.
  */
 export async function arrancarAgente(c: CandidatoPos, pos: Posicion, empresa: string): Promise<void> {
-  if (!hayAgente() || c.estado !== "listo" || c.agente) return;
+  if (!puedeAgente(c) || c.estado !== "listo" || c.agente) return;
   try {
     const perfil = await perfilCompleto(c, pos, empresa);
     if (perfil) c.agente = await iniciarAgente(c, pos, perfil);

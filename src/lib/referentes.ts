@@ -37,7 +37,10 @@ export interface ContactoRef {
   enviado: string;
   /** A draft waits for the recruiter: nothing is sent until they approve it. */
   estado: "borrador" | "enviado" | "respondido";
-  respuesta?: { texto: string; origen: "simulada" | "manual"; en: string };
+  /** "testigo": the referee answered themselves, by chat or voice, through the link in the email (lib/testigo.ts). */
+  respuesta?: { texto: string; origen: "simulada" | "manual" | "testigo"; en: string };
+  /** The referee's own link to answer by chat or voice (/witness/<signed token>), set on approval. */
+  enlace?: string;
   /** The referee's email address, looked up after approval (Nova contact_reveal, the web, or deduced). */
   email?: { direccion: string | null; fuente: "nova" | "web" | "deducido"; nota: string };
   /** Delivery of the approved message (lib/correo.ts). Once "enviado", it is never sent again. */
@@ -264,17 +267,20 @@ export function prepararContactos(c: CandidatoPos, perfil: Perfil, empresaClient
     }
   }
 
-  // The message says who asks, not for which position nor that a CV is being checked.
+  // The message never says which company is hiring, for which position, nor that a CV is being checked:
+  // the referee must not learn where the candidate is applying. It is signed by Fast check, on behalf of
+  // "a company" of the network. `empresaCliente` is kept in the signature for callers, on purpose unused here.
+  void empresaCliente;
   for (const ct of porPersona.values())
     ct.cuerpo = [
       `Hi ${nombreCorto(ct.referente.nombre)},`,
       "",
-      `I'm writing from the hiring team at ${empresaCliente}. I understand you worked with ${candidato} at ${ct.empresa} (${ct.referente.coincidencia}). Would you mind answering ${ct.preguntas.length === 1 ? "a quick question" : "a couple of quick questions"}?`,
+      `I'm writing from Fast check on behalf of the hiring team of a company in our network. I understand you worked with ${candidato} at ${ct.empresa} (${ct.referente.coincidencia}). Would you mind answering ${ct.preguntas.length === 1 ? "a quick question" : "a couple of quick questions"}?`,
       "",
       ...ct.preguntas.map((p, k) => `${k + 1}. ${p.texto}`),
       "",
       "Thanks a lot,",
-      `Hiring team, ${empresaCliente}`,
+      "The Fast check team",
     ].join("\n");
   return [...porPersona.values()];
 }

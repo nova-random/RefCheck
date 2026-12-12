@@ -176,6 +176,15 @@ export interface Conversacion {
   fechas: string;
   /** When the two of them coincided, as the network knows it. */
   coincidencia: string;
+  /**
+   * A real reference check (lib/testigo.ts): the questions the recruiter approved for this referee. Without
+   * them it is the demo conversation, with its fixed script, and nothing is saved.
+   */
+  preguntas?: string[];
+  /** Whether the candidate gave consent to contact referees; only then is the witness told they agreed. */
+  consentimiento?: boolean;
+  /** The referee already answered through this link. */
+  respondida?: boolean;
 }
 
 /** The conversation behind an e-mail link. Any token opens the demo one until the back end issues real tokens. */
@@ -191,5 +200,6 @@ export async function conversacionDe(token: string): Promise<Conversacion> {
     puesto: linea.titulo,
     fechas: linea.detalle.split(" · ")[1],
     coincidencia: contacto.motivo,
+    consentimiento: true,
   };
 }
