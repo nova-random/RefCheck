@@ -19,6 +19,8 @@ Brand words: serious, fact-based, trust, fast, modern.
 - RHYTHM 1: screens are working tools; consistent structure is deliberate, so the recruiter always finds the verdict, the findings and the sources in the same place.
 - MOTION 1: hover and focus states only. Speed is shown by the result arriving, not by animation.
 
+The sign-in page is the one exception: MOTION 3, because it is the front door of the live demo and shows what the product does before anyone signs in. See §11.
+
 ### Goals
 - A verdict, its score and its reason are readable in under 3 seconds.
 - Every claim on screen points to the record behind it.
@@ -154,6 +156,10 @@ Rules:
 
 **Focus.** 2px `--accent` outline, 2px offset, on every interactive element. Never removed.
 
+**Sample CV check** (sign-in page only, `src/app/login/CvCheckDemo.tsx`). A white panel with a fictional CV: name and role, the 2px ink rule, five lines in the findings grid (dates in mono · role + company · status), then the sources list. Each line moves from Not checked yet (`--none` square) to Checking (hollow square) to its result (Confirmed, Refuted, Corrected) and gains its note and footnote marker; the refuted role is struck through in `--risk`. Labelled "Sample check · fictional candidate" so it is never read as real data. Screen readers get one sentence describing the whole run; the moving part is hidden from them.
+
+**Witness quote card** (inside the sample check). A small white panel with a 1px rule and the 1px popover shadow, for the one line no record settles: "Witness · voice call · 0:42", the person's name, how they know the candidate (years in mono) and their answer in quotes. Beside the CV from 1240px wide; over the bottom of the CV below that. No avatar.
+
 ## 8. Not decided yet (left open on purpose)
 
 - **Logo.** Until designed, the product name in Plex Sans 700 is the mark. Do not invent an icon.
@@ -175,13 +181,23 @@ Every screen with data has all three, each naming the cause and the next action 
 
 Hover, press and focus transitions only, 120ms ease-out, colour and background only. No fade-ups, no pulsing, no skeleton shimmer loops. Respect `prefers-reduced-motion`.
 
+### Sign-in page (the exception, MOTION 3)
+
+The sign-in page runs the sample CV check (§7) as a loop, because it is what the jury sees first and it shows the product's promise: each line is checked against a record, the network or the web, and a person settles what no record can.
+
+- **One run, about 13 s:** lines 1 to 4 are checked and settled one after another (about 1.25 s each), line 5 finds no record and the witness card arrives, the line becomes Corrected, the finished report holds for 3.5 s, then fades out and the run starts again.
+- **What moves:** opacity and a few pixels of position (300ms ease-out), the status text and colour, and the strike-through drawn across the refuted role. No glow, blur, scale, bounce or typing effects.
+- **Pause:** a "Pause / Play" button above the sample (WCAG 2.2.2). It also stops on its own while the tab is hidden and while focus is in the sign-in form.
+- **Reduced motion:** the finished report is shown at once, with nothing moving and no pause button.
+- Everything else on the page follows the app's MOTION 1 rules.
+
 ## 12. Responsive
 
 Below 700px: page padding 16; verdict 34, score 40; fact row becomes 2 columns; findings rows stack the dates above the role; tables become stacked cards (one candidate per block, header labels hidden). Tap targets at least 44px. No horizontal scroll.
 
 ## 13. Copy
 
-UI language is Spanish. Plain, factual, short.
+UI language is English (the app was built in English for the jury; this replaced the earlier Spanish decision on 2026-12-12). Plain, factual, short.
 - Say what the data says, with numbers when they are real: "Registrado como «Data Scientist», hasta 06.2022: 19 meses menos."
 - No em dashes (R-02), no buzzwords ("inteligente", "potente", "revolucionario"), no emoji.
 - Never show a figure, name or claim without a source in the data.

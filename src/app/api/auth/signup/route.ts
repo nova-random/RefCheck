@@ -13,8 +13,8 @@ export async function POST(request: Request) {
     const email = d.email?.trim().toLowerCase() ?? "";
     if (!nombre || !empresa) throw new ErrorAuth("Enter your name and your company.");
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) throw new ErrorAuth("Enter your work email, for example name@company.com.");
-    await guardarSesion(await registrar({ nombre, empresa, email, clave: d.password ?? "" }));
-    return Response.json({ ok: true });
+    const inicio = await guardarSesion(await registrar({ nombre, empresa, email, clave: d.password ?? "" }));
+    return Response.json({ ok: true, inicio });
   } catch (e) {
     return respuestaError(e);
   }

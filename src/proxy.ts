@@ -2,7 +2,7 @@
 // an access token about to expire is refreshed here, so the page and the database see a valid one.
 // Does nothing when accounts aren't configured (local work without Supabase).
 import { NextResponse, type NextRequest } from "next/server";
-import { COOKIE_ACCESO, COOKIE_REFRESCO, COOKIE_ROL, INICIO, cookiesDeSesion, hayCuentas, leerToken, refrescar, rolDe, rutaPermitida } from "@/lib/auth";
+import { COOKIE_ACCESO, COOKIE_REFRESCO, INICIO, cookiesDeSesion, hayCuentas, leerToken, refrescar, rolDe, rutaPermitida } from "@/lib/auth";
 
 // The witness arrives from an e-mail link and has no account.
 const PUBLICAS = ["/login", "/api/auth/", "/witness/", "/api/witness/"];
@@ -38,7 +38,7 @@ export async function proxy(request: NextRequest) {
   // The witness page is left alone, signed in or not.
   let salida: NextResponse | null = null;
   if (conSesion && !pathname.startsWith("/api/") && !pathname.startsWith("/witness/")) {
-    const rol = rolDe(nuevas?.find((c) => c.name === COOKIE_ACCESO)?.value ?? acceso, request.cookies.get(COOKIE_ROL)?.value);
+    const rol = rolDe(nuevas?.find((c) => c.name === COOKIE_ACCESO)?.value ?? acceso);
     if (pathname === "/login" || !rutaPermitida(rol, pathname)) salida = NextResponse.redirect(new URL(INICIO[rol], request.url));
   }
   if (salida) {
