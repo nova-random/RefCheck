@@ -6,6 +6,7 @@ import { Aviso, Cargando, enlace } from "@/components/ui";
 import { empresa } from "@/lib/company";
 import { perfilDe } from "@/lib/profile";
 import { obtener } from "@/lib/store";
+import { FromBrowser } from "./FromBrowser";
 
 // A candidate's profile within a position: the teammate's profile screen, fed with this CV's check.
 export default function Page({ params }: PageProps<"/positions/[id]/candidates/[cid]">) {
@@ -22,6 +23,9 @@ async function Ficha({ params }: Pick<PageProps<"/positions/[id]/candidates/[cid
   const pos = await obtener(id);
   const c = pos?.candidatos.find((x) => x.id === cid);
   const perfil = pos && c ? perfilDe(c, pos, (await empresa()).nombre) : null;
+
+  // Unknown here but maybe kept by the browser (Vercel without shared storage).
+  if (pos && !c) return <FromBrowser posId={pos.id} cid={cid} titulo={pos.titulo} aviso="That candidate doesn't exist." />;
 
   if (!pos || !c || !perfil)
     return (

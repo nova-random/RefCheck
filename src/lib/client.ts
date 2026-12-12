@@ -1,6 +1,7 @@
 "use client";
 // Browser side of the positions API: small fetch helpers and hooks that keep a position fresh.
 import { useCallback, useEffect, useState } from "react";
+import { conGuardados, guardarCandidatos, olvidar } from "./copy";
 import type { CandidatoPos, Posicion } from "./positions";
 
 export async function api<T>(url: string, init?: RequestInit & { json?: unknown }): Promise<T> {
@@ -12,6 +13,11 @@ export async function api<T>(url: string, init?: RequestInit & { json?: unknown 
   const d = await r.json().catch(() => ({ error: `Error ${r.status}` }));
   // A candidate that could not be checked still comes back, with its error inside.
   if (!r.ok && !(d as { candidato?: unknown }).candidato) throw new Error((d as { error?: string }).error ?? `Error ${r.status}`);
+  // Remember every candidate the server hands back (see copy.ts).
+  const posId = /^\/api\/positions\/([^/?]+)\//.exec(url)?.[1];
+  const { candidato, candidatos } = d as { candidato?: CandidatoPos; candidatos?: CandidatoPos[] };
+  if (posId) guardarCandidatos(posId, [...(candidato ? [candidato] : []), ...(Array.isArray(candidatos) ? candidatos : [])]);
+  if (url.startsWith("/api/reset")) olvidar();
   return d as T;
 }
 
@@ -51,7 +57,7 @@ export function usePosicion(id: string) {
     () =>
       api<{ posicion: Posicion }>(`/api/positions/${id}`)
         .then((d) => {
-          setPosicion(d.posicion);
+          setPosicion({ ...d.posicion, candidatos: conGuardados(id, d.posicion.candidatos) });
           setError(null);
         })
         .catch((e: Error) => setError(e.message)),
