@@ -35,7 +35,10 @@ export async function POST(request: Request, ctx: RouteContext<"/api/positions/[
     const nombreEmpresa = (await empresa()).nombre;
 
     let c: CandidatoPos;
-    if (body.accion === "preguntar") c = await preguntarReferentes(actual, pos, nombreEmpresa);
+    // No approval step: the recruiter doesn't review questions or messages. Asking picks the referees and the
+    // invitations go out at once (to the allowed addresses, or to the outbox: lib/correo.ts). "aprobar" stays
+    // for drafts left by an earlier version.
+    if (body.accion === "preguntar") c = await buscarEmails(aprobarReferentes(await preguntarReferentes(actual, pos, nombreEmpresa)));
     else if (body.accion === "aprobar") c = await buscarEmails(aprobarReferentes(actual, body.quitar));
     else if (body.accion === "emails") c = await actualizarEmails(actual);
     else if (body.accion === "responder" && body.contactoId) c = await responderReferente(actual, body.contactoId, body.texto);

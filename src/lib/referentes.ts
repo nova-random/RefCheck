@@ -275,9 +275,10 @@ export function prepararContactos(c: CandidatoPos, perfil: Perfil, empresaClient
     ct.cuerpo = [
       `Hi ${nombreCorto(ct.referente.nombre)},`,
       "",
-      `I'm writing from Fast check on behalf of the hiring team of a company in our network. I understand you worked with ${candidato} at ${ct.empresa} (${ct.referente.coincidencia}). Would you mind answering ${ct.preguntas.length === 1 ? "a quick question" : "a couple of quick questions"}?`,
+      // No questions in the message: the assistant behind the link asks them (the email only invites).
+      `I'm writing from Fast check on behalf of the hiring team of a company in our network. I understand you worked with ${candidato} at ${ct.empresa} (${ct.referente.coincidencia}), and a couple of minutes of your memory would really help.`,
       "",
-      ...ct.preguntas.map((p, k) => `${k + 1}. ${p.texto}`),
+      "Our assistant will ask you a few short questions about that time. You can talk or type, whichever you prefer, and stop whenever you like.",
       "",
       "Thanks a lot,",
       "The Fast check team",

@@ -49,7 +49,8 @@ export interface Correo {
 /** The message as it goes out: the approved text plus, when there is one, the referee's own link (lib/testigo.ts). */
 export function cuerpoConEnlace(ct: ContactoRef): string {
   if (!ct.enlace) return ct.cuerpo;
-  const enlace = `You can answer here, by chat or by voice (about two minutes):\n${ct.enlace}\n\nOr simply reply to this email.`;
+  // The only way to answer is the link: replies to the email are not read.
+  const enlace = `Answer here, by chat or by voice (two or three minutes):\n${ct.enlace}`;
   const firma = ct.cuerpo.lastIndexOf("\n\nThanks a lot,");
   return firma < 0 ? `${ct.cuerpo}\n\n${enlace}` : `${ct.cuerpo.slice(0, firma)}\n\n${enlace}${ct.cuerpo.slice(firma)}`;
 }

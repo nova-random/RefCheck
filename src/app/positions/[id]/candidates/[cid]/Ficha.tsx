@@ -209,7 +209,7 @@ export function Ficha({
 
           {buscandoEmails && (
             <p className="flex items-center gap-2 text-sm text-muted">
-              <Spinner /> Looking up the approved referees&apos; email addresses in Nova…
+              <Spinner /> Looking up the referees&apos; email addresses in Nova…
             </p>
           )}
 
@@ -313,7 +313,7 @@ function Mensaje({
         <div className="flex gap-2">
           <Etiqueta fuerte={ct.referente.via === "directa"}>{VIA[ct.referente.via]}</Etiqueta>
           <Chip tono={ct.estado === "respondido" ? "ok" : ct.estado === "borrador" ? (quitado ? "riesgo" : "revisar") : "pendiente"}>
-            {ct.estado === "respondido" ? "Replied" : ct.estado === "borrador" ? (quitado ? "Draft · removed" : "Draft · not sent") : "Approved · awaiting reply"}
+            {ct.estado === "respondido" ? "Replied" : ct.estado === "borrador" ? (quitado ? "Draft · removed" : "Draft · not sent") : "Invited · awaiting reply"}
           </Chip>
         </div>
       </div>
