@@ -5,6 +5,7 @@
 // that invitation (or, when the candidate has none yet, picks the referees and sends the first one) to `para`.
 import { empresa } from "@/lib/company";
 import { configCorreo, cuerpoConEnlace, enviarResend } from "@/lib/correo";
+import { htmlInvitacion } from "@/lib/correo-html";
 import type { CandidatoPos } from "@/lib/positions";
 import { aprobarReferentes, preguntarReferentes } from "@/lib/referentes-servidor";
 import { ErrorUsuario, respuestaError } from "@/lib/server";
@@ -95,7 +96,7 @@ export async function POST(request: Request) {
     let id_proveedor: string | null = null;
     try {
       ({ id: id_proveedor } = await enviarResend(
-        { to: para, subject: ct.asunto, text: cuerpoConEnlace(ct) },
+        { to: para, subject: ct.asunto, text: cuerpoConEnlace(ct), html: htmlInvitacion(ct) },
         { clave: cfg.clave, remitente: cfg.remitente, idempotencia: `prueba-${c.id}-${ct.id}-${Date.now()}` },
       ));
     } catch (e) {
