@@ -12,6 +12,7 @@
     "eval": "tsx scripts/eval.ts red && tsx scripts/eval.ts fuera",
     "nova-oauth": "tsx scripts/nova-oauth.ts",
     "agente-setup": "tsx scripts/agente-setup.ts",
+    "demo-users": "tsx scripts/demo-users.ts",
     "check:style": "tsx scripts/check-style.ts",
     "test:unit": "tsx --test \"scripts/**/*.test.ts\" \"src/**/*.test.ts\""
   },

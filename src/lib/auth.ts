@@ -14,25 +14,19 @@ export const hayCuentas = Boolean(URL_SB && PUBLICA && SECRETA);
 export const COOKIE_ACCESO = "fc-acceso";
 export const COOKIE_REFRESCO = "fc-refresco";
 
-export const DEMO = {
-  email: "pablo.r@derporis.example",
-  nombre: "Pablo R.",
-  empresa: "Derporis",
-  clave: process.env.DEMO_PASSWORD,
-};
+/** The demo recruiter's company: what the app shows when it runs without accounts. The demo accounts come from `npm run demo-users`. */
+export const DEMO = { empresa: "Derporis" };
 
 // —— three kinds of user, each with its own part of the app ——
 // recruiter: positions and CV checks · empresa: the anonymous validations dashboard · candidato: their CV and the job board.
 // The role is the account's `user_metadata.rol` (inside the JWT); accounts without one are recruiters.
-// The demo entries share one demo account, so their role travels in a cookie instead.
 export type Rol = "recruiter" | "empresa" | "candidato";
-export const COOKIE_ROL = "fc-rol";
 export const INICIO: Record<Rol, string> = { recruiter: "/", empresa: "/validations", candidato: "/me" };
 export const esRol = (x: unknown): x is Rol => x === "recruiter" || x === "empresa" || x === "candidato";
 
-/** The role of a session: what the account says, else what the demo entry chose, else recruiter. */
-export function rolDe(token: string | undefined, cookie: string | undefined): Rol {
-  return leerToken(token)?.rol ?? (esRol(cookie) ? cookie : "recruiter");
+/** The role of a session: what the account says, else recruiter. */
+export function rolDe(token: string | undefined): Rol {
+  return leerToken(token)?.rol ?? "recruiter";
 }
 
 /** Whether a page belongs to that role's part of the app. */
@@ -47,7 +41,7 @@ export function rutaPermitida(rol: Rol, ruta: string): boolean {
 export async function miRol(): Promise<Rol> {
   const { cookies } = await import("next/headers");
   const jar = await cookies();
-  return rolDe(jar.get(COOKIE_ACCESO)?.value, jar.get(COOKIE_ROL)?.value);
+  return rolDe(jar.get(COOKIE_ACCESO)?.value);
 }
 
 export interface Tokens {
