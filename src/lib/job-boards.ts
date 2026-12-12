@@ -424,6 +424,96 @@ async function infojobsReal(cuenta: string, id: string, secreto: string): Promis
   return leerInfojobs({ offers: propias }, detalles);
 }
 
+// —— LinkedIn through Apify ——
+// LinkedIn has no open API for a company's postings, so with an Apify token we run two of its
+// public-page scrapers: one turns the company page into LinkedIn's numeric id, the other lists the
+// jobs posted by that id. Each run takes 10–60 s and costs a few cents on the Apify account.
+
+const APIFY = "https://api.apify.com/v2/acts";
+const idsLinkedin = new Map<string, { id: string; nombre: string }>();
+
+async function apify<T>(actor: string, entrada: object, token: string, segundos = 120): Promise<T[]> {
+  const r = await fetch(`${APIFY}/${actor}/run-sync-get-dataset-items?timeout=${segundos}`, {
+    method: "POST",
+    headers: { authorization: `Bearer ${token}`, "content-type": "application/json" },
+    body: JSON.stringify(entrada),
+    signal: AbortSignal.timeout((segundos + 15) * 1000),
+    cache: "no-store",
+  }).catch((e: unknown) => {
+    throw new ErrorImportacion(e instanceof Error && e.name === "TimeoutError" ? "LinkedIn took too long to answer. Try again." : "Couldn't reach Apify.");
+  });
+  if (r.status === 401 || r.status === 403) throw new ErrorImportacion("Apify doesn't accept the APIFY_API_KEY token.");
+  if (r.status === 402) throw new ErrorImportacion("The Apify account has run out of credit.");
+  if (!r.ok) throw new ErrorImportacion(`Apify returned an error (${r.status}).`);
+  const d: unknown = await r.json();
+  return Array.isArray(d) ? (d as T[]) : [];
+}
+
+/** "nova", "linkedin.com/company/nova/jobs/", a jobs search with f_C=9509, or the id itself. */
+async function empresaLinkedin(entrada: string, token: string): Promise<{ id: string; nombre: string }> {
+  const s = entrada.trim();
+  const id = /^\d+$/.test(s) ? s : /[?&]f_C=(\d+)/.exec(s)?.[1];
+  if (id) return { id, nombre: s };
+  const slug = /linkedin\.com\/(?:company|showcase)\/([^/?#]+)/i.exec(s)?.[1];
+  const clave = (slug ?? s).toLowerCase();
+  const guardada = idsLinkedin.get(clave);
+  if (guardada) return guardada;
+  const [e] = await apify<{ id?: string | number; name?: string }>(
+    "harvestapi~linkedin-company",
+    slug ? { companies: [`https://www.linkedin.com/company/${slug}/`] } : { searches: [s] },
+    token,
+    90,
+  );
+  if (!e?.id) throw new ErrorImportacion(`We couldn't find "${s}" on LinkedIn. Paste your company page address, like linkedin.com/company/yourcompany.`);
+  const encontrada = { id: String(e.id), nombre: e.name ?? s };
+  idsLinkedin.set(clave, encontrada);
+  return encontrada;
+}
+
+interface EmpleoLinkedin {
+  id?: string;
+  title?: string;
+  companyName?: string;
+  location?: string;
+  descriptionText?: string;
+  link?: string;
+  employmentType?: string;
+  seniorityLevel?: string;
+}
+
+// Each run costs credit, so a company's postings are kept for a while (per server instance).
+const ultimasLinkedin = new Map<string, { en: number; ofertas: OfertaImportada[] }>();
+const VIGENCIA = 30 * 60 * 1000;
+
+async function linkedinReal(entrada: string, token: string): Promise<OfertaImportada[]> {
+  const empresa = await empresaLinkedin(entrada, token);
+  const guardadas = ultimasLinkedin.get(empresa.id);
+  if (guardadas && Date.now() - guardadas.en < VIGENCIA) return guardadas.ofertas;
+  const ofertas = await empleosLinkedin(empresa.id, token);
+  ultimasLinkedin.set(empresa.id, { en: Date.now(), ofertas });
+  return ofertas;
+}
+
+async function empleosLinkedin(id: string, token: string): Promise<OfertaImportada[]> {
+  const empresa = { id };
+  const empleos = await apify<EmpleoLinkedin>(
+    "curious_coder~linkedin-jobs-scraper",
+    { companyIds: [empresa.id], limitPerSource: 50, scrapeCompany: false },
+    token,
+  );
+  return empleos
+    .filter((e) => e.id && e.title)
+    .map((e) => ({
+      externalId: e.id!,
+      titulo: e.title!,
+      departamento: null,
+      ubicacion: e.location ?? null,
+      descripcion: aTexto(e.descriptionText ?? "").slice(0, MAX_DESCRIPCION),
+      // Without the tracking parameters LinkedIn adds to every search result.
+      url: e.link ? `https://www.linkedin.com/jobs/view/${e.id}/` : null,
+    }));
+}
+
 /** LinkedIn Job Posting API fields (the shape partner ATSs send), used for the simulated feed. */
 function simularLinkedin(cuenta: string, ofertas: OfertaImportada[]) {
   return {
@@ -466,6 +556,11 @@ export async function importarExtra(plataforma: PlataformaExtra, entrada: string
     const { lista, detalles } = simularInfojobs(cuenta, fuente);
     const ofertas = leerInfojobs(lista, detalles);
     return { plataforma, cuenta, modo: "simulado", total: ofertas.length, error: null, ofertas };
+  }
+  const apifyToken = process.env.APIFY_API_KEY?.trim() || process.env.APIFY_TOKEN?.trim();
+  if (apifyToken) {
+    const ofertas = await linkedinReal(cuenta, apifyToken);
+    return { plataforma, cuenta, modo: "real", total: ofertas.length, error: null, ofertas };
   }
   const bruto = simularLinkedin(cuenta, espejo("linkedin", cuenta, otras));
   const ofertas = bruto.elements.map((e) => ({

@@ -15,6 +15,8 @@ import {
 import { ErrorUsuario, mensajeError, respuestaError } from "@/lib/server";
 
 const MAX_OFERTAS = 150;
+// LinkedIn through Apify can take a minute or two.
+export const maxDuration = 300;
 
 export async function POST(request: Request) {
   try {

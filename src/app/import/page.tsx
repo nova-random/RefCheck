@@ -27,8 +27,8 @@ const PLATAFORMAS: { id: FuentePosicion; nombre: string; ejemplo: string; nota?:
   {
     id: "linkedin",
     nombre: "LinkedIn",
-    ejemplo: "Your company name on LinkedIn",
-    nota: "LinkedIn does not let anyone read a company's postings. We simulate the ones your ATS sends there. For a single posting, paste its text on the right.",
+    ejemplo: "linkedin.com/company/yourcompany",
+    nota: "We read the postings on your public LinkedIn company page. It takes up to a minute. Without an Apify key on the server, we simulate the ones your ATS sends there.",
   },
 ];
 const NOMBRE = Object.fromEntries(PLATAFORMAS.map((p) => [p.id, p.nombre]));
