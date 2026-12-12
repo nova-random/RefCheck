@@ -1,4 +1,5 @@
 // Shapes for open positions and their candidates. Shared by the API routes and the browser store.
+import type { EstadoAgente } from "./agente";
 import type { ContactoRef } from "./referentes";
 import type { Antecedentes, CvClaims, MentiraInyectada, ResultadoCheck } from "./types";
 
@@ -69,6 +70,8 @@ export interface CandidatoPos {
   autorizacion: "no" | "pedida" | "si";
   /** Reference check: the messages to ex-colleagues and their replies (lib/referentes.ts). */
   referentes?: ContactoRef[] | null;
+  /** The verification agent's run on the claims the data couldn't settle (lib/agente.ts). */
+  agente?: EstadoAgente | null;
   creado: string;
   /** When the CV was last checked. */
   comprobado?: string;

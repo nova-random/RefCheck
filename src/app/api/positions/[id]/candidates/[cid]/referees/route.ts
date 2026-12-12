@@ -1,16 +1,18 @@
 // POST /api/positions/:id/candidates/:cid/referees — the reference check (lib/referentes.ts).
-// Body: { accion: "preguntar" } to send the messages, or { accion: "responder", contactoId, texto? }
+// Body: { accion: "preguntar" } to draft the messages, { accion: "aprobar", quitar? } to send them, or { accion: "responder", contactoId, texto? }
 // for a reply (typed, or simulated when texto is empty). Optional { candidato }: the browser's copy,
 // for when this server never saw the candidate (see lib/copy.ts). Returns { candidato, perfil }.
 import { empresa } from "@/lib/company";
 import { perfilCompleto } from "@/lib/perfil-verificado";
 import type { CandidatoPos } from "@/lib/positions";
-import { preguntarReferentes, responderReferente } from "@/lib/referentes-servidor";
+import { aprobarReferentes, preguntarReferentes, responderReferente } from "@/lib/referentes-servidor";
 import { ErrorUsuario, respuestaError } from "@/lib/server";
 import { modificar, obtener } from "@/lib/store";
 
 interface Cuerpo {
-  accion?: "preguntar" | "responder";
+  accion?: "preguntar" | "aprobar" | "responder";
+  /** With "aprobar": drafts the recruiter removed before approving. */
+  quitar?: string[];
   contactoId?: string;
   texto?: string | null;
   candidato?: CandidatoPos;
@@ -28,6 +30,7 @@ export async function POST(request: Request, ctx: RouteContext<"/api/positions/[
 
     let c: CandidatoPos;
     if (body.accion === "preguntar") c = await preguntarReferentes(actual, pos, nombreEmpresa);
+    else if (body.accion === "aprobar") c = aprobarReferentes(actual, body.quitar);
     else if (body.accion === "responder" && body.contactoId) c = await responderReferente(actual, body.contactoId, body.texto);
     else throw new ErrorUsuario("Unknown action.");
 
