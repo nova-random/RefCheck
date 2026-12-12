@@ -1,19 +1,66 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
+/* Design tokens from DESIGN.md §14. Use these utilities, never raw Tailwind palette colours. */
+@theme {
+  --color-paper: #FAF9F6;
+  --color-surface: #FFFFFF;
+  --color-ink: #111316;
+  --color-muted: #5D6168;
+  --color-rule: #E4E2DC;
+  --color-control-border: #8A8D93;
+  --color-accent: #0F4C5C;
+  --color-accent-hover: #0B3A47;
+  --color-accent-tint: #E6EFF1;
+  --color-risk: #B42318;
+  --color-risk-tint: #FBEAE8;
+  --color-review: #B54708;
+  --color-review-tint: #FDF1E4;
+  --color-ok: #1E7A46;
+  --color-ok-tint: #E8F3EC;
+  --color-none: #5D6168;
+  --color-none-tint: #F3F2EE;
+
+  --font-sans: var(--font-plex-sans), system-ui, sans-serif;
+  --font-mono: var(--font-plex-mono), ui-monospace, monospace;
+
+  --radius-control: 4px;
+  --radius-panel: 8px;
 }
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
+@layer base {
+  body {
+    background: var(--color-paper);
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+  }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: var(--font-geist-sans), system-ui, sans-serif;
+  .font-mono {
+    font-variant-numeric: tabular-nums;
+  }
+
+  button:not(:disabled),
+  [role="button"],
+  a[href],
+  summary,
+  label[for] {
+    cursor: pointer;
+  }
+
+  :disabled {
+    cursor: not-allowed;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 2px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      transition: none !important;
+      animation: none !important;
+    }
+  }
 }

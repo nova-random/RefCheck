@@ -18,8 +18,8 @@ export function Pestanas() {
             key={t.href}
             href={t.href}
             aria-current={activa ? "page" : undefined}
-            className={`inline-flex min-h-11 items-center rounded-lg px-3 text-sm ${
-              activa ? "bg-stone-100 font-semibold text-zinc-900" : "font-medium text-zinc-600 hover:text-zinc-900"
+            className={`-mb-px inline-flex min-h-11 items-center border-b-2 text-sm transition-colors duration-[120ms] ${
+              activa ? "border-ink font-semibold text-ink" : "border-transparent font-medium text-muted hover:text-ink"
             }`}
           >
             {t.texto}

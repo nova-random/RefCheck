@@ -1,18 +1,20 @@
 import type { Metadata } from "next";
-import { Geist, Geist_Mono } from "next/font/google";
+import { IBM_Plex_Mono, IBM_Plex_Sans } from "next/font/google";
 import Link from "next/link";
 import { Suspense } from "react";
 import { Pestanas } from "@/components/Header";
 import "./globals.css";
 
-const geistSans = Geist({
-  variable: "--font-geist-sans",
+// IBM Plex: drawn for technical documentation, and its mono is a true sibling for dates, ids and sources.
+const plexSans = IBM_Plex_Sans({
+  variable: "--font-plex-sans",
   subsets: ["latin"],
 });
 
-const geistMono = Geist_Mono({
-  variable: "--font-geist-mono",
+const plexMono = IBM_Plex_Mono({
+  variable: "--font-plex-mono",
   subsets: ["latin"],
+  weight: ["400", "500"],
 });
 
 export const metadata: Metadata = {
@@ -22,26 +24,21 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="es" className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}>
-      <body className="flex min-h-full flex-col bg-[#F7F7F5] text-zinc-900">
-        <header className="border-b border-stone-200 bg-white">
-          <div className="mx-auto flex min-h-16 max-w-6xl flex-wrap items-center gap-x-8 gap-y-2 px-6 py-2">
-            <Link href="/" className="text-[17px] font-bold tracking-tight">
+    <html lang="es" className={`${plexSans.variable} ${plexMono.variable} h-full antialiased`}>
+      <body className="flex min-h-full flex-col bg-paper text-ink">
+        <header className="border-b border-rule bg-surface">
+          <div className="mx-auto flex min-h-15 max-w-6xl flex-wrap items-center gap-x-8 px-4 sm:px-7">
+            <Link href="/" className="inline-flex min-h-11 items-center text-[17px] font-bold tracking-tight">
               Fast check
             </Link>
-            <nav aria-label="Principal" className="order-3 flex w-full gap-1 sm:order-none sm:w-auto sm:flex-1">
+            <nav aria-label="Principal" className="order-3 flex w-full gap-6 self-stretch sm:order-none sm:w-auto sm:flex-1">
               <Suspense>
                 <Pestanas />
               </Suspense>
             </nav>
-            <div className="ml-auto flex items-center gap-2.5 sm:ml-0">
-              <span aria-hidden className="flex h-8 w-8 items-center justify-center rounded-full bg-blue-50 text-[13px] font-semibold text-blue-800">
-                PR
-              </span>
-              <span className="hidden flex-col sm:flex">
-                <span className="text-sm font-semibold">Pablo R.</span>
-                <span className="text-xs text-zinc-500">Talent acquisition · Derporis</span>
-              </span>
+            <div className="ml-auto hidden flex-col text-right sm:ml-0 sm:flex">
+              <span className="text-sm font-semibold">Pablo R.</span>
+              <span className="text-[13px] text-muted">Talent acquisition · Derporis</span>
             </div>
           </div>
         </header>
