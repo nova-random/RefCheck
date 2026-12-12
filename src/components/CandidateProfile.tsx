@@ -24,9 +24,9 @@ export function FichaCandidato() {
   const c = posicion?.candidatos.find((x) => x.id === cid);
   const pr = useMemo(() => (c && posicion ? prioridad(c, posicion.requisitos) : null), [c, posicion]);
 
-  if (error) return <main className="mx-auto w-full max-w-6xl px-6 pt-8"><Aviso>{error}</Aviso></main>;
+  if (error) return <main className="mx-auto w-full max-w-6xl px-4 pt-8 sm:px-7"><Aviso>{error}</Aviso></main>;
   if (!posicion) return <Cargando />;
-  if (!c || !pr) return <main className="mx-auto w-full max-w-6xl px-6 pt-8"><Aviso>Ese candidato no existe.</Aviso></main>;
+  if (!c || !pr) return <main className="mx-auto w-full max-w-6xl px-4 pt-8 sm:px-7"><Aviso>Ese candidato no existe.</Aviso></main>;
 
   async function pedirInforme() {
     setInformeEstado("cargando");
@@ -49,15 +49,15 @@ export function FichaCandidato() {
       : null;
 
   return (
-    <main className="mx-auto flex w-full max-w-6xl flex-col gap-5 px-6 pb-14 pt-5">
+    <main className="mx-auto flex w-full max-w-6xl flex-col gap-5 px-4 pb-14 pt-5 sm:px-7">
       <div className="flex flex-col gap-2.5">
         <Miga pasos={[{ href: "/", texto: "Posiciones" }, { href: `/positions/${id}`, texto: posicion.titulo }, { texto: c.nombre }]} />
         <div className="flex flex-wrap items-center gap-3">
-          <h1 className="text-3xl font-bold tracking-tight">{c.nombre}</h1>
+          <h1 className="text-[32px] font-bold tracking-[-0.025em] leading-tight">{c.nombre}</h1>
           <ChipPrioridad nivel={pr.nivel} />
           {c.resultado && <ChipVeredicto veredicto={c.resultado.veredicto} />}
         </div>
-        {c.titular && <p className="text-[15px] text-zinc-500">{[c.titular, c.ciudad].filter(Boolean).join(" · ")}</p>}
+        {c.titular && <p className="text-[15px] text-muted">{[c.titular, c.ciudad].filter(Boolean).join(" · ")}</p>}
       </div>
 
       {c.estado !== "listo" || !c.claims || !c.resultado ? (
@@ -70,24 +70,24 @@ export function FichaCandidato() {
                 <h2 id="validar" className="text-lg font-bold">
                   Qué validar para {posicion.titulo}
                 </h2>
-                <p className="text-sm text-zinc-700">{pr.siguiente}</p>
+                <p className="text-sm text-ink">{pr.siguiente}</p>
               </div>
-              <ul className="flex flex-col divide-y divide-stone-100">
+              <ul className="flex flex-col divide-y divide-rule">
                 {pr.coberturas.map((x) => (
                   <li key={x.requisito.id} className="flex flex-wrap items-start justify-between gap-3 py-3">
                     <div className="flex min-w-0 flex-1 flex-col gap-0.5">
                       <span className="text-sm font-semibold">
                         {x.requisito.texto}
-                        {!x.requisito.critico && <span className="font-normal text-zinc-500"> · valorable</span>}
+                        {!x.requisito.critico && <span className="font-normal text-muted"> · valorable</span>}
                       </span>
-                      <span className="text-[13px] text-zinc-600">{x.motivo}</span>
+                      <span className="text-[13px] text-muted">{x.motivo}</span>
                       {x.etapas.length > 0 && (
-                        <span className="text-[13px] text-zinc-500">
+                        <span className="text-[13px] text-muted">
                           Lo respalda: {x.etapas.map((i) => `${c.claims!.experiencias[i].puesto} en ${c.claims!.experiencias[i].empresa}`).join("; ")}
                         </span>
                       )}
                       {x.referente && x.estado !== "confirmado" && (
-                        <span className="text-[13px] text-blue-800">
+                        <span className="text-[13px] text-ink">
                           Puede confirmarlo {x.referente.nombre}, {x.referente.rol_actual.toLowerCase()}: coincidieron en {x.referente.empresa} ({x.referente.coincidencia})
                         </span>
                       )}
