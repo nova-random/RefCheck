@@ -1,0 +1,46 @@
+"use client";
+// A platform's logo, from its site's icon. Falls back to its initial if the icon can't load (offline).
+import { useState } from "react";
+
+const DOMINIOS: Record<string, string> = {
+  greenhouse: "greenhouse.com",
+  lever: "lever.co",
+  ashby: "ashbyhq.com",
+  personio: "personio.com",
+  teamtailor: "teamtailor.com",
+  recruitee: "recruitee.com",
+  factorial: "factorialhr.com",
+  workable: "workable.com",
+  smartrecruiters: "smartrecruiters.com",
+  linkedin: "linkedin.com",
+  infojobs: "infojobs.net",
+  indeed: "indeed.com",
+};
+
+export function PlatformLogo({ id, nombre, apagado }: { id: string; nombre: string; apagado?: boolean }) {
+  const [fallo, setFallo] = useState(false);
+  const dominio = DOMINIOS[id];
+  const tono = apagado ? "opacity-40 grayscale" : "";
+  if (!dominio || fallo)
+    return (
+      <span aria-hidden className={`flex h-5 w-5 shrink-0 items-center justify-center rounded bg-stone-200 text-[11px] font-bold text-zinc-600 ${tono}`}>
+        {nombre.charAt(0)}
+      </span>
+    );
+  return (
+    // eslint-disable-next-line @next/next/no-img-element -- a 20px icon from another site; next/image adds nothing here
+    <img
+      src={`https://www.google.com/s2/favicons?domain=${dominio}&sz=64`}
+      alt=""
+      width={20}
+      height={20}
+      loading="lazy"
+      onError={() => setFallo(true)}
+      // The image may have failed before React attached onError (server-rendered page, offline).
+      ref={(el) => {
+        if (el?.complete && el.naturalWidth === 0) setFallo(true);
+      }}
+      className={`h-5 w-5 shrink-0 rounded ${tono}`}
+    />
+  );
+}

@@ -1,5 +1,5 @@
 "use client";
-// Small pieces the "add candidates" variants share.
+// Pieces of the "add candidates" screen.
 import Link from "next/link";
 import { useEffect, useId, useRef, useState } from "react";
 import { btn1, btn2, ChipPrioridad, ChipVeredicto, campo, enlace, Spinner } from "@/components/ui";
@@ -8,7 +8,7 @@ import type { Requisito } from "@/lib/positions";
 import { prioridad } from "@/lib/priority";
 import { ACEPTA, type Envio } from "./useAdd";
 
-export function FilaEnvio({ e, posId, requisitos, compacta }: { e: Envio; posId: string; requisitos: Requisito[]; compacta?: boolean }) {
+export function FilaEnvio({ e, posId, requisitos }: { e: Envio; posId: string; requisitos: Requisito[] }) {
   const c = e.candidato;
   const pr = c && c.estado === "listo" ? prioridad(c, requisitos) : null;
   return (
@@ -32,7 +32,7 @@ export function FilaEnvio({ e, posId, requisitos, compacta }: { e: Envio; posId:
         </span>
         {e.estado === "enviando" && <span className="text-[13px] text-zinc-500">Leyendo su trayectoria y buscando quién coincidió con esta persona…</span>}
         {e.estado === "error" && <span className="text-[13px] text-red-800">{e.error}</span>}
-        {pr && !compacta && <span className="text-[13px] text-zinc-600">{pr.titular}</span>}
+        {pr && <span className="text-[13px] text-zinc-600">{pr.titular}</span>}
         {c && e.estado === "listo" && (
           <Link href={`/positions/${posId}/candidates/${c.id}`} className={`${enlace} min-h-0 self-start py-1 text-[13px]`}>
             Ver su ficha
