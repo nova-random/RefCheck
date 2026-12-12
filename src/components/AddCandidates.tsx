@@ -1,6 +1,7 @@
 "use client";
-// Add candidates to a position. Applicants already waiting in the company's ATS or job boards come first;
-// below, a CV that arrived any other way (PDF, or written or pasted text). Every CV is checked on arrival.
+// Add candidates to a position. On wide screens two columns, so nothing needs scrolling: a CV you have (PDF,
+// or written or pasted text) on the left, applicants waiting in the company's ATS or job boards on the right.
+// On narrower screens the same, one under the other. Every CV is checked on arrival.
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import { useState } from "react";
@@ -29,48 +30,58 @@ export function AnadirCandidatos() {
 
   return (
     <main className="mx-auto flex w-full max-w-6xl flex-col gap-5 px-4 pb-14 pt-5 sm:px-6">
-      <div className="flex flex-col gap-2.5">
+      <div className="flex flex-col gap-2">
         <Miga pasos={[{ href: "/positions", texto: "Jobs" }, { href: `/positions/${id}`, texto: posicion.titulo }, { texto: "Add candidates" }]} />
         <h1 className="text-3xl font-bold tracking-[-0.02em]">Add candidates</h1>
         <p className="text-[15px] text-muted">Each CV is checked automatically as soon as it arrives, in a few seconds.</p>
       </div>
 
-      <section aria-labelledby="bandeja" className={`${tarjeta} flex flex-col gap-4 p-4 sm:p-5`}>
-        <div className="flex flex-col gap-1">
-          <h2 id="bandeja" className="text-lg font-bold">
-            Applicants waiting on your platforms
-          </h2>
-          <p className="text-sm text-muted">Bring them in at once. Each CV is checked as it arrives.</p>
+      <div className="grid grid-cols-1 items-start gap-5 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
+        <div className="flex min-w-0 flex-col gap-5">
+          <section aria-labelledby="subir" className={`${tarjeta} flex flex-col gap-4 p-4 sm:p-5`}>
+            <h2 id="subir" className="text-lg font-bold">
+              Upload or write a CV
+            </h2>
+            {input}
+            <div
+              {...soltar.props}
+              className={`flex flex-col items-center gap-2 rounded-panel border-2 border-dashed px-4 py-6 text-center ${
+                soltar.encima ? "border-accent bg-accent-tint" : "border-control-border bg-paper"
+              }`}
+            >
+              <svg aria-hidden width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" className="text-muted">
+                <path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z" />
+                <path d="M14 3v5h5M12 17v-6M9.5 13.5 12 11l2.5 2.5" />
+              </svg>
+              <p className="text-sm font-semibold">Drag PDFs here</p>
+              <button onClick={abrir} className={btn2}>
+                Choose files
+              </button>
+            </div>
+            <PegarTexto onEnviar={add.enviarTexto} filas={4} etiqueta="Or type or paste what you know about the candidate" />
+            <button onClick={() => setDemo((x) => !x)} aria-expanded={demo} className={`${enlace} self-start text-muted`}>
+              {demo ? "Hide the example CV" : "Use an example CV from the network"}
+            </button>
+            {demo && (
+              <div className="border-t border-rule pt-4">
+                <EjemploRed onAnadir={add.enviarEjemplo} />
+              </div>
+            )}
+          </section>
+          <Recibidos posicion={posicion} add={add} />
         </div>
-        <FromAts posicion={posicion} onTraer={add.traerAts} />
-      </section>
 
-      <div
-        {...soltar.props}
-        className={`grid grid-cols-1 gap-4 rounded-panel border-2 border-dashed p-4 sm:p-5 md:grid-cols-[1fr_1.4fr] ${
-          soltar.encima ? "border-accent bg-accent-tint" : "border-control-border bg-surface"
-        }`}
-      >
-        {input}
-        <div className="flex flex-col items-start gap-2">
-          <h2 className="text-sm font-semibold">Got a CV some other way?</h2>
-          <p className="text-sm text-muted">Drag PDFs here or choose them.</p>
-          <button onClick={abrir} className={btn2}>
-            Choose files
-          </button>
-          <button onClick={() => setDemo((x) => !x)} aria-expanded={demo} className={`${enlace} text-muted`}>
-            {demo ? "Hide the example CV" : "Use an example CV from the network"}
-          </button>
-        </div>
-        <PegarTexto onEnviar={add.enviarTexto} filas={4} etiqueta="Or type or paste what you know about the candidate" />
+        <section aria-labelledby="bandeja" className={`${tarjeta} flex min-w-0 flex-col gap-4 p-4 sm:p-5`}>
+          <div className="flex flex-col gap-1">
+            <h2 id="bandeja" className="text-lg font-bold">
+              Applicants waiting on your platforms
+            </h2>
+            <p className="text-sm text-muted">Bring them in from your ATS or job boards, all at once.</p>
+          </div>
+          <FromAts posicion={posicion} onTraer={add.traerAts} columna />
+        </section>
       </div>
-      {demo && (
-        <div className={`${tarjeta} p-4 sm:p-5`}>
-          <EjemploRed onAnadir={add.enviarEjemplo} />
-        </div>
-      )}
 
-      <Recibidos posicion={posicion} add={add} />
       <p className="text-[13px] text-muted">{AVISO_CONSENTIMIENTO}</p>
     </main>
   );

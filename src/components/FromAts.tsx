@@ -28,8 +28,11 @@ function haceDias(iso: string | null) {
 export function FromAts({
   posicion,
   onTraer,
+  columna = false,
 }: {
   posicion: Posicion;
+  /** Shown in a side column on wide screens (lg+): platforms in one row above the applicants, not a list beside them. */
+  columna?: boolean;
   onTraer: (plataforma: string, nombre: string, inscritos: { externalId: string; nombre: string }[]) => Promise<void>;
 }) {
   const [conectores, setConectores] = useState<InfoConector[]>([]);
@@ -107,8 +110,8 @@ export function FromAts({
       return n;
     });
 
-  // Desktop: a list on the left, ATS and job boards apart. Phones: one row that scrolls sideways, with every
-  // platform the company uses before the ones it doesn't.
+  // Desktop: a list on the left, ATS and job boards apart. Phones, and a side column: one row that scrolls
+  // sideways, with every platform the company uses before the ones it doesn't.
   const usadasPrimero = (l: InfoConector[]) => [...l].sort((a, b) => Number(b.usada) - Number(a.usada));
   const grupos = [
     { titulo: "ATS", lista: usadasPrimero(conectores.filter((c) => c.acceso === "clave")) },
@@ -138,8 +141,8 @@ export function FromAts({
   );
   const selector = (
     <nav aria-label="Platforms">
-      <div className="relative -mx-1 flex gap-1 overflow-x-auto px-1 md:hidden">{usadasPrimero(grupos.flatMap((g) => g.lista)).map(boton)}</div>
-      <div className="hidden flex-col gap-3 md:flex">
+      <div className={`relative -mx-1 flex gap-1 overflow-x-auto px-1 md:hidden ${columna ? "lg:flex" : ""}`}>{usadasPrimero(grupos.flatMap((g) => g.lista)).map(boton)}</div>
+      <div className={`hidden flex-col gap-3 md:flex ${columna ? "lg:hidden" : ""}`}>
         {grupos.map((g) => (
           <div key={g.titulo} className="flex flex-col gap-0.5">
             <span className="px-3 pb-1 text-[13px] font-semibold text-muted">{g.titulo}</span>
@@ -229,9 +232,9 @@ export function FromAts({
   );
 
   return (
-    <div className="flex flex-col gap-4 md:flex-row">
-      <div className="flex shrink-0 flex-col gap-1.5 md:w-52">
-        <div className="rounded-panel bg-none-tint p-1.5 md:p-2">{selector}</div>
+    <div className={`flex flex-col gap-4 md:flex-row ${columna ? "lg:flex-col" : ""}`}>
+      <div className={`flex shrink-0 flex-col gap-1.5 md:w-52 ${columna ? "lg:w-auto" : ""}`}>
+        <div className={`rounded-panel bg-none-tint p-1.5 md:p-2 ${columna ? "lg:p-1.5" : ""}`}>{selector}</div>
         {conectores.some((c) => !c.usada) && <p className="px-1 text-xs text-muted">Greyed out: the ones {empresa} doesn’t use yet.</p>}
       </div>
       {contenido}
