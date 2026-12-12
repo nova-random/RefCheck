@@ -4,7 +4,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useMemo, useRef, useState } from "react";
-import { Aviso, btn1, btn2, Chip, campo, enlace, Miga, Spinner, tarjeta } from "@/components/ui";
+import { Aviso, btn1, btn2, campo, enlace, Etiqueta, Miga, Spinner, tarjeta } from "@/components/ui";
 import { api } from "@/lib/client";
 import type { FuentePosicion, OfertaAgrupada, OfertaLeida, Posicion } from "@/lib/positions";
 
@@ -412,7 +412,7 @@ function DesdeOferta() {
             <ul className="flex flex-col gap-1.5">
               {leida.oferta.requisitos.map((r, i) => (
                 <li key={i} className="flex items-start gap-2 text-sm">
-                  {r.critico ? <Chip tono="azul">Imprescindible</Chip> : <Chip tono="gris">Valorable</Chip>}
+                  {r.critico ? <Etiqueta fuerte>Imprescindible</Etiqueta> : <Etiqueta>Valorable</Etiqueta>}
                   <span className="pt-1">{r.texto}</span>
                 </li>
               ))}

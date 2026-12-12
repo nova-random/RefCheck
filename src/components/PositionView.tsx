@@ -8,11 +8,11 @@ import {
   btn1,
   btn2,
   Cargando,
-  Chip,
   ChipPrioridad,
   ChipVeredicto,
   campo,
   enlace,
+  Etiqueta,
   Miga,
   Spinner,
   tarjeta,
@@ -445,7 +445,7 @@ function Requisitos({ posicion, onCambio }: { posicion: Posicion; onCambio: (p: 
                   title="Cambiar entre imprescindible y valorable"
                   className="min-h-11 shrink-0"
                 >
-                  {r.critico ? <Chip tono="azul">Imprescindible</Chip> : <Chip tono="gris">Valorable</Chip>}
+                  {r.critico ? <Etiqueta fuerte>Imprescindible</Etiqueta> : <Etiqueta>Valorable</Etiqueta>}
                 </button>
                 <span className="text-sm">{r.texto}</span>
               </span>

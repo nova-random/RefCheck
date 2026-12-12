@@ -10,10 +10,10 @@ import { api, usePosicion } from "@/lib/client";
 import { prioridad, type EstadoRequisito } from "@/lib/priority";
 
 const ESTADO_REQ: Record<EstadoRequisito, { tono: Tono; texto: string }> = {
-  confirmado: { tono: "verde", texto: "Confirmado" },
-  por_confirmar: { tono: "ambar", texto: "Por confirmar" },
-  en_duda: { tono: "rojo", texto: "En duda" },
-  sin_respaldo: { tono: "gris", texto: "No lo menciona" },
+  confirmado: { tono: "ok", texto: "Confirmado" },
+  por_confirmar: { tono: "revisar", texto: "Por confirmar" },
+  en_duda: { tono: "riesgo", texto: "En duda" },
+  sin_respaldo: { tono: "ninguno", texto: "No lo menciona" },
 };
 
 export function FichaCandidato() {
@@ -61,7 +61,7 @@ export function FichaCandidato() {
       </div>
 
       {c.estado !== "listo" || !c.claims || !c.resultado ? (
-        <Aviso tono="ambar">{c.error ?? "Este CV aún no está comprobado. Compruébalo desde la posición."}</Aviso>
+        <Aviso tono="revisar">{c.error ?? "Este CV aún no está comprobado. Compruébalo desde la posición."}</Aviso>
       ) : (
         <>
           {posicion.requisitos.length > 0 && (

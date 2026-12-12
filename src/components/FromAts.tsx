@@ -173,7 +173,7 @@ export function FromAts({
                           {[i.titular, i.fase, haceDias(i.aplicado)].filter(Boolean).join(" · ")}
                         </span>
                       </span>
-                      {!i.cv && <Chip tono="gris">Sin CV por API</Chip>}
+                      {!i.cv && <Chip tono="ninguno">Sin CV por API</Chip>}
                     </label>
                   </li>
                 ))}

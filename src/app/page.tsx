@@ -185,9 +185,9 @@ function Pendiente({ p, r, dentroDeEnlace }: { p: Posicion; r: ReturnType<typeof
         <Spinner /> Leyendo la oferta
       </span>,
     );
-  if (r.primero) chips.push(<Chip key="a" tono="rojo">{r.primero} validar primero</Chip>);
-  if (r.validar) chips.push(<Chip key="m" tono="ambar">{r.validar} a validar</Chip>);
-  if (r.sinComprobar) chips.push(<Chip key="s" tono="gris">{r.sinComprobar} sin comprobar</Chip>);
+  if (r.primero) chips.push(<Chip key="a" tono="riesgo">{r.primero} validar primero</Chip>);
+  if (r.validar) chips.push(<Chip key="m" tono="revisar">{r.validar} a validar</Chip>);
+  if (r.sinComprobar) chips.push(<Chip key="s" tono="ninguno">{r.sinComprobar} sin comprobar</Chip>);
   if (!r.total && dentroDeEnlace) return <span className="text-sm font-semibold text-blue-800">Añadir candidatos</span>;
   if (!r.total)
     return (
