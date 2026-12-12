@@ -4,7 +4,9 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { COOKIE_ACCESO, COOKIE_REFRESCO, cookiesDeSesion, hayCuentas, leerToken, refrescar } from "@/lib/auth";
 
-const PUBLICAS = ["/login", "/api/auth/"];
+// The witness arrives from an e-mail link and the candidate has an account of their own (not built yet):
+// neither is a recruiter, so their pages do not ask for the recruiter session.
+const PUBLICAS = ["/login", "/api/auth/", "/witness/", "/me"];
 
 export async function proxy(request: NextRequest) {
   if (!hayCuentas) return NextResponse.next();

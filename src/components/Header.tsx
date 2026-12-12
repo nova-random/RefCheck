@@ -5,6 +5,7 @@ import { usePathname } from "next/navigation";
 const TABS = [
   { href: "/", texto: "Positions", activa: (p: string) => p === "/" || p.startsWith("/positions") || p.startsWith("/import") },
   { href: "/check", texto: "Check a CV", activa: (p: string) => p.startsWith("/check") },
+  { href: "/validations", texto: "My validations", activa: (p: string) => p.startsWith("/validations") },
 ];
 
 export function Pestanas() {
