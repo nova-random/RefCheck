@@ -150,11 +150,6 @@ function Profile({
   const decision = posId && candId ? getDecision(posId, candId) : null;
 
   const alternar = (id: string) => setAbiertas((x) => (x.includes(id) ? x.filter((y) => y !== id) : [...x, id]));
-  const irA = (id: string) => requestAnimationFrame(() => document.getElementById(id)?.scrollIntoView({ behavior: "smooth", block: "start" }));
-  const abrirSeccion = (id: string) => {
-    setAbiertas((x) => (x.includes(id) ? x : [...x, id]));
-    irA(`s-${id}`);
-  };
   /** Opens one claim over the page, wherever it was picked from (the CV, the list, the timeline, the guide). */
   const select = (id: string) => {
     setSel(id);
@@ -189,10 +184,9 @@ function Profile({
     <div className="pb-16">
       <AppHeader
         migas={migas}
-        referencias={referencias}
         decision={decision}
         onDecision={posId && candId ? (next) => setDecision(posId, candId, next) : undefined}
-        onJumpReferees={refereesSection ? () => abrirSeccion("referees") : undefined}
+        conReferentes={!!refereesSection}
         enCurso={enCurso?.(alternarFlujo, flujoAbierto)}
         onFlujo={flujo ? alternarFlujo : undefined}
         flujoAbierto={flujoAbierto}
@@ -525,20 +519,19 @@ function Seccion({
 
 function AppHeader({
   migas,
-  referencias,
   decision,
   onDecision,
-  onJumpReferees,
+  conReferentes,
   enCurso,
   onFlujo,
   flujoAbierto,
   flujo,
 }: {
   migas?: Miga[];
-  referencias: Referencias;
   decision: ReturnType<ReturnType<typeof useDecisions>["getDecision"]>;
   onDecision?: (next: ReturnType<ReturnType<typeof useDecisions>["getDecision"]>) => void;
-  onJumpReferees?: () => void;
+  /** The referees have a section of their own: the summary doesn't add the embellishment line then. */
+  conReferentes?: boolean;
   /** While the check runs: one live line in place of the summary. */
   enCurso?: ReactNode;
   /** Unfolds or folds how it was checked, from the end of the summary. */
@@ -558,7 +551,6 @@ function AppHeader({
         ? `${n.partial + n.unverified} ${n.partial + n.unverified === 1 ? "claim still needs" : "claims still need"} confirming`
         : "Everything checks out";
   const tono = n.false > 0 ? "text-risk" : n.partial + n.unverified > 0 ? "text-review" : "text-ink";
-  const stepRefText = referencias === "replied" ? "Replies in" : referencias === "asked" ? "Invited" : "Optional";
 
   const pendientes = n.partial + n.unverified;
 
@@ -602,13 +594,7 @@ function AppHeader({
               </>
             )}
             .{" "}
-            {onJumpReferees ? (
-              <button type="button" onClick={onJumpReferees} className="text-accent hover:underline">
-                References: {stepRefText.toLowerCase()} <span aria-hidden>›</span>
-              </button>
-            ) : (
-              revision && <>Embellishment risk is {revision.riesgo}.</>
-            )}
+            {!conReferentes && revision && <>Embellishment risk is {revision.riesgo}.</>}
             {onFlujo && (
               <>
                 {" "}
