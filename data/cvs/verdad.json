@@ -92,12 +92,12 @@
           "descripcion": "Cadena hotelera"
         },
         {
-          "empresa": "Hotel Pinfalia",
-          "puesto": "Subdirectora de hotel senior",
-          "ciudad": "Palma",
+          "empresa": "Nova Talent",
+          "puesto": "Head of Customer Success",
+          "ciudad": "Remoto",
           "inicio": "2024-10",
           "fin": "2026-02",
-          "descripcion": "Cadena hotelera mallorquina"
+          "descripcion": "Plataforma de talento"
         },
         {
           "empresa": "Hotel Pinfalia",
@@ -119,8 +119,8 @@
       {
         "tipo": "puesto_un_escalon",
         "gravedad": "adorno",
-        "afirmado": "\"Subdirectora de hotel senior\" en Hotel Pinfalia",
-        "verdad": "El puesto era \"Subdirectora de hotel\"",
+        "afirmado": "\"Head of Customer Success\" en Nova Talent",
+        "verdad": "El puesto era \"Customer Success Manager\", en el equipo de Cristian (CPO)",
         "evidencia": [
           "historial R107#4"
         ],

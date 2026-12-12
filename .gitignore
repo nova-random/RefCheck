@@ -21,6 +21,8 @@
 /build
 
 # misc
+# Referees' phone numbers for local runs (src/lib/telefonos.ts): real people's numbers, never in git
+/store/telefonos.json
 .DS_Store
 *.pem
 

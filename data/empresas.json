@@ -5893,5 +5893,14 @@
     "tamano": "Pequeña empresa o startup (<50)",
     "ciudad": "Madrid",
     "tipo": "Privada"
+  },
+  {
+    "empresa_id": "E901",
+    "nombre": "Nova Talent",
+    "descripcion": "Plataforma de talento que conecta empresas con profesionales a través de su red",
+    "area": "Tecnología",
+    "tamano": "Pequeña empresa o startup (<50)",
+    "ciudad": "Varias ciudades",
+    "tipo": "Privada"
   }
 ]

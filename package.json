@@ -14,6 +14,7 @@
     "nova-oauth": "tsx scripts/nova-oauth.ts",
     "agente-setup": "tsx scripts/agente-setup.ts",
     "agente-guardar": "tsx scripts/agente-guardar.ts",
+    "telefono": "tsx scripts/telefono.ts",
     "demo-users": "tsx scripts/demo-users.ts",
     "check:style": "tsx scripts/check-style.ts",
     "test:unit": "tsx --test \"scripts/**/*.test.ts\" \"src/**/*.test.ts\""

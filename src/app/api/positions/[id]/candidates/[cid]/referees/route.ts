@@ -4,12 +4,12 @@
 // { accion: "responder", contactoId, texto? } for a reply (typed, or simulated when texto is empty), or { accion: "actualizar" }
 // to pick up the replies referees gave through their own link (lib/testigo.ts), { accion: "reintentar", contactoId } to try a
 // failed or outboxed message again, { accion: "email", contactoId, direccion } for an address the recruiter typed, or
-// { accion: "llamar", contactoId, telefono } to have the voice agent call the referee (lib/llamada.ts). Every action also
-// picks up calls that ended meanwhile. Optional { candidato }: the browser's copy,
+// { accion: "llamar", contactoId } to call a referee again. Referees whose number is in our database are called on
+// their own, on top of the e-mail (lib/llamada.ts), and every action picks up calls that ended meanwhile. Optional { candidato }: the browser's copy,
 // for when this server never saw the candidate (see lib/copy.ts). Returns { candidato, perfil }.
 import { empresa } from "@/lib/company";
 import { enviarPendientes, ponerEmail, reintentar } from "@/lib/correo";
-import { llamar, seguirLlamadas } from "@/lib/llamada";
+import { llamarPendientes, seguirLlamadas } from "@/lib/llamada";
 import { perfilCompleto, recalcularResultado } from "@/lib/perfil-verificado";
 import type { CandidatoPos } from "@/lib/positions";
 import { actualizarEmails, aprobarReferentes, buscarEmails, preguntarReferentes, responderReferente } from "@/lib/referentes-servidor";
@@ -24,7 +24,6 @@ interface Cuerpo {
   contactoId?: string;
   texto?: string | null;
   direccion?: string;
-  telefono?: string;
   candidato?: CandidatoPos;
 }
 
@@ -49,14 +48,14 @@ export async function POST(request: Request, ctx: RouteContext<"/api/positions/[
     else if (body.accion === "emails") c = await actualizarEmails(actual);
     else if (body.accion === "responder" && body.contactoId) c = await responderReferente(actual, body.contactoId, body.texto);
     else if (body.accion === "actualizar") c = actual;
-    else if ((body.accion === "reintentar" || body.accion === "email" || body.accion === "llamar") && body.contactoId) {
+    else if (body.accion === "llamar" && body.contactoId) c = actual;
+    else if ((body.accion === "reintentar" || body.accion === "email") && body.contactoId) {
       const ct = actual.referentes?.find((x) => x.id === body.contactoId);
       if (!ct) throw new ErrorUsuario("That message doesn't exist.", 404);
       let nuevo = ct;
       try {
         if (body.accion === "reintentar") nuevo = reintentar(ct);
-        else if (body.accion === "email") nuevo = ponerEmail(ct, body.direccion ?? "");
-        else nuevo = await llamar(ct, conversacionDeContacto(actual, ct), body.telefono ?? "");
+        else nuevo = ponerEmail(ct, body.direccion ?? "");
       } catch (e) {
         throw new ErrorUsuario((e as Error).message);
       }
@@ -67,7 +66,8 @@ export async function POST(request: Request, ctx: RouteContext<"/api/positions/[
     // Approved messages get the referee's own link, then those with an address go out now (or to the outbox);
     // idempotent, so safe after every action.
     c = await enviarPendientes(ponerEnlaces(c, id, baseUrl(new URL(request.url).origin)));
-    // A call that ended: its transcript is read like an answer from the witness page.
+    // Referees we have a number for get a call too; one that ended is read like an answer from the witness page.
+    c = await llamarPendientes(c, conversacionDeContacto, { otraVez: body.accion === "llamar" ? body.contactoId : undefined });
     c = await seguirLlamadas(c, (x, contactoId, texto) => responderReferente(x, contactoId, texto, { origen: "testigo" }));
 
     // Referees' answers move the overall verdict too (list, dashboard, MCP).

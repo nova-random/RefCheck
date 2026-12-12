@@ -1,11 +1,12 @@
 // Calling a referee on the phone: the same ElevenLabs voice agent as the witness page, through a Twilio number
 // imported in ElevenLabs (ELEVENLABS_PHONE_NUMBER_ID). ElevenLabs carries the audio, so this server only starts the
 // call and later reads how it went. When it ends, the transcript is read like any reply (responderReferente).
-// Demo safety, as with e-mail (lib/correo.ts): a number is only really called when it is in LLAMADA_PERMITIDOS, or
-// when LLAMADA_REDIRIGIR sends every call to one of our own phones.
+// Nobody types a number: a referee is called, on top of the e-mail, only when our database has their number
+// (lib/telefonos.ts). That table is the allow-list; the number never goes into the candidate's data or the browser.
 import type { Conversacion } from "./candidate-area";
 import type { CandidatoPos } from "./positions";
 import type { ContactoRef, LlamadaRef } from "./referentes";
+import { telefonosDe } from "./telefonos";
 import { variablesTestigo } from "./variables-testigo";
 
 const API = "https://api.elevenlabs.io/v1/convai";
@@ -17,20 +18,12 @@ export interface ConfigLlamada {
   agente: string | null;
   /** The Twilio number as ElevenLabs knows it (Agents → Phone numbers). */
   numero: string | null;
-  permitidos: Set<string>;
-  redirigir: string | null;
 }
 
 const limpio = (s: string | undefined) => s?.trim() || null;
 
 export function configLlamada(env: Record<string, string | undefined> = process.env): ConfigLlamada {
-  return {
-    clave: limpio(env.ELEVENLABS_API_KEY),
-    agente: limpio(env.ELEVENLABS_AGENT_ID),
-    numero: limpio(env.ELEVENLABS_PHONE_NUMBER_ID),
-    permitidos: new Set((env.LLAMADA_PERMITIDOS ?? "").split(",").map((t) => normalizarTelefono(t)).filter((t): t is string => !!t)),
-    redirigir: normalizarTelefono(env.LLAMADA_REDIRIGIR ?? ""),
-  };
+  return { clave: limpio(env.ELEVENLABS_API_KEY), agente: limpio(env.ELEVENLABS_AGENT_ID), numero: limpio(env.ELEVENLABS_PHONE_NUMBER_ID) };
 }
 
 /** A number as typed ("600 11 12 22", "+34 600-111-222", "0034…") in E.164, or null. Nine digits alone are Spanish. */
@@ -41,15 +34,14 @@ export function normalizarTelefono(texto: string): string | null {
   return /^\+[1-9]\d{7,14}$/.test(t) ? t : null;
 }
 
-export type DecisionLlamada = { modo: "llamar"; a: string; redirigido: boolean } | { modo: "no"; motivo: string };
+/** How a number is shown in the app: only the prefix and the last three digits. */
+export const ocultarTelefono = (t: string) => `${t.slice(0, 3)} ··· ··· ${t.slice(-3)}`;
 
-/** Whether this number may be called now, and which number really rings. */
-export function decidirLlamada(telefono: string, cfg: ConfigLlamada): DecisionLlamada {
-  if (!cfg.clave || !cfg.agente) return { modo: "no", motivo: "The voice agent isn't set up on this server." };
-  if (!cfg.numero) return { modo: "no", motivo: "Phone calls aren't set up yet: there is no ELEVENLABS_PHONE_NUMBER_ID." };
-  if (cfg.redirigir) return { modo: "llamar", a: cfg.redirigir, redirigido: true };
-  if (cfg.permitidos.has(telefono)) return { modo: "llamar", a: telefono, redirigido: false };
-  return { modo: "no", motivo: "That number isn't in LLAMADA_PERMITIDOS, so it wasn't called." };
+/** Why calls can't be made on this server, or null when they can. */
+export function sinLlamadas(cfg: ConfigLlamada): string | null {
+  if (!cfg.clave || !cfg.agente) return "The voice agent isn't set up on this server.";
+  if (!cfg.numero) return "Phone calls aren't set up yet: there is no ELEVENLABS_PHONE_NUMBER_ID.";
+  return null;
 }
 
 type Fetch = typeof fetch;
@@ -58,16 +50,16 @@ type Fetch = typeof fetch;
 export async function llamar(
   ct: ContactoRef,
   conv: Conversacion,
-  texto: string,
+  telefono: string,
   { cfg = configLlamada(), pedir = fetch as Fetch, ahora = new Date() }: { cfg?: ConfigLlamada; pedir?: Fetch; ahora?: Date } = {},
 ): Promise<ContactoRef> {
-  const telefono = normalizarTelefono(texto);
-  if (!telefono) throw new Error("That phone number doesn't look right. Write it with the country code, like +34 600 111 222.");
   if (ct.estado === "borrador") throw new Error("That message hasn't been approved yet.");
   if (ct.estado === "respondido") throw new Error("This referee already answered.");
   if (ct.llamada?.estado === "llamando") throw new Error("A call to this referee is already going on.");
-  const d = decidirLlamada(telefono, cfg);
-  if (d.modo === "no") throw new Error(d.motivo);
+  const a = normalizarTelefono(telefono);
+  if (!a) throw new Error("The number we have for this referee doesn't look right.");
+  const falta = sinLlamadas(cfg);
+  if (falta) throw new Error(falta);
 
   const { idioma, variables } = variablesTestigo(conv);
   const res = await pedir(`${API}/twilio/outbound-call`, {
@@ -76,13 +68,48 @@ export async function llamar(
     body: JSON.stringify({
       agent_id: cfg.agente,
       agent_phone_number_id: cfg.numero,
-      to_number: d.a,
+      to_number: a,
       conversation_initiation_client_data: { dynamic_variables: variables, conversation_config_override: { agent: { language: idioma } } },
     }),
   });
   const r = (await res.json().catch(() => ({}))) as { success?: boolean; message?: string; conversation_id?: string; detail?: unknown };
   if (!res.ok || r.success === false || !r.conversation_id) throw new Error(`The call couldn't start: ${porQueFallo(r, res.status)}`);
-  return { ...ct, telefono, llamada: { estado: "llamando", a: d.a, ...(d.redirigido ? { redirigido: true } : {}), en: ahora.toISOString(), conversacion: r.conversation_id } };
+  return { ...ct, llamada: { estado: "llamando", a: ocultarTelefono(a), en: ahora.toISOString(), conversacion: r.conversation_id } };
+}
+
+/**
+ * Calls every referee who was just invited and whose number we have (lib/telefonos.ts), once: on top of the e-mail.
+ * A call that can't start is recorded as failed, with the reason, so it isn't tried on every request; the
+ * recruiter can try again (`otraVez`, the contact id). Never throws: the e-mails sent just before must be saved.
+ */
+export async function llamarPendientes(
+  c: CandidatoPos,
+  conversacion: (c: CandidatoPos, ct: ContactoRef) => Conversacion,
+  {
+    otraVez,
+    cfg = configLlamada(),
+    pedir = fetch as Fetch,
+    telefonos = telefonosDe,
+  }: { otraVez?: string; cfg?: ConfigLlamada; pedir?: Fetch; telefonos?: (ids: string[]) => Promise<Map<string, string>> } = {},
+): Promise<CandidatoPos> {
+  const toca = (ct: ContactoRef) =>
+    ct.estado === "enviado" && (!ct.llamada || (ct.id === otraVez && ct.llamada.estado !== "llamando" && ct.llamada.estado !== "terminada"));
+  const candidatos = (c.referentes ?? []).filter(toca);
+  if (!candidatos.length) return c;
+  const numeros = await telefonos(candidatos.map((ct) => ct.referente.persona_id));
+  let actual = c;
+  for (const ct of candidatos) {
+    const telefono = numeros.get(ct.referente.persona_id);
+    if (!telefono) continue;
+    let nuevo: ContactoRef;
+    try {
+      nuevo = await llamar(ct, conversacion(actual, ct), telefono, { cfg, pedir });
+    } catch (e) {
+      nuevo = { ...ct, llamada: { estado: "fallida", a: ocultarTelefono(telefono), en: new Date().toISOString(), motivo: (e as Error).message } };
+    }
+    actual = { ...actual, referentes: actual.referentes!.map((x) => (x.id === ct.id ? nuevo : x)) };
+  }
+  return actual;
 }
 
 /** ElevenLabs' reason in plain words: its message, wherever it put it. */

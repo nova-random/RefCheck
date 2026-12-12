@@ -4148,5 +4148,15 @@
     "ultimo_contacto": "Este mes",
     "cercania": "Media",
     "confianza_para_pedir_ayuda": "Sí"
+  },
+  {
+    "persona_a": "R107",
+    "persona_b": "R201",
+    "tipo_relacion": "Excompañeros/as",
+    "contexto": "Nova Talent (E901), mismo equipo: Cristian era su responsable",
+    "desde": 2024,
+    "ultimo_contacto": "Hace 6-12 meses",
+    "cercania": "Media",
+    "confianza_para_pedir_ayuda": "Sí"
   }
 ]

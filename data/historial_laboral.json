@@ -5241,12 +5241,12 @@
   {
     "persona_id": "R107",
     "orden": 4,
-    "empresa_id": "E305",
-    "empresa": "Hotel Pinfalia",
-    "descripcion": "Cadena hotelera mallorquina",
-    "area": "Hostelería, turismo y ocio",
-    "ciudad": "Palma",
-    "puesto": "Subdirectora de hotel",
+    "empresa_id": "E901",
+    "empresa": "Nova Talent",
+    "descripcion": "Plataforma de talento que conecta empresas con profesionales a través de su red",
+    "area": "Tecnología",
+    "ciudad": "Varias ciudades",
+    "puesto": "Customer Success Manager",
     "inicio": "2024-10",
     "fin": "2026-02",
     "actual": "No"
@@ -10240,6 +10240,19 @@
     "ciudad": "Alicante",
     "puesto": "Director de arte freelance",
     "inicio": "2026-09",
+    "fin": "",
+    "actual": "Sí"
+  },
+  {
+    "persona_id": "R201",
+    "orden": 1,
+    "empresa_id": "E901",
+    "empresa": "Nova Talent",
+    "descripcion": "Plataforma de talento que conecta empresas con profesionales a través de su red",
+    "area": "Tecnología",
+    "ciudad": "Varias ciudades",
+    "puesto": "CPO",
+    "inicio": "2023-01",
     "fin": "",
     "actual": "Sí"
   }

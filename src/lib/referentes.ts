@@ -45,18 +45,15 @@ export interface ContactoRef {
   email?: { direccion: string | null; fuente: "nova" | "web" | "deducido" | "manual"; nota: string; idioma?: string | null };
   /** Delivery of the approved message (lib/correo.ts). Once "enviado", it is never sent again. */
   envio?: EnvioRef;
-  /** The number the recruiter typed to call the referee (E.164, e.g. +34600111222). */
-  telefono?: string;
-  /** The last phone call to the referee, made by the voice agent (lib/llamada.ts). */
+  /** The last phone call to the referee, made by the voice agent when we have their number (lib/llamada.ts). */
   llamada?: LlamadaRef;
 }
 
 export interface LlamadaRef {
   /** "llamando": ringing or talking. "sin_respuesta": nobody picked up, voicemail, or they said nothing. */
   estado: "llamando" | "terminada" | "sin_respuesta" | "fallida";
-  /** The number really called: the referee's, or ours in the demo (LLAMADA_REDIRIGIR). */
+  /** The number called, hidden but for the prefix and the last three digits ("+34 ··· ··· 366"). */
   a: string;
-  redirigido?: boolean;
   en: string;
   /** ElevenLabs conversation id, to read how the call went. */
   conversacion?: string;

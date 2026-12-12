@@ -29,20 +29,6 @@
       ],
       "periodos": [
         {
-          "puesto_oficial": "Subdirectora de hotel",
-          "departamento": "Tecnología",
-          "centro": "Palma",
-          "fecha_alta": "2024-10",
-          "fecha_baja": "2026-02",
-          "tipo_contrato": "Indefinido",
-          "responsable": {
-            "nombre": "Nuria Vidal",
-            "persona_id": null
-          },
-          "motivo_baja": "Cambio de puesto o nueva contratación en la empresa",
-          "evidencia": "historial R107#4"
-        },
-        {
           "puesto_oficial": "Directora de hotel",
           "departamento": "Tecnología",
           "centro": "Palma",
@@ -59,21 +45,6 @@
       ],
       "evaluaciones": [
         {
-          "anio": 2025,
-          "valoracion": 3,
-          "resultado": "Cumple lo esperado",
-          "fortalezas": [
-            "Trato con el cliente",
-            "Trabajo en equipo"
-          ],
-          "areas_de_mejora": [
-            "Avisar antes de los retrasos",
-            "Dar feedback a su equipo"
-          ],
-          "comentario": "Subdirectora del hotel durante dieciséis meses. Buen control de operaciones.",
-          "evaluador": "Nuria Vidal"
-        },
-        {
           "anio": 2026,
           "valoracion": 3,
           "resultado": "Cumple lo esperado",
@@ -85,7 +56,7 @@
             "Decir que no a lo que queda fuera de alcance",
             "Delegar más"
           ],
-          "comentario": "Promocionada a directora en marzo de 2026.",
+          "comentario": "Se incorporó como directora en marzo de 2026.",
           "evaluador": "Sergio Cano"
         }
       ],
