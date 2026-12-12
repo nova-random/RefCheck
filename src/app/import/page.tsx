@@ -21,14 +21,14 @@ const PLATAFORMAS: { id: FuentePosicion; nombre: string; ejemplo: string; nota?:
   {
     id: "infojobs",
     nombre: "InfoJobs",
-    ejemplo: "Your company name on InfoJobs",
-    nota: "With a free InfoJobs key we read your real postings. Without one, we simulate the ones your ATS publishes there.",
+    ejemplo: "Your company name, or yourcompany.ofertas-trabajo.infojobs.net",
+    nota: "We read the postings your company has published on InfoJobs. Use the name exactly as it appears there, or your company page address.",
   },
   {
     id: "linkedin",
     nombre: "LinkedIn",
     ejemplo: "linkedin.com/company/yourcompany",
-    nota: "We read the postings on your public LinkedIn company page. It takes up to a minute. Without an Apify key on the server, we simulate the ones your ATS sends there.",
+    nota: "We read the postings on your public LinkedIn company page. It can take up to a minute.",
   },
 ];
 const NOMBRE = Object.fromEntries(PLATAFORMAS.map((p) => [p.id, p.nombre]));

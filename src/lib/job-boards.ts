@@ -482,16 +482,84 @@ interface EmpleoLinkedin {
 }
 
 // Each run costs credit, so a company's postings are kept for a while (per server instance).
-const ultimasLinkedin = new Map<string, { en: number; ofertas: OfertaImportada[] }>();
+const ultimas = new Map<string, { en: number; ofertas: OfertaImportada[] }>();
 const VIGENCIA = 30 * 60 * 1000;
+async function recordadas(clave: string, traer: () => Promise<OfertaImportada[]>): Promise<OfertaImportada[]> {
+  const guardadas = ultimas.get(clave);
+  if (guardadas && Date.now() - guardadas.en < VIGENCIA) return guardadas.ofertas;
+  const ofertas = await traer();
+  ultimas.set(clave, { en: Date.now(), ofertas });
+  return ofertas;
+}
+
+const tokenApify = () => process.env.APIFY_API_KEY?.trim() || process.env.APIFY_TOKEN?.trim() || null;
 
 async function linkedinReal(entrada: string, token: string): Promise<OfertaImportada[]> {
   const empresa = await empresaLinkedin(entrada, token);
-  const guardadas = ultimasLinkedin.get(empresa.id);
-  if (guardadas && Date.now() - guardadas.en < VIGENCIA) return guardadas.ofertas;
-  const ofertas = await empleosLinkedin(empresa.id, token);
-  ultimasLinkedin.set(empresa.id, { en: Date.now(), ofertas });
-  return ofertas;
+  return recordadas(`linkedin:${empresa.id}`, () => empleosLinkedin(empresa.id, token));
+}
+
+// —— InfoJobs through Apify ——
+// Searched by company name; only the postings whose employer matches are kept.
+
+interface EmpleoInfojobs {
+  jobId?: string;
+  title?: string;
+  companyName?: string;
+  companyProfileUrl?: string;
+  city?: string;
+  province?: { label?: string } | string;
+  category?: string;
+  description?: string;
+  requiredSkills?: string[];
+  minimumExperience?: string;
+  minimumStudies?: string;
+  requiredLanguages?: ({ name?: string; level?: string } | string)[];
+  jobUrl?: string;
+}
+
+async function infojobsApify(entrada: string, token: string): Promise<OfertaImportada[]> {
+  const s = entrada.trim().replace(/^https?:\/\//, "");
+  const sub = /^([a-z0-9-]+)\.ofertas-trabajo\.infojobs\.net/i.exec(s)?.[1]?.toLowerCase();
+  const nombre = sub ?? s;
+  const clave = normalizarSlug(nombre).replace(/-/g, "");
+  return recordadas(`infojobs:${clave}`, async () => {
+    const empleos = await apify<EmpleoInfojobs>(
+      "memo23~infojobs-scraper",
+      { query: nombre, maxItems: 40, includeDescription: true, descriptionMaxLength: MAX_DESCRIPCION, excludeEmptyFields: true },
+      token,
+    );
+    const suyos = empleos.filter((e) =>
+      sub
+        ? (e.companyProfileUrl ?? "").toLowerCase().includes(`//${sub}.`)
+        : normalizarSlug(e.companyName ?? "").replace(/-/g, "").includes(clave),
+    );
+    if (empleos.length && !suyos.length)
+      throw new ErrorImportacion(`No postings on InfoJobs by a company called "${nombre}". Paste your company page, like yourcompany.ofertas-trabajo.infojobs.net.`);
+    return suyos
+      .filter((e) => e.jobId && e.title)
+      .map((e) => ({
+        externalId: e.jobId!,
+        titulo: e.title!,
+        departamento: e.category ?? null,
+        ubicacion: (() => {
+          const provincia = typeof e.province === "string" ? e.province : e.province?.label;
+          return ubicacion(e.city, provincia !== e.city ? provincia : null);
+        })(),
+        descripcion: [
+          aTexto(e.description ?? ""),
+          e.minimumExperience && `Experiencia mínima: ${e.minimumExperience}`,
+          e.minimumStudies && `Estudios mínimos: ${e.minimumStudies}`,
+          e.requiredSkills?.length && `Conocimientos: ${e.requiredSkills.join(", ")}`,
+          e.requiredLanguages?.length &&
+            `Idiomas: ${e.requiredLanguages.map((l) => (typeof l === "string" ? l : [l.name, l.level].filter(Boolean).join(" "))).join(", ")}`,
+        ]
+          .filter(Boolean)
+          .join("\n\n")
+          .slice(0, MAX_DESCRIPCION),
+        url: e.jobUrl ?? null,
+      }));
+  });
 }
 
 async function empleosLinkedin(id: string, token: string): Promise<OfertaImportada[]> {
@@ -552,12 +620,17 @@ export async function importarExtra(plataforma: PlataformaExtra, entrada: string
       const ofertas = await infojobsReal(cuenta, id, secreto);
       return { plataforma, cuenta, modo: "real", total: ofertas.length, error: null, ofertas };
     }
+    const token = tokenApify();
+    if (token) {
+      const ofertas = await infojobsApify(cuenta, token);
+      return { plataforma, cuenta, modo: "real", total: ofertas.length, error: null, ofertas };
+    }
     const fuente = espejo("infojobs", cuenta, otras);
     const { lista, detalles } = simularInfojobs(cuenta, fuente);
     const ofertas = leerInfojobs(lista, detalles);
     return { plataforma, cuenta, modo: "simulado", total: ofertas.length, error: null, ofertas };
   }
-  const apifyToken = process.env.APIFY_API_KEY?.trim() || process.env.APIFY_TOKEN?.trim();
+  const apifyToken = tokenApify();
   if (apifyToken) {
     const ofertas = await linkedinReal(cuenta, apifyToken);
     return { plataforma, cuenta, modo: "real", total: ofertas.length, error: null, ofertas };
