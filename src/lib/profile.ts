@@ -19,6 +19,7 @@ import { aMeses } from "./checks";
 import { historial, normalizar } from "./data";
 import { prioridad, type EstadoRequisito } from "./priority";
 import type { CandidatoPos, Posicion } from "./positions";
+import type { CheckVerificado } from "./evaluar";
 import type { Etapa } from "./data";
 import type { Hallazgo, Referente } from "./types";
 
@@ -101,6 +102,8 @@ export function perfilDe(
   c: CandidatoPos,
   pos: Posicion,
   empresa: string,
+  /** Checks against the companies' HR records (lib/perfil-verificado.ts); where they say more, they win. */
+  evaluados?: CheckVerificado[] | null,
 ): Perfil | null {
   const claims = c.claims;
   const r = c.resultado;
@@ -561,13 +564,56 @@ export function perfilDe(
   }
 
   // —— public footprint: things anyone can find ——
-  // —— achievements: shown as the CV states them; not checked here ——
+  // —— achievements: checked against what their employers recorded, when evaluar.ts judged them ——
   const logros = (claims.logros ?? []).map((l) => l.trim()).filter(Boolean);
-  if (logros.length)
+  if (logros.length) {
+    itemLabel.logros = "Achievements";
+    const juzgados = (evaluados ?? []).filter((e) => e.tipo === "logro");
+    const seg = (l: string, k: number): Seg[] => {
+      const e = juzgados.find((x) => x.claimed.trim() === l);
+      if (!e) return [{ t: l }];
+      const id = add("logros", {
+        id: `logro-${k}`,
+        label: e.label,
+        status: e.status,
+        claimed: e.claimed,
+        found: e.found,
+        confidence: e.confidence,
+        method: e.method,
+        sources: e.sources,
+        ...(e.question ? { question: e.question } : {}),
+      });
+      return [{ t: l, c: id }];
+    };
+    const segs = logros.map(seg);
     sections.push({
       title: "Achievements",
-      items: [{ id: "logros", heading: [{ t: logros[0] }], sub: [], dates: [], bullets: logros.slice(1).map((l) => [{ t: l }]) }],
+      items: [{ id: "logros", heading: segs[0], sub: [], dates: [], bullets: segs.slice(1) }],
     });
+  }
+
+  // —— company, title and dates: the HR records (evaluar.ts) win over the network history ——
+  if (evaluados?.length) {
+    const porId = new Map(evaluados.map((e) => [e.id, e]));
+    const tipo = { co: "empresa", role: "puesto", dates: "fechas" } as const;
+    for (const id of checkOrder) {
+      const m = /^(e\d+)-(co|role|dates)$/.exec(id);
+      const e = m && porId.get(`${m[1]}-${tipo[m[2] as keyof typeof tipo]}`);
+      // An "unverified" from the records says nothing new: keep what the engine found.
+      if (!e || e.status === "unverified") continue;
+      const prev = checks[id];
+      const nombres = new Set(e.sources.map((x) => x.name));
+      checks[id] = {
+        ...prev,
+        status: e.status,
+        found: e.found ?? prev.found,
+        confidence: e.confidence,
+        method: e.method,
+        sources: [...e.sources, ...prev.sources.filter((x) => !nombres.has(x.name))],
+        question: e.status === "verified" ? undefined : (prev.question ?? e.question),
+      };
+    }
+  }
 
   if (ant?.publico.length) {
     itemLabel.publico = "Public";

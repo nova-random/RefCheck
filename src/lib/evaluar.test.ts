@@ -145,7 +145,7 @@ test("fechas solo con año (enero a diciembre) se comparan por año", async () =
 test("pregunta: no se antepone 'El registro dice' si found ya empieza por 'El CV dice'", async () => {
   for (const e of verdad) {
     const perfil = await evaluarCv(e.claims, { personaId: e.persona_id });
-    for (const c of perfil.checks) assert.ok(!c.question?.includes("El registro dice El CV dice"), `${e.id} ${c.id}`);
+    for (const c of perfil.checks) assert.ok(!c.question?.includes("The record says The CV says"), `${e.id} ${c.id}`);
   }
 });
 
