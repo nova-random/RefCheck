@@ -1,3 +1,7 @@
+## Frontend style
+
+For any UI work, read `DESIGN.md` first (the agreed visual direction), then apply the antislop skill as a filter. Use the design tokens from `DESIGN.md` §14, not raw Tailwind colours.
+
 <!-- BEGIN:nextjs-agent-rules -->
 
 ## This is NOT the Next.js you know
