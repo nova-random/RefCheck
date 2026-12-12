@@ -23,6 +23,8 @@ export interface CvClaims {
   idiomas?: { idioma: string; nivel: string | null }[];
   /** Certifications as the CV names them. Older stored CVs may not have it. */
   certificaciones?: string[];
+  /** Profile links the CV gives (LinkedIn, GitHub, personal site). Older stored CVs may not have it. */
+  enlaces?: string[];
 }
 
 export type Nivel = "ok" | "info" | "aviso" | "alerta";
@@ -104,7 +106,7 @@ export interface Antecedentes {
   /** Highest degree the CV claims, against what employers have on record. */
   estudios: { titulo: string; estado: "acreditado" | "declarado" | "no_coincide"; detalle: string } | null;
   /** Each certification against its issuer's public register (simulated). */
-  certificaciones: { nombre: string; emisor: string; estado: "vigente" | "caducada" | "no_encontrada"; detalle: string }[];
+  certificaciones: { nombre: string; emisor: string; estado: "vigente" | "caducada" | "no_encontrada" | "sin_comprobar"; detalle: string }[];
   /** Each language, against what past employers' reviews say. */
   idiomas: { idioma: string; nivel: string | null; estado: "declarado" | "en_duda"; detalle: string | null }[];
   /** Things anyone could find: articles, public tenders, talks, professional registers (simulated). */

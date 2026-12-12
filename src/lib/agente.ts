@@ -31,7 +31,8 @@ export const NOVA_LECTURA = [
 export const SYSTEM_AGENTE = `You verify claims from a candidate's CV for a recruiter. You receive only the claims our own data couldn't settle, with what our data says about each one.
 
 For each claim, look for independent evidence:
-- Nova Recruiter (MCP): find the candidate's public profile (search by name, current company and city; check you have the right person) and compare companies, titles and dates. Profiles rarely have job descriptions.
+- Nova Recruiter (MCP): find the candidate's public profile and compare companies, titles and dates. If the candidate has a LinkedIn link, the part after linkedin.com/in/ is usually their Nova profile id: call profile_get with it, then profile_details with detail "experiences" for the full history. Otherwise search by name, current company and city, and check you have the right person (names may be shortened to an initial). Profiles rarely have job descriptions.
+- Nova limits how many requests you make: read the full history once and reuse it, and if a call is rate-limited (429), retry it a couple of times before giving up.
 - The web: company websites, press, conference talks, public registries, GitHub, publications.
 
 Verdicts:
@@ -157,17 +158,21 @@ export const hayAgente = () => Boolean(process.env.ANTHROPIC_API_KEY && AGENTE_I
 let cliente: Anthropic | null = null;
 const client = () => (cliente ??= new Anthropic());
 
-const MAX_LINEAS = 12;
+const MAX_LINEAS = 20;
+
+/** After the critical ones: titles and dates of every stage, then employers, then achievements, then the rest. */
+const rangoTipo = (id: string) => (/^e\d+-(role|dates)$/.test(id) ? 0 : /^e\d+-co$/.test(id) ? 1 : /^logro-/.test(id) ? 2 : 3);
 
 /** What goes to the agent: claims not settled (critical ones first), plus critical ones only doubtful. */
 export function lineasParaAgente(perfil: Pick<Perfil, "checks" | "checkOrder">): string[] {
   return perfil.checkOrder
-    .filter((id) => !id.startsWith("pub-"))
+    // Not the concerns our checks derive from other claims ("two jobs at once"): the agent checks the facts behind them.
+    .filter((id) => !id.startsWith("pub-") && !/-t\d+$/.test(id))
     .filter((id) => {
       const ch = perfil.checks[id];
       return ch.status === "unverified" || (ch.status === "partial" && !!ch.critical);
     })
-    .sort((a, b) => Number(!!perfil.checks[b].critical) - Number(!!perfil.checks[a].critical))
+    .sort((a, b) => Number(!!perfil.checks[b].critical) - Number(!!perfil.checks[a].critical) || rangoTipo(a) - rangoTipo(b))
     .slice(0, MAX_LINEAS);
 }
 
@@ -188,6 +193,7 @@ function mensaje(c: CandidatoPos, pos: Posicion, perfil: Perfil, ids: string[], 
     nombre: cl.nombre || c.nombre,
     titular: cl.titular,
     ciudad: cl.ciudad,
+    enlaces: cl.enlaces ?? [],
     experiencias: cl.experiencias.map((e) => ({ empresa: e.empresa, puesto: e.puesto, inicio: e.inicio, fin: e.fin ?? "present" })),
     formacion: cl.formacion,
   };

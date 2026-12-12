@@ -42,6 +42,7 @@ const ClaimsSchema = z.object({
     .array(z.object({ idioma: z.string(), nivel: z.string().nullable().describe("As written: \"nativo\", \"C1\", \"advanced\"…; null if it does not say") }))
     .describe("Languages the CV claims, with the language name as written in the CV"),
   certificaciones: z.array(z.string()).describe("Professional certifications (PMP, AWS, Scrum, language certificates…), with their name as written"),
+  enlaces: z.array(z.string()).describe("Profile links the CV gives (LinkedIn, GitHub, portfolio, personal site), as written"),
 });
 
 const SYSTEM_EXTRACCION = `You extract what a CV claims, without judging or correcting it.

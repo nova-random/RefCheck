@@ -114,13 +114,14 @@ export function identificarCandidato(claims: CvClaims, personaId?: string | null
   const conEmpresa = porNombre.find((p) =>
     (historialPorPersona.get(p.id) ?? []).some((e) => idsEmpresasCv.has(e.empresa_id)),
   );
-  const p = conEmpresa ?? (porNombre.length === 1 ? porNombre[0] : null);
-  if (!p) return null;
+  // A name alone isn't enough: "Irene V." from a real CV is not the Irene V. of our dataset. Without a shared
+  // employer it's someone we have no data on, and their claims stay open for the agent.
+  if (!conEmpresa) return null;
   return {
-    persona_id: p.id,
-    nombre: p.nombre_ficticio,
-    rol_actual: p.rol_actual,
-    metodo: conEmpresa ? "Name and at least one shared employer" : "Name only: confirm it",
+    persona_id: conEmpresa.id,
+    nombre: conEmpresa.nombre_ficticio,
+    rol_actual: conEmpresa.rol_actual,
+    metodo: "Name and at least one shared employer",
   };
 }
 

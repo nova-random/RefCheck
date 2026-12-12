@@ -1,6 +1,8 @@
 // Example positions for the demo: Derporis (a software scale-up in the dataset) hiring, with candidates
 // taken from the network and checked by the real engine. The dataset has no job openings: the positions
 // and their requirements are made up, the candidates' histories and results are not.
+import { readFileSync } from "node:fs";
+import path from "node:path";
 import { verificar } from "./checks";
 import { construirCv } from "./demo";
 import type { CandidatoPos, Posicion, Requisito } from "./positions";
@@ -25,7 +27,10 @@ interface Plantilla {
   descripcion: string;
   requisitos: Requisito[];
   enfoque: string;
-  /** Persona ids; a trailing "!" injects the demo lies, a trailing "?" leaves the CV unchecked. */
+  /**
+   * Persona ids; a trailing "!" injects the demo lies, a trailing "?" leaves the CV unchecked. "cv:<id>" is one of
+   * the sample CVs of data/cvs/verdad.json (the PDFs in data/cvs/demo), as it was written.
+   */
   candidatos: string[];
 }
 
@@ -57,7 +62,9 @@ const PLANTILLAS: Plantilla[] = [
       req("Python or data science", ["python", "ciencia de datos", "data science", "data scientist", "machine learning"], null, false),
     ],
     enfoque: "Validate first that they really worked as an analyst with SQL. The \"analyst\" title is easy to borrow from business roles.",
-    candidatos: ["R010", "R009", "R011", "R075"],
+    // The three sample CVs (data/cvs/demo) have past stages with open claims and ex-colleagues to ask, so the
+    // reference check (invitations by email, the referee's chat or voice page) can be tried on them.
+    candidatos: ["R010", "R009", "R011", "R075", "cv:demo-falso", "cv:demo-adornado", "cv:demo-veraz"],
   },
   {
     id: "frontend",
@@ -155,7 +162,40 @@ function cvRafael() {
   return { ...cv, claims, mentiras };
 }
 
+interface CvMuestra {
+  id: string;
+  persona_id: string;
+  claims: CvClaims;
+}
+
+/** A sample CV as written (Beatriz V. lies, Daniela C. embellishes, Diego S. tells the truth). */
+function cvMuestra(id: string): CandidatoPos | null {
+  const todos = JSON.parse(readFileSync(path.join(process.cwd(), "data", "cvs", "verdad.json"), "utf8")) as CvMuestra[];
+  const e = todos.find((x) => x.id === id);
+  if (!e) return null;
+  return {
+    id: e.id,
+    nombre: e.claims.nombre,
+    titular: e.claims.titular,
+    ciudad: e.claims.ciudad,
+    personaId: e.persona_id,
+    fuente: "ejemplo",
+    fichero: null,
+    estado: "listo",
+    error: null,
+    claims: e.claims,
+    resultado: verificar(e.claims, e.persona_id),
+    texto: null,
+    mentiras: null,
+    // Beatriz said yes, so her referees are told she agreed; the others show the neutral wording.
+    autorizacion: id === "demo-falso" ? "si" : "no",
+    creado: CREADA,
+    comprobado: CREADA,
+  };
+}
+
 function candidato(codigo: string): CandidatoPos | null {
+  if (codigo.startsWith("cv:")) return cvMuestra(codigo.slice(3));
   const id = codigo.replace(/[!?]$/, "");
   const cv = id === "R004" && codigo.endsWith("!") ? cvRafael() : construirCv(id, codigo.endsWith("!"));
   if (!cv) return null;
