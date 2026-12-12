@@ -52,6 +52,14 @@ test("approved messages get their link, drafts don't, and the email carries it b
   assert.equal(ponerEnlaces(borrador, "pos-1", "https://app.example"), borrador);
 });
 
+test("a link made on localhost is made again from the public address, and only then", async () => {
+  const local = ponerEnlaces(await aprobado("demo-adornado"), "pos-1", "http://localhost:3000");
+  assert.match(local.referentes![0].enlace!, /^http:\/\/localhost:3000\/witness\//);
+  assert.deepEqual(ponerEnlaces(local, "pos-1", "http://localhost:3001"), local);
+  const publico = ponerEnlaces(local, "pos-1", "https://app.example");
+  for (const ct of publico.referentes!) assert.match(ct.enlace!, /^https:\/\/app\.example\/witness\//);
+});
+
 test("a referee's chat answers are read one by one and marked as theirs", async () => {
   const c = await aprobado("demo-falso");
   const ct = c.referentes![0];

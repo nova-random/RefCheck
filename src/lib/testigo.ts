@@ -58,13 +58,20 @@ export function baseUrl(origen: string): string {
   return origen;
 }
 
-/** Gives every approved message without one its link. Drafts get none: nothing is sent before approval. */
+const esLocal = (u: string) => /^https?:\/\/(localhost|127\.0\.0\.1|\[::1\])(:\d+)?\//i.test(u);
+
+/**
+ * Gives every approved message without one its link. Drafts get none: nothing is sent before approval.
+ * A link made on a developer's machine (localhost, same shared storage) is made again from a public
+ * address as soon as one is known, so nobody gets a link they can't open.
+ */
 export function ponerEnlaces(c: CandidatoPos, posId: string, base: string): CandidatoPos {
-  if (!c.referentes?.some((ct) => ct.estado !== "borrador" && !ct.enlace)) return c;
+  const falta = (ct: ContactoRef) => ct.estado !== "borrador" && (!ct.enlace || (esLocal(ct.enlace) && !esLocal(`${base}/`)));
+  if (!c.referentes?.some(falta)) return c;
   return {
     ...c,
     referentes: c.referentes.map((ct) => {
-      if (ct.estado === "borrador" || ct.enlace) return ct;
+      if (!falta(ct)) return ct;
       const token = firmarToken({ p: posId, c: c.id, r: ct.id });
       return token ? { ...ct, enlace: `${base}/witness/${token}` } : ct;
     }),
