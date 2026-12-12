@@ -181,6 +181,11 @@ export interface Conversacion {
    * them it is the demo conversation, with its fixed script, and nothing is saved.
    */
   preguntas?: string[];
+  /**
+   * What the CV claims and has to be verified, one line per claim. For the agent only: it decides its own
+   * questions from them and never reads them out to the witness.
+   */
+  afirmaciones?: string[];
   /** Whether the candidate gave consent to contact referees; only then is the witness told they agreed. */
   consentimiento?: boolean;
   /** The referee already answered through this link. */

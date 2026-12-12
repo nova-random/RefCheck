@@ -227,14 +227,15 @@ function Llamada({ c, token }: { c: Conversacion; token: string }) {
       <aside className="flex flex-col gap-5">
         <div className="rounded-panel border border-rule bg-surface px-6 pb-6 pt-5">
           <p className="text-[19px] font-semibold leading-tight">{c.candidato}</p>
-          <p className="mt-3 border-b border-ink pb-1 text-[13px] font-semibold text-muted">The line you are asked about</p>
+          <p className="mt-3 border-b border-ink pb-1 text-[13px] font-semibold text-muted">What you are asked about</p>
           <div className="relative mt-3 pl-8">
             <span className="absolute left-0 top-0">{marca && <Marca estado={marca.estado} />}</span>
             <p className={`text-[15.5px] font-semibold leading-snug ${marca?.estado === "matizada" ? "underline decoration-wavy decoration-review underline-offset-4" : marca?.estado === "desmentida" ? "line-through decoration-risk/70" : ""}`}>
-              {c.puesto}
+              {/* The job title and dates of the CV are not shown: the witness gives their own version first. */}
+              Their time at {c.empresa}
             </p>
             <p className="mt-1 text-[13.5px] text-muted">
-              {c.empresa} · {c.fechas}
+              What they did there and when, as you remember it
             </p>
             {marca && (
               <p className="mt-1">

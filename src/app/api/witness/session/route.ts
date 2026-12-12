@@ -29,6 +29,8 @@ export async function POST(request: Request) {
         puesto: c.puesto,
         fechas: c.fechas,
         coincidencia: c.coincidencia,
+        // What the agent has to verify with questions of its own. It never reads these out.
+        afirmaciones: (c.afirmaciones ?? [`Job title: ${c.puesto}`, `Dates: ${c.fechas}`, `Worked there: at ${c.empresa}`]).map((a, k) => `${k + 1}. ${a}`).join("\n"),
         preguntas: preguntas.map((p, k) => `${k + 1}. ${p}`).join("\n"),
         n_preguntas: String(preguntas.length),
         // Only say the candidate agreed when they did.
