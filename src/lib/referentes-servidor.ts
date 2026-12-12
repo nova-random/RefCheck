@@ -1,9 +1,8 @@
 // Server side of the reference check (lib/referentes.ts): prepares the messages and reads the replies,
 // with Claude when there is a key and with the deterministic fallbacks when there isn't or it fails.
 import { clasificarRespuestas, hayClave, responderComoReferente } from "./claude";
-import { evaluadosDe } from "./perfil-verificado";
+import { perfilCompleto } from "./perfil-verificado";
 import type { CandidatoPos, Posicion } from "./positions";
-import { perfilDe } from "./profile";
 import {
   clasificarDeterminista,
   prepararContactos,
@@ -14,19 +13,35 @@ import {
 } from "./referentes";
 import { ErrorUsuario } from "./server";
 
-/** The recruiter pressed "Ask referees": the messages go out (replacing any earlier round). */
+/**
+ * The recruiter pressed "Ask referees": the messages are drafted (replacing any earlier round). Nothing is
+ * sent until the recruiter approves them (aprobarReferentes).
+ */
 export async function preguntarReferentes(c: CandidatoPos, pos: Posicion, empresaCliente: string): Promise<CandidatoPos> {
-  // Pick from what the data alone leaves open, not from earlier answers.
+  // Pick from what the data and the agent leave open (critical claims), not from earlier answers.
   const sinRefs = { ...c, referentes: null };
-  const perfil = perfilDe(sinRefs, pos, empresaCliente, await evaluadosDe(sinRefs));
+  const perfil = await perfilCompleto(sinRefs, pos, empresaCliente);
   if (!perfil) throw new ErrorUsuario(c.error ?? "This CV hasn't been checked yet.", 409);
   return { ...c, referentes: prepararContactos(c, perfil, empresaCliente) };
+}
+
+/** The recruiter approved the drafts (minus the ones they removed): they go out now. */
+export function aprobarReferentes(c: CandidatoPos, quitar: string[] = []): CandidatoPos {
+  const fuera = new Set(quitar);
+  const ahora = new Date().toISOString();
+  return {
+    ...c,
+    referentes: (c.referentes ?? [])
+      .filter((ct) => !(ct.estado === "borrador" && fuera.has(ct.id)))
+      .map((ct) => (ct.estado === "borrador" ? { ...ct, estado: "enviado" as const, enviado: ahora } : ct)),
+  };
 }
 
 /** A referee's reply: typed by someone (texto) or simulated from what really happened. */
 export async function responderReferente(c: CandidatoPos, contactoId: string, texto?: string | null): Promise<CandidatoPos> {
   const ct = c.referentes?.find((x) => x.id === contactoId);
   if (!ct || !c.claims) throw new ErrorUsuario("That message doesn't exist.", 404);
+  if (ct.estado === "borrador") throw new ErrorUsuario("That message hasn't been approved and sent yet.", 409);
   const claims = c.claims;
   const personaId = c.resultado?.candidato?.persona_id ?? c.personaId;
   const etapa = ct.preguntas[0].etapa;

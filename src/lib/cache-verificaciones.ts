@@ -92,6 +92,8 @@ async function guardar(entradas: Map<string, EntradaCache>) {
  * run settled. Never throws: without the cache the profile is the same as before.
  */
 export async function conCache(perfil: Perfil, c: CandidatoPos): Promise<Perfil> {
+  // Tests stay independent of each other and of earlier runs (node --test sets this in its workers).
+  if (process.env.NODE_TEST_CONTEXT) return perfil;
   try {
     const claves = new Map<string, string>();
     for (const id of perfil.checkOrder) {

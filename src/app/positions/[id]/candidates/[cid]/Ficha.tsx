@@ -2,7 +2,7 @@
 // The candidate profile (teammate's screen) plus the reference check under it: "Ask referees" sends
 // the messages, each one can get a simulated reply or one typed by someone in the room, and the
 // profile above updates with what they said. See lib/referentes.ts.
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { CandidateProfile, type Miga } from "@/app/candidate-profile/CandidateProfile";
 import type { Perfil } from "@/app/candidate-profile/data";
 import { Aviso, btn1, btn2, campo, Chip, etiquetaSeccion, Spinner, tarjeta, type Tono } from "@/components/ui";
@@ -38,9 +38,12 @@ export function Ficha({
   const [perfil, setPerfil] = useState(perfilInicial);
   const [ocupado, setOcupado] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [quitar, setQuitar] = useState<string[]>([]);
 
-  async function enviar(cuerpo: { accion: "preguntar" } | { accion: "responder"; contactoId: string; texto?: string }) {
-    setOcupado(cuerpo.accion === "preguntar" ? "preguntar" : cuerpo.contactoId);
+  async function enviar(
+    cuerpo: { accion: "preguntar" } | { accion: "aprobar"; quitar: string[] } | { accion: "responder"; contactoId: string; texto?: string },
+  ) {
+    setOcupado(cuerpo.accion === "responder" ? cuerpo.contactoId : cuerpo.accion);
     setError(null);
     try {
       const r = await fetch(`/api/positions/${posId}/candidates/${candidato.id}/referees`, {
@@ -60,11 +63,53 @@ export function Ficha({
     }
   }
 
+  // The verification agent starts on its own when the profile opens, and we keep reading it while it works.
+  const ultimo = useRef(candidato);
+  useEffect(() => {
+    ultimo.current = candidato;
+  }, [candidato]);
+  const [sinAgente, setSinAgente] = useState(false);
+  const agente = candidato.agente;
+  const pendiente = !sinAgente && (!agente || agente.estado === "corriendo");
+  useEffect(() => {
+    if (!pendiente) return;
+    let vivo = true;
+    const t = setTimeout(
+      async () => {
+        try {
+          const r = await fetch(`/api/positions/${posId}/candidates/${ultimo.current.id}/agente`, {
+            method: "POST",
+            headers: { "content-type": "application/json" },
+            body: JSON.stringify({ candidato: ultimo.current }),
+          });
+          const d = (await r.json()) as { candidato?: CandidatoPos; perfil?: Perfil | null; error?: string };
+          if (!vivo) return;
+          if (r.status === 503 || !r.ok || !d.candidato) {
+            setSinAgente(true);
+            return;
+          }
+          setCandidato(d.candidato);
+          if (d.perfil) setPerfil(d.perfil);
+          guardarCandidatos(posId, [d.candidato]);
+        } catch {
+          if (vivo) setSinAgente(true);
+        }
+      },
+      agente ? 6000 : 0,
+    );
+    return () => {
+      vivo = false;
+      clearTimeout(t);
+    };
+  }, [pendiente, agente, posId]);
+
   const contactos = candidato.referentes ?? [];
+  const borradores = contactos.filter((ct) => ct.estado === "borrador");
   const actual = candidato.claims?.experiencias.find((x) => !x.fin)?.empresa;
 
   return (
     <>
+      <EstadoAgente agente={agente} sinAgente={sinAgente} />
       <CandidateProfile perfil={perfil} migas={migas} />
       <section className="mx-auto w-full max-w-6xl px-6 pb-16" aria-labelledby="referees">
         <div className={`${tarjeta} flex flex-col gap-4 p-5`}>
@@ -74,7 +119,7 @@ export function Ficha({
                 Reference check
               </h2>
               <p className="text-sm text-zinc-600">
-                Up to 3 claims the data couldn&apos;t confirm, asked to the 2 closest ex-colleagues from that period, at most 2
+                The critical claims the data and the agent couldn&apos;t confirm, asked to the 2 closest ex-colleagues from that period, at most 2
                 open questions each. Nobody at {actual ? <strong>{actual}</strong> : "their current company"} is ever contacted.
                 The message says who asks, not for which role.
               </p>
@@ -94,10 +139,39 @@ export function Ficha({
             </p>
           )}
 
+          {borradores.length > 0 && (
+            <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg bg-amber-50 p-3 text-sm text-amber-900 ring-1 ring-amber-200">
+              <span>
+                {borradores.length} {borradores.length === 1 ? "message is" : "messages are"} ready. Nothing is sent until you approve: review
+                them, remove anyone you don&apos;t want to contact, then send.
+              </span>
+              <button
+                type="button"
+                className={btn1}
+                disabled={!!ocupado || borradores.every((ct) => quitar.includes(ct.id))}
+                onClick={async () => {
+                  await enviar({ accion: "aprobar", quitar });
+                  setQuitar([]);
+                }}
+              >
+                {ocupado === "aprobar" && <Spinner />}
+                Approve and send {borradores.length - borradores.filter((ct) => quitar.includes(ct.id)).length}
+              </button>
+            </div>
+          )}
+
           {contactos.length > 0 && (
             <ul className="flex flex-col gap-3">
               {contactos.map((ct) => (
-                <Mensaje key={ct.id} ct={ct} ocupado={ocupado === ct.id} bloqueado={!!ocupado} onResponder={(texto) => enviar({ accion: "responder", contactoId: ct.id, texto })} />
+                <Mensaje
+                  key={ct.id}
+                  ct={ct}
+                  ocupado={ocupado === ct.id}
+                  bloqueado={!!ocupado}
+                  quitado={quitar.includes(ct.id)}
+                  onQuitar={() => setQuitar((q) => (q.includes(ct.id) ? q.filter((x) => x !== ct.id) : [...q, ct.id]))}
+                  onResponder={(texto) => enviar({ accion: "responder", contactoId: ct.id, texto })}
+                />
               ))}
             </ul>
           )}
@@ -107,15 +181,39 @@ export function Ficha({
   );
 }
 
+function EstadoAgente({ agente, sinAgente }: { agente: CandidatoPos["agente"]; sinAgente: boolean }) {
+  if (sinAgente && !agente) return null;
+  const n = agente?.lineas.length ?? 0;
+  const hechas = agente?.resultados?.filter((r) => r.status !== "unverified" && r.sources.length).length ?? 0;
+  const texto =
+    !agente || agente.estado === "corriendo"
+      ? `Verification agent: checking ${n ? `${n} claims` : "the claims"} our data couldn't settle on the web and in Nova Recruiter…`
+      : agente.estado === "error"
+        ? `Verification agent: ${agente.error ?? "it failed"}. The profile shows what our data found.`
+        : n === 0
+          ? "Verification agent: nothing left to check, our data settled every claim."
+          : `Verification agent: done. It found evidence for ${hechas} of ${n} claims.`;
+  return (
+    <div className="mx-auto mt-4 flex w-full max-w-6xl items-center gap-2 px-6 text-sm text-zinc-600" role="status">
+      {(!agente || agente.estado === "corriendo") && <Spinner />}
+      {texto}
+    </div>
+  );
+}
+
 function Mensaje({
   ct,
   ocupado,
   bloqueado,
+  quitado,
+  onQuitar,
   onResponder,
 }: {
   ct: ContactoRef;
   ocupado: boolean;
   bloqueado: boolean;
+  quitado: boolean;
+  onQuitar: () => void;
   onResponder: (texto?: string) => void;
 }) {
   const [texto, setTexto] = useState("");
@@ -133,7 +231,9 @@ function Mensaje({
           <Chip tono="azul" punto={false}>
             {VIA[ct.referente.via]}
           </Chip>
-          <Chip tono={ct.estado === "respondido" ? "verde" : "gris"}>{ct.estado === "respondido" ? "Replied" : "Sent · awaiting reply"}</Chip>
+          <Chip tono={ct.estado === "respondido" ? "verde" : ct.estado === "borrador" ? (quitado ? "rojo" : "ambar") : "gris"}>
+            {ct.estado === "respondido" ? "Replied" : ct.estado === "borrador" ? (quitado ? "Draft · removed" : "Draft · not sent") : "Sent · awaiting reply"}
+          </Chip>
         </div>
       </div>
 
@@ -142,7 +242,14 @@ function Mensaje({
         <pre className="mt-2 whitespace-pre-wrap font-sans">{ct.cuerpo}</pre>
       </details>
 
-      {ct.respuesta ? (
+      {ct.estado === "borrador" ? (
+        <div className="flex flex-wrap items-center gap-2 text-sm text-zinc-600">
+          <button type="button" className={btn2} disabled={bloqueado} onClick={onQuitar}>
+            {quitado ? "Keep this message" : "Don't send this one"}
+          </button>
+          {quitado && <span>Will be discarded when you approve.</span>}
+        </div>
+      ) : ct.respuesta ? (
         <div className="flex flex-col gap-2">
           <p className={etiquetaSeccion}>Reply {ct.respuesta.origen === "simulada" ? "(simulated)" : "(typed)"}</p>
           <blockquote className="whitespace-pre-wrap border-l-2 border-stone-300 pl-3 text-sm text-zinc-800">{ct.respuesta.texto}</blockquote>
