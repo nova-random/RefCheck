@@ -35,7 +35,7 @@ function scrollToItem(item: string) {
   document.getElementById(`cv-${item}`)?.scrollIntoView({ behavior: "smooth", block: "center" });
 }
 
-/** Breadcrumb back into the app, e.g. Posiciones › Backend › Rafael C. */
+/** Breadcrumb back into the app, e.g. Positions › Backend › Rafael C. */
 export interface Miga {
   href?: string;
   texto: string;
@@ -135,8 +135,8 @@ function Profile({ migas }: { migas?: Miga[] }) {
           <div className="sticky top-0 z-10 flex border-b border-zinc-200 bg-white text-sm" role="tablist">
             {(
               [
-                ["overview", "Resumen"],
-                ["evidence", "Pruebas"],
+                ["overview", "Overview"],
+                ["evidence", "Evidence"],
               ] as const
             ).map(([k, l]) => (
               <button
@@ -156,13 +156,13 @@ function Profile({ migas }: { migas?: Miga[] }) {
             ) : sel ? (
               <div>
                 <button onClick={() => setTab("overview")} className={`mb-3 rounded text-xs text-zinc-500 hover:text-zinc-900 ${focusRing}`}>
-                  ← Volver al resumen
+                  ← Back to overview
                 </button>
                 <HowWeChecked check={checks[sel]} />
                 <AskRow id={sel} guide={guide} />
               </div>
             ) : (
-              <p className="text-sm text-zinc-500">Pulsa una frase marcada del CV, una etapa o una marca de la línea de tiempo para ver cómo lo hemos comprobado.</p>
+              <p className="text-sm text-zinc-500">Click a highlighted phrase in the CV, a stage, or a marker on the timeline to see how we checked it.</p>
             )}
           </div>
         </aside>
@@ -179,7 +179,7 @@ function AppHeader({ migas }: { migas?: Miga[] }) {
   const { job, candidate } = usePerfil();
   return (
     <header className="border-b border-zinc-200 bg-white">
-      <nav aria-label="Migas" className="flex items-center gap-2 border-b border-zinc-100 px-6 py-2 text-xs text-zinc-500">
+      <nav aria-label="Breadcrumb" className="flex items-center gap-2 border-b border-zinc-100 px-6 py-2 text-xs text-zinc-500">
         {migas ? (
           migas.map((m, i) => (
             <span key={i} className="flex items-center gap-2">
@@ -198,7 +198,7 @@ function AppHeader({ migas }: { migas?: Miga[] }) {
             <span className="flex h-6 w-6 items-center justify-center rounded bg-indigo-600 text-[10px] font-bold text-white">A</span>
             <span className="font-semibold text-zinc-800">{job.company}</span>
             <span>·</span>
-            <span>Selección</span>
+            <span>Hiring</span>
             <span>›</span>
             <span>{job.role}</span>
             <span>›</span>
@@ -211,12 +211,12 @@ function AppHeader({ migas }: { migas?: Miga[] }) {
         <div className="flex-1">
           <h1 className="text-xl font-semibold">{candidate.name}</h1>
           <p className="text-sm text-zinc-500">
-            Candidato/a a <b className="font-medium text-zinc-700">{job.role}</b> desde el {job.appliedOn}
+            Applied for <b className="font-medium text-zinc-700">{job.role}</b> on {job.appliedOn}
             {candidate.location && ` · ${candidate.location}`}
           </p>
         </div>
-        <span className="rounded-full bg-indigo-50 px-3 py-1 text-xs font-medium text-indigo-700 ring-1 ring-indigo-200">Fase: {job.stage}</span>
-        <span className="rounded-full bg-zinc-100 px-3 py-1 text-xs text-zinc-600">CV comprobado el {candidate.checkedOn}</span>
+        <span className="rounded-full bg-indigo-50 px-3 py-1 text-xs font-medium text-indigo-700 ring-1 ring-indigo-200">Stage: {job.stage}</span>
+        <span className="rounded-full bg-zinc-100 px-3 py-1 text-xs text-zinc-600">CV checked {candidate.checkedOn}</span>
       </div>
     </header>
   );
@@ -286,13 +286,13 @@ function Timeline({ active, onStage, onEvent }: { active: string | null; onStage
       </div>
       <div className="mt-6 w-28 shrink-0 space-y-1 text-[10px] text-zinc-500">
         <div className="flex items-center gap-1.5">
-          <span className="h-2.5 w-5 rounded-sm border-2 border-dashed border-zinc-400" /> Según el CV
+          <span className="h-2.5 w-5 rounded-sm border-2 border-dashed border-zinc-400" /> As claimed
         </div>
         <div className="flex items-center gap-1.5">
-          <span className="h-2.5 w-5 rounded-sm bg-emerald-500" /> Comprobado
+          <span className="h-2.5 w-5 rounded-sm bg-emerald-500" /> Verified
         </div>
         <div className="flex items-center gap-1.5">
-          <span className="h-2.5 w-5 rounded-sm bg-amber-400" /> No comprobado
+          <span className="h-2.5 w-5 rounded-sm bg-amber-400" /> Not verified
         </div>
       </div>
     </div>
@@ -316,7 +316,7 @@ function AnnotatedText({ segs, mode, sel, onSelect }: { segs: Seg[]; mode: Mode;
           <button
             key={i}
             onClick={() => onSelect(id)}
-            aria-label={`${s.t}: ${st.label}. Ver cómo lo hemos comprobado.`}
+            aria-label={`${s.t} — ${st.label}. Show how we checked.`}
             className={`rounded-sm px-0.5 text-left underline decoration-2 underline-offset-4 transition ${st.mark} ${focusRing} ${sel === id ? "ring-2 ring-indigo-500" : "hover:ring-1 hover:ring-zinc-300"}`}
           >
             {s.t}
@@ -333,7 +333,7 @@ function ModeToggle({ mode, setMode }: { mode: Mode; setMode: (m: Mode) => void 
     <div className="flex rounded-lg bg-white p-0.5 text-xs ring-1 ring-zinc-200">
       {(["all", "issues", "off"] as const).map((m) => (
         <button key={m} onClick={() => setMode(m)} aria-pressed={mode === m} className={`rounded-md px-2.5 py-1 ${focusRing} ${mode === m ? "bg-zinc-900 text-white" : "text-zinc-600 hover:text-zinc-900"}`}>
-          {m === "all" ? "Todo" : m === "issues" ? "Solo problemas" : "CV original"}
+          {m === "all" ? "All checks" : m === "issues" ? "Only issues" : "Original CV"}
         </button>
       ))}
     </div>
@@ -362,7 +362,7 @@ function Overview({ guide, onOpen }: { guide: Guide; onOpen: (id: string) => voi
     <>
       <div className="text-3xl font-semibold">
         {c.verified}
-        <span className="text-base font-normal text-zinc-400"> / {checkOrder.length} afirmaciones comprobadas</span>
+        <span className="text-base font-normal text-zinc-400"> / {checkOrder.length} claims verified</span>
       </div>
       <StackedBar className="mt-3" />
       <div className="mt-2 grid grid-cols-4 gap-1 text-center text-xs">
@@ -375,14 +375,14 @@ function Overview({ guide, onOpen }: { guide: Guide; onOpen: (id: string) => voi
       </div>
       {perfil.requisitos && perfil.requisitos.length > 0 && (
         <>
-          <div className="mt-5 mb-2 text-xs font-semibold tracking-wide text-zinc-500 uppercase">Lo que pide la posición</div>
+          <div className="mt-5 mb-2 text-xs font-semibold tracking-wide text-zinc-500 uppercase">What the position needs</div>
           <ul className="space-y-1.5">
             {perfil.requisitos.map((r) => (
               <li key={r.texto} className="flex items-start gap-2 text-sm">
                 <StatusDot status={r.status} size={14} />
                 <span className="flex-1">
                   <span className="font-medium">{r.texto}</span>
-                  {!r.critico && <span className="text-zinc-400"> · valorable</span>}
+                  {!r.critico && <span className="text-zinc-400"> · nice-to-have</span>}
                   <span className="block text-xs text-zinc-600">
                     {r.estado}: {r.motivo}
                   </span>
@@ -393,7 +393,7 @@ function Overview({ guide, onOpen }: { guide: Guide; onOpen: (id: string) => voi
           </ul>
         </>
       )}
-      <div className="mt-5 mb-2 text-xs font-semibold tracking-wide text-zinc-500 uppercase">Requiere tu atención</div>
+      <div className="mt-5 mb-2 text-xs font-semibold tracking-wide text-zinc-500 uppercase">Needs your attention</div>
       <ul className="space-y-2">
         {issueIds(perfil).map((id) => {
           const ch = checks[id];
@@ -405,7 +405,7 @@ function Overview({ guide, onOpen }: { guide: Guide; onOpen: (id: string) => voi
                   <span className="flex-1 font-medium">{ch.label}</span>
                   <span className="text-[11px] text-zinc-400">{itemLabel[checkItem[id]]}</span>
                 </div>
-                <div className="mt-0.5 text-xs text-zinc-600">{ch.found ?? "No hay pruebas ni a favor ni en contra."}</div>
+                <div className="mt-0.5 text-xs text-zinc-600">{ch.found ?? "No evidence either way."}</div>
               </button>
               <AskRow id={id} guide={guide} />
             </li>
@@ -425,18 +425,18 @@ function HowWeChecked({ check }: { check: Check }) {
       </div>
       <div className="grid grid-cols-2 gap-2">
         <div className="rounded-lg bg-zinc-100 p-3">
-          <div className="mb-1 text-[11px] font-semibold tracking-wide text-zinc-500 uppercase">El CV dice</div>
+          <div className="mb-1 text-[11px] font-semibold tracking-wide text-zinc-500 uppercase">CV says</div>
           <div>“{check.claimed}”</div>
         </div>
         <div className={`rounded-lg p-3 ${STATUS[check.status].bg}`}>
-          <div className="mb-1 text-[11px] font-semibold tracking-wide text-zinc-500 uppercase">Hemos encontrado</div>
-          <div className={STATUS[check.status].text}>{check.found ?? "No hay pruebas ni a favor ni en contra."}</div>
+          <div className="mb-1 text-[11px] font-semibold tracking-wide text-zinc-500 uppercase">We found</div>
+          <div className={STATUS[check.status].text}>{check.found ?? "No evidence either way."}</div>
         </div>
       </div>
       <div>
         <div className="mb-1 flex items-center justify-between text-[11px] font-semibold tracking-wide text-zinc-500 uppercase">
-          <span>Cómo lo hemos comprobado</span>
-          {check.confidence > 0 && <span className="normal-case">confianza {check.confidence}%</span>}
+          <span>How we checked</span>
+          {check.confidence > 0 && <span className="normal-case">confidence {check.confidence}%</span>}
         </div>
         <ol className="space-y-1.5">
           {check.method.map((m, i) => (
@@ -449,7 +449,7 @@ function HowWeChecked({ check }: { check: Check }) {
       </div>
       {check.sources.length > 0 && (
         <div>
-          <div className="mb-1 text-[11px] font-semibold tracking-wide text-zinc-500 uppercase">Fuentes</div>
+          <div className="mb-1 text-[11px] font-semibold tracking-wide text-zinc-500 uppercase">Sources</div>
           <ul className="space-y-1.5">
             {check.sources.map((s, i) => (
               <li key={i} className="rounded-md border border-zinc-200 bg-white px-2.5 py-1.5">
@@ -477,14 +477,14 @@ function AskRow({ id, guide }: { id: string; guide: Guide }) {
   return (
     <div className="mt-2 flex items-start gap-2 border-t border-dashed border-zinc-200 pt-2 text-xs">
       <span className="flex-1 text-zinc-700">
-        <span className="font-semibold text-indigo-600">Pregunta: </span>
+        <span className="font-semibold text-indigo-600">Ask: </span>
         {q}
       </span>
       <button
         onClick={() => guide.toggle(id)}
         aria-pressed={on}
-        aria-label={on ? "Quitar de la guía de entrevista" : "Añadir a la guía de entrevista"}
-        title={on ? "En tu guía de entrevista: pulsa para quitarla" : "Añadir a la guía de entrevista"}
+        aria-label={on ? "Remove from interview guide" : "Add to interview guide"}
+        title={on ? "In your interview guide — click to remove" : "Add to interview guide"}
         className={`shrink-0 rounded px-1.5 py-0.5 font-medium ${focusRing} ${on ? "bg-indigo-600 text-white" : "text-indigo-600 ring-1 ring-indigo-200 hover:bg-indigo-50"}`}
       >
         {on ? "✓" : "+"}
@@ -508,7 +508,7 @@ function GuideDrawer({ guide, open, setOpen, onOpen }: { guide: Guide; open: boo
   }, [open, setOpen]);
 
   async function copy() {
-    const body = [`Guía de entrevista: ${candidate.name}, ${job.role}`, "", ...inGuide.map((id, i) => `${i + 1}. ${checks[id].question}`)].join("\n");
+    const body = [`Interview guide — ${candidate.name}, ${job.role}`, "", ...inGuide.map((id, i) => `${i + 1}. ${checks[id].question}`)].join("\n");
     await navigator.clipboard.writeText(body);
     setCopied(true);
     setTimeout(() => setCopied(false), 2000);
@@ -520,32 +520,32 @@ function GuideDrawer({ guide, open, setOpen, onOpen }: { guide: Guide; open: boo
         onClick={() => setOpen(true)}
         className={`fixed right-5 bottom-5 z-30 flex items-center gap-2 rounded-full bg-indigo-600 px-4 py-2.5 text-sm font-medium text-white shadow-lg hover:bg-indigo-700 ${focusRing} focus-visible:ring-offset-2`}
       >
-        Guía de entrevista <span className="rounded-full bg-white/25 px-2 text-xs">{inGuide.length}</span>
+        Interview guide <span className="rounded-full bg-white/25 px-2 text-xs">{inGuide.length}</span>
       </button>
 
       <div className={`fixed inset-0 z-40 bg-zinc-900/20 transition-opacity ${open ? "opacity-100" : "pointer-events-none opacity-0"}`} onClick={() => setOpen(false)} />
       <section
         role="dialog"
-        aria-label="Guía de entrevista"
+        aria-label="Interview guide"
         inert={!open}
         className={`fixed top-0 right-0 z-50 flex h-full w-full max-w-md flex-col bg-white shadow-2xl transition-transform duration-200 ${open ? "translate-x-0" : "translate-x-full"}`}
       >
         <div className="flex items-center justify-between border-b border-zinc-200 px-5 py-4">
           <div>
-            <h2 className="font-semibold">Guía de entrevista</h2>
+            <h2 className="font-semibold">Interview guide</h2>
             <p className="text-xs text-zinc-500">
               {candidate.name} · {job.role}
             </p>
           </div>
-          <button onClick={() => setOpen(false)} className={`rounded px-2 py-1 text-zinc-400 hover:text-zinc-800 ${focusRing}`} aria-label="Cerrar">
+          <button onClick={() => setOpen(false)} className={`rounded px-2 py-1 text-zinc-400 hover:text-zinc-800 ${focusRing}`} aria-label="Close">
             ✕
           </button>
         </div>
 
         <div className="flex-1 space-y-5 overflow-y-auto px-5 py-4 text-sm">
           <div>
-            <div className="mb-1.5 text-[11px] font-semibold tracking-wide text-zinc-500 uppercase">En tu guía · {inGuide.length}</div>
-            {inGuide.length === 0 && <p className="text-zinc-400">Aún nada. Añade preguntas de las sugerencias de abajo o de cualquier hallazgo.</p>}
+            <div className="mb-1.5 text-[11px] font-semibold tracking-wide text-zinc-500 uppercase">In your guide · {inGuide.length}</div>
+            {inGuide.length === 0 && <p className="text-zinc-400">Nothing yet. Add questions from the suggestions below, or from any finding.</p>}
             <ol className="space-y-1.5">
               {inGuide.map((id, i) => (
                 <li key={id} className="flex gap-2 rounded-lg bg-indigo-50 p-2.5 text-indigo-950">
@@ -556,7 +556,7 @@ function GuideDrawer({ guide, open, setOpen, onOpen }: { guide: Guide; open: boo
                       <StatusDot status={checks[id].status} size={11} /> {checks[id].label} · {itemLabel[checkItem[id]]}
                     </span>
                   </button>
-                  <button onClick={() => guide.toggle(id)} className={`self-start rounded px-1 text-indigo-300 hover:text-indigo-700 ${focusRing}`} aria-label="Quitar de la guía">
+                  <button onClick={() => guide.toggle(id)} className={`self-start rounded px-1 text-indigo-300 hover:text-indigo-700 ${focusRing}`} aria-label="Remove from guide">
                     ✕
                   </button>
                 </li>
@@ -565,7 +565,7 @@ function GuideDrawer({ guide, open, setOpen, onOpen }: { guide: Guide; open: boo
           </div>
           {rest.length > 0 && (
             <div>
-              <div className="mb-1.5 text-[11px] font-semibold tracking-wide text-zinc-500 uppercase">Sugeridas · {rest.length}</div>
+              <div className="mb-1.5 text-[11px] font-semibold tracking-wide text-zinc-500 uppercase">Suggested · {rest.length}</div>
               <ul className="space-y-1">
                 {rest.map((id) => (
                   <li key={id} className="flex items-start gap-2 rounded-lg p-1.5 hover:bg-zinc-50">
@@ -574,7 +574,7 @@ function GuideDrawer({ guide, open, setOpen, onOpen }: { guide: Guide; open: boo
                       {checks[id].question}
                     </button>
                     <button onClick={() => guide.toggle(id)} className={`shrink-0 rounded px-1.5 text-xs text-indigo-600 ring-1 ring-indigo-200 hover:bg-indigo-50 ${focusRing}`}>
-                      + Añadir
+                      + Add
                     </button>
                   </li>
                 ))}
@@ -589,7 +589,7 @@ function GuideDrawer({ guide, open, setOpen, onOpen }: { guide: Guide; open: boo
             disabled={inGuide.length === 0}
             className={`w-full rounded-lg bg-zinc-900 py-2.5 text-sm font-medium text-white hover:bg-zinc-800 disabled:opacity-40 ${focusRing}`}
           >
-            {copied ? "✓ Copiado" : `Copiar ${inGuide.length} ${inGuide.length === 1 ? "pregunta" : "preguntas"}`}
+            {copied ? "✓ Copied to clipboard" : `Copy ${inGuide.length} question${inGuide.length === 1 ? "" : "s"}`}
           </button>
         </div>
       </section>

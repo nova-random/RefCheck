@@ -96,7 +96,7 @@ export function construirCv(personaId: string, conMentiras: boolean): DemoCv | n
       if (idx === experiencias.length - 1) titular = nuevo;
       mentiras.push({
         tipo: "titulo_inflado",
-        descripcion: `"${antes}" pasa a "${nuevo}" en ${experiencias[idx].empresa}`,
+        descripcion: `"${antes}" becomes "${nuevo}" at ${experiencias[idx].empresa}`,
         etapa: idx,
         detectadaPor: ["TITULO_INFLADO"],
       });
@@ -110,7 +110,7 @@ export function construirCv(personaId: string, conMentiras: boolean): DemoCv | n
       experiencias[estirable] = { ...experiencias[estirable], inicio: nuevo };
       mentiras.push({
         tipo: "fechas_estiradas",
-        descripcion: `${experiencias[estirable].empresa}: empieza en ${nuevo} en vez de ${antes}`,
+        descripcion: `${experiencias[estirable].empresa}: starts in ${nuevo} instead of ${antes}`,
         etapa: estirable,
         detectadaPor: ["FECHAS_DISTINTAS", "SOLAPAMIENTO"],
       });
@@ -130,7 +130,7 @@ export function construirCv(personaId: string, conMentiras: boolean): DemoCv | n
     for (const m of mentiras) if (m.etapa !== null) m.etapa += 1;
     mentiras.push({
       tipo: "empresa_inventada",
-      descripcion: `${falsa.empresa} (${falsa.inicio} – ${falsa.fin}) no existe`,
+      descripcion: `${falsa.empresa} (${falsa.inicio} – ${falsa.fin}) doesn't exist`,
       etapa: 0,
       detectadaPor: ["EMPRESA_NO_ENCONTRADA", "ETAPA_NO_EN_HISTORIAL"],
     });
@@ -139,7 +139,7 @@ export function construirCv(personaId: string, conMentiras: boolean): DemoCv | n
     anos = p.anos_experiencia_total + 4;
     mentiras.push({
       tipo: "anos_inflados",
-      descripcion: `Declara ${anos} años en vez de ${p.anos_experiencia_total}`,
+      descripcion: `Claims ${anos} years instead of ${p.anos_experiencia_total}`,
       etapa: null,
       detectadaPor: ["ANOS_INFLADOS"],
     });

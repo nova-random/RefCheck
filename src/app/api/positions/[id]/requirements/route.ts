@@ -11,11 +11,11 @@ export async function POST(request: Request, ctx: RouteContext<"/api/positions/[
   const { id } = await ctx.params;
   try {
     const actual = await obtener(id);
-    if (!actual) throw new ErrorUsuario("Esa posición no existe.", 404);
-    if (!hayClave()) throw new ErrorUsuario("Falta ANTHROPIC_API_KEY en .env.local para leer documentos.", 503);
+    if (!actual) throw new ErrorUsuario("That position doesn't exist.", 404);
+    if (!hayClave()) throw new ErrorUsuario("ANTHROPIC_API_KEY is missing from .env.local, so documents can't be read.", 503);
     const doc = await documentoDe(await request.formData());
     const propia = !doc;
-    if (propia && !actual.descripcion) throw new ErrorUsuario("Sube la oferta o un documento de la posición.");
+    if (propia && !actual.descripcion) throw new ErrorUsuario("Upload the posting or a document for this position.");
 
     await modificar((ps) => {
       buscar(ps, id).requisitosEstado = "leyendo";

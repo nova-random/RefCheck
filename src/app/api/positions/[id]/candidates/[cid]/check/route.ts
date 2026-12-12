@@ -9,10 +9,10 @@ export async function POST(request: Request, ctx: RouteContext<"/api/positions/[
   try {
     const p = await obtener(id);
     const c = p?.candidatos.find((x) => x.id === cid);
-    if (!c) throw new ErrorUsuario("Ese candidato no existe.", 404);
+    if (!c) throw new ErrorUsuario("That candidate doesn't exist.", 404);
     const ct = request.headers.get("content-type") ?? "";
     const doc = ct.includes("form") ? await documentoDe(await request.formData()) : null;
-    if (doc?.url) throw new ErrorUsuario("Sube el CV en PDF o pega su texto.");
+    if (doc?.url) throw new ErrorUsuario("Upload the CV as a PDF or paste its text.");
     try {
       await comprobar(c, doc ? { texto: doc.texto, pdfBase64: doc.pdfBase64 } : undefined);
     } catch (e) {
@@ -22,7 +22,7 @@ export async function POST(request: Request, ctx: RouteContext<"/api/positions/[
     const guardado = await modificar((ps) => {
       const pos = buscar(ps, id);
       const i = pos.candidatos.findIndex((x) => x.id === cid);
-      if (i < 0) throw new ErrorUsuario("Ese candidato no existe.", 404);
+      if (i < 0) throw new ErrorUsuario("That candidate doesn't exist.", 404);
       pos.candidatos[i] = c;
       return c;
     });

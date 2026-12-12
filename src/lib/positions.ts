@@ -37,10 +37,10 @@ export const NOMBRE_FUENTE: Record<FuentePosicion, string> = {
   recruitee: "Recruitee",
   infojobs: "InfoJobs",
   linkedin: "LinkedIn",
-  documento: "un documento",
-  enlace: "un enlace",
-  manual: "a mano",
-  ejemplo: "datos de ejemplo",
+  documento: "a document",
+  enlace: "a link",
+  manual: "manual entry",
+  ejemplo: "sample data",
 };
 
 export interface CandidatoPos {

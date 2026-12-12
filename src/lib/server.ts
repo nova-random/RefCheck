@@ -29,11 +29,11 @@ const esPdf = (f: File) => f.type === "application/pdf" || f.name.toLowerCase().
 export async function documentoDe(form: FormData): Promise<Documento | null> {
   const f = form.get("fichero");
   if (f instanceof File && f.size > 0) {
-    if (f.size > 15 * 1024 * 1024) throw new ErrorUsuario("El archivo pesa más de 15 MB.");
+    if (f.size > 15 * 1024 * 1024) throw new ErrorUsuario("The file is larger than 15 MB.");
     const bytes = Buffer.from(await f.arrayBuffer());
     if (esPdf(f)) return { nombre: f.name, pdfBase64: bytes.toString("base64") };
     if (/\.(docx?|pages|odt)$/i.test(f.name))
-      throw new ErrorUsuario("De Word no sabemos leer todavía: guárdalo como PDF o pega el texto.");
+      throw new ErrorUsuario("We can't read Word files yet. Save it as a PDF or paste the text.");
     return { nombre: f.name, texto: bytes.toString("utf8") };
   }
   const url = (form.get("url") as string | null)?.trim();
@@ -41,7 +41,7 @@ export async function documentoDe(form: FormData): Promise<Documento | null> {
   const texto = (form.get("texto") as string | null)?.trim();
   if (texto) {
     if (/^https?:\/\/\S+$/.test(texto)) return documentoDeUrl(texto);
-    return { nombre: (form.get("nombre") as string | null)?.trim() || "Texto pegado", texto };
+    return { nombre: (form.get("nombre") as string | null)?.trim() || "Pasted text", texto };
   }
   return null;
 }
@@ -51,13 +51,13 @@ async function documentoDeUrl(url: string): Promise<Documento> {
   try {
     u = new URL(url);
   } catch {
-    throw new ErrorUsuario("Ese enlace no es válido.");
+    throw new ErrorUsuario("That link isn't valid.");
   }
-  if (!/^https?:$/.test(u.protocol)) throw new ErrorUsuario("Ese enlace no es válido.");
+  if (!/^https?:$/.test(u.protocol)) throw new ErrorUsuario("That link isn't valid.");
   if (/(^|\.)linkedin\.com$/i.test(u.hostname))
-    throw new ErrorUsuario("LinkedIn no permite que leamos sus páginas: copia el texto de la oferta y pégalo aquí.");
+    throw new ErrorUsuario("LinkedIn doesn't let us read its pages. Copy the posting text and paste it here.");
   if (/^(localhost|127\.|10\.|192\.168\.|172\.(1[6-9]|2\d|3[01])\.|0\.|\[)/i.test(u.hostname) || u.hostname.endsWith(".local"))
-    throw new ErrorUsuario("Ese enlace no es una página pública.");
+    throw new ErrorUsuario("That link isn't a public page.");
 
   let html: string;
   try {
@@ -70,7 +70,7 @@ async function documentoDeUrl(url: string): Promise<Documento> {
     if (!r.ok) throw new Error(String(r.status));
     html = (await r.text()).slice(0, 2_000_000);
   } catch {
-    throw new ErrorUsuario("No hemos podido abrir ese enlace (algunas webs no se dejan leer). Pega el texto de la oferta.");
+    throw new ErrorUsuario("We couldn't open that link (some sites can't be read). Paste the posting text.");
   }
 
   const doc: Documento = { nombre: u.hostname.replace(/^www\./, ""), url: u.toString() };
@@ -84,7 +84,7 @@ async function documentoDeUrl(url: string): Promise<Documento> {
         doc.jobPosting = {
           titulo: jp.title,
           empresa: jp.hiringOrganization?.name,
-          ubicacion: jp.jobLocationType === "TELECOMMUTE" ? "Remoto" : lugar?.addressLocality,
+          ubicacion: jp.jobLocationType === "TELECOMMUTE" ? "Remote" : lugar?.addressLocality,
         };
         doc.texto = `${jp.title ?? ""}\n\n${aTexto(jp.description)}`;
         return doc;
@@ -96,7 +96,7 @@ async function documentoDeUrl(url: string): Promise<Documento> {
   const cuerpo = /<main[\s\S]*<\/main>/i.exec(html)?.[0] ?? /<body[\s\S]*<\/body>/i.exec(html)?.[0] ?? html;
   doc.texto = aTexto(cuerpo.replace(/<(nav|header|footer)[\s\S]*?<\/\1>/gi, " "));
   if (doc.texto.length < 200)
-    throw new ErrorUsuario("Esa página no tiene el texto de la oferta a la vista. Pega el texto directamente.");
+    throw new ErrorUsuario("That page doesn't show the posting text. Paste the text instead.");
   return doc;
 }
 
@@ -104,12 +104,12 @@ async function documentoDeUrl(url: string): Promise<Documento> {
 export async function comprobar(c: CandidatoPos, cv?: { texto?: string; pdfBase64?: string }): Promise<CandidatoPos> {
   if (!c.claims || cv) {
     const texto = cv?.texto ?? c.texto ?? undefined;
-    if (!texto && !cv?.pdfBase64) throw new ErrorUsuario("No hay CV que comprobar: sube el PDF o pega el texto.");
+    if (!texto && !cv?.pdfBase64) throw new ErrorUsuario("There's no CV to check. Upload the PDF or paste the text.");
     if (!hayClave())
-      throw new ErrorUsuario("Falta ANTHROPIC_API_KEY en .env.local: sin clave solo se comprueban los CV de ejemplo.", 503);
+      throw new ErrorUsuario("ANTHROPIC_API_KEY is missing from .env.local. Without a key, only sample CVs can be checked.", 503);
     c.claims = await extraerClaims({ texto, pdfBase64: cv?.pdfBase64 });
     if (!c.claims.experiencias.length)
-      throw new ErrorUsuario("No hemos encontrado experiencia en este CV. Si es una foto escaneada, pega el texto.");
+      throw new ErrorUsuario("We found no work experience in this CV. If it's a scanned image, paste the text.");
   }
   c.nombre = c.claims.nombre || c.nombre;
   c.titular = c.claims.titular;
@@ -124,15 +124,15 @@ export async function comprobar(c: CandidatoPos, cv?: { texto?: string; pdfBase6
 
 export function buscar(ps: Posicion[], id: string): Posicion {
   const p = ps.find((x) => x.id === id);
-  if (!p) throw new ErrorUsuario("Esa posición no existe.", 404);
+  if (!p) throw new ErrorUsuario("That position doesn't exist.", 404);
   return p;
 }
 
 export function mensajeError(e: unknown): string {
-  if (e instanceof Anthropic.AuthenticationError) return "La clave de Anthropic no es válida.";
-  if (e instanceof Anthropic.RateLimitError) return "Límite de uso de la API de Claude: espera un momento.";
-  if (e instanceof Anthropic.APIError) return `Error de la API de Claude (${e.status}).`;
-  return (e as Error).message || "Error inesperado.";
+  if (e instanceof Anthropic.AuthenticationError) return "The Anthropic API key isn't valid.";
+  if (e instanceof Anthropic.RateLimitError) return "Claude API rate limit reached. Wait a moment and try again.";
+  if (e instanceof Anthropic.APIError) return `Claude API error (${e.status}).`;
+  return (e as Error).message || "Something went wrong.";
 }
 
 export function respuestaError(e: unknown) {

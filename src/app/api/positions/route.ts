@@ -26,7 +26,7 @@ export async function POST(request: Request) {
   try {
     const body = (await request.json()) as { posiciones?: Entrada[]; fuente?: FuentePosicion };
     const entradas = (body.posiciones ?? []).filter((e) => e.titulo?.trim());
-    if (!entradas.length) throw new ErrorUsuario("Falta el nombre del puesto.");
+    if (!entradas.length) throw new ErrorUsuario("The job title is missing.");
     const ahora = new Date().toISOString();
     const nuevas: Posicion[] = entradas.map((e) => ({
       id: nuevoId(),

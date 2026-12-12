@@ -80,11 +80,11 @@ export function usePosicion(id: string) {
 /** Message the recruiter sends the candidate to ask for consent before contacting their references. */
 export function mensajeAutorizacion(nombre: string, puesto: string) {
   const pila = nombre.split(" ")[0];
-  return `Hola ${pila}:
+  return `Hi ${pila},
 
-Gracias por tu candidatura a ${puesto}. Antes de la siguiente fase, ¿nos autorizas a confirmar tu trayectoria con alguna de las personas que coincidieron contigo en tus empresas anteriores? Solo preguntaríamos por fechas y puesto, nada más.
+Thanks for applying for ${puesto}. Before the next stage, may we confirm your work history with someone who worked with you at a previous company? We would only ask about dates and role, nothing else.
 
-Si te parece bien, responde «sí» a este mensaje. Y si prefieres que no contactemos a alguien en concreto, dínoslo.
+If that's fine with you, just reply "yes" to this message. And if there's anyone you'd rather we didn't contact, let us know.
 
-Un saludo`;
+Best regards`;
 }

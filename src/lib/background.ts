@@ -60,15 +60,15 @@ function h(s: string): number {
 function nivelEstudios(t: string): number {
   const n = normalizar(t);
   if (/doctor|phd/.test(n)) return 4;
-  if (/master|mba|posgrado/.test(n)) return 3;
-  if (/grado|licenciatura|ingenieria|arquitectura|universitari|diplomatura|carrera/.test(n)) return 2;
-  if (/\bfp\b|ciclo|formacion profesional|tecnico superior|bootcamp/.test(n)) return 1;
+  if (/master|mba|posgrado|postgraduate/.test(n)) return 3;
+  if (/grado|licenciatura|ingenieria|arquitectura|universitari|diplomatura|carrera|bachelor|degree|engineering|university/.test(n)) return 2;
+  if (/\bfp\b|ciclo|formacion profesional|tecnico superior|bootcamp|vocational/.test(n)) return 1;
   return 0;
 }
 
 // Words that say what kind of degree it is, not what it is about.
 const GENERICAS = new Set(
-  "grado master licenciatura licenciado diplomatura doctorado posgrado postgrado universitario universitaria universidad ciclo formacion superior tecnico tecnica curso estudios titulo intensiva ingenieria ciencias aplicada aplicadas homologada homologado proceso curso".split(" "),
+  "grado master licenciatura licenciado diplomatura doctorado posgrado postgrado universitario universitaria universidad ciclo formacion superior tecnico tecnica curso estudios titulo intensiva ingenieria ciencias aplicada aplicadas homologada homologado proceso curso degree bachelor bachelors masters university college diploma doctorate postgraduate vocational course studies engineering science sciences applied".split(" "),
 );
 const materia = (t: string) => normalizar(t).split(" ").filter((w) => w.length >= 4 && !GENERICAS.has(w));
 const partesDe = (ts: string[]) => ts.flatMap((f) => f.split(/\s\+\s|,\s*/)).map((x) => x.trim()).filter(Boolean);
@@ -88,28 +88,46 @@ function estudios(formacion: string[], regs: Registro[]): Antecedentes["estudios
   const titulo = partes.reduce((a, b) => (nivelEstudios(b) > nivelEstudios(a) ? b : a));
   const conTitulos = regs.filter((r) => r.titulos.length);
   if (!conTitulos.length || !nivelEstudios(titulo))
-    return { titulo, estado: "declarado", detalle: "Ninguna empresa donde ha trabajado tiene sus títulos registrados." };
+    return { titulo, estado: "declarado", detalle: "None of their employers has their degrees on record." };
   const todos = conTitulos.flatMap((r) => partesDe(r.titulos).map((t) => ({ t, empresa: r.empresa })));
   const lista = [...new Set(todos.map((x) => x.t))].join(", ");
-  const quien = [...new Set(conTitulos.map((r) => r.empresa))].join(" y ");
+  const quien = [...new Set(conTitulos.map((r) => r.empresa))].join(" and ");
   const ok = todos.find((x) => respalda(titulo, x.t));
-  if (ok) return { titulo, estado: "acreditado", detalle: `${ok.empresa} lo tiene acreditado: ${ok.t}.` };
-  return { titulo, estado: "no_coincide", detalle: `El CV dice «${titulo}», pero ${quien} solo tiene acreditado: ${lista}.` };
+  if (ok) return { titulo, estado: "acreditado", detalle: `${ok.empresa} has it on record: ${ok.t}.` };
+  return { titulo, estado: "no_coincide", detalle: `The CV says "${titulo}", but ${quien} only has on record: ${lista}.` };
 }
 
 // —— languages ——
 
 const IDIOMA_EN_TEXTO = /ingl[eé]s|franc[eé]s|alem[aá]n|italiano|portugu[eé]s|catal[aá]n|euskera|gallego/i;
-const ALTO = /c1|c2|avanzad|bilingu|fluido|nativ|profesional/;
+const ALTO = /c1|c2|avanzad|advanced|bilingu|fluido|fluent|nativ|profesional|professional|proficien/;
+
+/** Spanish stem of a language name, so an English CV ("English") still matches Spanish reviews ("Inglés"). */
+const RAIZ_IDIOMA: Record<string, string> = {
+  english: "ingl",
+  french: "franc",
+  german: "alema",
+  italian: "itali",
+  portuguese: "portu",
+  catalan: "catal",
+  basque: "euske",
+  galician: "galle",
+  spanish: "espan",
+  castellano: "espan",
+};
+const raizIdioma = (idioma: string) => {
+  const n = normalizar(idioma);
+  return RAIZ_IDIOMA[n] ?? n.slice(0, 5);
+};
 
 function idiomas(lista: { idioma: string; nivel: string | null }[], regs: Registro[]): Antecedentes["idiomas"] {
   return lista.map((i) => {
     const alto = i.nivel ? ALTO.test(normalizar(i.nivel)) : false;
-    const nombre = normalizar(i.idioma).slice(0, 5);
+    const nombre = raizIdioma(i.idioma);
     const pega = regs.flatMap((r) => r.idiomas.filter((x) => normalizar(x.texto).includes(nombre)).map((x) => ({ ...x, empresa: r.empresa })));
-    if (alto && pega.length && normalizar(i.idioma) !== "espanol") {
+    if (alto && pega.length && nombre !== "espan") {
       const u = pega.sort((a, b) => b.anio - a.anio)[0];
-      return { ...i, estado: "en_duda", detalle: `Su evaluación de ${u.anio} en ${u.empresa} pone como área de mejora «${u.texto}».` };
+      return { ...i, estado: "en_duda", detalle: `Their ${u.anio} review at ${u.empresa} lists "${u.texto}" as an area to improve.` };
     }
     return { ...i, estado: "declarado", detalle: null };
   });
@@ -125,7 +143,7 @@ const EMISORES: [RegExp, string][] = [
   [/cfa/i, "CFA Institute"],
   [/efa/i, "EFPA España"],
   [/gwo/i, "GWO (WINDA)"],
-  [/prl/i, "Registro de técnicos de PRL"],
+  [/prl/i, "Register of health and safety (PRL) technicians"],
   [/six sigma/i, "IASSC"],
   [/breeam/i, "BRE"],
   [/google/i, "Google"],
@@ -139,16 +157,16 @@ const EMISORES: [RegExp, string][] = [
 
 function certificaciones(lista: string[], semilla: string, primerAnio: number): Antecedentes["certificaciones"] {
   return lista.map((nombre) => {
-    const emisor = EMISORES.find(([re]) => re.test(nombre))?.[1] ?? "el emisor";
+    const emisor = EMISORES.find(([re]) => re.test(nombre))?.[1] ?? "the issuer";
     const x = h(`${semilla}:${nombre}`);
     // Granted after the career started, and at least a year ago.
     const base = Math.min(Math.max(primerAnio, 2012), 2024);
     const desde = base + (x % Math.max(1, 2025 - base));
     const r = x % 10;
-    if (r < 6) return { nombre, emisor, estado: "vigente", detalle: `En el registro de ${emisor}: concedida en ${desde}, vigente.` };
+    if (r < 6) return { nombre, emisor, estado: "vigente", detalle: `Listed by ${emisor}: granted in ${desde}, still valid.` };
     if (r < 8)
-      return { nombre, emisor, estado: "caducada", detalle: `En el registro de ${emisor}: concedida en ${desde}, caducó en ${desde + 3} y no se ha renovado.` };
-    return { nombre, emisor, estado: "no_encontrada", detalle: `No aparece en el registro de ${emisor} con su nombre.` };
+      return { nombre, emisor, estado: "caducada", detalle: `Listed by ${emisor}: granted in ${desde}, expired in ${desde + 3} and not renewed.` };
+    return { nombre, emisor, estado: "no_encontrada", detalle: `Not listed by ${emisor} under their name.` };
   });
 }
 
@@ -176,10 +194,10 @@ function publico(personaId: string): Antecedentes["publico"] {
     const fin = e.fin ? Number(e.fin.slice(0, 4)) : 2026;
     const anio = ini + (x % Math.max(1, fin - ini + 1));
     const t = {
-      concurso: { titulo: `Figura como ${e.puesto.toLowerCase()} en un contrato público adjudicado a ${e.empresa}`, fuente: "Plataforma de Contratación del Sector Público" },
-      articulo: { titulo: `Firma un artículo como ${e.puesto.toLowerCase()} de ${e.empresa}`, fuente: `Blog o prensa de ${e.empresa}` },
-      charla: { titulo: `Da una charla como ${e.puesto.toLowerCase()} de ${e.empresa}`, fuente: "Vídeo del evento" },
-      registro: { titulo: `Colegiado/a desde ${anio}`, fuente: "Registro del colegio profesional" },
+      concurso: { titulo: `Named as ${e.puesto.toLowerCase()} on a public contract awarded to ${e.empresa}`, fuente: "Spanish Public Sector Procurement Platform" },
+      articulo: { titulo: `Wrote an article as ${e.puesto.toLowerCase()} at ${e.empresa}`, fuente: `${e.empresa} blog or press` },
+      charla: { titulo: `Gave a talk as ${e.puesto.toLowerCase()} at ${e.empresa}`, fuente: "Event video" },
+      registro: { titulo: `On the professional register since ${anio}`, fuente: "Professional association register" },
     }[tipo];
     out.push({ tipo, ...t, anio, empresa: e.empresa });
   }

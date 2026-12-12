@@ -1,5 +1,6 @@
 "use client";
 // The full result of one CV check: verdict, injected lies, stage by stage, references and Claude's report.
+import { NOMBRE_VEREDICTO } from "@/components/ui";
 import type { Informe } from "@/lib/claude";
 import type { CvClaims, Hallazgo, MentiraInyectada, Referente, ResultadoCheck } from "@/lib/types";
 
@@ -10,10 +11,10 @@ export interface Respuesta {
 }
 
 const ESTADO = {
-  confirmada: { label: "Confirmada", cls: "bg-emerald-50 text-emerald-800 ring-emerald-200" },
-  corroborable: { label: "Hay quien lo confirme", cls: "bg-sky-50 text-sky-800 ring-sky-200" },
-  no_verificable: { label: "No verificable", cls: "bg-zinc-100 text-zinc-700 ring-zinc-200" },
-  contradicha: { label: "Contradicha", cls: "bg-red-50 text-red-800 ring-red-200" },
+  confirmada: { label: "Confirmed", cls: "bg-emerald-50 text-emerald-800 ring-emerald-200" },
+  corroborable: { label: "Someone can confirm", cls: "bg-sky-50 text-sky-800 ring-sky-200" },
+  no_verificable: { label: "Can't be verified", cls: "bg-zinc-100 text-zinc-700 ring-zinc-200" },
+  contradicha: { label: "Contradicted", cls: "bg-red-50 text-red-800 ring-red-200" },
 } as const;
 
 const NIVEL = {
@@ -30,9 +31,9 @@ const VEREDICTO = {
 } as const;
 
 const VIA = {
-  directa: "Conexión directa",
-  dos_saltos: "A dos saltos",
-  sin_camino: "Sin camino en la red",
+  directa: "Direct connection",
+  dos_saltos: "Two hops away",
+  sin_camino: "No path in the network",
 } as const;
 
 export function Resultado({
@@ -60,30 +61,30 @@ export function Resultado({
         <div className="flex flex-wrap items-end justify-between gap-4">
           <div>
             <p className="text-sm text-zinc-500">{claims.nombre}</p>
-            <p className={`text-2xl font-semibold ${VEREDICTO[resultado.veredicto]}`}>{resultado.veredicto}</p>
+            <p className={`text-2xl font-semibold ${VEREDICTO[resultado.veredicto]}`}>{NOMBRE_VEREDICTO[resultado.veredicto]}</p>
             <p className="mt-1 text-sm text-zinc-600">
-              {alertas} {alertas === 1 ? "alerta" : "alertas"} · {avisos} {avisos === 1 ? "aviso" : "avisos"} ·{" "}
-              {resultado.referentes.length} {resultado.referentes.length === 1 ? "persona puede" : "personas pueden"}{" "}
-              confirmar etapas
+              {alertas} {alertas === 1 ? "alert" : "alerts"} · {avisos} {avisos === 1 ? "warning" : "warnings"} ·{" "}
+              {resultado.referentes.length} {resultado.referentes.length === 1 ? "person can" : "people can"}{" "}
+              confirm stages
             </p>
           </div>
           <div className="text-right">
             <p className="text-4xl font-semibold tabular-nums">{resultado.puntuacion}</p>
-            <p className="text-xs text-zinc-500">de 100{segundos !== null && ` · ${segundos.toFixed(1)} s`}</p>
+            <p className="text-xs text-zinc-500">out of 100{segundos !== null && ` · ${segundos.toFixed(1)} s`}</p>
           </div>
         </div>
         <p className="mt-3 border-t border-zinc-100 pt-3 text-xs text-zinc-500">
           {resultado.candidato
-            ? `En la red como ${resultado.candidato.persona_id} (${resultado.candidato.nombre}): ${resultado.candidato.metodo.toLowerCase()}. Se compara con su historial registrado.`
-            : "No está en la red: solo se comprueban empresas, fechas y quién trabajó allí."}{" "}
-          {r.extraccion === "claude" ? "CV leído por Claude." : "CV de ejemplo leído sin IA."}
+            ? `In the network as ${resultado.candidato.persona_id} (${resultado.candidato.nombre}): ${resultado.candidato.metodo.toLowerCase()}. Compared with their recorded history.`
+            : "Not in the network: only companies, dates and who worked there are checked."}{" "}
+          {r.extraccion === "claude" ? "CV read by Claude." : "Example CV read without AI."}
         </p>
       </div>
 
       {mentiras && mentiras.length > 0 && (
         <div className="rounded-lg border border-zinc-200 bg-white p-4">
           <p className="mb-2 text-sm font-medium">
-            Mentiras inyectadas: {mentiras.filter((m) => m.pillada).length} de {mentiras.length} detectadas
+            Injected lies: {mentiras.filter((m) => m.pillada).length} of {mentiras.length} caught
           </p>
           <ul className="space-y-1 text-sm">
             {mentiras.map((m) => (
@@ -97,7 +98,7 @@ export function Resultado({
       )}
 
       <div className="rounded-lg border border-zinc-200 bg-white">
-        <p className="border-b border-zinc-100 px-4 py-3 text-sm font-medium">Trayectoria que declara</p>
+        <p className="border-b border-zinc-100 px-4 py-3 text-sm font-medium">Stated work history</p>
         <ol className="divide-y divide-zinc-100">
           {claims.experiencias.map((x, i) => {
             const e = resultado.etapas[i];
@@ -108,7 +109,7 @@ export function Resultado({
                   <div className="min-w-0">
                     <p className="text-sm font-medium">{x.puesto}</p>
                     <p className="text-sm text-zinc-600">
-                      {x.empresa} · {x.inicio || "?"} – {x.fin || "actualidad"}
+                      {x.empresa} · {x.inicio || "?"} to {x.fin || "present"}
                     </p>
                   </div>
                   <span className={`shrink-0 rounded-full px-2 py-0.5 text-xs ring-1 ${est.cls}`}>{est.label}</span>
@@ -122,8 +123,8 @@ export function Resultado({
                 )}
                 {e && e.referentes > 0 && (
                   <p className="mt-1 text-xs text-sky-700">
-                    {e.referentes} {e.referentes === 1 ? "persona de la red estaba" : "personas de la red estaban"} allí
-                    a la vez
+                    {e.referentes} {e.referentes === 1 ? "person in the network was" : "people in the network were"} there
+                    at the same time
                   </p>
                 )}
               </li>
@@ -143,18 +144,18 @@ export function Resultado({
 
       {informeEstado !== "sin_pedir" && (
       <div className="rounded-lg border border-zinc-200 bg-white p-4">
-        <p className="mb-2 text-sm font-medium">Informe de Claude</p>
+        <p className="mb-2 text-sm font-medium">Claude’s report</p>
         {informeEstado === "sin_clave" && (
-          <p className="text-sm text-zinc-500">Añade ANTHROPIC_API_KEY para el resumen y las preguntas de entrevista.</p>
+          <p className="text-sm text-zinc-500">Add ANTHROPIC_API_KEY for the summary and interview questions.</p>
         )}
-        {informeEstado === "cargando" && <p className="text-sm text-zinc-500">Redactando resumen y preguntas…</p>}
-        {informeEstado === "error" && <p className="text-sm text-red-700">No se ha podido redactar el informe.</p>}
+        {informeEstado === "cargando" && <p className="text-sm text-zinc-500">Writing the summary and questions…</p>}
+        {informeEstado === "error" && <p className="text-sm text-red-700">Couldn’t write the report.</p>}
         {informe && (
           <div className="space-y-4 text-sm">
             <p className="text-zinc-800">{informe.resumen}</p>
             {informe.riesgos.length > 0 && (
               <div>
-                <p className="mb-1 text-xs font-medium uppercase tracking-wide text-zinc-500">Riesgos</p>
+                <p className="mb-1 text-xs font-medium uppercase tracking-wide text-zinc-500">Risks</p>
                 <ul className="space-y-1">
                   {informe.riesgos.map((x, i) => (
                     <li key={i}>
@@ -165,7 +166,7 @@ export function Resultado({
               </div>
             )}
             <div>
-              <p className="mb-1 text-xs font-medium uppercase tracking-wide text-zinc-500">Preguntas para la entrevista</p>
+              <p className="mb-1 text-xs font-medium uppercase tracking-wide text-zinc-500">Interview questions</p>
               <ol className="list-decimal space-y-1 pl-5 text-zinc-800">
                 {informe.preguntas_entrevista.map((q, i) => (
                   <li key={i}>{q}</li>
@@ -175,14 +176,14 @@ export function Resultado({
             {informe.mensaje_referente && (
               <div>
                 <p className="mb-1 text-xs font-medium uppercase tracking-wide text-zinc-500">
-                  Mensaje para pedir confirmación
+                  Message to ask for confirmation
                 </p>
                 <p className="whitespace-pre-wrap rounded-md bg-zinc-50 p-3 text-zinc-800">{informe.mensaje_referente}</p>
                 <button
                   onClick={() => navigator.clipboard.writeText(informe.mensaje_referente!)}
                   className="mt-2 rounded-md border border-zinc-300 px-2 py-1 text-xs hover:bg-zinc-50"
                 >
-                  Copiar
+                  Copy
                 </button>
               </div>
             )}
@@ -210,7 +211,7 @@ function LineaHallazgo({ h }: { h: Hallazgo }) {
 function Referentes({ refs, claims }: { refs: Referente[]; claims: CvClaims }) {
   return (
     <div className="rounded-lg border border-zinc-200 bg-white">
-      <p className="border-b border-zinc-100 px-4 py-3 text-sm font-medium">Quién puede confirmarlo</p>
+      <p className="border-b border-zinc-100 px-4 py-3 text-sm font-medium">Who can confirm it</p>
       <ul className="divide-y divide-zinc-100">
         {refs.slice(0, 10).map((x) => (
           <li key={`${x.persona_id}-${x.etapa}`} className="flex flex-wrap items-start justify-between gap-2 px-4 py-2.5">
@@ -222,7 +223,7 @@ function Referentes({ refs, claims }: { refs: Referente[]; claims: CvClaims }) {
                 </span>
               </p>
               <p className="text-xs text-zinc-600">
-                En {x.empresa} a la vez ({x.coincidencia}) · etapa «{claims.experiencias[x.etapa]?.puesto}»
+                At {x.empresa} at the same time ({x.coincidencia}) · stage “{claims.experiencias[x.etapa]?.puesto}”
               </p>
               <p className="text-xs text-zinc-500">{x.detalle_via}</p>
             </div>
@@ -240,7 +241,7 @@ function Referentes({ refs, claims }: { refs: Referente[]; claims: CvClaims }) {
           </li>
         ))}
       </ul>
-      {refs.length > 10 && <p className="px-4 py-2 text-xs text-zinc-500">Y {refs.length - 10} más.</p>}
+      {refs.length > 10 && <p className="px-4 py-2 text-xs text-zinc-500">And {refs.length - 10} more.</p>}
     </div>
   );
 }

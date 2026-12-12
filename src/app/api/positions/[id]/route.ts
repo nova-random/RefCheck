@@ -9,7 +9,7 @@ import { posicionConAntecedentes } from "@/lib/background";
 export async function GET(_req: Request, ctx: RouteContext<"/api/positions/[id]">) {
   const { id } = await ctx.params;
   const p = await obtener(id);
-  if (!p) return Response.json({ error: "Esa posición no existe." }, { status: 404 });
+  if (!p) return Response.json({ error: "That position doesn't exist." }, { status: 404 });
   return Response.json({ posicion: posicionConAntecedentes(p) });
 }
 
@@ -25,7 +25,7 @@ export async function PATCH(request: Request, ctx: RouteContext<"/api/positions/
     const posicion = await modificar((ps) => {
       const p = buscar(ps, id);
       if (body.titulo !== undefined) {
-        if (!body.titulo.trim()) throw new ErrorUsuario("Falta el nombre del puesto.");
+        if (!body.titulo.trim()) throw new ErrorUsuario("The job title is missing.");
         p.titulo = body.titulo.trim();
       }
       if (body.departamento !== undefined) p.departamento = body.departamento?.trim() || null;

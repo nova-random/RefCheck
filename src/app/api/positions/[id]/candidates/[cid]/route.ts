@@ -12,9 +12,9 @@ export async function PATCH(request: Request, ctx: RouteContext<"/api/positions/
     const body = (await request.json()) as { autorizacion?: (typeof VALIDAS)[number] };
     const candidato = await modificar((ps) => {
       const c = buscar(ps, id).candidatos.find((x) => x.id === cid);
-      if (!c) throw new ErrorUsuario("Ese candidato no existe.", 404);
+      if (!c) throw new ErrorUsuario("That candidate doesn't exist.", 404);
       if (body.autorizacion) {
-        if (!VALIDAS.includes(body.autorizacion)) throw new ErrorUsuario("Estado de autorización no válido.");
+        if (!VALIDAS.includes(body.autorizacion)) throw new ErrorUsuario("Invalid consent status.");
         c.autorizacion = body.autorizacion;
       }
       return c;

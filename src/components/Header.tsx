@@ -3,8 +3,8 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 
 const TABS = [
-  { href: "/", texto: "Posiciones", activa: (p: string) => p === "/" || p.startsWith("/positions") || p.startsWith("/import") },
-  { href: "/check", texto: "Comprobar un CV", activa: (p: string) => p.startsWith("/check") },
+  { href: "/", texto: "Positions", activa: (p: string) => p === "/" || p.startsWith("/positions") || p.startsWith("/import") },
+  { href: "/check", texto: "Check a CV", activa: (p: string) => p.startsWith("/check") },
 ];
 
 export function Pestanas() {

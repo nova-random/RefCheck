@@ -8,6 +8,6 @@ export async function GET(request: Request) {
   const id = url.searchParams.get("id");
   if (!id) return Response.json({ personas: personasDemo(), hayClave: hayClave() });
   const cv = construirCv(id, url.searchParams.get("mentiras") === "1");
-  if (!cv) return Response.json({ error: "No existe esa persona" }, { status: 404 });
+  if (!cv) return Response.json({ error: "That person doesn't exist." }, { status: 404 });
   return Response.json(cv);
 }

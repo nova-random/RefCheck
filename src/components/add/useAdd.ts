@@ -49,9 +49,9 @@ export function useAdd(posId: string, alTerminar?: () => void) {
         ...malos.map((f) => ({
           clave: `x:${f.name}:${Math.random()}`,
           nombre: f.name,
-          origen: "Archivo",
+          origen: "File",
           estado: "error" as const,
-          error: "Solo PDF o texto. Si es un Word, guárdalo como PDF.",
+          error: "PDF or text only. If it is a Word file, save it as PDF.",
         })),
         ...es,
       ]);
@@ -73,7 +73,7 @@ export function useAdd(posId: string, alTerminar?: () => void) {
   const enviarTexto = useCallback(
     (texto: string) => {
       const clave = `t:${Date.now()}`;
-      setEnvios((es) => [{ clave, nombre: "CV pegado", origen: "Texto", estado: "enviando" }, ...es]);
+      setEnvios((es) => [{ clave, nombre: "Pasted CV", origen: "Text", estado: "enviando" }, ...es]);
       const body = new FormData();
       body.append("texto", texto);
       return enviar(clave, body);
@@ -84,7 +84,7 @@ export function useAdd(posId: string, alTerminar?: () => void) {
   const enviarEjemplo = useCallback(
     (personaId: string, nombre: string, mentiras: boolean) => {
       const clave = `d:${personaId}:${Date.now()}`;
-      setEnvios((es) => [{ clave, nombre, origen: "Red", estado: "enviando" }, ...es]);
+      setEnvios((es) => [{ clave, nombre, origen: "Network", estado: "enviando" }, ...es]);
       const body = new FormData();
       body.append("personaId", personaId);
       if (mentiras) body.append("mentiras", "1");

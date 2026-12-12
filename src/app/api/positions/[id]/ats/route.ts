@@ -9,7 +9,7 @@ import { buscar, ErrorUsuario, respuestaError } from "@/lib/server";
 
 async function posicion(id: string) {
   const p = await obtener(id);
-  if (!p) throw new ErrorUsuario("Esa posición no existe.", 404);
+  if (!p) throw new ErrorUsuario("That position doesn't exist.", 404);
   return p;
 }
 
@@ -19,7 +19,7 @@ async function usada(pos: Posicion, plataforma: string) {
   if (!usadas(pos, emp).has(plataforma))
   {
     const c = conector(plataforma);
-    throw new ErrorUsuario(`${emp.nombre} no usa ${c.nombre}. ${comoActivar(c)}`);
+    throw new ErrorUsuario(`${emp.nombre} doesn't use ${c.nombre}. ${comoActivar(c)}`);
   }
 }
 
@@ -43,12 +43,12 @@ export async function POST(request: Request, ctx: RouteContext<"/api/positions/[
   const { id } = await ctx.params;
   try {
     const { plataforma, ids } = (await request.json()) as { plataforma?: string; ids?: string[] };
-    if (!plataforma || !Array.isArray(ids) || !ids.length) throw new ErrorUsuario("Elige al menos un inscrito.");
+    if (!plataforma || !Array.isArray(ids) || !ids.length) throw new ErrorUsuario("Choose at least one applicant.");
     const pos = await posicion(id);
     await usada(pos, plataforma);
     const b = await bandeja(pos, plataforma);
     const elegidos = b.inscritos.filter((i) => ids.includes(i.externalId));
-    if (!elegidos.length) throw new ErrorUsuario("Esos inscritos ya están en la posición.");
+    if (!elegidos.length) throw new ErrorUsuario("Those applicants are already in this position.");
     const con = conector(plataforma);
     const candidatos = await Promise.all(elegidos.map((i) => traer(i, con, b.modo === "simulado")));
     await modificar((ps) => {

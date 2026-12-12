@@ -403,10 +403,10 @@ export interface Perfil {
 }
 
 export const STATUS: Record<Status, { label: string; short: string; icon: string; text: string; bg: string; ring: string; mark: string; bar: string }> = {
-  verified: { label: "Comprobado", short: "Comprobado", icon: "✓", text: "text-emerald-800", bg: "bg-emerald-50", ring: "ring-emerald-200", mark: "decoration-emerald-500 bg-emerald-50/70", bar: "bg-emerald-500" },
-  partial: { label: "Cierto a medias", short: "Discrepancia", icon: "≈", text: "text-amber-800", bg: "bg-amber-50", ring: "ring-amber-200", mark: "decoration-amber-500 bg-amber-50/80", bar: "bg-amber-400" },
-  unverified: { label: "Sin comprobar", short: "Sin comprobar", icon: "?", text: "text-zinc-600", bg: "bg-zinc-100", ring: "ring-zinc-200", mark: "decoration-zinc-400 decoration-dashed bg-zinc-100/80", bar: "bg-zinc-300" },
-  false: { label: "Probablemente falso", short: "Falso", icon: "✕", text: "text-red-800", bg: "bg-red-50", ring: "ring-red-200", mark: "decoration-red-500 decoration-wavy bg-red-50/80", bar: "bg-red-500" },
+  verified: { label: "Verified", short: "Verified", icon: "✓", text: "text-emerald-800", bg: "bg-emerald-50", ring: "ring-emerald-200", mark: "decoration-emerald-500 bg-emerald-50/70", bar: "bg-emerald-500" },
+  partial: { label: "Partly true", short: "Discrepancy", icon: "≈", text: "text-amber-800", bg: "bg-amber-50", ring: "ring-amber-200", mark: "decoration-amber-500 bg-amber-50/80", bar: "bg-amber-400" },
+  unverified: { label: "Couldn't verify", short: "Unverified", icon: "?", text: "text-zinc-600", bg: "bg-zinc-100", ring: "ring-zinc-200", mark: "decoration-zinc-400 decoration-dashed bg-zinc-100/80", bar: "bg-zinc-300" },
+  false: { label: "Likely false", short: "Likely false", icon: "✕", text: "text-red-800", bg: "bg-red-50", ring: "ring-red-200", mark: "decoration-red-500 decoration-wavy bg-red-50/80", bar: "bg-red-500" },
 };
 
 export const statusOrder: Status[] = ["false", "partial", "unverified", "verified"];

@@ -23,18 +23,18 @@ import type { Etapa } from "./data";
 import type { Hallazgo, Referente } from "./types";
 
 const MESES = [
-  "ene",
-  "feb",
-  "mar",
-  "abr",
-  "may",
-  "jun",
-  "jul",
-  "ago",
-  "sep",
-  "oct",
-  "nov",
-  "dic",
+  "Jan",
+  "Feb",
+  "Mar",
+  "Apr",
+  "May",
+  "Jun",
+  "Jul",
+  "Aug",
+  "Sep",
+  "Oct",
+  "Nov",
+  "Dec",
 ];
 const HOY = 2026 + 11.5 / 12;
 
@@ -43,15 +43,15 @@ const mes = (ym: string | null | undefined) => {
   return m === null ? null : `${MESES[m % 12]} ${Math.floor(m / 12)}`;
 };
 const rango = (ini: string, fin: string | null) =>
-  `${mes(ini) ?? "?"} – ${fin ? (mes(fin) ?? fin) : "actualidad"}`;
+  `${mes(ini) ?? "?"} – ${fin ? (mes(fin) ?? fin) : "present"}`;
 const decimal = (ym: string | null | undefined, porDefecto: number) => {
   const m = aMeses(ym);
   return m === null ? porDefecto : Math.floor(m / 12) + (m % 12) / 12;
 };
 const fecha = (iso: string) =>
-  new Date(iso).toLocaleDateString("es-ES", {
+  new Date(iso).toLocaleDateString("en-GB", {
     day: "numeric",
-    month: "long",
+    month: "short",
     year: "numeric",
     timeZone: "Europe/Madrid",
   });
@@ -85,15 +85,15 @@ const deNivel = (h: Hallazgo): Status =>
 
 function fuenteReferente(r: Referente): Source {
   return {
-    kind: "Coincidencia en la red",
+    kind: "Network overlap",
     name: `${r.nombre}, ${r.rol_actual}`,
-    detail: `Coincidieron en ${r.empresa} (${r.coincidencia}). ${r.detalle_via}`,
+    detail: `Overlapped at ${r.empresa} (${r.coincidencia}). ${r.detalle_via}`,
   };
 }
 
 const historialNova = (e: Etapa): Source => ({
-  kind: "Historial laboral",
-  name: `${e.empresa}: historial registrado en Nova`,
+  kind: "Employment record",
+  name: `${e.empresa}: employment record on Nova`,
   detail: `${e.puesto}, ${rango(e.inicio, e.fin || null)}.`,
 });
 
@@ -110,7 +110,7 @@ export function perfilDe(
   const checks: Record<string, Check> = {};
   const checkOrder: string[] = [];
   const checkItem: Record<string, string> = {};
-  const itemLabel: Record<string, string> = { summary: "Resumen" };
+  const itemLabel: Record<string, string> = { summary: "Summary" };
   const events: TimelineEvent[] = [];
   const stages: Stage[] = [];
 
@@ -126,7 +126,7 @@ export function perfilDe(
   if (claims.titular) headline.push({ t: `${claims.titular}. ` });
   if (claims.anos_experiencia_declarados != null) {
     const anos = r.hallazgos.filter((h) => h.codigo === "ANOS_INFLADOS");
-    const texto = `${claims.anos_experiencia_declarados} años de experiencia`;
+    const texto = `${claims.anos_experiencia_declarados} years of experience`;
     // The engine only compares when the CV has dated stages; without them nothing was checked.
     const comparado =
       r.candidato !== null &&
@@ -146,25 +146,25 @@ export function perfilDe(
         found: anos.length
           ? anos.map((h) => h.detalle).join(" ")
           : comparado
-            ? "Cuadra con su trayectoria y con lo que declaró en su perfil de Nova."
-            : "No tenemos su trayectoria con fechas para contrastarlo.",
+            ? "Matches their career history and what they declared in their Nova profile."
+            : "We don't have a dated career history to compare it with.",
         confidence: anos.length || comparado ? 90 : 0,
         method: [
-          "Sumamos el tiempo desde su primera etapa del CV.",
-          "Lo comparamos con los años que declaró en su perfil de Nova.",
+          "Summed the time since the first stage on the CV.",
+          "Compared it with the years they declared in their Nova profile.",
         ],
         sources:
           anos.length || comparado
             ? [
                 {
-                  kind: "Perfil de Nova",
-                  name: "Respuestas a Nova",
-                  detail: "Años de experiencia declarados.",
+                  kind: "Self-reported",
+                  name: "Nova profile answers",
+                  detail: "Declared years of experience.",
                 },
               ]
             : [],
         question: anos.length
-          ? `Dices ${claims.anos_experiencia_declarados} años. ¿Desde cuándo cuentas y qué etapas incluyes?`
+          ? `You say ${claims.anos_experiencia_declarados} years. Counting from when, and which roles are you including?`
           : undefined,
       }),
     });
@@ -202,25 +202,25 @@ export function perfilDe(
           : "unverified";
     const co = add(item, {
       id: `${item}-co`,
-      label: `Trabajó en ${x.empresa}`,
+      label: `Worked at ${x.empresa}`,
       status: coStatus,
       claimed: `${x.empresa}, ${rango(x.inicio, x.fin)}`,
       found: real
-        ? `Consta en su historial: ${real.puesto} en ${real.empresa}, ${rango(real.inicio, real.fin || null)}.`
+        ? `On record: ${real.puesto} at ${real.empresa}, ${rango(real.inicio, real.fin || null)}.`
         : noConsta.length
           ? noConsta.map((h) => h.detalle).join(" ")
           : existe
-            ? `${existe.detalle} No tenemos su historial en ella.`
+            ? `${existe.detalle} We don't have their employment record there.`
             : null,
       confidence: real ? 95 : noConsta.length ? 85 : 0,
       method: [
-        "Buscamos la empresa en el registro de empresas de Nova.",
+        "Looked up the employer in Nova's company registry.",
         r.candidato
-          ? "La cruzamos con el historial laboral registrado del candidato."
-          : "No hemos podido identificar al candidato en la red.",
+          ? "Cross-checked with the candidate's recorded employment history."
+          : "Couldn't identify the candidate in the network.",
         ...(refs.length
           ? [
-              `Buscamos personas de la red que coincidieron con él o ella allí: ${refs.length}.`,
+              `Looked for people in the network who overlapped with them there: ${refs.length} found.`,
             ]
           : []),
       ],
@@ -229,7 +229,7 @@ export function perfilDe(
         ...(existe
           ? [
               {
-                kind: "Registro de empresas",
+                kind: "Public registry",
                 name: existe.detalle.split(":")[0],
                 detail: existe.detalle,
               },
@@ -241,10 +241,10 @@ export function perfilDe(
         coStatus === "verified"
           ? undefined
           : coStatus === "false"
-            ? `No encontramos ${x.empresa} en tu historial. ¿Qué empresa era y quién puede confirmarlo?`
+            ? `We couldn't find ${x.empresa} in your employment record. Which company was it, and who can confirm it?`
             : quien
-              ? `¿Te importa que hablemos con ${quien}, que coincidió contigo en ${x.empresa}?`
-              : `¿Quién puede confirmar tu etapa en ${x.empresa}?`,
+              ? `Would you mind if we spoke to ${quien}, who overlapped with you at ${x.empresa}?`
+              : `Who can confirm your time at ${x.empresa}?`,
     });
 
     // Title
@@ -262,25 +262,25 @@ export function perfilDe(
         : "unverified";
     const role = add(item, {
       id: `${item}-role`,
-      label: `Puesto: ${x.puesto}`,
+      label: `Title: ${x.puesto}`,
       status: roleStatus,
       claimed: x.puesto,
       found: titulo.length
         ? titulo.map((h) => h.detalle).join(" ")
         : real
           ? mismo
-            ? "Coincide con el historial."
-            : `El historial dice «${real.puesto}».`
+            ? "Title matches."
+            : `Job title in employment record: ${real.puesto}.`
           : null,
       confidence: titulo.length || real ? 90 : 0,
       method: [
-        "Comparamos el puesto del CV con el registrado en su historial.",
-        "Miramos si sube de nivel (p. ej. de técnico a director).",
+        "Compared the claimed title with the verified job title.",
+        "Checked for seniority inflation (e.g. technician to director).",
       ],
       sources: real ? [historialNova(real)] : fuentesRefs,
       question:
         roleStatus === "false" || roleStatus === "partial"
-          ? `El historial dice «${real?.puesto ?? "otro puesto"}». ¿Cuál era tu puesto oficial y a quién reportabas?`
+          ? `The record says "${real?.puesto ?? "a different title"}". What was your official title, and who did you report to?`
           : undefined,
     });
 
@@ -293,7 +293,7 @@ export function perfilDe(
     );
     const dates = add(item, {
       id: `${item}-dates`,
-      label: `Fechas ${rango(x.inicio, x.fin)}`,
+      label: `Dates ${rango(x.inicio, x.fin)}`,
       status: fechas.length
         ? peor(...fechas.map(deNivel))
         : real
@@ -303,15 +303,15 @@ export function perfilDe(
       found: fechas.length
         ? fechas.map((h) => h.detalle).join(" ")
         : real
-          ? `Coinciden con el historial: ${rango(real.inicio, real.fin || null)}.`
+          ? `Match the employment record: ${rango(real.inicio, real.fin || null)}.`
           : null,
       confidence: fechas.length || real ? 95 : 0,
       method: [
-        "Comparamos inicio y fin con el historial registrado (más de 3 meses de diferencia cuenta).",
+        "Compared claimed start/end with the employment record (more than 3 months apart counts).",
       ],
       sources: real ? [historialNova(real)] : [],
       question: fechas.length
-        ? `Tu CV dice ${rango(x.inicio, x.fin)}; el registro dice otra cosa. ¿A qué se debe la diferencia?`
+        ? `Your CV says ${rango(x.inicio, x.fin)}; records show something else. What explains the difference?`
         : undefined,
     });
     for (const [k, h] of de(
@@ -327,21 +327,21 @@ export function perfilDe(
         found: h.detalle,
         confidence: 80,
         method: [
-          "Ordenamos las etapas del CV y miramos solapes, huecos y ascensos.",
+          "Put the CV stages in order and looked for overlaps, gaps and promotions.",
         ],
         sources: [],
         question:
           h.codigo === "SOLAPAMIENTO"
-            ? "¿Compaginaste los dos trabajos? ¿Con qué dedicación?"
+            ? "Did you hold both jobs at once? Full-time or part-time?"
             : h.codigo === "HUECO"
-              ? "¿Qué hiciste en ese tiempo?"
-              : "¿Cómo fue ese ascenso y qué responsabilidades cambiaron?",
+              ? "What were you doing during that time?"
+              : "How did that promotion come about, and what changed in your responsibilities?",
       });
 
     // A stage confirmed only by people who can vouch for it.
     if (!real && est?.estado === "corroborable" && quien)
       checks[co].found =
-        `${checks[co].found ? `${checks[co].found} ` : ""}Pueden confirmarlo ${refs.length} ${refs.length === 1 ? "persona" : "personas"} de la red, la más cercana ${quien}.`;
+        `${checks[co].found ? `${checks[co].found} ` : ""}${refs.length} ${refs.length === 1 ? "person" : "people"} in the network can confirm it, the closest being ${quien}.`;
 
     experiencia.push({
       id: item,
@@ -372,18 +372,18 @@ export function perfilDe(
   }
   stages.sort((a, b) => a.claimed[0] - b.claimed[0]);
 
-  const sections: CvSection[] = [{ title: "Experiencia", items: experiencia }];
+  const sections: CvSection[] = [{ title: "Experience", items: experiencia }];
 
   // —— education ——
   if (ant?.estudios) {
     const e = ant.estudios;
-    itemLabel.edu = "Formación";
+    itemLabel.edu = "Education";
     const otros = claims.formacion
       .flatMap((f) => f.split(/\s\+\s/))
       .map((t) => t.trim())
       .filter((t) => t && t !== e.titulo);
     sections.push({
-      title: "Formación",
+      title: "Education",
       items: [
         {
           id: "edu",
@@ -403,21 +403,21 @@ export function perfilDe(
                 found: e.detalle,
                 confidence: e.estado === "declarado" ? 0 : 90,
                 method: [
-                  "Buscamos los títulos que tienen registrados las empresas donde ha trabajado.",
+                  "Looked up the degrees on record at the companies where they've worked.",
                 ],
                 sources:
                   e.estado === "declarado"
                     ? [
                         {
-                          kind: "Lo dice el CV",
-                          name: "Solo el CV",
-                          detail: "Sin documento que lo respalde.",
+                          kind: "Self-reported",
+                          name: "CV only",
+                          detail: "No supporting document.",
                         },
                       ]
                     : [
                         {
-                          kind: "Registro de la empresa",
-                          name: "Titulación acreditada",
+                          kind: "Employment record",
+                          name: "Degree on record",
                           detail: e.detalle,
                         },
                       ],
@@ -425,8 +425,8 @@ export function perfilDe(
                   e.estado === "acreditado"
                     ? undefined
                     : e.estado === "no_coincide"
-                      ? "Tu empresa tiene registrado otro título. ¿Lo terminaste? ¿Puedes traer el título?"
-                      : "¿Puedes traer el título o el certificado académico?",
+                      ? "Your employer has a different degree on record. Did you finish this one, and can you bring the certificate?"
+                      : "Can you bring your degree certificate or academic transcript?",
               }),
             },
           ],
@@ -456,12 +456,12 @@ export function perfilDe(
         found: x.detalle,
         confidence: 90,
         method: [
-          `Buscamos la certificación en el registro público de ${x.emisor} (simulado en la demo).`,
+          `Looked up the certification in the ${x.emisor} public registry (simulated in the demo).`,
         ],
         sources: [
           {
-            kind: "Registro público",
-            name: `Registro de ${x.emisor} (simulado)`,
+            kind: "Public registry",
+            name: `${x.emisor} certification registry (simulated)`,
             detail: x.detalle,
           },
         ],
@@ -469,8 +469,8 @@ export function perfilDe(
           x.estado === "vigente"
             ? undefined
             : x.estado === "caducada"
-              ? `Tu ${x.nombre} ha caducado. ¿Piensas renovarla?`
-              : `No encontramos tu ${x.nombre} en el registro de ${x.emisor}. ¿Con qué nombre o número está?`,
+              ? `Your ${x.nombre} has lapsed. Do you plan to renew it?`
+              : `We couldn't find your ${x.nombre} in the ${x.emisor} registry. What name or ID is it under?`,
       });
       certItems.push([{ t: x.nombre, c: id }]);
       const anios = [...x.detalle.matchAll(/\b(20\d\d)\b/g)].map((m) =>
@@ -487,17 +487,17 @@ export function perfilDe(
           .slice(0, 2)
           .join(" ");
       if (anios[0])
-        events.push({ at: anios[0] + 0.3, label: corto, check: id });
+        events.push({ at: anios[0] + 0.3, label: `${corto} granted`, check: id });
       if (x.estado === "caducada" && anios[1])
         events.push({
           at: anios[1] + 0.3,
-          label: `Caduca ${corto}`,
+          label: `${corto} lapses`,
           check: id,
         });
     }
-    const idiomas = ant.idiomas.filter((i) => !/^espa/i.test(i.idioma));
+    const idiomas = ant.idiomas.filter((i) => !/^(espa|spanish)/i.test(i.idioma));
     if (idiomas.length) {
-      const segs: Seg[] = [{ t: "Idiomas: " }];
+      const segs: Seg[] = [{ t: "Languages: " }];
       for (const [k, i] of idiomas.entries()) {
         const texto = i.nivel ? `${i.idioma} (${i.nivel})` : i.idioma;
         if (k) segs.push({ t: ", " });
@@ -516,27 +516,27 @@ export function perfilDe(
             found: i.detalle,
             confidence: i.estado === "en_duda" ? 75 : 0,
             method: [
-              "Leímos las evaluaciones de desempeño de sus empresas anteriores.",
+              "Read the performance reviews from their previous employers.",
             ],
             sources:
               i.estado === "en_duda"
                 ? [
                     {
-                      kind: "Registro de la empresa",
-                      name: "Evaluación de desempeño",
+                      kind: "Employment record",
+                      name: "Performance review",
                       detail: i.detalle ?? "",
                     },
                   ]
                 : [
                     {
-                      kind: "Lo dice el CV",
-                      name: "Solo el CV",
-                      detail: "Sin certificado.",
+                      kind: "Self-reported",
+                      name: "CV only",
+                      detail: "No certificate.",
                     },
                   ],
             question:
               i.estado === "en_duda"
-                ? `¿Podemos hacer parte de la entrevista en ${i.idioma.toLowerCase()}?`
+                ? `Could we run part of the interview in ${i.idioma}?`
                 : undefined,
           }),
         });
@@ -545,9 +545,9 @@ export function perfilDe(
     }
   }
   if (certItems.length) {
-    itemLabel.certs = "Certificaciones";
+    itemLabel.certs = "Certifications";
     sections.push({
-      title: "Certificaciones e idiomas",
+      title: "Certifications & languages",
       items: [
         {
           id: "certs",
@@ -562,24 +562,24 @@ export function perfilDe(
 
   // —— public footprint: things anyone can find ——
   if (ant?.publico.length) {
-    itemLabel.publico = "Público";
+    itemLabel.publico = "Public";
     const bullets = ant.publico.map((p, k) => {
       const id = add("publico", {
         id: `pub-${k}`,
         label: p.titulo,
         status: "verified",
-        claimed: p.empresa ? `Su etapa en ${p.empresa}` : p.titulo,
+        claimed: p.empresa ? `Their time at ${p.empresa}` : p.titulo,
         found: `${p.titulo} (${p.anio}).`,
         confidence: 80,
         method: [
-          "Buscamos su nombre en prensa, contratación pública, vídeos de eventos y colegios profesionales (simulado en la demo).",
+          "Searched for their name in the press, public procurement, event videos and professional registers (simulated in the demo).",
         ],
         sources: [
           {
             kind:
               p.tipo === "concurso" || p.tipo === "registro"
-                ? "Registro público"
-                : "Dato público",
+                ? "Public registry"
+                : "Public fact",
             name: p.fuente,
             detail: `${p.anio}`,
           },
@@ -588,10 +588,10 @@ export function perfilDe(
       events.push({
         at: p.anio + 0.5,
         label: {
-          articulo: "Artículo",
-          concurso: "Contrato público",
-          charla: "Charla",
-          registro: "Colegiación",
+          articulo: "Article",
+          concurso: "Public contract",
+          charla: "Talk",
+          registro: "Professional register",
         }[p.tipo],
         check: id,
       });
@@ -602,11 +602,11 @@ export function perfilDe(
       ];
     });
     sections.push({
-      title: "Información pública",
+      title: "Public information",
       items: [
         {
           id: "publico",
-          heading: [{ t: "Lo que se encuentra de él o ella" }],
+          heading: [{ t: "What anyone can find about them" }],
           sub: [],
           dates: [],
           bullets,
@@ -629,7 +629,7 @@ export function perfilDe(
       company: empresa,
       role: pos.titulo,
       appliedOn: fecha(c.creado),
-      stage: "Cribado",
+      stage: "Screening",
     },
     candidate: {
       name: nombre,
@@ -689,15 +689,15 @@ function requisitosDe(c: CandidatoPos, pos: Posicion): Perfil["requisitos"] {
     critico: x.requisito.critico,
     status: ESTADO_REQ[x.estado],
     estado: {
-      confirmado: "Confirmado",
-      por_confirmar: "Por confirmar",
-      en_duda: "En duda",
-      sin_respaldo: "No lo menciona",
+      confirmado: "Confirmed",
+      por_confirmar: "To confirm",
+      en_duda: "In doubt",
+      sin_respaldo: "Not mentioned",
     }[x.estado],
     motivo: x.motivo,
     quien:
       x.referente && x.estado !== "confirmado"
-        ? `Puede confirmarlo ${x.referente.nombre}, ${x.referente.rol_actual.toLowerCase()} (coincidieron en ${x.referente.empresa}).`
+        ? `${x.referente.nombre}, ${x.referente.rol_actual.toLowerCase()}, can confirm it (they overlapped at ${x.referente.empresa}).`
         : null,
   }));
 }

@@ -47,16 +47,23 @@ export const TONO_VEREDICTO: Record<ResultadoCheck["veredicto"], Tono> = {
   "Alto riesgo": "rojo",
 };
 
+/** The verdict values are stored data (Spanish); this is how they read in the UI. */
+export const NOMBRE_VEREDICTO: Record<ResultadoCheck["veredicto"], string> = {
+  Consistente: "Consistent",
+  Revisar: "Review",
+  "Alto riesgo": "High risk",
+};
+
 export function ChipVeredicto({ veredicto }: { veredicto: ResultadoCheck["veredicto"] | null }) {
-  if (!veredicto) return <Chip tono="gris">Sin comprobar</Chip>;
-  return <Chip tono={TONO_VEREDICTO[veredicto]}>{veredicto}</Chip>;
+  if (!veredicto) return <Chip tono="gris">Not checked</Chip>;
+  return <Chip tono={TONO_VEREDICTO[veredicto]}>{NOMBRE_VEREDICTO[veredicto]}</Chip>;
 }
 
 const PRIORIDAD: Record<Prioridad["nivel"], { tono: Tono; texto: string }> = {
-  alta: { tono: "rojo", texto: "Validar primero" },
-  media: { tono: "ambar", texto: "Validar" },
-  baja: { tono: "verde", texto: "Listo" },
-  sin_comprobar: { tono: "gris", texto: "Comprobar" },
+  alta: { tono: "rojo", texto: "Validate first" },
+  media: { tono: "ambar", texto: "Validate" },
+  baja: { tono: "verde", texto: "Ready" },
+  sin_comprobar: { tono: "gris", texto: "Check" },
 };
 
 export function ChipPrioridad({ nivel }: { nivel: Prioridad["nivel"] }) {
@@ -70,7 +77,7 @@ export function ChipPrioridad({ nivel }: { nivel: Prioridad["nivel"] }) {
 
 export function Miga({ pasos }: { pasos: { href?: string; texto: string }[] }) {
   return (
-    <nav aria-label="Ruta" className="flex flex-wrap items-center gap-1 text-sm text-zinc-500">
+    <nav aria-label="Breadcrumb" className="flex flex-wrap items-center gap-1 text-sm text-zinc-500">
       {pasos.map((p, i) => (
         <span key={i} className="flex items-center gap-1">
           {i > 0 && <span aria-hidden>/</span>}
@@ -87,7 +94,7 @@ export function Miga({ pasos }: { pasos: { href?: string; texto: string }[] }) {
   );
 }
 
-export function Cargando({ texto = "Cargando…" }: { texto?: string }) {
+export function Cargando({ texto = "Loading…" }: { texto?: string }) {
   return <p className="py-16 text-center text-sm text-zinc-500">{texto}</p>;
 }
 

@@ -30,17 +30,17 @@ export function AnadirCandidatos() {
   return (
     <main className="mx-auto flex w-full max-w-6xl flex-col gap-5 px-4 pb-14 pt-5 sm:px-6">
       <div className="flex flex-col gap-2.5">
-        <Miga pasos={[{ href: "/", texto: "Posiciones" }, { href: `/positions/${id}`, texto: posicion.titulo }, { texto: "Añadir candidatos" }]} />
-        <h1 className="text-3xl font-bold tracking-tight">Añadir candidatos</h1>
-        <p className="text-[15px] text-zinc-500">Cada CV se comprueba solo en cuanto llega, en unos segundos.</p>
+        <Miga pasos={[{ href: "/", texto: "Positions" }, { href: `/positions/${id}`, texto: posicion.titulo }, { texto: "Add candidates" }]} />
+        <h1 className="text-3xl font-bold tracking-tight">Add candidates</h1>
+        <p className="text-[15px] text-zinc-500">Each CV is checked automatically as soon as it arrives, in a few seconds.</p>
       </div>
 
       <section aria-labelledby="bandeja" className={`${tarjeta} flex flex-col gap-4 p-4 sm:p-5`}>
         <div className="flex flex-col gap-1">
           <h2 id="bandeja" className="text-lg font-bold">
-            Inscritos esperando en tus plataformas
+            Applicants waiting on your platforms
           </h2>
-          <p className="text-sm text-zinc-600">Tráelos de una vez: cada CV se comprueba al llegar.</p>
+          <p className="text-sm text-zinc-600">Bring them in at once. Each CV is checked as it arrives.</p>
         </div>
         <FromAts posicion={posicion} onTraer={add.traerAts} />
       </section>
@@ -53,16 +53,16 @@ export function AnadirCandidatos() {
       >
         {input}
         <div className="flex flex-col items-start gap-2">
-          <h2 className="text-sm font-semibold">¿Te llegó un CV por otro lado?</h2>
-          <p className="text-sm text-zinc-600">Arrastra aquí los PDF o elígelos.</p>
+          <h2 className="text-sm font-semibold">Got a CV some other way?</h2>
+          <p className="text-sm text-zinc-600">Drag PDFs here or choose them.</p>
           <button onClick={abrir} className={btn2}>
-            Elegir archivos
+            Choose files
           </button>
           <button onClick={() => setDemo((x) => !x)} aria-expanded={demo} className={`${enlace} text-zinc-600`}>
-            {demo ? "Ocultar el CV de ejemplo" : "Usar un CV de ejemplo de la red"}
+            {demo ? "Hide the example CV" : "Use an example CV from the network"}
           </button>
         </div>
-        <PegarTexto onEnviar={add.enviarTexto} filas={4} etiqueta="O escribe o pega lo que sepas del candidato" />
+        <PegarTexto onEnviar={add.enviarTexto} filas={4} etiqueta="Or type or paste what you know about the candidate" />
       </div>
       {demo && (
         <div className={`${tarjeta} p-4 sm:p-5`}>
@@ -83,10 +83,10 @@ function Recibidos({ posicion, add }: { posicion: Posicion; add: ReturnType<type
     <section aria-labelledby="recibidos" className="flex flex-col">
       <div className="flex items-baseline justify-between gap-2 pb-1">
         <h2 id="recibidos" className={etiquetaSeccion}>
-          Recibidos ahora
+          Just received
         </h2>
         <span aria-live="polite" className="text-[13px] text-zinc-500">
-          {listos} de {add.envios.length} comprobados
+          {listos} of {add.envios.length} checked
         </span>
       </div>
       <ul>
@@ -96,7 +96,7 @@ function Recibidos({ posicion, add }: { posicion: Posicion; add: ReturnType<type
       </ul>
       {listos > 0 && (
         <Link href={`/positions/${posicion.id}`} className={`${btn2} mt-2 self-start`}>
-          Ver el orden de validación
+          See the validation order
         </Link>
       )}
     </section>

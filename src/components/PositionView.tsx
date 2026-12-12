@@ -64,9 +64,9 @@ export function VistaPosicion() {
   const sub = [
     posicion.departamento,
     posicion.ubicacion,
-    dondePublicada(posicion) ? `publicada en ${dondePublicada(posicion)}` : null,
-    `${posicion.candidatos.length} ${posicion.candidatos.length === 1 ? "candidato" : "candidatos"}`,
-    pendientes.length ? `${pendientes.length} sin comprobar` : null,
+    dondePublicada(posicion) ? `posted on ${dondePublicada(posicion)}` : null,
+    `${posicion.candidatos.length} ${posicion.candidatos.length === 1 ? "candidate" : "candidates"}`,
+    pendientes.length ? `${pendientes.length} not checked` : null,
   ].filter(Boolean);
 
   const cuenta = (e: EstadoFila) => filas.filter((f) => estadoDe(f.c) === e).length;
@@ -77,7 +77,7 @@ export function VistaPosicion() {
   return (
     <main className="mx-auto flex w-full max-w-[1440px] flex-col gap-5 px-4 pb-14 pt-5 sm:px-6">
       <div className="flex flex-col gap-2.5">
-        <Miga pasos={[{ href: "/", texto: "Posiciones" }, { texto: posicion.titulo }]} />
+        <Miga pasos={[{ href: "/", texto: "Positions" }, { texto: posicion.titulo }]} />
         <div className="flex flex-wrap items-end justify-between gap-4">
           <div className="flex min-w-72 flex-1 flex-col gap-1.5">
             <h1 className="text-3xl font-bold tracking-tight">{posicion.titulo}</h1>
@@ -86,14 +86,14 @@ export function VistaPosicion() {
           <div className="flex flex-wrap gap-2.5">
             {pendientes.some((c) => c.estado === "pendiente") && (
               <button onClick={comprobarPendientes} disabled={comprobandoTodos} className={btn2}>
-                {comprobandoTodos && <Spinner />} Comprobar pendientes ({pendientes.filter((c) => c.estado === "pendiente").length})
+                {comprobandoTodos && <Spinner />} Check pending ({pendientes.filter((c) => c.estado === "pendiente").length})
               </button>
             )}
             <Link href={`/positions/${id}/add`} className={btn1}>
               <svg aria-hidden width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round">
                 <path d="M8 3v10M3 8h10" />
               </svg>
-              Añadir candidatos
+              Add candidates
             </Link>
           </div>
         </div>
@@ -103,21 +103,21 @@ export function VistaPosicion() {
       <div className="grid grid-cols-1 items-start gap-5 xl:grid-cols-[minmax(0,1fr)_340px]">
         {filas.length === 0 ? (
           <div className={`${tarjeta} flex flex-col items-center gap-3 p-10 text-center`}>
-            <p className="text-lg font-semibold">Sin candidatos todavía</p>
+            <p className="text-lg font-semibold">No candidates yet</p>
             <p className="max-w-md text-sm text-zinc-500">
-              Sube sus CV en PDF o tráelos de tu ATS y se comprueban solos. Los ordenaremos según las prioridades de esta posición.
+              Upload their CVs as PDFs or bring them in from your ATS, and they&apos;re checked automatically. We&apos;ll order them by this position&apos;s priorities.
             </p>
             <Link href={`/positions/${id}/add`} className={btn1}>
-              Añadir candidatos
+              Add candidates
             </Link>
           </div>
         ) : (
           <section aria-labelledby="cola" className="flex min-w-0 flex-col gap-3">
             <h2 id="cola" className="text-lg font-bold">
-              Orden de validación
+              Validation order
             </h2>
 
-            <div role="group" aria-label="Filtrar candidatos" className="flex flex-wrap gap-1.5">
+            <div role="group" aria-label="Filter candidates" className="flex flex-wrap gap-1.5">
               {FILTROS.filter((f) => f.id === "todos" || cuenta(f.id) > 0).map((f) => {
                 const n = f.id === "todos" ? filas.length : cuenta(f.id);
                 const on = activo === f.id;
@@ -142,15 +142,15 @@ export function VistaPosicion() {
                 <thead>
                   <tr className="text-xs font-semibold uppercase tracking-wide text-zinc-500">
                     <th scope="col" className={`${th} w-10 text-right`}>
-                      <span className="sr-only">Orden</span>#
+                      <span className="sr-only">Order</span>#
                     </th>
-                    <th scope="col" className={th}>Candidato</th>
-                    <th scope="col" className={`${th} w-32`}>Estado</th>
-                    <th scope="col" className={`${th} w-28`}>Experiencia laboral</th>
-                    <th scope="col" className={`${th} w-[15%]`}>Estudios</th>
-                    <th scope="col" className={`${th} w-[15%]`}>Certificaciones</th>
-                    <th scope="col" className={`${th} w-[13%]`}>Idiomas</th>
-                    <th scope="col" className={`${th} w-28`}>Público</th>
+                    <th scope="col" className={th}>Candidate</th>
+                    <th scope="col" className={`${th} w-32`}>Status</th>
+                    <th scope="col" className={`${th} w-28`}>Work experience</th>
+                    <th scope="col" className={`${th} w-[15%]`}>Education</th>
+                    <th scope="col" className={`${th} w-[15%]`}>Certifications</th>
+                    <th scope="col" className={`${th} w-[13%]`}>Languages</th>
+                    <th scope="col" className={`${th} w-28`}>Public</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -180,7 +180,7 @@ export function VistaPosicion() {
           </section>
         )}
 
-        <aside aria-label="Prioridades de la posición" className="xl:sticky xl:top-4 xl:max-h-[calc(100dvh-2rem)] xl:overflow-y-auto">
+        <aside aria-label="Position priorities" className="xl:sticky xl:top-4 xl:max-h-[calc(100dvh-2rem)] xl:overflow-y-auto">
           <Requisitos posicion={posicion} onCambio={setPosicion} />
         </aside>
       </div>
@@ -200,11 +200,11 @@ function estadoDe(c: CandidatoPos): EstadoFila {
 }
 
 const FILTROS: { id: EstadoFila | "todos"; texto: string }[] = [
-  { id: "todos", texto: "Todos" },
-  { id: "alto", texto: "Alto riesgo" },
-  { id: "revisar", texto: "Revisar" },
-  { id: "consistente", texto: "Consistentes" },
-  { id: "sin_comprobar", texto: "Sin comprobar" },
+  { id: "todos", texto: "All" },
+  { id: "alto", texto: "High risk" },
+  { id: "revisar", texto: "Review" },
+  { id: "consistente", texto: "Consistent" },
+  { id: "sin_comprobar", texto: "Not checked" },
 ];
 
 const TONO_MARCA = { verde: "text-emerald-800", ambar: "text-amber-800", rojo: "text-red-800", gris: "text-zinc-500" } as const;
@@ -224,7 +224,7 @@ const Vacio = ({ texto = "—" }: { texto?: string }) => <span className="text-s
 function Estudios({ a }: { a: Antecedentes }) {
   const e = a.estudios;
   if (!e) return <Vacio />;
-  const m = { acreditado: ["verde", "Acreditado"], declarado: ["gris", "Declarado"], no_coincide: ["rojo", "No coincide"] } as const;
+  const m = { acreditado: ["verde", "On record"], declarado: ["gris", "Self-reported"], no_coincide: ["rojo", "Doesn't match"] } as const;
   return (
     <div className="flex flex-col gap-0.5" title={e.detalle}>
       <span className="line-clamp-2 text-[13px]">{e.titulo}</span>
@@ -245,42 +245,44 @@ function Certificaciones({ a }: { a: Antecedentes }) {
         {cs.length > 1 && <span className="text-zinc-500"> +{cs.length - 1}</span>}
       </span>
       {malas ? (
-        <Marca tono="ambar">{malas === 1 ? "1 no encontrada" : `${malas} no encontradas`}</Marca>
+        <Marca tono="ambar">{`${malas} not found`}</Marca>
       ) : caducadas ? (
-        <Marca tono="ambar">{caducadas === 1 ? "1 caducada" : `${caducadas} caducadas`}</Marca>
+        <Marca tono="ambar">{`${caducadas} expired`}</Marca>
       ) : (
-        <Marca tono="verde">{cs.length === 1 ? "Vigente" : "Vigentes"}</Marca>
+        <Marca tono="verde">Valid</Marca>
       )}
     </div>
   );
 }
 
 function Idiomas({ a }: { a: Antecedentes }) {
-  // Spanish is a given here: show the others.
-  const otros = a.idiomas.filter((i) => normalizarIdioma(i.idioma) !== "espanol");
+  // Spanish is a given here: show the others. The language name may come in Spanish or English.
+  const otros = a.idiomas.filter((i) => !ESPANOL.has(normalizarIdioma(i.idioma)));
   if (!otros.length) return <Vacio />;
   const dudas = otros.filter((i) => i.estado === "en_duda");
   return (
     <div className="flex flex-col gap-0.5" title={dudas.map((i) => i.detalle).join("\n") || undefined}>
       <span className="text-[13px]">{otros.map((i) => (i.nivel ? `${i.idioma} ${i.nivel}` : i.idioma)).join(", ")}</span>
-      {dudas.length ? <Marca tono="ambar">{dudas.map((i) => i.idioma).join(", ")} en duda</Marca> : <Marca tono="gris">Declarados</Marca>}
+      {dudas.length ? <Marca tono="ambar">{dudas.map((i) => i.idioma).join(", ")} in doubt</Marca> : <Marca tono="gris">Self-reported</Marca>}
     </div>
   );
 }
 
-const TIPO_PUBLICO = { articulo: "Artículo", concurso: "Contrato público", charla: "Charla", registro: "Registro" } as const;
+const TIPO_PUBLICO = { articulo: "Article", concurso: "Public contract", charla: "Talk", registro: "Professional register" } as const;
 
 function Publico({ a }: { a: Antecedentes }) {
   const ps = a.publico;
-  if (!ps.length) return <Vacio texto="Nada encontrado" />;
+  if (!ps.length) return <Vacio texto="Nothing found" />;
   const tipos = [...new Set(ps.map((p) => TIPO_PUBLICO[p.tipo]))];
   return (
     <div className="flex flex-col gap-0.5" title={ps.map((p) => `${p.anio} · ${p.titulo} (${p.fuente})`).join("\n")}>
-      <span className="text-[13px] font-semibold">{ps.length === 1 ? "1 resultado" : `${ps.length} resultados`}</span>
+      <span className="text-[13px] font-semibold">{ps.length === 1 ? "1 result" : `${ps.length} results`}</span>
       <span className="text-[12px] text-zinc-500">{tipos.join(" · ")}</span>
     </div>
   );
 }
+
+const ESPANOL = new Set(["espanol", "castellano", "spanish"]);
 
 function normalizarIdioma(s: string) {
   return s
@@ -296,15 +298,15 @@ function Experiencia({ c }: { c: CandidatoPos }) {
   const ok = etapas.filter((e) => e.estado === "confirmada").length;
   const mal = etapas.filter((e) => e.estado === "contradicha").length;
   return (
-    <div className="flex flex-col gap-1" title={`${ok} de ${etapas.length} etapas confirmadas con la red`}>
+    <div className="flex flex-col gap-1" title={`${ok} of ${etapas.length} stages confirmed by the network`}>
       <span className="text-sm tabular-nums">
         <span className="font-semibold">{ok}</span>
-        <span className="text-zinc-500"> / {etapas.length} validadas</span>
+        <span className="text-zinc-500"> / {etapas.length} verified</span>
       </span>
       <span aria-hidden className="h-1 w-14 overflow-hidden rounded-full bg-stone-200">
         <span className="block h-full rounded-full bg-emerald-600" style={{ width: `${(ok / etapas.length) * 100}%` }} />
       </span>
-      {mal > 0 && <Marca tono="rojo">{mal === 1 ? "1 no cuadra" : `${mal} no cuadran`}</Marca>}
+      {mal > 0 && <Marca tono="rojo">{mal === 1 ? "1 doesn't add up" : `${mal} don't add up`}</Marca>}
     </div>
   );
 }
@@ -332,13 +334,13 @@ function Fila({ posId, orden, c, onComprobar }: PropsCandidato & { orden: number
           {/* The check's state lives here too: checking, failed (paste the text), or waiting. */}
           {c.estado === "comprobando" ? (
             <span className="inline-flex items-center gap-2 pt-0.5 text-sm text-zinc-500">
-              <Spinner /> Comprobando…
+              <Spinner /> Checking…
             </span>
           ) : c.estado === "error" ? (
             <div className="flex flex-col items-start gap-0.5">
               <span className="text-[13px] text-red-800">{c.error}</span>
               <button onClick={() => setPegar((x) => !x)} aria-expanded={pegar} className={`${enlace} min-h-0! py-1`}>
-                Pegar el texto
+                Paste the text
               </button>
             </div>
           ) : (
@@ -346,7 +348,7 @@ function Fila({ posId, orden, c, onComprobar }: PropsCandidato & { orden: number
               <ChipVeredicto veredicto={c.resultado?.veredicto ?? null} />
               {c.estado === "pendiente" && (
                 <button onClick={() => onComprobar()} className={`${enlace} min-h-0! py-1`}>
-                  Comprobar ahora
+                  Check now
                 </button>
               )}
             </div>
@@ -372,7 +374,7 @@ function Fila({ posId, orden, c, onComprobar }: PropsCandidato & { orden: number
           </>
         ) : (
           <td colSpan={4} className={`${td} text-sm text-zinc-400`}>
-            Se completa al comprobar el CV.
+            Filled in when the CV is checked.
           </td>
         )}
       </tr>
@@ -407,10 +409,10 @@ function TarjetaCandidato({ posId, c, onComprobar }: PropsCandidato) {
         <dl className="grid grid-cols-2 gap-x-4 gap-y-3 border-t border-stone-100 pt-3">
           {(
             [
-              ["Estudios", Estudios],
-              ["Certificaciones", Certificaciones],
-              ["Idiomas", Idiomas],
-              ["Público", Publico],
+              ["Education", Estudios],
+              ["Certifications", Certificaciones],
+              ["Languages", Idiomas],
+              ["Public", Publico],
             ] as const
           ).map(([t, Celda]) => (
             <div key={t} className="flex min-w-0 flex-col gap-1">
@@ -424,12 +426,12 @@ function TarjetaCandidato({ posId, c, onComprobar }: PropsCandidato) {
       )}
       {c.estado === "comprobando" && (
         <span className="inline-flex items-center gap-2 text-sm text-zinc-500">
-          <Spinner /> Comprobando…
+          <Spinner /> Checking…
         </span>
       )}
       {c.estado === "pendiente" && (
         <button onClick={() => onComprobar()} className={`${btn2} self-start`}>
-          Comprobar ahora
+          Check now
         </button>
       )}
       {c.estado === "error" && (
@@ -444,7 +446,7 @@ function TarjetaCandidato({ posId, c, onComprobar }: PropsCandidato) {
             />
           ) : (
             <button onClick={() => setPegar(true)} className={`${btn2} self-start`}>
-              Pegar el texto
+              Paste the text
             </button>
           )}
         </>
@@ -458,11 +460,11 @@ function PegarTexto({ onEnviar }: { onEnviar: (texto: string) => void }) {
   return (
     <div className="flex flex-col gap-2">
       <label className="text-sm font-semibold" htmlFor="pegar-cv">
-        Texto del CV
+        CV text
       </label>
       <textarea id="pegar-cv" value={t} onChange={(e) => setT(e.target.value)} rows={6} className={`${campo} font-mono text-xs`} />
       <button onClick={() => onEnviar(t)} disabled={!t.trim()} className={`${btn1} self-start`}>
-        Comprobar
+        Check
       </button>
     </div>
   );
@@ -512,10 +514,10 @@ function Requisitos({ posicion, onCambio }: { posicion: Posicion; onCambio: (p: 
     <section aria-labelledby="req" className={`${tarjeta} flex flex-col gap-4 p-5`}>
       <div className="flex flex-col gap-1">
         <h2 id="req" className="text-lg font-bold">
-          Prioridades
+          Priorities
         </h2>
         {posicion.documentos.length > 0 && (
-          <p className="text-[13px] text-zinc-500">Leído de {posicion.documentos.join(", ")}</p>
+          <p className="text-[13px] text-zinc-500">Read from {posicion.documentos.join(", ")}</p>
         )}
       </div>
       {posicion.enfoque && !leyendo && (
@@ -526,14 +528,14 @@ function Requisitos({ posicion, onCambio }: { posicion: Posicion; onCambio: (p: 
 
       {leyendo && (
         <p className="inline-flex items-center gap-2 text-sm text-zinc-600">
-          <Spinner /> Leyendo…
+          <Spinner /> Reading…
         </p>
       )}
       {error && <Aviso>{error}</Aviso>}
 
       {posicion.requisitos.length === 0 && !leyendo ? (
         <p className="text-sm text-zinc-500">
-          Sin requisitos todavía. Escribe abajo qué buscas.
+          No requirements yet. Write below what you&apos;re looking for.
         </p>
       ) : (
         <ul className="flex flex-col divide-y divide-stone-100">
@@ -542,16 +544,16 @@ function Requisitos({ posicion, onCambio }: { posicion: Posicion; onCambio: (p: 
               <span className="flex min-w-0 flex-1 flex-col items-start gap-0.5">
                 <button
                   onClick={() => guardar(posicion.requisitos.map((x) => (x.id === r.id ? { ...x, critico: !x.critico } : x)))}
-                  title="Cambiar entre imprescindible y valorable"
+                  title="Switch between must-have and nice-to-have"
                   className="-my-1 flex min-h-9 shrink-0 items-center"
                 >
-                  {r.critico ? <Chip tono="azul">Imprescindible</Chip> : <Chip tono="gris">Valorable</Chip>}
+                  {r.critico ? <Chip tono="azul">Must-have</Chip> : <Chip tono="gris">Nice-to-have</Chip>}
                 </button>
                 <span className="text-sm">{r.texto}</span>
               </span>
               <button
                 onClick={() => guardar(posicion.requisitos.filter((x) => x.id !== r.id))}
-                aria-label={`Quitar «${r.texto}»`}
+                aria-label={`Remove "${r.texto}"`}
                 className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-lg text-zinc-400 hover:bg-stone-100 hover:text-zinc-700"
               >
                 ×
@@ -567,12 +569,12 @@ function Requisitos({ posicion, onCambio }: { posicion: Posicion; onCambio: (p: 
           e.preventDefault();
           const body = new FormData();
           body.append("texto", texto);
-          body.append("nombre", "Tus notas");
+          body.append("nombre", "Your notes");
           leer(body);
         }}
       >
         <label htmlFor="notas-pos" className="text-sm font-semibold">
-          Escribe lo que sepas de la posición
+          Write what you know about the position
         </label>
         <textarea
           id="notas-pos"
@@ -583,11 +585,11 @@ function Requisitos({ posicion, onCambio }: { posicion: Posicion; onCambio: (p: 
           }}
           rows={4}
           disabled={leyendo}
-          placeholder="Un requisito, lo que te dijo el hiring manager o el enlace a la oferta"
+          placeholder="A requirement, what the hiring manager told you, or a link to the posting"
           className={`${campo} min-h-0! bg-white py-2.5 text-sm`}
         />
         <button type="submit" disabled={!texto.trim() || leyendo} className={`${btn1} self-start`}>
-          {leyendo && <Spinner />} Sacar conclusiones
+          {leyendo && <Spinner />} Update from notes
         </button>
       </form>
       <div className="flex flex-col items-start gap-1">
@@ -602,7 +604,7 @@ function Requisitos({ posicion, onCambio }: { posicion: Posicion; onCambio: (p: 
           }}
         />
         <button onClick={() => input.current?.click()} disabled={leyendo} className={enlace}>
-          Subir la oferta o un documento
+          Upload the posting or a document
         </button>
       </div>
     </section>

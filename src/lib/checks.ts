@@ -2,6 +2,7 @@
 // No LLM here, so every finding points at the dataset rows behind it.
 import {
   buscarEmpresa,
+  enIngles,
   historialPorEmpresa,
   historialPorPersona,
   normalizar,
@@ -36,8 +37,10 @@ function solape(a0: number, a1: number, b0: number, b1: number) {
 }
 
 function rango(ini: string, fin: string | null | undefined) {
-  return `${ini || "?"} – ${fin || "actualidad"}`;
+  return `${ini || "?"} – ${fin || "present"}`;
 }
+
+const mesesTxt = (n: number) => `${n} ${n === 1 ? "month" : "months"}`;
 
 /**
  * Rough seniority rank of a job title, Spanish or English. 2 = plain professional.
@@ -95,7 +98,7 @@ function emparejarEtapa(
 export function identificarCandidato(claims: CvClaims, personaId?: string | null): Candidato | null {
   if (personaId && personaPorId.has(personaId)) {
     const p = personaPorId.get(personaId)!;
-    return { persona_id: p.id, nombre: p.nombre_ficticio, rol_actual: p.rol_actual, metodo: "Elegido a mano" };
+    return { persona_id: p.id, nombre: p.nombre_ficticio, rol_actual: p.rol_actual, metodo: "Picked by hand" };
   }
   const n = normalizar(claims.nombre);
   if (!n) return null;
@@ -117,7 +120,7 @@ export function identificarCandidato(claims: CvClaims, personaId?: string | null
     persona_id: p.id,
     nombre: p.nombre_ficticio,
     rol_actual: p.rol_actual,
-    metodo: conEmpresa ? "Nombre y al menos una empresa en común" : "Solo por el nombre: confírmalo",
+    metodo: conEmpresa ? "Name and at least one shared employer" : "Name only: confirm it",
   };
 }
 
@@ -139,23 +142,23 @@ function buscarReferentes(
     vistos.add(e.persona_id);
     const p = personaPorId.get(e.persona_id);
     let via: Referente["via"] = "sin_camino";
-    let detalle = "No hay camino en la red: contacto en frío";
+    let detalle = "No path in the network: cold contact";
     if (candidatoId) {
       const directa = vecinos.get(candidatoId)?.get(e.persona_id);
       if (directa) {
         via = "directa";
-        detalle = `${directa.tipo_relacion} (${directa.cercania.toLowerCase()}, ¿pedir ayuda? ${directa.confianza_para_pedir_ayuda})`;
+        detalle = `${enIngles(directa.tipo_relacion)} (${enIngles(directa.cercania).toLowerCase()} tie, open to helping: ${enIngles(directa.confianza_para_pedir_ayuda).toLowerCase()})`;
       } else {
         for (const [intermedio, r] of vecinos.get(candidatoId) ?? []) {
           if (vecinos.get(intermedio)?.has(e.persona_id)) {
             via = "dos_saltos";
-            detalle = `A través de ${personaPorId.get(intermedio)?.nombre_ficticio ?? intermedio} (${r.tipo_relacion.toLowerCase()})`;
+            detalle = `Through ${personaPorId.get(intermedio)?.nombre_ficticio ?? intermedio} (${enIngles(r.tipo_relacion).toLowerCase()})`;
             break;
           }
         }
       }
     } else {
-      detalle = "Trabajó allí a la vez: el reclutador puede pedirle confirmación";
+      detalle = "Worked there at the same time: the recruiter can ask them to confirm";
     }
     out.push({
       persona_id: e.persona_id,
@@ -193,15 +196,15 @@ export function verificar(claims: CvClaims, personaId?: string | null, sinIdenti
     const ini = aMeses(x.inicio);
     const fin = finMeses(x.fin);
     const empresa = buscarEmpresa(x.empresa);
-    const quien = `${x.puesto} en ${x.empresa}`;
+    const quien = `${x.puesto} at ${x.empresa}`;
     let estado: EtapaResultado["estado"] = "no_verificable";
 
     if (ini === null) {
       hallazgos.push({
         codigo: "SIN_FECHAS",
         nivel: "aviso",
-        titulo: "Etapa sin fechas",
-        detalle: `${quien} no indica cuándo empezó.`,
+        titulo: "Stage without dates",
+        detalle: `${quien} has no start date.`,
         etapa: i,
         evidencia: [],
       });
@@ -209,8 +212,8 @@ export function verificar(claims: CvClaims, personaId?: string | null, sinIdenti
       hallazgos.push({
         codigo: "FECHAS_IMPOSIBLES",
         nivel: "alerta",
-        titulo: "Fechas imposibles",
-        detalle: `${quien}: ${rango(x.inicio, x.fin)} termina antes de empezar o empieza en el futuro.`,
+        titulo: "Impossible dates",
+        detalle: `${quien}: ${rango(x.inicio, x.fin)} ends before it starts or starts in the future.`,
         etapa: i,
         evidencia: [],
       });
@@ -220,8 +223,8 @@ export function verificar(claims: CvClaims, personaId?: string | null, sinIdenti
       hallazgos.push({
         codigo: "EMPRESA_VERIFICADA",
         nivel: "ok",
-        titulo: "La empresa existe",
-        detalle: `${empresa.nombre}: ${empresa.descripcion.toLowerCase()} (${empresa.tamano}, ${empresa.ciudad}).`,
+        titulo: "Company exists",
+        detalle: `${empresa.nombre}: ${empresa.descripcion.toLowerCase()} (${enIngles(empresa.tamano)}, ${empresa.ciudad}).`,
         etapa: i,
         evidencia: [`empresas ${empresa.empresa_id}`],
       });
@@ -229,8 +232,8 @@ export function verificar(claims: CvClaims, personaId?: string | null, sinIdenti
       hallazgos.push({
         codigo: "EMPRESA_NO_ENCONTRADA",
         nivel: candidato ? "alerta" : "aviso",
-        titulo: "Empresa no encontrada",
-        detalle: `"${x.empresa}" no está en el registro de empresas${candidato ? " ni en el historial del candidato" : ""}.`,
+        titulo: "Company not found",
+        detalle: `"${x.empresa}" is not in the company registry${candidato ? " or in the candidate's history" : ""}.`,
         etapa: i,
         evidencia: [],
       });
@@ -255,8 +258,8 @@ export function verificar(claims: CvClaims, personaId?: string | null, sinIdenti
           hallazgos.push({
             codigo: "TITULO_INFLADO",
             nivel: salto >= 2 ? "alerta" : "aviso",
-            titulo: "Puesto por encima del registrado",
-            detalle: `El CV dice "${x.puesto}"; el historial dice "${real.puesto}".`,
+            titulo: "Title higher than on record",
+            detalle: `The CV says "${x.puesto}"; their history says "${real.puesto}".`,
             etapa: i,
             evidencia: [ref],
           });
@@ -269,8 +272,8 @@ export function verificar(claims: CvClaims, personaId?: string | null, sinIdenti
           hallazgos.push({
             codigo: "FECHAS_DISTINTAS",
             nivel: Math.max(dIni, dFin) > 9 ? "alerta" : "aviso",
-            titulo: "Fechas distintas a las registradas",
-            detalle: `El CV dice ${rango(x.inicio, x.fin)}; el historial dice ${rango(real.inicio, real.fin)} (${Math.max(dIni, dFin)} meses de diferencia).`,
+            titulo: "Dates differ from the record",
+            detalle: `The CV says ${rango(x.inicio, x.fin)}; their history says ${rango(real.inicio, real.fin)} (${mesesTxt(Math.max(dIni, dFin))} apart).`,
             etapa: i,
             evidencia: [ref],
           });
@@ -281,8 +284,8 @@ export function verificar(claims: CvClaims, personaId?: string | null, sinIdenti
           hallazgos.push({
             codigo: "SIGUE_ACTUAL_FALSO",
             nivel: "alerta",
-            titulo: "Dice que sigue, pero salió",
-            detalle: `El CV lo presenta como trabajo actual; el historial dice que terminó en ${real.fin}.`,
+            titulo: "Says they still work there, but they left",
+            detalle: `The CV shows it as their current job; their history says it ended in ${real.fin}.`,
             etapa: i,
             evidencia: [ref],
           });
@@ -292,8 +295,8 @@ export function verificar(claims: CvClaims, personaId?: string | null, sinIdenti
           hallazgos.push({
             codigo: "ETAPA_CONFIRMADA",
             nivel: "ok",
-            titulo: "Etapa confirmada por su historial",
-            detalle: `${real.puesto} en ${real.empresa}, ${rango(real.inicio, real.fin)}.`,
+            titulo: "Stage confirmed by their history",
+            detalle: `${real.puesto} at ${real.empresa}, ${rango(real.inicio, real.fin)}.`,
             etapa: i,
             evidencia: [ref],
           });
@@ -303,8 +306,8 @@ export function verificar(claims: CvClaims, personaId?: string | null, sinIdenti
         hallazgos.push({
           codigo: "ETAPA_NO_EN_HISTORIAL",
           nivel: empresa ? "aviso" : "alerta",
-          titulo: "Etapa que no consta",
-          detalle: `${quien} no aparece en el historial registrado del candidato.`,
+          titulo: "Stage not on record",
+          detalle: `${quien} is not in the candidate's recorded history.`,
           etapa: i,
           evidencia: [`historial ${candidato.persona_id}`],
         });
@@ -331,8 +334,8 @@ export function verificar(claims: CvClaims, personaId?: string | null, sinIdenti
     hallazgos.push({
       codigo: "ETAPA_OMITIDA",
       nivel: "info",
-      titulo: "Etapa registrada que el CV no menciona",
-      detalle: `${e.puesto} en ${e.empresa}, ${rango(e.inicio, e.fin)}.`,
+      titulo: "Recorded stage the CV leaves out",
+      detalle: `${e.puesto} at ${e.empresa}, ${rango(e.inicio, e.fin)}.`,
       etapa: null,
       evidencia: [`historial ${e.persona_id}#${e.orden}`],
     });
@@ -353,8 +356,8 @@ export function verificar(claims: CvClaims, personaId?: string | null, sinIdenti
         hallazgos.push({
           codigo: "SOLAPAMIENTO",
           nivel: parcial ? "info" : "aviso",
-          titulo: "Dos trabajos a la vez",
-          detalle: `${ordenadas[a].x.empresa} y ${ordenadas[b].x.empresa} se solapan ${s} meses. Puede ser legítimo (media jornada, freelance): pregúntalo.`,
+          titulo: "Two jobs at once",
+          detalle: `${ordenadas[a].x.empresa} and ${ordenadas[b].x.empresa} overlap by ${mesesTxt(s)}. It can be legitimate (part-time, freelance): ask about it.`,
           etapa: ordenadas[b].i,
           evidencia: [],
         });
@@ -370,8 +373,8 @@ export function verificar(claims: CvClaims, personaId?: string | null, sinIdenti
       hallazgos.push({
         codigo: "HUECO",
         nivel: "info",
-        titulo: "Hueco en la trayectoria",
-        detalle: `${hueco} meses entre ${prev.x.empresa} y ${cur.x.empresa}.`,
+        titulo: "Gap in the career",
+        detalle: `${mesesTxt(hueco)} between ${prev.x.empresa} and ${cur.x.empresa}.`,
         etapa: cur.i,
         evidencia: [],
       });
@@ -382,8 +385,8 @@ export function verificar(claims: CvClaims, personaId?: string | null, sinIdenti
       hallazgos.push({
         codigo: "SALTO_SENIORITY",
         nivel: "aviso",
-        titulo: "Ascenso muy rápido",
-        detalle: `De "${prev.x.puesto}" a "${cur.x.puesto}" en ${meses} meses.`,
+        titulo: "Very fast promotion",
+        detalle: `From "${prev.x.puesto}" to "${cur.x.puesto}" in ${mesesTxt(meses)}.`,
         etapa: cur.i,
         evidencia: [],
       });
@@ -397,8 +400,8 @@ export function verificar(claims: CvClaims, personaId?: string | null, sinIdenti
       hallazgos.push({
         codigo: "ANOS_INFLADOS",
         nivel: declarados > tramo + 2 ? "alerta" : "aviso",
-        titulo: "Más años de experiencia que de trayectoria",
-        detalle: `Declara ${declarados} años, pero su primera etapa empieza hace ${tramo.toFixed(1)}.`,
+        titulo: "More years of experience than their career spans",
+        detalle: `Claims ${declarados} years, but their first stage started ${tramo.toFixed(1)} years ago.`,
         etapa: null,
         evidencia: [],
       });
@@ -409,8 +412,8 @@ export function verificar(claims: CvClaims, personaId?: string | null, sinIdenti
         hallazgos.push({
           codigo: "ANOS_INFLADOS",
           nivel: "alerta",
-          titulo: "Más años de los que declaró a Nova",
-          detalle: `El CV dice ${declarados} años; en su perfil de Nova dijo ${registrados}.`,
+          titulo: "More years than they told Nova",
+          detalle: `The CV says ${declarados} years; their Nova profile says ${registrados}.`,
           etapa: null,
           evidencia: [`respuestas ${candidato.persona_id}.anos_experiencia_total`],
         });

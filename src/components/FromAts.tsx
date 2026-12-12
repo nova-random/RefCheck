@@ -22,7 +22,7 @@ interface InfoConector {
 function haceDias(iso: string | null) {
   if (!iso) return null;
   const d = Math.round((Date.parse("2026-12-12T12:00:00Z") - Date.parse(iso)) / 86_400_000);
-  return d <= 0 ? "hoy" : d === 1 ? "ayer" : `hace ${d} días`;
+  return d <= 0 ? "today" : d === 1 ? "yesterday" : `${d} days ago`;
 }
 
 export function FromAts({
@@ -33,7 +33,7 @@ export function FromAts({
   onTraer: (plataforma: string, nombre: string, inscritos: { externalId: string; nombre: string }[]) => Promise<void>;
 }) {
   const [conectores, setConectores] = useState<InfoConector[]>([]);
-  const [empresa, setEmpresa] = useState("La empresa");
+  const [empresa, setEmpresa] = useState("The company");
   const [sel, setSel] = useState<string | null>(null);
   const [b, setB] = useState<Bandeja | null>(null);
   const [cargando, setCargando] = useState(true);
@@ -112,7 +112,7 @@ export function FromAts({
   const usadasPrimero = (l: InfoConector[]) => [...l].sort((a, b) => Number(b.usada) - Number(a.usada));
   const grupos = [
     { titulo: "ATS", lista: usadasPrimero(conectores.filter((c) => c.acceso === "clave")) },
-    { titulo: "Portales de empleo", lista: usadasPrimero(conectores.filter((c) => c.acceso === "partner")) },
+    { titulo: "Job boards", lista: usadasPrimero(conectores.filter((c) => c.acceso === "partner")) },
   ];
   const boton = (c: InfoConector) => (
     <button
@@ -131,13 +131,13 @@ export function FromAts({
       <PlatformLogo id={c.id} nombre={c.nombre} apagado={!c.usada} />
       <span className="flex-1">
         {c.nombre}
-        {!c.usada && <span className="sr-only"> (no la usáis)</span>}
+        {!c.usada && <span className="sr-only"> (not used by your company)</span>}
       </span>
-      {c.conectado && <span aria-label="conectado" className="h-1.5 w-1.5 rounded-full bg-emerald-600" />}
+      {c.conectado && <span aria-label="connected" className="h-1.5 w-1.5 rounded-full bg-emerald-600" />}
     </button>
   );
   const selector = (
-    <nav aria-label="Plataformas">
+    <nav aria-label="Platforms">
       <div className="-mx-1 flex gap-1 overflow-x-auto px-1 md:hidden">{usadasPrimero(grupos.flatMap((g) => g.lista)).map(boton)}</div>
       <div className="hidden flex-col gap-3 md:flex">
         {grupos.map((g) => (
@@ -156,19 +156,19 @@ export function FromAts({
       {elegida && !elegida.usada && (
         <div className="flex flex-col items-start gap-2 rounded-[10px] bg-stone-50 px-4 py-5">
           <p className="text-sm font-semibold">
-            {empresa} no usa {elegida.nombre}.
+            {empresa} doesn’t use {elegida.nombre}.
           </p>
           <p className="text-sm text-zinc-600">{elegida.comoActivar}</p>
-          {elegida.comoActivar.includes("importar") && (
+          {/importar|\bimport/i.test(elegida.comoActivar) && (
             <Link href="/import" className={enlace}>
-              Importar ofertas
+              Import postings
             </Link>
           )}
         </div>
       )}
       {cargando && (
         <p className="inline-flex items-center gap-2 py-2 text-sm text-zinc-600">
-          <Spinner /> Pidiendo los inscritos…
+          <Spinner /> Fetching applicants…
         </p>
       )}
       {error && <Aviso>{error}</Aviso>}
@@ -176,14 +176,14 @@ export function FromAts({
         <>
           {b.modo === "simulado" ? (
             <p className="rounded-[10px] bg-amber-50 px-3 py-2.5 text-[13px] text-amber-900">
-              <strong>Simulado.</strong> Sin {b.plataforma.acceso === "partner" ? "acuerdo de partner" : "clave"} de {b.plataforma.nombre} respondemos
-              con el formato de su API y personas de la red. {b.plataforma.comoConectar}
+              <strong>Simulated.</strong> Without a {b.plataforma.nombre} {b.plataforma.acceso === "partner" ? "partner agreement" : "key"}, we answer
+              in its API format with people from the network. {b.plataforma.comoConectar}
             </p>
           ) : (
-            <p className="text-[13px] text-emerald-800">Conectado a {b.plataforma.nombre} con tu clave.</p>
+            <p className="text-[13px] text-emerald-800">Connected to {b.plataforma.nombre} with your key.</p>
           )}
           {b.inscritos.length === 0 ? (
-            <p className="py-3 text-sm text-zinc-500">No hay inscritos nuevos en {b.plataforma.nombre}.</p>
+            <p className="py-3 text-sm text-zinc-500">No new applicants on {b.plataforma.nombre}.</p>
           ) : (
             <>
               <ul>
@@ -202,18 +202,18 @@ export function FromAts({
                           {[i.titular, i.fase, haceDias(i.aplicado)].filter(Boolean).join(" · ")}
                         </span>
                       </span>
-                      {!i.cv && <Chip tono="gris">Sin CV por API</Chip>}
+                      {!i.cv && <Chip tono="gris">No CV via API</Chip>}
                     </label>
                   </li>
                 ))}
               </ul>
               <button onClick={traer} disabled={!elegidos.size || trayendo} className={`${btn1} self-start`}>
-                {trayendo && <Spinner />} Traer {elegidos.size} y comprobar
+                {trayendo && <Spinner />} Bring in {elegidos.size} and check
               </button>
             </>
           )}
           <details className="text-[13px]">
-            <summary className="inline-flex min-h-11 cursor-pointer items-center font-semibold text-blue-800">Ver la llamada a la API</summary>
+            <summary className="inline-flex min-h-11 cursor-pointer items-center font-semibold text-blue-800">See the API call</summary>
             <p className="mb-1.5 break-all font-mono text-xs text-zinc-700">
               {b.peticion.metodo} {b.peticion.url}
               <br />
@@ -232,7 +232,7 @@ export function FromAts({
     <div className="flex flex-col gap-4 md:flex-row">
       <div className="flex shrink-0 flex-col gap-1.5 md:w-52">
         <div className="rounded-xl bg-stone-100 p-1.5 md:p-2">{selector}</div>
-        {conectores.some((c) => !c.usada) && <p className="px-1 text-xs text-zinc-500">En gris, las que {empresa} no usa todavía.</p>}
+        {conectores.some((c) => !c.usada) && <p className="px-1 text-xs text-zinc-500">Greyed out: the ones {empresa} doesn’t use yet.</p>}
       </div>
       {contenido}
     </div>

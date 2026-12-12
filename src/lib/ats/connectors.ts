@@ -44,14 +44,14 @@ async function pedir(url: string, init: RequestInit & { json?: unknown } = {}): 
     signal: AbortSignal.timeout(15000),
     cache: "no-store",
   });
-  if (r.status === 401 || r.status === 403) throw new Error(`La clave no tiene acceso (${r.status}). Revisa sus permisos.`);
-  if (!r.ok) throw new Error(`La API ha respondido con un error (${r.status}).`);
+  if (r.status === 401 || r.status === 403) throw new Error(`The key doesn't have access (${r.status}). Check its permissions.`);
+  if (!r.ok) throw new Error(`The API returned an error (${r.status}).`);
   return r.json();
 }
 /** The response of one call in a call-keyed raw response ("GET /v3/applications?…" → body). */
 const llamada = <T,>(b: unknown, prefijo: string): T => {
   const e = Object.entries(b as Record<string, unknown>).find(([k]) => k.startsWith(prefijo));
-  if (!e) throw new Error(`Falta la respuesta de ${prefijo}.`);
+  if (!e) throw new Error(`Missing the response for ${prefijo}.`);
   return e[1] as T;
 };
 const basic = (usuario: string, clave = "") => `Basic ${Buffer.from(`${usuario}:${clave}`).toString("base64")}`;
@@ -74,8 +74,8 @@ const greenhouse: Conector = {
   acceso: "clave",
   variables: ["GREENHOUSE_CLIENT_ID", "GREENHOUSE_CLIENT_SECRET"],
   docs: "https://harvestdocs.greenhouse.io/reference/get_v3-applications",
-  comoConectar: "Un admin crea credenciales «Harvest V3 (OAuth)» en Configure › API Credentials con permisos de lectura de jobs, applications, candidates y attachments.",
-  peticion: (pos) => ({ metodo: "GET", url: `https://harvest.greenhouse.io/v3/applications?job_ids=${idJob(pos)}`, auth: "Bearer (OAuth client credentials en auth.greenhouse.io/token)" }),
+  comoConectar: "An admin creates \"Harvest V3 (OAuth)\" credentials in Configure › API Credentials with read access to jobs, applications, candidates and attachments.",
+  peticion: (pos) => ({ metodo: "GET", url: `https://harvest.greenhouse.io/v3/applications?job_ids=${idJob(pos)}`, auth: "Bearer (OAuth client credentials at auth.greenhouse.io/token)" }),
   idSimulado: (a) => String(900000 + (a.semilla % 99999)),
   simular(pos, as) {
     const job = Number(idJob(pos));
@@ -136,9 +136,9 @@ const greenhouse: Conector = {
       const cv = adjuntos.find((k) => k.application_id === app.id && k.type === "resume");
       return {
         externalId: String(app.id),
-        nombre: c ? `${c.first_name} ${c.last_name}` : `Candidato ${app.candidate_id}`,
+        nombre: c ? `${c.first_name} ${c.last_name}` : `Candidate ${app.candidate_id}`,
         email: c?.email_addresses[0]?.value ?? null,
-        titular: [c?.title, c?.company].filter(Boolean).join(" en ") || null,
+        titular: [c?.title, c?.company].filter(Boolean).join(" at ") || null,
         ciudad: app.location_address,
         fase: app.stage_name,
         aplicado: app.created_at,
@@ -156,7 +156,7 @@ const greenhouse: Conector = {
     const base = "https://harvest.greenhouse.io/v3";
     const jobs = (await pedir(`${base}/jobs?status=open&per_page=500`, { headers: auth })) as { id: number; name: string }[];
     const job = jobs.find((j) => mismoPuesto(j.name, titulo(pos)));
-    if (!job) throw new Error(`No hay ningún job abierto en Greenhouse llamado «${titulo(pos)}».`);
+    if (!job) throw new Error(`There's no open job in Greenhouse called "${titulo(pos)}".`);
     const q1 = `applications?job_ids=${job.id}&status=active&per_page=100`;
     const aplicaciones = (await pedir(`${base}/${q1}`, { headers: auth })) as GhApp[];
     if (!aplicaciones.length) return { [`GET /v3/${q1}`]: aplicaciones };
@@ -183,9 +183,9 @@ const lever: Conector = {
   acceso: "clave",
   variables: ["LEVER_API_KEY"],
   docs: "https://hire.lever.co/developer/documentation#list-all-opportunities",
-  comoConectar: "Un admin crea una clave en Settings › Integrations and API › API Credentials con lectura de opportunities y resumes.",
+  comoConectar: "An admin creates a key in Settings › Integrations and API › API Credentials with read access to opportunities and resumes.",
   cabecerasCv: (env) => ({ authorization: basic(env.LEVER_API_KEY) }),
-  peticion: (pos) => ({ metodo: "GET", url: `https://api.lever.co/v1/opportunities?posting_id=${uuid(h(pos.id))}&expand=stage`, auth: "Basic (la clave como usuario)" }),
+  peticion: (pos) => ({ metodo: "GET", url: `https://api.lever.co/v1/opportunities?posting_id=${uuid(h(pos.id))}&expand=stage`, auth: "Basic (the key as username)" }),
   idSimulado: (a) => uuid(a.semilla),
   simular(pos, as) {
     const data: LvOpp[] = as.map((a) => ({
@@ -252,7 +252,7 @@ const lever: Conector = {
     const base = "https://api.lever.co/v1";
     const postings = (await pedir(`${base}/postings?state=published&limit=100`, { headers: auth })) as { data: { id: string; text: string }[] };
     const p = postings.data.find((x) => mismoPuesto(x.text, titulo(pos)));
-    if (!p) throw new Error(`No hay ninguna oferta publicada en Lever llamada «${titulo(pos)}».`);
+    if (!p) throw new Error(`There's no published posting in Lever called "${titulo(pos)}".`);
     const q = `opportunities?posting_id=${p.id}&expand=stage&limit=100`;
     const oportunidades = (await pedir(`${base}/${q}`, { headers: auth })) as LvOpps;
     const resumes: LvResumes = {};
@@ -274,8 +274,8 @@ const ashby: Conector = {
   acceso: "clave",
   variables: ["ASHBY_API_KEY"],
   docs: "https://developers.ashbyhq.com/reference/applicationlist",
-  comoConectar: "Un admin crea una clave en Admin › Integrations › API Keys con los permisos jobsRead y candidatesRead.",
-  peticion: (pos) => ({ metodo: "POST", url: `https://api.ashbyhq.com/application.list {"jobId":"${uuid(h(pos.id))}"}`, auth: "Basic (la clave como usuario)" }),
+  comoConectar: "An admin creates a key in Admin › Integrations › API Keys with the jobsRead and candidatesRead permissions.",
+  peticion: (pos) => ({ metodo: "POST", url: `https://api.ashbyhq.com/application.list {"jobId":"${uuid(h(pos.id))}"}`, auth: "Basic (the key as username)" }),
   idSimulado: (a) => uuid(a.semilla),
   simular(pos, as) {
     const results: AsApp[] = as.map((a) => ({
@@ -338,7 +338,7 @@ const ashby: Conector = {
     const api = (metodo: string, json: unknown) => pedir(`https://api.ashbyhq.com/${metodo}`, { headers, json });
     const jobs = (await api("job.list", { status: ["Open"], limit: 100 })) as { results: { id: string; title: string }[] };
     const job = jobs.results.find((j) => mismoPuesto(j.title, titulo(pos)));
-    if (!job) throw new Error(`No hay ningún job abierto en Ashby llamado «${titulo(pos)}».`);
+    if (!job) throw new Error(`There's no open job in Ashby called "${titulo(pos)}".`);
     const aplicaciones = (await api("application.list", { jobId: job.id, status: "Active", limit: 100 })) as AsApps;
     const candidatos: AsCands = {};
     const ficheros: AsFiles = {};
@@ -360,8 +360,8 @@ const teamtailor: Conector = {
   acceso: "clave",
   variables: ["TEAMTAILOR_API_KEY"],
   docs: "https://docs.teamtailor.com/",
-  comoConectar: "Un admin crea una clave «Admin» con permiso de lectura en Settings › Integrations › API keys.",
-  peticion: (pos) => ({ metodo: "GET", url: `https://api.teamtailor.com/v1/jobs/${idJob(pos, 4)}/candidates?page[size]=30`, auth: "Token token=… y X-Api-Version: 20240904" }),
+  comoConectar: "An admin creates an \"Admin\" key with read access in Settings › Integrations › API keys.",
+  peticion: (pos) => ({ metodo: "GET", url: `https://api.teamtailor.com/v1/jobs/${idJob(pos, 4)}/candidates?page[size]=30`, auth: "Token token=… and X-Api-Version: 20240904" }),
   idSimulado: (a) => String(4500000 + (a.semilla % 99999)),
   simular(pos, as) {
     return {
@@ -410,8 +410,8 @@ const recruitee: Conector = {
   acceso: "clave",
   variables: ["RECRUITEE_COMPANY_ID", "RECRUITEE_API_TOKEN"],
   docs: "https://apidocs.recruitee.com/",
-  comoConectar: "Cada persona crea un token en Settings › Apps and plugins › Personal API tokens; ahí aparece también el company_id.",
-  peticion: (pos) => ({ metodo: "GET", url: `https://api.recruitee.com/c/88123/candidates?offer_id=${idJob(pos, 6)}`, auth: "Bearer (token personal)" }),
+  comoConectar: "Each user creates a token in Settings › Apps and plugins › Personal API tokens, where the company_id is shown too.",
+  peticion: (pos) => ({ metodo: "GET", url: `https://api.recruitee.com/c/88123/candidates?offer_id=${idJob(pos, 6)}`, auth: "Bearer (personal token)" }),
   idSimulado: (a) => String(1711000 + (a.semilla % 99999)),
   simular(pos, as) {
     const id = (a: Aspirante) => 1711000 + (a.semilla % 99999);
@@ -469,7 +469,7 @@ const factorial: Conector = {
   acceso: "clave",
   variables: ["FACTORIAL_API_KEY"],
   docs: "https://apidoc.factorialhr.com/reference/get_api-2026-10-01-resources-ats-applications",
-  comoConectar: "Un admin crea una clave en Settings › API Keys (se muestra una sola vez).",
+  comoConectar: "An admin creates a key in Settings › API Keys (it's shown only once).",
   peticion: (pos) => ({ metodo: "GET", url: `https://api.factorialhr.com/api/2026-10-01/resources/ats/applications?ats_job_posting_id=${idJob(pos, 3)}`, auth: "x-api-key" }),
   idSimulado: (a) => String(50000 + (a.semilla % 9999)),
   simular(pos, as) {
@@ -503,11 +503,11 @@ const factorial: Conector = {
     const cands = x["GET /api/2026-10-01/resources/ats/candidates/:id"] as Record<string, { full_name: string; email: string }>;
     return lista.data.map((app) => ({
       externalId: app.id,
-      nombre: cands[app.ats_candidate_id]?.full_name ?? `Candidato ${app.ats_candidate_id}`,
+      nombre: cands[app.ats_candidate_id]?.full_name ?? `Candidate ${app.ats_candidate_id}`,
       email: cands[app.ats_candidate_id]?.email ?? null,
       titular: null,
       ciudad: null,
-      fase: `Fase ${app.ats_application_phase_id}`,
+      fase: `Phase ${app.ats_application_phase_id}`,
       aplicado: app.created_at,
       cv: app.cv ? { url: app.cv.url, nombre: app.cv.filename } : null,
     }));
@@ -520,8 +520,8 @@ const workable: Conector = {
   acceso: "clave",
   variables: ["WORKABLE_SUBDOMAIN", "WORKABLE_TOKEN"],
   docs: "https://workable.readme.io/reference/job-candidates-index",
-  comoConectar: "Crea un token en Integrations › «Generate new token» con los permisos r_jobs y r_candidates.",
-  peticion: (pos) => ({ metodo: "GET", url: `https://tuempresa.workable.com/spi/v3/candidates?shortcode=${shortcode(pos)}`, auth: "Bearer (token de la cuenta)" }),
+  comoConectar: "Create a token in Integrations › \"Generate new token\" with the r_jobs and r_candidates permissions.",
+  peticion: (pos) => ({ metodo: "GET", url: `https://yourcompany.workable.com/spi/v3/candidates?shortcode=${shortcode(pos)}`, auth: "Bearer (account token)" }),
   idSimulado: (a) => hex(a.semilla, 7),
   simular(pos, as) {
     return {
@@ -586,8 +586,8 @@ const personio: Conector = {
   variables: ["PERSONIO_CLIENT_ID", "PERSONIO_CLIENT_SECRET"],
   docs: "https://developer.personio.de/reference/get_v2-recruiting-applications",
   comoConectar:
-    "Un admin crea una integración propia (client id y secret) con el permiso personio:recruiting:read. Ojo: la API de Personio no deja descargar los CV, solo subirlos.",
-  peticion: () => ({ metodo: "GET", url: "https://api.personio.de/v2/recruiting/applications?limit=100", auth: "Bearer (OAuth client credentials en /v2/auth/token)" }),
+    "An admin creates a custom integration (client id and secret) with the personio:recruiting:read permission. Note: Personio's API can upload CVs but not download them.",
+  peticion: () => ({ metodo: "GET", url: "https://api.personio.de/v2/recruiting/applications?limit=100", auth: "Bearer (OAuth client credentials at /v2/auth/token)" }),
   idSimulado: (a) => String(8812000 + (a.semilla % 99999)),
   simular(pos, as) {
     const job = { id: idJob(pos, 6), name: pos.titulo, category: { id: "13415", name: pos.departamento ?? "General" }, department: { id: "321", name: pos.departamento ?? "General" } };
@@ -640,8 +640,8 @@ const linkedin: Conector = {
   acceso: "partner",
   variables: [],
   docs: "https://learn.microsoft.com/en-us/linkedin/talent/apply-connect/receive-applications",
-  comoConectar: "Con Apply Connect, LinkedIn envía cada candidatura a un webhook firmado; hace falta ser partner de LinkedIn Talent Solutions.",
-  peticion: () => ({ metodo: "POST", url: "https://fastcheck.example/webhooks/linkedin (lo llama LinkedIn, una vez por candidatura)", auth: "X-LI-Signature: hmacsha256 del cuerpo" }),
+  comoConectar: "With Apply Connect, LinkedIn sends each application to a signed webhook. You need to be a LinkedIn Talent Solutions partner.",
+  peticion: () => ({ metodo: "POST", url: "https://fastcheck.example/webhooks/linkedin (LinkedIn calls it once per application)", auth: "X-LI-Signature: hmacsha256 of the body" }),
   idSimulado: (a) => `urn:li:jobApplication:${7700000000 + (a.semilla % 99999999)}`,
   simular(pos, as) {
     return {
@@ -684,9 +684,9 @@ const linkedin: Conector = {
         externalId: w.jobApplicationId,
         nombre: `${c?.firstNameAnswer?.value ?? ""} ${c?.lastNameAnswer?.value ?? ""}`.trim(),
         email: c?.emailAnswer?.value ?? null,
-        titular: t ? `${t.title.value} en ${t.company.value}` : null,
+        titular: t ? `${t.title.value} at ${t.company.value}` : null,
         ciudad: c?.locationAnswer?.locationCityAnswer ?? null,
-        fase: "Solicitud",
+        fase: "Applied",
         aplicado: new Date(w.appliedAt).toISOString(),
         cv: media ? { url: media, nombre: null } : null,
       };
@@ -700,8 +700,8 @@ const infojobs: Conector = {
   acceso: "partner",
   variables: [],
   docs: "https://developer.infojobs.net/documentation/operation/soap-getOfferCurriculumsv3.xhtml",
-  comoConectar: "Los CV de una oferta se leen con getOfferCurriculumsV3 (SOAP) o llegan por webhook; InfoJobs da las credenciales solo a partners.",
-  peticion: (pos) => ({ metodo: "POST", url: `https://api.infojobs.net/soap/WSOfferCurriculumService getOfferCurriculumsV3(offerId=${hex(h(pos.id), 30)})`, auth: "WS-Security (client id y secret) + authnHeader del empleador" }),
+  comoConectar: "A posting's CVs are read with getOfferCurriculumsV3 (SOAP) or arrive by webhook. InfoJobs only gives credentials to partners.",
+  peticion: (pos) => ({ metodo: "POST", url: `https://api.infojobs.net/soap/WSOfferCurriculumService getOfferCurriculumsV3(offerId=${hex(h(pos.id), 30)})`, auth: "WS-Security (client id and secret) + the employer's authnHeader" }),
   idSimulado: (a) => `app-${980000000 + (a.semilla % 9999999)}`,
   simular(pos, as) {
     return {
@@ -744,9 +744,9 @@ const infojobs: Conector = {
         externalId: c.application.id,
         nombre: `${c.personalData.name} ${c.personalData.surname1}`,
         email: c.email,
-        titular: actual ? `${actual.title} en ${actual.company}` : null,
+        titular: actual ? `${actual.title} at ${actual.company}` : null,
         ciudad: c.personalData.city,
-        fase: "Recibido",
+        fase: "Received",
         aplicado: c.application.date,
         cv: c.curriculumFileLink ? { url: c.curriculumFileLink, nombre: null } : null,
       };
@@ -760,8 +760,8 @@ const indeed: Conector = {
   acceso: "partner",
   variables: [],
   docs: "https://docs.indeed.com/indeed-apply/application-data",
-  comoConectar: "Con Indeed Apply, Indeed envía cada candidatura con el CV dentro a la URL que pones en la oferta; hace falta acuerdo con Indeed.",
-  peticion: () => ({ metodo: "POST", url: "https://fastcheck.example/webhooks/indeed (lo llama Indeed, una vez por candidatura)", auth: "X-Indeed-Signature: HMAC-SHA1 del cuerpo" }),
+  comoConectar: "With Indeed Apply, Indeed sends each application, CV included, to the URL you set on the posting. You need an agreement with Indeed.",
+  peticion: () => ({ metodo: "POST", url: "https://fastcheck.example/webhooks/indeed (Indeed calls it once per application)", auth: "X-Indeed-Signature: HMAC-SHA1 of the body" }),
   idSimulado: (a) => hex(a.semilla, 64),
   simular(pos, as) {
     return {
@@ -776,7 +776,7 @@ const indeed: Conector = {
           lastName: partes(a).apellidos,
           email: a.email,
           phoneNumber: a.telefono.replace(/ /g, ""),
-          resume: { file: { id: hex(a.semilla + 9, 64), fileName: fichero(a), contentType: "application/pdf", data: "JVBERi0xLjQKJ… (el PDF en base64)" } },
+          resume: { file: { id: hex(a.semilla + 9, 64), fileName: fichero(a), contentType: "application/pdf", data: "JVBERi0xLjQKJ… (the PDF in base64)" } },
           verified: true,
         },
         schemaVersion: "1.0",
@@ -793,7 +793,7 @@ const indeed: Conector = {
       email: w.applicant.email,
       titular: null,
       ciudad: null,
-      fase: "Solicitud",
+      fase: "Applied",
       aplicado: new Date(w.appliedOnMillis).toISOString(),
       // The file arrives inside the webhook body, in base64; there is no URL to fetch.
       cv: w.applicant.resume?.file ? { base64: w.applicant.resume.file.data, nombre: w.applicant.resume.file.fileName } : null,

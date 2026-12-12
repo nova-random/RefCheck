@@ -17,19 +17,19 @@ const geistMono = Geist_Mono({
 
 export const metadata: Metadata = {
   title: "Fast check",
-  description: "Contrasta los CV de tus candidatos con la red profesional y valida primero lo que importa",
+  description: "Check your candidates' CVs against the professional network and validate what matters first",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="es" className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}>
+    <html lang="en" className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}>
       <body className="flex min-h-full flex-col bg-[#F7F7F5] text-zinc-900">
         <header className="border-b border-stone-200 bg-white">
           <div className="mx-auto flex min-h-16 max-w-6xl flex-wrap items-center gap-x-8 gap-y-2 px-6 py-2">
             <Link href="/" className="text-[17px] font-bold tracking-tight">
               Fast check
             </Link>
-            <nav aria-label="Principal" className="order-3 flex w-full gap-1 sm:order-none sm:w-auto sm:flex-1">
+            <nav aria-label="Main" className="order-3 flex w-full gap-1 sm:order-none sm:w-auto sm:flex-1">
               <Suspense>
                 <Pestanas />
               </Suspense>

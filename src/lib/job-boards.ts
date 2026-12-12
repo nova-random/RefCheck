@@ -25,7 +25,7 @@ export function cuentaDe(plataforma: Plataforma, entrada: string): string {
   const m = patrones[plataforma]?.exec(s);
   if (m) s = decodeURIComponent(m[1]);
   if (!/^[a-z0-9][a-z0-9_.-]{0,80}$/i.test(s))
-    throw new ErrorImportacion("Escribe solo el nombre de la cuenta o la dirección de tu página de empleo.");
+    throw new ErrorImportacion("Enter just the account name or the address of your careers page.");
   return s;
 }
 
@@ -66,10 +66,10 @@ async function pedir(url: string, como: "json" | "texto" = "json"): Promise<unkn
       cache: "no-store",
     });
   } catch {
-    throw new ErrorImportacion("No hemos podido conectar con la plataforma. Prueba otra vez en un momento.");
+    throw new ErrorImportacion("We couldn't connect to the platform. Try again in a moment.");
   }
-  if (r.status === 404) throw new ErrorImportacion("No hay ninguna página de empleo con ese nombre.");
-  if (!r.ok) throw new ErrorImportacion(`La plataforma ha respondido con un error (${r.status}).`);
+  if (r.status === 404) throw new ErrorImportacion("There's no careers page with that name.");
+  if (!r.ok) throw new ErrorImportacion(`The platform returned an error (${r.status}).`);
   return como === "json" ? r.json() : r.text();
 }
 
@@ -90,7 +90,7 @@ const lectores: Record<Plataforma, Lector> = {
           ultimo = e;
         }
       }
-      throw ultimo ?? new ErrorImportacion("Esta cuenta de Personio no publica su página de empleo en XML.");
+      throw ultimo ?? new ErrorImportacion("This Personio account doesn't publish its careers page as XML.");
     };
     const analizar = (xml: string, dominio: string) => {
       const doc = new XMLParser({ ignoreAttributes: true, parseTagValue: false }).parse(xml);
@@ -107,8 +107,8 @@ const lectores: Record<Plataforma, Lector> = {
         // Without a description, the structured fields still tell Claude something.
         const meta = [
           p.seniority && `Seniority: ${p.seniority}`,
-          p.occupation && `Ocupación: ${String(p.occupation).replace(/_/g, " ")}`,
-          p.schedule && `Jornada: ${p.schedule}`,
+          p.occupation && `Occupation: ${String(p.occupation).replace(/_/g, " ")}`,
+          p.schedule && `Schedule: ${p.schedule}`,
         ]
           .filter(Boolean)
           .join(" · ");
@@ -230,7 +230,7 @@ const lectores: Record<Plataforma, Lector> = {
           externalId: j.id,
           titulo: j.name,
           departamento: j.department?.label || null,
-          ubicacion: j.location?.remote ? "Remoto" : ubicacion(j.location?.city, j.location?.country),
+          ubicacion: j.location?.remote ? "Remote" : ubicacion(j.location?.city, j.location?.country),
           descripcion,
           url: `https://jobs.smartrecruiters.com/${cuenta}/${j.id}`,
         };
@@ -246,7 +246,7 @@ const lectores: Record<Plataforma, Lector> = {
       externalId: String(j.id),
       titulo: j.title,
       departamento: j.department || null,
-      ubicacion: j.remote ? "Remoto" : ubicacion(j.location || j.city, j.location ? null : j.country),
+      ubicacion: j.remote ? "Remote" : ubicacion(j.location || j.city, j.location ? null : j.country),
       descripcion: aTexto(`${j.description ?? ""}${j.requirements ?? ""}`),
       url: j.careers_url ?? null,
     }));
@@ -400,8 +400,8 @@ async function infojobsReal(cuenta: string, id: string, secreto: string): Promis
   const auth = `Basic ${Buffer.from(`${id}:${secreto}`).toString("base64")}`;
   const pedirIj = async (url: string) => {
     const r = await fetch(url, { headers: { authorization: auth, accept: "application/json" }, signal: AbortSignal.timeout(12000), cache: "no-store" });
-    if (r.status === 401) throw new ErrorImportacion("InfoJobs no acepta las credenciales de INFOJOBS_CLIENT_ID e INFOJOBS_CLIENT_SECRET.");
-    if (!r.ok) throw new ErrorImportacion(`InfoJobs ha respondido con un error (${r.status}).`);
+    if (r.status === 401) throw new ErrorImportacion("InfoJobs doesn't accept the INFOJOBS_CLIENT_ID and INFOJOBS_CLIENT_SECRET credentials.");
+    if (!r.ok) throw new ErrorImportacion(`InfoJobs returned an error (${r.status}).`);
     return r.json();
   };
   // A company is filtered by its public profile code (employerId); a name goes through the keyword search.
@@ -454,7 +454,7 @@ export interface ResultadoPlataforma {
 /** InfoJobs or LinkedIn: real when there is access, otherwise mirrored from the company's other postings. */
 export async function importarExtra(plataforma: PlataformaExtra, entrada: string, otras: OfertaImportada[]): Promise<ResultadoPlataforma> {
   const cuenta = entrada.trim();
-  if (!cuenta) throw new ErrorImportacion("Escribe el nombre de tu empresa.");
+  if (!cuenta) throw new ErrorImportacion("Enter your company name.");
   if (plataforma === "infojobs") {
     const id = process.env.INFOJOBS_CLIENT_ID?.trim();
     const secreto = process.env.INFOJOBS_CLIENT_SECRET?.trim();

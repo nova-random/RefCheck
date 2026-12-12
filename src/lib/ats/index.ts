@@ -13,7 +13,7 @@ export type { Conector, Inscrito } from "./types";
 
 export function conector(id: string): Conector {
   const c = CONECTORES.find((x) => x.id === id);
-  if (!c) throw new ErrorUsuario("No conocemos esa plataforma.");
+  if (!c) throw new ErrorUsuario("We don't know that platform.");
   return c;
 }
 
@@ -52,9 +52,9 @@ export function usadas(pos: Posicion, emp: Empresa): Set<string> {
 
 /** How a platform the company doesn't use gets turned on, in the user's words. */
 export function comoActivar(c: Conector): string {
-  if ((IMPORTABLES as readonly string[]).includes(c.id)) return `Se activa al importar ofertas desde ${c.nombre}.`;
-  if (c.acceso === "clave") return `Se activa al poner la clave de la API de ${c.nombre}.`;
-  return `Hace falta un acuerdo de partner con ${c.nombre}.`;
+  if ((IMPORTABLES as readonly string[]).includes(c.id)) return `Turns on when you import postings from ${c.nombre}.`;
+  if (c.acceso === "clave") return `Turns on when you add your ${c.nombre} API key.`;
+  return `Needs a partner agreement with ${c.nombre}.`;
 }
 
 export function listaConectores(pos: Posicion, emp: Empresa) {
@@ -120,32 +120,32 @@ export async function traer(i: Inscrito, plataforma: Conector, simulado: boolean
   try {
     if (i.cv && "personaId" in i.cv) {
       const demo = construirCv(i.cv.personaId, i.cv.mentiras);
-      if (!demo) throw new ErrorUsuario("No encontramos el CV de este inscrito.");
+      if (!demo) throw new ErrorUsuario("We couldn't find this applicant's CV.");
       c.personaId = i.cv.personaId;
       c.claims = demo.claims;
       c.mentiras = demo.mentiras.length ? demo.mentiras : null;
-      c.fichero = `CV de ${plataforma.nombre}`;
+      c.fichero = `CV from ${plataforma.nombre}`;
       await comprobar(c);
     } else if (i.cv && "base64" in i.cv) {
-      c.fichero = i.cv.nombre ?? `CV de ${plataforma.nombre}`;
+      c.fichero = i.cv.nombre ?? `CV from ${plataforma.nombre}`;
       await comprobar(c, { pdfBase64: i.cv.base64 });
     } else if (i.cv) {
       const cabeceras = env && plataforma.cabecerasCv ? plataforma.cabecerasCv(env) : undefined;
       const r = await fetch(i.cv.url, { headers: cabeceras, signal: AbortSignal.timeout(20_000) });
-      if (!r.ok) throw new ErrorUsuario(`${plataforma.nombre} no nos ha dado el CV (error ${r.status}).`);
+      if (!r.ok) throw new ErrorUsuario(`${plataforma.nombre} didn't give us the CV (error ${r.status}).`);
       const tipo = r.headers.get("content-type") ?? "";
       const datos = Buffer.from(await r.arrayBuffer());
-      c.fichero = i.cv.nombre ?? `CV de ${plataforma.nombre}`;
+      c.fichero = i.cv.nombre ?? `CV from ${plataforma.nombre}`;
       if (tipo.includes("pdf") || datos.subarray(0, 4).toString() === "%PDF") await comprobar(c, { pdfBase64: datos.toString("base64") });
       else if (tipo.startsWith("text/")) await comprobar(c, { texto: datos.toString("utf8") });
-      else throw new ErrorUsuario("El CV no está en PDF. Descárgalo y pega su texto.");
+      else throw new ErrorUsuario("The CV isn't a PDF. Download it and paste its text.");
     } else {
       c.estado = "error";
-      c.error = `${plataforma.nombre} no da el CV por su API. Descárgalo de ${plataforma.nombre} y pega su texto.`;
+      c.error = `${plataforma.nombre} doesn't share the CV through its API. Download it from ${plataforma.nombre} and paste its text.`;
     }
   } catch (e) {
     c.estado = "error";
-    c.error = e instanceof Error ? e.message : "No se ha podido comprobar.";
+    c.error = e instanceof Error ? e.message : "Couldn't check this CV.";
   }
   return c;
 }

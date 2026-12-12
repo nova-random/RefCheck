@@ -32,14 +32,14 @@ export async function POST(request: Request, ctx: RouteContext<"/api/positions/[
     let cv: { texto?: string; pdfBase64?: string } | undefined;
     if (personaId) {
       const demo = construirCv(personaId, form.get("mentiras") === "1");
-      if (!demo) throw new ErrorUsuario("Esa persona no está en la red.");
+      if (!demo) throw new ErrorUsuario("That person isn't in the network.");
       Object.assign(c, { fuente: "ejemplo", claims: demo.claims, nombre: demo.claims.nombre, mentiras: demo.mentiras.length ? demo.mentiras : null });
     } else {
       const doc = await documentoDe(form);
-      if (!doc || doc.url) throw new ErrorUsuario("Sube un CV en PDF o pega su texto.");
+      if (!doc || doc.url) throw new ErrorUsuario("Upload a CV as a PDF or paste its text.");
       c.fuente = doc.pdfBase64 ? "pdf" : "texto";
-      c.fichero = doc.nombre === "Texto pegado" ? null : doc.nombre;
-      c.nombre = c.fichero ?? "CV pegado";
+      c.fichero = doc.nombre === "Pasted text" ? null : doc.nombre;
+      c.nombre = c.fichero ?? "Pasted CV";
       cv = { texto: doc.texto, pdfBase64: doc.pdfBase64 };
     }
 

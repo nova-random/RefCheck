@@ -102,14 +102,14 @@ export default function ComprobarCv() {
   return (
     <div className="min-h-full text-zinc-900">
       <div className="mx-auto max-w-6xl px-6 pt-8">
-        <h1 className="text-3xl font-bold tracking-tight">Comprobar un CV</h1>
-        <p className="mt-1.5 text-[15px] text-zinc-500">Contrasta un CV suelto con la red en segundos, y di a quién preguntar.</p>
+        <h1 className="text-3xl font-bold tracking-tight">Check a CV</h1>
+        <p className="mt-1.5 text-[15px] text-zinc-500">Check a single CV against the network in seconds, and see who to ask.</p>
       </div>
 
       <main className="mx-auto grid max-w-6xl gap-6 px-6 py-6 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
         <section className="flex flex-col gap-4">
           <div className="rounded-lg border border-zinc-200 bg-white p-4">
-            <p className="mb-2 text-sm font-medium">CV de ejemplo, a partir de la red</p>
+            <p className="mb-2 text-sm font-medium">Example CV, built from the network</p>
             <div className="flex flex-wrap items-center gap-2">
               <select
                 value={demoId}
@@ -124,26 +124,26 @@ export default function ComprobarCv() {
               </select>
               <label className="flex items-center gap-1.5 text-sm text-zinc-700">
                 <input type="checkbox" checked={conMentiras} onChange={(e) => setConMentiras(e.target.checked)} />
-                Con mentiras
+                With lies
               </label>
               <button
                 onClick={cargarDemo}
                 className="rounded-md border border-zinc-300 px-3 py-1.5 text-sm hover:bg-zinc-50"
               >
-                Cargar
+                Load
               </button>
             </div>
           </div>
 
           <div className="flex flex-col gap-3 rounded-lg border border-zinc-200 bg-white p-4">
             <label className="text-sm font-medium" htmlFor="cv">
-              CV del candidato
+              Candidate’s CV
             </label>
             <textarea
               id="cv"
               value={texto}
               onChange={(e) => setTexto(e.target.value)}
-              placeholder="Pega aquí el texto del CV, o sube un PDF."
+              placeholder="Paste the CV text here, or upload a PDF."
               className="h-80 resize-y rounded-md border border-zinc-300 p-3 font-mono text-xs leading-relaxed"
             />
             <div className="flex flex-wrap items-center justify-between gap-3">
@@ -158,12 +158,12 @@ export default function ComprobarCv() {
                 disabled={cargando || (!texto.trim() && !fichero)}
                 className="rounded-md bg-zinc-900 px-4 py-2 text-sm font-medium text-white hover:bg-zinc-800 disabled:opacity-40"
               >
-                {cargando ? "Comprobando…" : "Comprobar"}
+                {cargando ? "Checking…" : "Check"}
               </button>
             </div>
             {!hayClave && (
               <p className="text-xs text-amber-700">
-                Sin ANTHROPIC_API_KEY: solo funcionan los CV de ejemplo sin editar, y no hay informe de Claude.
+                No ANTHROPIC_API_KEY: only unedited example CVs work, and there is no report from Claude.
               </p>
             )}
             {error && <p className="text-sm text-red-700">{error}</p>}
@@ -173,13 +173,13 @@ export default function ComprobarCv() {
         <section className="flex flex-col gap-4">
           {!respuesta && !cargando && (
             <div className="rounded-lg border border-dashed border-zinc-300 p-8 text-sm text-zinc-500">
-              Carga un CV de ejemplo o pega uno y pulsa Comprobar. Verás qué etapas se confirman con los datos de la
-              red, cuáles se contradicen y quién trabajó allí a la vez.
+              Load an example CV or paste one and press Check. You will see which stages the network data confirms,
+              which it contradicts, and who worked there at the same time.
             </div>
           )}
           {cargando && (
             <div className="rounded-lg border border-zinc-200 bg-white p-8 text-sm text-zinc-500">
-              Leyendo el CV y cruzándolo con empresas, historiales y relaciones…
+              Reading the CV and cross-checking it with companies, work histories and connections…
             </div>
           )}
           {respuesta && (

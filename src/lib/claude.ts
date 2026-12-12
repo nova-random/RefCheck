@@ -18,34 +18,34 @@ const FALLBACK: { betas: Anthropic.Beta.AnthropicBeta[]; fallbacks: "default" } 
 };
 
 const ClaimsSchema = z.object({
-  nombre: z.string().describe("Nombre completo tal y como aparece en el CV"),
-  titular: z.string().nullable().describe("Titular o puesto actual que se atribuye"),
+  nombre: z.string().describe("Full name exactly as it appears in the CV"),
+  titular: z.string().nullable().describe("Headline or current job title the CV claims, as written"),
   ciudad: z.string().nullable(),
   anos_experiencia_declarados: z
     .number()
     .nullable()
-    .describe("Años de experiencia que el CV afirma explícitamente; null si no lo dice"),
+    .describe("Years of experience the CV explicitly claims; null if it does not say"),
   experiencias: z.array(
     z.object({
-      empresa: z.string().describe("Nombre de la empresa tal cual; 'Autónomo/a' si trabaja por cuenta propia"),
+      empresa: z.string().describe("Company name exactly as written; 'Self-employed' if they worked on their own account"),
       puesto: z.string(),
       ciudad: z.string().nullable(),
-      inicio: z.string().describe("YYYY-MM; si solo hay año, YYYY-01; cadena vacía si no hay fecha"),
-      fin: z.string().nullable().describe("YYYY-MM; si solo hay año, YYYY-12; null si sigue en el puesto"),
+      inicio: z.string().describe("YYYY-MM; if there is only a year, YYYY-01; empty string if there is no date"),
+      fin: z.string().nullable().describe("YYYY-MM; if there is only a year, YYYY-12; null if still in the role"),
       descripcion: z.string().nullable(),
     }),
   ),
-  formacion: z.array(z.string()).describe("Títulos académicos y de FP; las certificaciones van aparte"),
-  logros: z.array(z.string()).describe("Logros cuantificados o afirmaciones fuertes que convendría comprobar"),
+  formacion: z.array(z.string()).describe("Academic and vocational degrees, as written; certifications go separately"),
+  logros: z.array(z.string()).describe("Quantified achievements or strong claims worth checking, as written"),
   idiomas: z
-    .array(z.object({ idioma: z.string(), nivel: z.string().nullable().describe("Tal cual: «nativo», «C1», «avanzado»…; null si no lo dice") }))
-    .describe("Idiomas que declara el CV"),
-  certificaciones: z.array(z.string()).describe("Certificaciones profesionales (PMP, AWS, Scrum, idiomas acreditados…), con su nombre tal cual"),
+    .array(z.object({ idioma: z.string(), nivel: z.string().nullable().describe("As written: \"nativo\", \"C1\", \"advanced\"…; null if it does not say") }))
+    .describe("Languages the CV claims, with the language name as written in the CV"),
+  certificaciones: z.array(z.string()).describe("Professional certifications (PMP, AWS, Scrum, language certificates…), with their name as written"),
 });
 
-const SYSTEM_EXTRACCION = `Extraes lo que afirma un CV, sin juzgarlo ni corregirlo.
-Copia empresas, puestos y fechas tal y como están escritos, aunque parezcan exagerados o falsos: otra parte del sistema los verifica.
-No inventes nada: si un dato no aparece, déjalo vacío o null.`;
+const SYSTEM_EXTRACCION = `You extract what a CV claims, without judging or correcting it.
+Copy companies, job titles, dates, degrees and languages exactly as they are written in the CV, in the CV's own language, even if they look exaggerated or false: another part of the system verifies them. Do not translate them.
+Do not make anything up: if a fact does not appear, leave it empty or null.`;
 
 export async function extraerClaims(cv: { texto?: string; pdfBase64?: string }): Promise<CvClaims> {
   const content: Anthropic.Beta.BetaContentBlockParam[] = [];
@@ -57,7 +57,7 @@ export async function extraerClaims(cv: { texto?: string; pdfBase64?: string }):
   }
   content.push({
     type: "text",
-    text: cv.texto ? `<cv>\n${cv.texto}\n</cv>\n\nExtrae lo que afirma este CV.` : "Extrae lo que afirma este CV.",
+    text: cv.texto ? `<cv>\n${cv.texto}\n</cv>\n\nExtract what this CV claims.` : "Extract what this CV claims.",
   });
 
   const res = await client().beta.messages.parse({
@@ -68,38 +68,38 @@ export async function extraerClaims(cv: { texto?: string; pdfBase64?: string }):
     system: SYSTEM_EXTRACCION,
     messages: [{ role: "user", content }],
   });
-  if (res.stop_reason === "refusal") throw new Error("Claude no ha podido procesar este CV.");
-  if (!res.parsed_output) throw new Error("No se ha podido leer el CV.");
+  if (res.stop_reason === "refusal") throw new Error("Claude could not process this CV.");
+  if (!res.parsed_output) throw new Error("Couldn't read the CV.");
   return res.parsed_output;
 }
 
 const InformeSchema = z.object({
-  resumen: z.string().describe("Dos o tres frases para el reclutador: qué se sostiene y qué no"),
+  resumen: z.string().describe("Two or three sentences for the recruiter, in English: what holds up and what doesn't"),
   riesgos: z.array(
     z.object({
       titulo: z.string(),
-      porque: z.string().describe("Explicación breve que cita la evidencia del chequeo"),
+      porque: z.string().describe("Short explanation, in English, citing the evidence from the check"),
     }),
   ),
   preguntas_entrevista: z
     .array(z.string())
-    .describe("De 3 a 5 preguntas concretas que resolverían las dudas, empezando por la más importante"),
+    .describe("3 to 5 concrete interview questions, in English, that would resolve the doubts, most important first"),
   mensaje_referente: z
     .string()
     .nullable()
     .describe(
-      "Mensaje corto para pedir a la persona de referencia más cercana que confirme una etapa; null si no hay referentes",
+      "Short message, in English, asking the closest reference to confirm one stage; null if there are no references",
     ),
 });
 export type Informe = z.infer<typeof InformeSchema>;
 
-const SYSTEM_INFORME = `Ayudas a un reclutador a decidir en dos minutos si un CV se sostiene.
-Recibes lo que afirma el CV y el resultado de un chequeo determinista contra los datos de una red profesional (registro de empresas, historial laboral y relaciones). Ese chequeo es la evidencia: no afirmes nada que no salga de él ni del CV.
-- Distingue "contradicho por los datos" de "no se puede verificar": que algo no esté en la red no lo convierte en falso.
-- Un solapamiento o un hueco tiene explicaciones legítimas: conviértelo en pregunta, no en acusación.
-- El mensaje al referente lo envía el reclutador, que no conoce al referente. Los campos "via" y "detalle_via" describen la relación entre el candidato y el referente, no con el reclutador: nunca digas ni insinúes que el reclutador y el referente se conocen. Puedes mencionar que coincidió con el candidato en esa empresa.
-- El mensaje debe ser una petición pequeña y concreta (una etapa, unas fechas, un puesto), fácil de contestar en una línea, en tono cercano, que se note que lo escribe una persona y no una plantilla.
-- Escribe en español, frases cortas.`;
+const SYSTEM_INFORME = `You help a recruiter decide in two minutes whether a CV holds up.
+You get what the CV claims and the result of a deterministic check against the data of a professional network (company register, work history and relationships). That check is the evidence: do not claim anything that does not come from it or from the CV.
+- Tell "contradicted by the data" apart from "can't be verified": something missing from the network is not false because of that.
+- An overlap or a gap has legitimate explanations: turn it into a question, not an accusation.
+- The message to the reference is sent by the recruiter, who does not know the reference. The "via" and "detalle_via" fields describe the relationship between the candidate and the reference, not with the recruiter: never say or imply that the recruiter and the reference know each other. You may mention that they worked with the candidate at that company.
+- The message must be a small, concrete request (one stage, some dates, one role), easy to answer in one line, in a warm tone, clearly written by a person and not a template.
+- The CV and the check data may be in Spanish. Keep company names, job titles and people's names as they are, but write everything else in English, in short sentences.`;
 
 export async function redactarInforme(claims: CvClaims, check: ResultadoCheck): Promise<Informe> {
   const res = await client().beta.messages.parse({
@@ -111,51 +111,51 @@ export async function redactarInforme(claims: CvClaims, check: ResultadoCheck): 
     messages: [
       {
         role: "user",
-        content: `<cv_afirma>\n${JSON.stringify(claims, null, 2)}\n</cv_afirma>\n\n<chequeo>\n${JSON.stringify(
+        content: `<cv_claims>\n${JSON.stringify(claims, null, 2)}\n</cv_claims>\n\n<check>\n${JSON.stringify(
           { ...check, referentes: check.referentes.slice(0, 8) },
           null,
           2,
-        )}\n</chequeo>`,
+        )}\n</check>`,
       },
     ],
   });
-  if (res.stop_reason === "refusal") throw new Error("Claude no ha podido redactar el informe.");
-  if (!res.parsed_output) throw new Error("No se ha podido redactar el informe.");
+  if (res.stop_reason === "refusal") throw new Error("Claude could not write the report.");
+  if (!res.parsed_output) throw new Error("Couldn't write the report.");
   return res.parsed_output;
 }
 
 const OfertaSchema = z.object({
-  titulo: z.string().describe("Nombre del puesto, corto, como lo diría un reclutador"),
+  titulo: z.string().describe("Job title, short, as a recruiter would say it, in the language of the posting"),
   departamento: z.string().nullable(),
-  ubicacion: z.string().nullable().describe("Ciudad, o 'Remoto' / 'Híbrido'"),
-  resumen: z.string().describe("Una o dos frases sobre el puesto"),
+  ubicacion: z.string().nullable().describe("City, or 'Remote' / 'Hybrid'"),
+  resumen: z.string().describe("One or two sentences about the role, in English"),
   enfoque: z
     .string()
     .describe(
-      "Para el reclutador, en una frase de 30 palabras como máximo: qué validar primero en los CV de esta posición y por qué. Ej.: 'Valida primero los años reales de backend en Java: es lo que más se infla para encajar en esta oferta y lo más caro si es falso.'",
+      "For the recruiter, in English, in one sentence of 30 words at most: what to validate first in this position's CVs and why. E.g. 'Validate real years of Java backend first: it is what gets inflated most to fit this posting, and the costliest if it is false.'",
     ),
   requisitos: z
     .array(
       z.object({
-        texto: z.string().describe("El requisito en pocas palabras, p. ej. '3+ años de backend en Java'"),
+        texto: z.string().describe("The requirement in a few words, in English, e.g. '3+ years of Java backend'"),
         palabras: z
           .array(z.string())
           .describe(
-            "De 3 a 8 palabras o frases cortas, en minúsculas y en español e inglés, que aparecerían en el título de un puesto o en la descripción de una empresa de alguien que lo cumple. Ej.: ['backend', 'java', 'spring', 'microservicios']",
+            "3 to 8 words or short phrases, lowercase, in both Spanish and English, that would appear in the job title or the company description of someone who meets it. E.g. ['backend', 'java', 'spring', 'microservicios', 'microservices']",
           ),
-        anos_minimos: z.number().nullable().describe("Años mínimos de experiencia que pide para esto; null si no lo dice"),
-        critico: z.boolean().describe("true si es imprescindible para el puesto; false si es un plus"),
+        anos_minimos: z.number().nullable().describe("Minimum years of experience it asks for this; null if it does not say"),
+        critico: z.boolean().describe("true if it is a must-have for the role; false if it is a nice-to-have"),
       }),
     )
-    .describe("De 1 a 6 requisitos, los imprescindibles primero"),
+    .describe("1 to 6 requirements, must-haves first"),
 });
 
-const SYSTEM_OFERTA = `Lees ofertas de empleo y documentos de una posición (descripción del puesto, scorecard, notas del hiring manager) para decidir qué hay que validar antes en los CV de los candidatos.
-Solo te interesan los requisitos que se pueden comprobar con la trayectoria profesional: experiencia en un tipo de puesto, tecnologías o funciones que aparecen en el nombre de un puesto, sectores o tipos de empresa, años de experiencia. Ignora las habilidades blandas, los idiomas y los beneficios.
-En el enfoque, piensa en lo que un candidato tendería a inflar o adaptar con IA para encajar en esta oferta (años, seniority, la tecnología o el sector clave) y en lo que más le costaría a la empresa si resulta falso. Esa es la prioridad de la validación.
-El documento también pueden ser notas libres del recruiter (lo que dijo el hiring manager, qué falló en otra contratación, un requisito suelto): saca conclusiones de ellas para los requisitos y el enfoque.
-Si te dan requisitos previos, devuelve la lista completa actualizada: conserva los que siguen valiendo y ajusta o añade según el documento nuevo.
-No inventes nada que el texto no diga. Escribe en español.`;
+const SYSTEM_OFERTA = `You read job postings and a position's documents (job description, scorecard, hiring manager notes) to decide what to validate first in candidates' CVs.
+You only care about requirements that can be checked against a work history: experience in a type of role, technologies or functions that show up in a job title, sectors or types of company, years of experience. Ignore soft skills, languages and benefits.
+For the focus, think about what a candidate would tend to inflate or tailor with AI to fit this posting (years, seniority, the key technology or sector) and what would cost the company most if it turns out to be false. That is the validation priority.
+The document may also be the recruiter's free-form notes (what the hiring manager said, what went wrong in another hire, a loose requirement): draw conclusions from them for the requirements and the focus.
+If you are given existing requirements, return the full updated list: keep the ones that still apply, and adjust or add based on the new document.
+Do not make up anything the text does not say. The documents may be in Spanish: keep the job title and department in the posting's language, keep the keyword lists in both Spanish and English, and write the summary, the focus and the requirement texts in English.`;
 
 export type OfertaLeidaClaude = z.infer<typeof OfertaSchema>;
 
@@ -169,12 +169,12 @@ export async function leerOferta(doc: {
     content.push({ type: "document", source: { type: "base64", media_type: "application/pdf", data: doc.pdfBase64 } });
   const partes = [];
   if (doc.previos)
-    partes.push(`<posicion_actual>\n${JSON.stringify(doc.previos, null, 2)}\n</posicion_actual>`);
-  if (doc.texto) partes.push(`<documento>\n${doc.texto.slice(0, 40000)}\n</documento>`);
+    partes.push(`<current_position>\n${JSON.stringify(doc.previos, null, 2)}\n</current_position>`);
+  if (doc.texto) partes.push(`<document>\n${doc.texto.slice(0, 40000)}\n</document>`);
   partes.push(
     doc.previos
-      ? "Actualiza los requisitos de esta posición con el documento."
-      : "Saca el puesto y sus requisitos comprobables.",
+      ? "Update this position's requirements with the document."
+      : "Extract the role and its checkable requirements.",
   );
   content.push({ type: "text", text: partes.join("\n\n") });
 
@@ -186,7 +186,7 @@ export async function leerOferta(doc: {
     system: SYSTEM_OFERTA,
     messages: [{ role: "user", content }],
   });
-  if (res.stop_reason === "refusal") throw new Error("Claude no ha podido leer este documento.");
-  if (!res.parsed_output) throw new Error("No se ha podido leer la oferta.");
+  if (res.stop_reason === "refusal") throw new Error("Claude could not read this document.");
+  if (!res.parsed_output) throw new Error("Couldn't read the posting.");
   return res.parsed_output;
 }

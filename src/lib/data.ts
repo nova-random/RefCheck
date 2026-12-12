@@ -89,6 +89,34 @@ for (const r of relaciones) {
   }
 }
 
+/**
+ * English labels for the dataset's closed value sets (relation type, closeness, willingness to help,
+ * company size), for display only. The data itself stays as it is.
+ */
+const EN: Record<string, string> = {
+  "Contacto online sin trato": "Online contact, no real dealings",
+  "Compañeros/as de estudios": "Classmates",
+  "Amigos/as o conocidos/as de la ciudad": "Friends or acquaintances in the city",
+  "Excompañeros/as": "Former colleagues",
+  "Se conocieron en eventos o comunidades del sector": "Met at industry events or communities",
+  "Compañeros/as de trabajo ahora": "Current colleagues",
+  "Recruiter y candidato/a": "Recruiter and candidate",
+  "Cliente o proveedor": "Client or supplier",
+  Débil: "Weak",
+  Media: "Medium",
+  Fuerte: "Strong",
+  No: "No",
+  Quizá: "Maybe",
+  Sí: "Yes",
+  "Gran empresa (250+)": "Large company (250+)",
+  "Pyme (50-250)": "Mid-size company (50-250)",
+  "Pequeña empresa o startup (<50)": "Small company or startup (<50)",
+  "Sector público": "Public sector",
+  "Universidad / centro de investigación": "University / research centre",
+  "ONG / tercer sector": "NGO / non-profit",
+};
+export const enIngles = (valor: string) => EN[valor] ?? valor;
+
 /** Lowercase, no accents, no legal suffixes: for matching company and person names. */
 export function normalizar(s: string): string {
   return s
