@@ -42,11 +42,14 @@ Rules:
 - No verdict without evidence: every verified, partial or false needs at least one source with a URL or the exact profile and a short quote of what it says.
 - Make sure a profile or page is about this person before using it; if unsure, it's unverified.
 - Never reveal contact details, start campaigns or message anyone.
+
+Colleagues: for each stage in colleagues_wanted, also look in Nova for up to 5 people who worked at that company at the same time as the candidate (their dates must overlap the candidate's). Report what their profile says; don't judge whether they're good referees, that's decided later. No contact details.
 - Don't ask questions: nobody will answer. Do what you can and finish.
 
 Finish with one message that is only a JSON object, no other text:
-{"lineas":[{"id":"<claim id>","status":"verified|partial|false|unverified","found":"<what you found, one sentence, English>","confidence":0-100,"method":["<step>", "..."],"sources":[{"kind":"Public profile|Web page|Public registry|Press","name":"<site or page title>","detail":"<URL — short quote>"}]}]}
-Include every claim id you received, in English.`;
+{"lineas":[{"id":"<claim id>","status":"verified|partial|false|unverified","found":"<what you found, one sentence, English>","confidence":0-100,"method":["<step>", "..."],"sources":[{"kind":"Public profile|Web page|Public registry|Press","name":"<site or page title>","detail":"<URL — short quote>"}]}],
+ "colegas":[{"etapa":<stage number from colleagues_wanted>,"nombre":"<full name>","nova_id":"<Nova profile id>","rol_en_empresa":"<their title there>","desde":"YYYY-MM","hasta":"YYYY-MM or null if still there","rol_actual":"<current title>","empresa_actual":"<current company>"}]}
+Include every claim id you received, in English. "colegas" may be empty.`;
 
 export interface ResultadoLinea {
   id: string;
@@ -57,12 +60,27 @@ export interface ResultadoLinea {
   sources: Source[];
 }
 
+/** Someone the agent found in Nova who overlapped with the candidate at a past stage. */
+export interface Colega {
+  etapa: number;
+  nombre: string;
+  nova_id: string | null;
+  rol_en_empresa: string | null;
+  desde: string | null;
+  hasta: string | null;
+  rol_actual: string | null;
+  empresa_actual: string | null;
+}
+
 export interface EstadoAgente {
   sesion: string | null;
   estado: "corriendo" | "listo" | "error";
   /** Claim ids sent to the agent. */
   lineas: string[];
   resultados?: ResultadoLinea[];
+  /** Stages whose colleagues the agent was asked to find, and who it found. */
+  etapas?: number[];
+  colegas?: Colega[];
   error?: string;
   creado: string;
   terminado?: string;
@@ -79,6 +97,20 @@ const RespuestaSchema = z.object({
       sources: z.array(z.object({ kind: z.string(), name: z.string(), detail: z.string() })).optional(),
     }),
   ),
+  colegas: z
+    .array(
+      z.object({
+        etapa: z.number(),
+        nombre: z.string(),
+        nova_id: z.union([z.string(), z.number()]).nullable().optional(),
+        rol_en_empresa: z.string().nullable().optional(),
+        desde: z.string().nullable().optional(),
+        hasta: z.string().nullable().optional(),
+        rol_actual: z.string().nullable().optional(),
+        empresa_actual: z.string().nullable().optional(),
+      }),
+    )
+    .optional(),
 });
 
 const AGENTE_ID = process.env.AGENTE_ID;
@@ -104,7 +136,18 @@ export function lineasParaAgente(perfil: Pick<Perfil, "checks" | "checkOrder">):
     .slice(0, MAX_LINEAS);
 }
 
-function mensaje(c: CandidatoPos, pos: Posicion, perfil: Perfil, ids: string[]): string {
+const MAX_ETAPAS = 3;
+
+/** Past stages worth finding colleagues for: those behind critical claims, else behind any claim left open. */
+export function etapasParaColegas(c: CandidatoPos, perfil: Pick<Perfil, "checks" | "checkOrder">, ids: string[]): number[] {
+  const pasadas = (c.claims?.experiencias ?? []).map((x, i) => (x.fin ? i : -1)).filter((i) => i >= 0);
+  const etapaDe = (id: string) => Number(/^e(\d+)-/.exec(id)?.[1] ?? -1);
+  const criticas = perfil.checkOrder.filter((id) => perfil.checks[id].critical && perfil.checks[id].status !== "verified").map(etapaDe);
+  const elegidas = criticas.some((i) => pasadas.includes(i)) ? criticas : ids.map(etapaDe);
+  return [...new Set(elegidas)].filter((i) => pasadas.includes(i)).slice(0, MAX_ETAPAS);
+}
+
+function mensaje(c: CandidatoPos, pos: Posicion, perfil: Perfil, ids: string[], etapas: number[]): string {
   const cl = c.claims!;
   const candidato = {
     nombre: cl.nombre || c.nombre,
@@ -127,6 +170,11 @@ function mensaje(c: CandidatoPos, pos: Posicion, perfil: Perfil, ids: string[]):
     `Position: ${pos.titulo}. Recruiter's focus: ${pos.enfoque ?? "(none)"}`,
     `<candidate>\n${JSON.stringify(candidato, null, 2)}\n</candidate>`,
     `<claims_to_check>\n${JSON.stringify(lineas, null, 2)}\n</claims_to_check>`,
+    `<colleagues_wanted>\n${JSON.stringify(
+      etapas.map((i) => ({ etapa: i, empresa: cl.experiencias[i].empresa, desde: cl.experiencias[i].inicio, hasta: cl.experiencias[i].fin })),
+      null,
+      2,
+    )}\n</colleagues_wanted>`,
     "Check them and finish with the JSON object.",
   ].join("\n\n");
 }
@@ -135,7 +183,8 @@ function mensaje(c: CandidatoPos, pos: Posicion, perfil: Perfil, ids: string[]):
 export async function iniciarAgente(c: CandidatoPos, pos: Posicion, perfil: Perfil): Promise<EstadoAgente> {
   const creado = new Date().toISOString();
   const lineas = lineasParaAgente(perfil);
-  if (!lineas.length) return { sesion: null, estado: "listo", lineas, resultados: [], creado, terminado: creado };
+  const etapas = etapasParaColegas(c, perfil, lineas);
+  if (!lineas.length && !etapas.length) return { sesion: null, estado: "listo", lineas, etapas, resultados: [], colegas: [], creado, terminado: creado };
   const sesion = await client().beta.sessions.create({
     agent: AGENTE_ID!,
     environment_id: AGENTE_ENV_ID!,
@@ -144,24 +193,44 @@ export async function iniciarAgente(c: CandidatoPos, pos: Posicion, perfil: Perf
     metadata: { posicion: pos.id, candidato: c.id },
   });
   await client().beta.sessions.events.send(sesion.id, {
-    events: [{ type: "user.message", content: [{ type: "text", text: mensaje(c, pos, perfil, lineas) }] }],
+    events: [{ type: "user.message", content: [{ type: "text", text: mensaje(c, pos, perfil, lineas, etapas) }] }],
   });
-  return { sesion: sesion.id, estado: "corriendo", lineas, creado };
+  return { sesion: sesion.id, estado: "corriendo", lineas, etapas, creado };
 }
 
 /** The JSON object at the end of the agent's last message, validated; null if there isn't one. */
-export function leerRespuesta(texto: string, ids: string[]): ResultadoLinea[] | null {
+function jsonDe(texto: string): unknown {
   const bloque = /```(?:json)?\s*([\s\S]*?)```/.exec(texto)?.[1] ?? texto.slice(texto.indexOf("{"), texto.lastIndexOf("}") + 1);
-  let datos: unknown;
   try {
-    datos = JSON.parse(bloque);
+    return JSON.parse(bloque);
   } catch {
     return null;
   }
-  const r = RespuestaSchema.safeParse(datos);
+}
+
+export function leerRespuesta(texto: string, ids: string[]): ResultadoLinea[] | null {
+  return leerTodo(texto, ids, [])?.resultados ?? null;
+}
+
+/** Verdicts and colleagues from the agent's last message; only the claim ids and stages it was asked about. */
+export function leerTodo(texto: string, ids: string[], etapas: number[]): { resultados: ResultadoLinea[]; colegas: Colega[] } | null {
+  const r = RespuestaSchema.safeParse(jsonDe(texto));
   if (!r.success) return null;
   const validos = new Set(ids);
-  return r.data.lineas
+  const ym = (s: string | null | undefined) => (s && /^\d{4}-\d{2}$/.test(s.trim()) ? s.trim() : null);
+  const colegas: Colega[] = (r.data.colegas ?? [])
+    .filter((x) => etapas.includes(x.etapa) && x.nombre.trim())
+    .map((x) => ({
+      etapa: x.etapa,
+      nombre: x.nombre.trim(),
+      nova_id: x.nova_id == null ? null : String(x.nova_id),
+      rol_en_empresa: x.rol_en_empresa ?? null,
+      desde: ym(x.desde),
+      hasta: ym(x.hasta),
+      rol_actual: x.rol_actual ?? null,
+      empresa_actual: x.empresa_actual ?? null,
+    }));
+  const resultados = r.data.lineas
     .filter((l) => validos.has(l.id))
     .map((l) => ({
       id: l.id,
@@ -171,28 +240,38 @@ export function leerRespuesta(texto: string, ids: string[]): ResultadoLinea[] | 
       method: l.method ?? [],
       sources: l.sources ?? [],
     }));
+  return { resultados, colegas };
+}
+
+type Lectura = { estado: "corriendo" } | { estado: "error"; error: string } | { estado: "listo"; texto: string };
+
+/** How a session is going: still working, failed, or done with its last message. */
+async function leerSesion(id: string): Promise<Lectura> {
+  const sesion = await client().beta.sessions.retrieve(id);
+  if (sesion.status === "running" || sesion.status === "rescheduling") return { estado: "corriendo" };
+  if (sesion.status === "terminated") return { estado: "error", error: "The agent's session ended unexpectedly." };
+  // Idle: find how the last turn ended and the agent's last message.
+  let ultimoMensaje: string | null = null;
+  let fin: string | null = null;
+  for await (const ev of client().beta.sessions.events.list(id)) {
+    if (ev.type === "agent.message") ultimoMensaje = ev.content.map((b) => ("text" in b ? b.text : "")).join("");
+    if (ev.type === "session.status_idle") fin = ev.stop_reason.type;
+  }
+  if (!fin) return { estado: "corriendo" }; // idle before it started: still waiting
+  if (fin !== "end_turn") return { estado: "error", error: `The agent stopped (${fin}).` };
+  return ultimoMensaje ? { estado: "listo", texto: ultimoMensaje } : { estado: "error", error: "The agent didn't answer." };
 }
 
 /** Reads how a running session is going and returns the updated state. */
 export async function consultarAgente(e: EstadoAgente): Promise<EstadoAgente> {
   if (e.estado !== "corriendo" || !e.sesion) return e;
-  const sesion = await client().beta.sessions.retrieve(e.sesion);
-  if (sesion.status === "running" || sesion.status === "rescheduling") return e;
+  const l = await leerSesion(e.sesion);
+  if (l.estado === "corriendo") return e;
   const terminado = new Date().toISOString();
-  if (sesion.status === "terminated") return { ...e, estado: "error", error: "The agent's session ended unexpectedly.", terminado };
-
-  // Idle: find how the last turn ended and the agent's last message.
-  let ultimoMensaje: string | null = null;
-  let fin: string | null = null;
-  for await (const ev of client().beta.sessions.events.list(e.sesion)) {
-    if (ev.type === "agent.message") ultimoMensaje = ev.content.map((b) => ("text" in b ? b.text : "")).join("");
-    if (ev.type === "session.status_idle") fin = ev.stop_reason.type;
-  }
-  if (!fin) return e; // idle before it started: still waiting
-  if (fin !== "end_turn") return { ...e, estado: "error", error: `The agent stopped (${fin}).`, terminado };
-  const resultados = ultimoMensaje ? leerRespuesta(ultimoMensaje, e.lineas) : null;
-  if (!resultados) return { ...e, estado: "error", error: "The agent's answer couldn't be read.", terminado };
-  return { ...e, estado: "listo", resultados, terminado };
+  if (l.estado === "error") return { ...e, estado: "error", error: l.error, terminado };
+  const todo = leerTodo(l.texto, e.lineas, e.etapas ?? []);
+  if (!todo) return { ...e, estado: "error", error: "The agent's answer couldn't be read.", terminado };
+  return { ...e, estado: "listo", ...todo, terminado };
 }
 
 /** Lays the agent's verdicts over the profile. A verdict without evidence doesn't count. */
@@ -217,4 +296,117 @@ export function aplicarAgente(perfil: Perfil, e: EstadoAgente | null | undefined
     };
   }
   return { ...perfil, checks };
+}
+
+// —— after the recruiter approves the messages: their email addresses (flujo_verificacion.md, step 7) ——
+// A second agent, the only one allowed to reveal contacts in Nova (it spends credits), and only for the
+// people the recruiter approved. Whatever it can't find is guessed from the usual pattern, marked as such.
+
+/** Nova tools of the contacts agent: find the person, read the profile, reveal the email. Nothing that sends. */
+export const NOVA_CONTACTOS = ["search_create", "search_execute", "search_get", "search_results", "profile_get", "profile_details", "contact_reveal", "contact_reveal_status"];
+
+export const SYSTEM_CONTACTOS = `You find work email addresses of people a recruiter has approved contacting, to ask them for a reference.
+
+For each person:
+1. If you get a nova_id, use it. Otherwise find them in Nova Recruiter by name and company and make sure it's the same person (company and dates match).
+2. Reveal their contact with contact_reveal (check contact_reveal_status if it is not immediate). Use the email it gives.
+3. If Nova has none, look on the web for their address or the company's email pattern (e.g. name.surname@company.com) and say which.
+
+Rules:
+- Only the people you receive. Never reveal anyone else, never send messages or start campaigns.
+- Don't invent addresses: if you only know the pattern, say so in "fuente".
+- Don't ask questions: nobody will answer. Do what you can and finish.
+
+Finish with one message that is only a JSON object, no other text:
+{"emails":[{"id":"<id you received>","email":"<address or null>","fuente":"nova|web|patron","nota":"<how you got it, one sentence, English>"}]}`;
+
+export interface EmailContacto {
+  direccion: string | null;
+  fuente: "nova" | "web" | "deducido";
+  nota: string;
+}
+
+export interface EstadoEmails {
+  sesion: string | null;
+  estado: "corriendo" | "listo" | "error";
+  /** Contact ids (ContactoRef.id) sent to the agent. */
+  ids: string[];
+  resultados?: Record<string, EmailContacto>;
+  error?: string;
+  creado: string;
+  terminado?: string;
+}
+
+const AGENTE_CONTACTOS_ID = process.env.AGENTE_CONTACTOS_ID;
+export const hayAgenteContactos = () => Boolean(process.env.ANTHROPIC_API_KEY && AGENTE_CONTACTOS_ID && AGENTE_ENV_ID && VAULT);
+
+const sinAcentos = (s: string) => s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+
+/** name.surname@company.com, from the name and the company: a guess, and labelled as one. */
+export function deducirEmail(nombre: string, empresa: string): EmailContacto {
+  const partes = sinAcentos(nombre).replace(/[^a-z\s-]/g, "").split(/\s+/).filter(Boolean);
+  const dominio = sinAcentos(empresa)
+    .replace(/\b(s\.?l\.?u?|s\.?a\.?|inc|ltd|llc|gmbh|group|grupo)\b\.?/g, "")
+    .replace(/[^a-z0-9]/g, "");
+  if (!partes.length || !dominio) return { direccion: null, fuente: "deducido", nota: "No address found and not enough to guess one." };
+  const local = partes.length > 1 ? `${partes[0]}.${partes[partes.length - 1]}` : partes[0];
+  return { direccion: `${local}@${dominio}.com`, fuente: "deducido", nota: "Guessed from the usual name.surname@company pattern; not confirmed." };
+}
+
+export interface PersonaEmail {
+  id: string;
+  nombre: string;
+  empresa: string;
+  rol_actual: string;
+  nova_id: string | null;
+}
+
+export async function iniciarBusquedaEmails(personas: PersonaEmail[], titulo: string): Promise<EstadoEmails> {
+  const creado = new Date().toISOString();
+  const ids = personas.map((p) => p.id);
+  const sesion = await client().beta.sessions.create({
+    agent: AGENTE_CONTACTOS_ID!,
+    environment_id: AGENTE_ENV_ID!,
+    vault_ids: [VAULT!],
+    title: titulo,
+  });
+  await client().beta.sessions.events.send(sesion.id, {
+    events: [
+      {
+        type: "user.message",
+        content: [{ type: "text", text: `<people>\n${JSON.stringify(personas, null, 2)}\n</people>\n\nFind their email addresses and finish with the JSON object.` }],
+      },
+    ],
+  });
+  return { sesion: sesion.id, estado: "corriendo", ids, creado };
+}
+
+const EmailsSchema = z.object({
+  emails: z.array(z.object({ id: z.string(), email: z.string().nullable().optional(), fuente: z.string().optional(), nota: z.string().optional() })),
+});
+
+/** The addresses in the contacts agent's answer; only for the ids it was given, and only well-formed ones. */
+export function leerEmails(texto: string, ids: string[]): Record<string, EmailContacto> | null {
+  const r = EmailsSchema.safeParse(jsonDe(texto));
+  if (!r.success) return null;
+  const out: Record<string, EmailContacto> = {};
+  for (const x of r.data.emails) {
+    if (!ids.includes(x.id)) continue;
+    const direccion = x.email && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(x.email.trim()) ? x.email.trim().toLowerCase() : null;
+    if (!direccion) continue;
+    const fuente = x.fuente === "nova" ? "nova" : x.fuente === "web" ? "web" : "deducido";
+    out[x.id] = { direccion, fuente, nota: x.nota ?? "" };
+  }
+  return out;
+}
+
+export async function consultarBusquedaEmails(e: EstadoEmails): Promise<EstadoEmails> {
+  if (e.estado !== "corriendo" || !e.sesion) return e;
+  const l = await leerSesion(e.sesion);
+  if (l.estado === "corriendo") return e;
+  const terminado = new Date().toISOString();
+  if (l.estado === "error") return { ...e, estado: "error", error: l.error, terminado };
+  const resultados = leerEmails(l.texto, e.ids);
+  if (!resultados) return { ...e, estado: "error", error: "The contacts agent's answer couldn't be read.", terminado };
+  return { ...e, estado: "listo", resultados, terminado };
 }

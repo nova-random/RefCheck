@@ -38,6 +38,20 @@ export interface ContactoRef {
   /** A draft waits for the recruiter: nothing is sent until they approve it. */
   estado: "borrador" | "enviado" | "respondido";
   respuesta?: { texto: string; origen: "simulada" | "manual"; en: string };
+  /** The referee's email address, looked up after approval (Nova contact_reveal, the web, or deduced). */
+  email?: { direccion: string | null; fuente: "nova" | "web" | "deducido"; nota: string };
+  /** Delivery of the approved message (lib/correo.ts). Once "enviado", it is never sent again. */
+  envio?: EnvioRef;
+}
+
+export interface EnvioRef {
+  estado: "esperando_email" | "en_bandeja" | "enviado" | "fallido";
+  /** Who it went (or would go) to: the referee's address, or the redirect address in the demo. */
+  a?: string;
+  en?: string;
+  id_proveedor?: string;
+  /** Why it failed, or why it stayed in the outbox. */
+  error?: string;
 }
 
 export const MAX_AFIRMACIONES = 3;
@@ -113,11 +127,60 @@ interface Objetivo {
 const RANGO: Record<Status, number> = { false: 0, partial: 1, unverified: 2, verified: 3 };
 
 /** Referees we may write to: nobody who works today at the candidate's current company. */
+export const MESES_MINIMOS = 6;
+
+/**
+ * The colleagues the verification agent found in Nova, as referees, with the same rules as our own data:
+ * at least 6 months overlapping with the candidate, not working with them now, the 2 longest overlaps per stage.
+ */
+export function colegasComoReferentes(c: CandidatoPos): Referente[] {
+  const claims = c.claims;
+  const colegas = c.agente?.colegas ?? [];
+  if (!claims || !colegas.length) return [];
+  const actuales = new Set(claims.experiencias.filter((x) => !x.fin).map((x) => normalizar(x.empresa)));
+  const yo = normalizar(claims.nombre || c.nombre);
+  const hoy = aMeses(HOY)!;
+  const ym = (m: number) => `${Math.floor(m / 12)}-${String((m % 12) + 1).padStart(2, "0")}`;
+  const porEtapa = new Map<number, { r: Referente; meses: number }[]>();
+  for (const x of colegas) {
+    const etapa = claims.experiencias[x.etapa];
+    if (!etapa?.fin) continue;
+    if (normalizar(x.nombre) === yo) continue;
+    if (x.empresa_actual && actuales.has(normalizar(x.empresa_actual))) continue;
+    const desde = Math.max(aMeses(etapa.inicio) ?? -Infinity, aMeses(x.desde) ?? -Infinity);
+    const hasta = Math.min(aMeses(etapa.fin) ?? hoy, aMeses(x.hasta) ?? hoy);
+    if (!Number.isFinite(desde)) continue;
+    const meses = hasta - desde + 1;
+    if (meses < MESES_MINIMOS) continue;
+    const id = x.nova_id ?? normalizar(x.nombre).replace(/\s+/g, "-");
+    const r: Referente = {
+      persona_id: `nova:${id}`,
+      nombre: x.nombre,
+      rol_actual: [x.rol_actual, x.empresa_actual].filter(Boolean).join(" at ") || "Former colleague",
+      empresa: etapa.empresa,
+      coincidencia: `${ym(desde)} – ${ym(hasta)}`,
+      via: "sin_camino",
+      detalle_via: `Found in Nova Recruiter${x.rol_en_empresa ? ` (${x.rol_en_empresa} at ${etapa.empresa})` : ""}`,
+      etapa: x.etapa,
+    };
+    porEtapa.set(x.etapa, [...(porEtapa.get(x.etapa) ?? []), { r, meses }]);
+  }
+  return [...porEtapa.values()].flatMap((l) =>
+    l
+      .sort((a, b) => b.meses - a.meses)
+      .slice(0, REFERENTES_POR_AFIRMACION)
+      .map((x) => x.r),
+  );
+}
+
 function contactables(c: CandidatoPos): Referente[] {
   const actuales = new Set(c.claims!.experiencias.filter((x) => !x.fin).map((x) => normalizar(x.empresa)));
-  return (c.resultado?.referentes ?? []).filter(
+  const propios = (c.resultado?.referentes ?? []).filter(
     (r) => !(historialPorPersona.get(r.persona_id) ?? []).some((e) => !e.fin && actuales.has(normalizar(e.empresa))),
   );
+  // Our own data first (it has a path to them); then whoever the agent found that we don't already have.
+  const ya = new Set(propios.map((r) => `${r.etapa}|${normalizar(r.nombre)}`));
+  return [...propios, ...colegasComoReferentes(c).filter((r) => !ya.has(`${r.etapa}|${normalizar(r.nombre)}`))];
 }
 
 /** At most 3 claims not confirmed by data, at past stages (the current one is checked with data only) with someone to ask. */

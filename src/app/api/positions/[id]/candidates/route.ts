@@ -1,6 +1,8 @@
 // POST /api/positions/:id/candidates — adds one candidate and checks the CV right away.
 // Multipart: `fichero` (PDF or text) or `texto`; or `personaId` (+ `mentiras=1`) for an example CV from the network.
-import { modificar } from "@/lib/store";
+import { empresa } from "@/lib/company";
+import { arrancarAgente } from "@/lib/perfil-verificado";
+import { modificar, obtener } from "@/lib/store";
 import { construirCv } from "@/lib/demo";
 import { nuevoId, type CandidatoPos } from "@/lib/positions";
 import { buscar, comprobar, documentoDe, ErrorUsuario, mensajeError, respuestaError } from "@/lib/server";
@@ -52,6 +54,8 @@ export async function POST(request: Request, ctx: RouteContext<"/api/positions/[
       c.estado = "error";
       c.error = mensajeError(e);
     }
+    const pos = await obtener(id);
+    if (pos) await arrancarAgente(c, pos, (await empresa()).nombre);
     const guardado = await modificar((ps) => {
       const p = buscar(ps, id);
       const i = p.candidatos.findIndex((x) => x.id === c.id);

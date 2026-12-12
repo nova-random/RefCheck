@@ -2,6 +2,7 @@
 // answered for the network, how many it has used from others, and the balance between the two.
 // Counts only: no person, job title or asking company is ever shown.
 import type { Metadata } from "next";
+import { connection } from "next/server";
 import { Suspense } from "react";
 import { hayCuentas, quienSoy, DEMO } from "@/lib/auth";
 import { panelDe, type Resultado } from "@/lib/validations";
@@ -16,6 +17,7 @@ const tarjeta = "rounded-xl border border-stone-200 bg-white px-6 py-5";
 const rotulo = "text-[13.5px] font-semibold text-zinc-500";
 
 async function Contenido() {
+  await connection();
   const empresa = hayCuentas ? ((await quienSoy())?.empresa ?? DEMO.empresa) : DEMO.empresa;
   const p = await panelDe(empresa);
   const saldo = p.respondidas - p.consumidas;
