@@ -4,6 +4,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useMemo, useRef, useState } from "react";
+import { PlatformLogo } from "@/components/PlatformLogo";
 import { Aviso, btn1, btn2, Chip, campo, enlace, Miga, Spinner, tarjeta } from "@/components/ui";
 import { api } from "@/lib/client";
 import type { FuentePosicion, OfertaAgrupada, OfertaLeida, Posicion } from "@/lib/positions";
@@ -167,6 +168,7 @@ function DesdePlataforma() {
               }`}
             >
               <input type="checkbox" checked={on} onChange={() => alternarPlataforma(p.id)} className="h-4 w-4 accent-blue-700" />
+              <PlatformLogo id={p.id} nombre={p.nombre} />
               {p.nombre}
             </label>
           );

@@ -1,8 +1,10 @@
 "use client";
 // Applicants waiting in the ATS or job boards. Without the customer's key a connector answers with a
 // simulated response in that platform's own format, and says so.
-import { useEffect, useState } from "react";
-import { Aviso, btn1, Chip, Spinner } from "@/components/ui";
+import Link from "next/link";
+import { useEffect, useRef, useState } from "react";
+import { PlatformLogo } from "@/components/PlatformLogo";
+import { Aviso, btn1, Chip, enlace, Spinner } from "@/components/ui";
 import type { Bandeja } from "@/lib/ats";
 import { api } from "@/lib/client";
 import type { Posicion } from "@/lib/positions";
@@ -12,6 +14,9 @@ interface InfoConector {
   nombre: string;
   acceso: "clave" | "partner";
   conectado: boolean;
+  /** The company works with this platform; the others are shown disabled. */
+  usada: boolean;
+  comoActivar: string;
 }
 
 function haceDias(iso: string | null) {
@@ -23,47 +28,64 @@ function haceDias(iso: string | null) {
 export function FromAts({
   posicion,
   onTraer,
-  forma = "fichas",
-  inicial = null,
 }: {
   posicion: Posicion;
   onTraer: (plataforma: string, nombre: string, inscritos: { externalId: string; nombre: string }[]) => Promise<void>;
-  /** "lateral": platforms listed on the left; "fichas": platforms as chips above the list. */
-  forma?: "lateral" | "fichas";
-  inicial?: string | null;
 }) {
   const [conectores, setConectores] = useState<InfoConector[]>([]);
-  const [sel, setSel] = useState<string | null>(inicial);
+  const [empresa, setEmpresa] = useState("La empresa");
+  const [sel, setSel] = useState<string | null>(null);
   const [b, setB] = useState<Bandeja | null>(null);
-  const [cargando, setCargando] = useState(inicial !== null);
+  const [cargando, setCargando] = useState(true);
   const [trayendo, setTrayendo] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [elegidos, setElegidos] = useState<Set<string>>(new Set());
+  const ultimo = useRef<string | null>(null);
 
   function abrir(id: string) {
     setSel(id);
     setB(null);
     setError(null);
+    ultimo.current = id;
+    // A platform the company doesn't use only explains how to turn it on.
+    if (!conectores.find((c) => c.id === id)?.usada) return setCargando(false);
     setCargando(true);
     pedir(id);
   }
 
   // Sets state only after the request, so it can also run from the first effect.
+  // Only the last platform asked for may write: a slow answer for an earlier click is dropped.
   async function pedir(id: string) {
+    ultimo.current = id;
     try {
       const d = await api<Bandeja>(`/api/positions/${posicion.id}/ats?plataforma=${id}`);
+      if (ultimo.current !== id) return;
       setB(d);
       setElegidos(new Set(d.inscritos.map((i) => i.externalId)));
     } catch (e) {
-      setError((e as Error).message);
+      if (ultimo.current === id) setError((e as Error).message);
     } finally {
-      setCargando(false);
+      if (ultimo.current === id) setCargando(false);
     }
   }
 
+  // Opens the platform the position came from, else one with a key, else the first the company uses.
   useEffect(() => {
-    api<{ conectores: InfoConector[] }>(`/api/positions/${posicion.id}/ats`).then((d) => setConectores(d.conectores));
-    if (inicial) pedir(inicial);
+    api<{ empresa: string; conectores: InfoConector[] }>(`/api/positions/${posicion.id}/ats`)
+      .then((d) => {
+        setConectores(d.conectores);
+        setEmpresa(d.empresa);
+        const suyas: string[] = [posicion.fuente, ...(posicion.publicadaEn ?? []).map((p) => p.plataforma)];
+        const usadas = d.conectores.filter((x) => x.usada);
+        const c = usadas.find((x) => suyas.includes(x.id)) ?? usadas.find((x) => x.conectado) ?? usadas[0];
+        if (!c) return setCargando(false);
+        setSel(c.id);
+        pedir(c.id);
+      })
+      .catch((e: Error) => {
+        setError(e.message);
+        setCargando(false);
+      });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [posicion.id]);
 
@@ -85,57 +107,64 @@ export function FromAts({
       return n;
     });
 
-  const ats = conectores.filter((c) => c.acceso === "clave");
-  const portales = conectores.filter((c) => c.acceso === "partner");
-
-  const selector =
-    forma === "lateral" ? (
-      <nav aria-label="Plataformas" className="flex flex-col gap-3">
-        {[
-          { titulo: "ATS", lista: ats },
-          { titulo: "Portales de empleo", lista: portales },
-        ].map((g) => (
+  // Desktop: a list on the left, ATS and job boards apart. Phones: one row that scrolls sideways, with every
+  // platform the company uses before the ones it doesn't.
+  const usadasPrimero = (l: InfoConector[]) => [...l].sort((a, b) => Number(b.usada) - Number(a.usada));
+  const grupos = [
+    { titulo: "ATS", lista: usadasPrimero(conectores.filter((c) => c.acceso === "clave")) },
+    { titulo: "Portales de empleo", lista: usadasPrimero(conectores.filter((c) => c.acceso === "partner")) },
+  ];
+  const boton = (c: InfoConector) => (
+    <button
+      key={c.id}
+      onClick={() => abrir(c.id)}
+      aria-disabled={!c.usada || undefined}
+      aria-current={sel === c.id ? "true" : undefined}
+      className={`flex min-h-11 shrink-0 items-center gap-2.5 whitespace-nowrap rounded-lg px-3 text-left text-sm ${
+        sel === c.id
+          ? `bg-white font-semibold shadow-sm ring-1 ring-stone-200 ${c.usada ? "" : "text-zinc-500"}`
+          : c.usada
+            ? "font-medium text-zinc-700 hover:bg-white/70"
+            : "text-zinc-400 hover:bg-white/50"
+      }`}
+    >
+      <PlatformLogo id={c.id} nombre={c.nombre} apagado={!c.usada} />
+      <span className="flex-1">
+        {c.nombre}
+        {!c.usada && <span className="sr-only"> (no la usáis)</span>}
+      </span>
+      {c.conectado && <span aria-label="conectado" className="h-1.5 w-1.5 rounded-full bg-emerald-600" />}
+    </button>
+  );
+  const selector = (
+    <nav aria-label="Plataformas">
+      <div className="-mx-1 flex gap-1 overflow-x-auto px-1 md:hidden">{usadasPrimero(grupos.flatMap((g) => g.lista)).map(boton)}</div>
+      <div className="hidden flex-col gap-3 md:flex">
+        {grupos.map((g) => (
           <div key={g.titulo} className="flex flex-col gap-0.5">
             <span className="px-3 pb-1 text-xs font-semibold uppercase tracking-wide text-zinc-500">{g.titulo}</span>
-            {g.lista.map((c) => (
-              <button
-                key={c.id}
-                onClick={() => abrir(c.id)}
-                aria-current={sel === c.id ? "true" : undefined}
-                className={`flex min-h-11 items-center justify-between rounded-lg px-3 text-left text-sm ${
-                  sel === c.id ? "bg-white font-semibold shadow-sm ring-1 ring-stone-200" : "font-medium text-zinc-700 hover:bg-white/70"
-                }`}
-              >
-                {c.nombre}
-                {c.conectado && <span aria-label="conectado" className="h-1.5 w-1.5 rounded-full bg-emerald-600" />}
-              </button>
-            ))}
+            {g.lista.map(boton)}
           </div>
         ))}
-      </nav>
-    ) : (
-      <div role="radiogroup" aria-label="Plataforma" className="flex flex-wrap gap-1.5">
-        {conectores.map((c) => (
-          <button
-            key={c.id}
-            role="radio"
-            aria-checked={sel === c.id}
-            onClick={() => abrir(c.id)}
-            className={`inline-flex min-h-11 items-center gap-1.5 rounded-[10px] border px-3 text-sm font-medium ${
-              sel === c.id ? "border-blue-700 bg-blue-50 ring-1 ring-blue-700" : "border-stone-200 bg-white hover:border-zinc-400"
-            }`}
-          >
-            {c.conectado && <span aria-label="conectado" className="h-1.5 w-1.5 rounded-full bg-emerald-600" />}
-            {c.nombre}
-          </button>
-        ))}
       </div>
-    );
+    </nav>
+  );
+  const elegida = conectores.find((c) => c.id === sel);
 
   const contenido = (
     <div className="flex min-w-0 flex-1 flex-col gap-2.5">
-      {!sel && forma === "lateral" && (
-        <p className="py-10 text-center text-sm text-zinc-500">Elige dónde recibes candidaturas para ver quién se ha inscrito en {posicion.titulo}.</p>
+      {elegida && !elegida.usada && (
+        <div className="flex flex-col items-start gap-2 rounded-[10px] bg-stone-50 px-4 py-5">
+          <p className="text-sm font-semibold">
+            {empresa} no usa {elegida.nombre}.
+          </p>
+          <p className="text-sm text-zinc-600">{elegida.comoActivar}</p>
+          {elegida.comoActivar.includes("importar") && (
+            <Link href="/import" className={enlace}>
+              Importar ofertas
+            </Link>
+          )}
+        </div>
       )}
       {cargando && (
         <p className="inline-flex items-center gap-2 py-2 text-sm text-zinc-600">
@@ -199,14 +228,12 @@ export function FromAts({
     </div>
   );
 
-  return forma === "lateral" ? (
+  return (
     <div className="flex flex-col gap-4 md:flex-row">
-      <div className="shrink-0 rounded-xl bg-stone-100 p-2 md:w-52">{selector}</div>
-      {contenido}
-    </div>
-  ) : (
-    <div className="flex flex-col gap-3">
-      {selector}
+      <div className="flex shrink-0 flex-col gap-1.5 md:w-52">
+        <div className="rounded-xl bg-stone-100 p-1.5 md:p-2">{selector}</div>
+        {conectores.some((c) => !c.usada) && <p className="px-1 text-xs text-zinc-500">En gris, las que {empresa} no usa todavía.</p>}
+      </div>
       {contenido}
     </div>
   );

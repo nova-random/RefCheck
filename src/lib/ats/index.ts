@@ -3,6 +3,8 @@
 import { construirCv } from "../demo";
 import { nuevoId, type CandidatoPos, type Posicion } from "../positions";
 import { comprobar, ErrorUsuario } from "../server";
+import type { Empresa } from "../company";
+import { PLATAFORMAS, PLATAFORMAS_EXTRA } from "../job-boards";
 import { CONECTORES } from "./connectors";
 import { aspirantes } from "./simulation";
 import type { Conector, Inscrito, Peticion } from "./types";
@@ -36,7 +38,27 @@ export interface Bandeja {
   inscritos: Inscrito[];
 }
 
-export function listaConectores() {
+const IMPORTABLES = [...PLATAFORMAS, ...PLATAFORMAS_EXTRA];
+
+/** The platforms this company uses for this position: its own, the ones the posting came from, and any with a key. */
+export function usadas(pos: Posicion, emp: Empresa): Set<string> {
+  return new Set([
+    ...emp.plataformas,
+    pos.fuente,
+    ...(pos.publicadaEn ?? []).map((p) => p.plataforma),
+    ...CONECTORES.filter((c) => entorno(c) !== null).map((c) => c.id),
+  ]);
+}
+
+/** How a platform the company doesn't use gets turned on, in the user's words. */
+export function comoActivar(c: Conector): string {
+  if ((IMPORTABLES as readonly string[]).includes(c.id)) return `Se activa al importar ofertas desde ${c.nombre}.`;
+  if (c.acceso === "clave") return `Se activa al poner la clave de la API de ${c.nombre}.`;
+  return `Hace falta un acuerdo de partner con ${c.nombre}.`;
+}
+
+export function listaConectores(pos: Posicion, emp: Empresa) {
+  const u = usadas(pos, emp);
   return CONECTORES.map((c) => ({
     id: c.id,
     nombre: c.nombre,
@@ -45,6 +67,8 @@ export function listaConectores() {
     comoConectar: c.comoConectar,
     variables: c.variables,
     conectado: entorno(c) !== null,
+    usada: u.has(c.id),
+    comoActivar: comoActivar(c),
   }));
 }
 
