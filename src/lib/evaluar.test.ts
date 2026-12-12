@@ -94,3 +94,11 @@ test("todo check que no es verified tiene question", async () => {
     }
   }
 });
+
+test("demo-falso de R198: la etapa 1 en una empresa que no lo tuvo es falsa", async () => {
+  const e = demo("demo-falso");
+  const perfil = await evaluarCv(e.claims, { personaId: e.persona_id });
+  const c = perfil.checks.find((x) => x.id === "e1-empresa")!;
+  assert.equal(c.status, "false");
+  assert.equal(c.confidence, 90);
+});

@@ -4,7 +4,7 @@ import type { Check, Source, Status } from "../app/candidate-profile/data";
 import { trocear, type Afirmacion, type TipoAfirmacion } from "./afirmaciones";
 import { aMeses, rangoPuesto, verificar } from "./checks";
 import { buscarEmpresa, normalizar, personaPorId } from "./data";
-import { empleadoEn, periodoPara, type EmpleadoRegistro, type PeriodoRegistro } from "./registros";
+import { empleadoEn, periodoPara, registroDe, type EmpleadoRegistro, type PeriodoRegistro } from "./registros";
 import type { Codigo, CvClaims, Hallazgo } from "./types";
 
 export type CheckVerificado = Check & { tipo: TipoAfirmacion; etapa: number | null };
@@ -175,6 +175,27 @@ export async function evaluarCv(
           confidence: 85,
           method: ["Se comparó la etapa con el historial del candidato en la red de Nova.", "El historial la confirma."],
           sources: [fuenteHistorial(conf)],
+        };
+      }
+      if (empresa && personaId && registroDe(empresa.empresa_id) && !etapas[i].empleado) {
+        const nombreReg = empresa.nombre;
+        const found = `No consta en el registro de RR. HH. de ${nombreReg}`;
+        return {
+          status: "false",
+          found,
+          confidence: 90,
+          method: [`Se buscó a la persona en el registro de RR. HH. de ${nombreReg}.`, "La empresa respondió y no figura como empleada."],
+          sources: [{ kind: "Employment record", name: `${nombreReg} — registro de RR. HH.`, detail: found }],
+        };
+      }
+      const ausente = personaId ? hallazgo(i, "ETAPA_NO_EN_HISTORIAL") : undefined;
+      if (ausente) {
+        return {
+          status: "false",
+          found: "La etapa no aparece en su historial",
+          confidence: 75,
+          method: ["Se comparó la etapa con el historial del candidato en la red de Nova.", "La etapa no aparece."],
+          sources: [fuenteHistorial(ausente)],
         };
       }
       if (empresa) {
