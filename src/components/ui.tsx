@@ -42,7 +42,7 @@ const MARCA: Record<Tono, string> = {
 };
 
 export function Marca({ tono, className = "h-[9px] w-[9px]" }: { tono: Tono; className?: string }) {
-  return <span aria-hidden className={`inline-block shrink-0 rounded-full ${MARCA[tono]} ${className}`} />;
+  return <span aria-hidden className={`fc-marca inline-block shrink-0 rounded-full ${MARCA[tono]} ${className}`} />;
 }
 
 export function Estado({ tono, children }: { tono: Tono; children: ReactNode }) {
