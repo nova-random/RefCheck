@@ -55,12 +55,18 @@ export function winAnsi(s: string): string {
   return out;
 }
 
+// Latin-1 punctuation and symbols, from the Helvetica AFM (the bold weight is close enough).
+const LATIN1: Record<number, number> = {
+  0x80: 556, 0x99: 1000, 0xa0: 278, 0xa1: 333, 0xa9: 737, 0xaa: 370, 0xab: 556, 0xae: 737, 0xb0: 400, 0xb7: 278, 0xba: 365, 0xbb: 556, 0xbf: 611,
+};
+
 function anchoCar(c: string, f: "F1" | "F2"): number {
   const n = c.charCodeAt(0);
   if (n >= 32 && n <= 126) return ANCHOS[f][n - 32];
   if (n === 0x96 || n === 0x95) return 556;
   if (n === 0x97 || n === 0x85) return 1000;
   if (n >= 0x91 && n <= 0x94) return f === "F2" ? 500 : 333;
+  if (LATIN1[n]) return LATIN1[n];
   const b = c.normalize("NFD").charCodeAt(0);
   return b >= 32 && b <= 126 ? ANCHOS[f][b - 32] : 556;
 }

@@ -88,3 +88,9 @@ test("the reference check says where each email went and how each answer was rea
   assert.match(lineas, /Directora de marketing: Contradicts — “She was in HR”/);
   assert.doesNotMatch(lineas, /witness/, "answered: no link");
 });
+
+test("the middle dot is measured as Helvetica draws it", () => {
+  const tinta = hex("#111316");
+  const [l] = fluir([{ t: "a · b", tam: 10, tinta }], 500);
+  assert.equal(Math.round(l.ancho * 100), Math.round(((556 + 278 + 278 + 278 + 556) * 10) / 10));
+});

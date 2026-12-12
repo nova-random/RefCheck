@@ -10,5 +10,5 @@ import type { CandidatoPos, Posicion } from "./positions";
 export async function pdfCandidato(c: CandidatoPos, pos: Posicion): Promise<{ pdf: Uint8Array; nombre: string } | null> {
   const perfil = await perfilCompleto(c, pos, (await empresa()).nombre);
   if (!perfil) return null;
-  return { pdf: informePdf(perfil, perfil.guide), nombre: `${tituloInforme(perfil)}.pdf`.replace(/[\\/:*?"<>|]/g, "-") };
+  return { pdf: informePdf(perfil, perfil.guide), nombre: `${tituloInforme(perfil)}.pdf`.replace(/:\s*/g, " - ").replace(/[\\/:*?"<>|]/g, "-") };
 }
