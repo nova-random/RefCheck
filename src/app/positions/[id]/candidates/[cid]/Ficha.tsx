@@ -219,6 +219,8 @@ export function Ficha({
 
 function EstadoAgente({ agente, sinAgente }: { agente: CandidatoPos["agente"]; sinAgente: boolean }) {
   if (sinAgente && !agente) return null;
+  // Only while it works: once it is done its findings are in the profile, and the line would be noise.
+  if (agente && agente.estado === "listo") return null;
   const n = agente?.lineas.length ?? 0;
   const hechas = agente?.resultados?.filter((r) => r.status !== "unverified" && r.sources.length).length ?? 0;
   const texto =

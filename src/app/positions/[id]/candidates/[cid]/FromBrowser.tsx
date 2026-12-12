@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import type { Perfil } from "@/app/candidate-profile/data";
-import { Aviso, Cargando, enlace, FranjaSimulado } from "@/components/ui";
+import { Aviso, Cargando, enlace } from "@/components/ui";
 import { candidatoGuardado } from "@/lib/copy";
 import { candidatoSimulado } from "@/lib/positions";
 import type { CandidatoPos } from "@/lib/positions";
@@ -32,7 +32,6 @@ export function FromBrowser({ posId, cid, titulo, aviso }: { posId: string; cid:
   if (estado.perfil && estado.candidato)
     return (
       <>
-        <FranjaSimulado motivo={candidatoSimulado(estado.candidato)} />
         <Ficha
           posId={posId}
           candidato={estado.candidato}
