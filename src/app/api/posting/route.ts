@@ -6,7 +6,7 @@ import { documentoDe, ErrorUsuario, respuestaError } from "@/lib/server";
 export async function POST(request: Request) {
   try {
     const doc = await documentoDe(await request.formData());
-    if (!doc) throw new ErrorUsuario("Pega el enlace o el texto de la oferta, o sube el documento.");
+    if (!doc) throw new ErrorUsuario("Paste the link or the text of the posting, or upload the document.");
     if (!hayClave()) {
       if (doc.jobPosting?.titulo)
         return Response.json({
@@ -15,7 +15,7 @@ export async function POST(request: Request) {
           url: doc.url ?? null,
           descripcion: doc.texto ?? "",
         });
-      throw new ErrorUsuario("Falta ANTHROPIC_API_KEY en .env.local para leer ofertas.", 503);
+      throw new ErrorUsuario("ANTHROPIC_API_KEY is missing from .env.local, so postings can't be read.", 503);
     }
     const oferta = await leerOferta({ texto: doc.texto, pdfBase64: doc.pdfBase64 });
     if (doc.jobPosting?.ubicacion && !oferta.ubicacion) oferta.ubicacion = doc.jobPosting.ubicacion;

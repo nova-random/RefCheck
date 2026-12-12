@@ -1,5 +1,7 @@
 // Shapes for open positions and their candidates. Shared by the API routes and the browser store.
-import type { CvClaims, MentiraInyectada, ResultadoCheck } from "./types";
+import type { EstadoAgente, EstadoEmails } from "./agente";
+import type { ContactoRef } from "./referentes";
+import type { Antecedentes, CvClaims, MentiraInyectada, ResultadoCheck } from "./types";
 
 /** Something the position asks for that a CV can back (or not) with its job history. */
 export interface Requisito {
@@ -37,10 +39,10 @@ export const NOMBRE_FUENTE: Record<FuentePosicion, string> = {
   recruitee: "Recruitee",
   infojobs: "InfoJobs",
   linkedin: "LinkedIn",
-  documento: "un documento",
-  enlace: "un enlace",
-  manual: "a mano",
-  ejemplo: "datos de ejemplo",
+  documento: "a document",
+  enlace: "a link",
+  manual: "manual entry",
+  ejemplo: "sample data",
 };
 
 export interface CandidatoPos {
@@ -62,9 +64,19 @@ export interface CandidatoPos {
   texto: string | null;
   /** Injected lies of a demo CV, to show what the check catches. */
   mentiras: MentiraInyectada[] | null;
+  /** Education, certifications, languages and public footprint; added by the API when it returns the candidate. */
+  antecedentes?: Antecedentes | null;
   /** Consent to contact the people who can confirm the CV. */
   autorizacion: "no" | "pedida" | "si";
+  /** Reference check: the messages to ex-colleagues and their replies (lib/referentes.ts). */
+  referentes?: ContactoRef[] | null;
+  /** The verification agent's run on the claims the data couldn't settle (lib/agente.ts). */
+  agente?: EstadoAgente | null;
+  /** The email lookup for the referees the recruiter approved (lib/agente.ts, contacts agent). */
+  emails?: EstadoEmails | null;
   creado: string;
+  /** When the CV was last checked. */
+  comprobado?: string;
 }
 
 export interface Posicion {
@@ -126,4 +138,23 @@ export function dondePublicada(p: Pick<Posicion, "fuente" | "publicadaEn">): str
   if (p.publicadaEn?.length) return p.publicadaEn.map((x) => NOMBRE_FUENTE[x.plataforma]).join(" · ");
   if (["ejemplo", "manual", "documento", "enlace"].includes(p.fuente)) return null;
   return NOMBRE_FUENTE[p.fuente];
+}
+
+// —— what is made up ——
+// Shown with a "Simulated" mark wherever it appears, so nobody takes it for real data.
+
+/** Why a position is simulated, or null if it is real. */
+export function posicionSimulada(p: Pick<Posicion, "fuente" | "publicadaEn">): string | null {
+  if (p.fuente === "ejemplo") return "Sample position made up for the demo.";
+  const en = p.publicadaEn ?? [];
+  if (en.length && en.every((x) => x.simulado))
+    return `Simulated posting: ${en.map((x) => x.plataforma).join(", ")} can't be read without a key or partner access, so it mirrors your other postings.`;
+  return null;
+}
+
+/** Why a candidate is simulated, or null if it is a real CV. */
+export function candidatoSimulado(c: Pick<CandidatoPos, "fuente" | "origen">): string | null {
+  if (c.fuente === "ejemplo") return "Sample CV of a made-up person from Nova's synthetic network.";
+  if (c.origen?.simulado) return `Simulated applicant: ${c.origen.plataforma} can't be read without a key, so it was made up from the network.`;
+  return null;
 }

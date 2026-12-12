@@ -1,6 +1,7 @@
 "use client";
 // Browser side of the positions API: small fetch helpers and hooks that keep a position fresh.
 import { useCallback, useEffect, useState } from "react";
+import { conGuardados, guardarCandidatos, olvidar } from "./copy";
 import type { CandidatoPos, Posicion } from "./positions";
 
 export async function api<T>(url: string, init?: RequestInit & { json?: unknown }): Promise<T> {
@@ -12,6 +13,11 @@ export async function api<T>(url: string, init?: RequestInit & { json?: unknown 
   const d = await r.json().catch(() => ({ error: `Error ${r.status}` }));
   // A candidate that could not be checked still comes back, with its error inside.
   if (!r.ok && !(d as { candidato?: unknown }).candidato) throw new Error((d as { error?: string }).error ?? `Error ${r.status}`);
+  // Remember every candidate the server hands back (see copy.ts).
+  const posId = /^\/api\/positions\/([^/?]+)\//.exec(url)?.[1];
+  const { candidato, candidatos } = d as { candidato?: CandidatoPos; candidatos?: CandidatoPos[] };
+  if (posId) guardarCandidatos(posId, [...(candidato ? [candidato] : []), ...(Array.isArray(candidatos) ? candidatos : [])]);
+  if (url.startsWith("/api/reset")) olvidar();
   return d as T;
 }
 
@@ -51,7 +57,7 @@ export function usePosicion(id: string) {
     () =>
       api<{ posicion: Posicion }>(`/api/positions/${id}`)
         .then((d) => {
-          setPosicion(d.posicion);
+          setPosicion({ ...d.posicion, candidatos: conGuardados(id, d.posicion.candidatos) });
           setError(null);
         })
         .catch((e: Error) => setError(e.message)),
@@ -80,11 +86,11 @@ export function usePosicion(id: string) {
 /** Message the recruiter sends the candidate to ask for consent before contacting their references. */
 export function mensajeAutorizacion(nombre: string, puesto: string) {
   const pila = nombre.split(" ")[0];
-  return `Hola ${pila}:
+  return `Hi ${pila},
 
-Gracias por tu candidatura a ${puesto}. Antes de la siguiente fase, ¿nos autorizas a confirmar tu trayectoria con alguna de las personas que coincidieron contigo en tus empresas anteriores? Solo preguntaríamos por fechas y puesto, nada más.
+Thanks for applying for ${puesto}. Before the next stage, may we confirm your work history with someone who worked with you at a previous company? We would only ask about dates and role, nothing else.
 
-Si te parece bien, responde «sí» a este mensaje. Y si prefieres que no contactemos a alguien en concreto, dínoslo.
+If that's fine with you, just reply "yes" to this message. And if there's anyone you'd rather we didn't contact, let us know.
 
-Un saludo`;
+Best regards`;
 }

@@ -4,12 +4,13 @@
 import { modificar, obtener } from "@/lib/store";
 import { nuevoId, type Requisito } from "@/lib/positions";
 import { buscar, ErrorUsuario, respuestaError } from "@/lib/server";
+import { posicionConAntecedentes } from "@/lib/background";
 
 export async function GET(_req: Request, ctx: RouteContext<"/api/positions/[id]">) {
   const { id } = await ctx.params;
   const p = await obtener(id);
-  if (!p) return Response.json({ error: "Esa posición no existe." }, { status: 404 });
-  return Response.json({ posicion: p });
+  if (!p) return Response.json({ error: "That position doesn't exist." }, { status: 404 });
+  return Response.json({ posicion: posicionConAntecedentes(p) });
 }
 
 export async function PATCH(request: Request, ctx: RouteContext<"/api/positions/[id]">) {
@@ -24,7 +25,7 @@ export async function PATCH(request: Request, ctx: RouteContext<"/api/positions/
     const posicion = await modificar((ps) => {
       const p = buscar(ps, id);
       if (body.titulo !== undefined) {
-        if (!body.titulo.trim()) throw new ErrorUsuario("Falta el nombre del puesto.");
+        if (!body.titulo.trim()) throw new ErrorUsuario("The job title is missing.");
         p.titulo = body.titulo.trim();
       }
       if (body.departamento !== undefined) p.departamento = body.departamento?.trim() || null;
@@ -43,7 +44,7 @@ export async function PATCH(request: Request, ctx: RouteContext<"/api/positions/
       }
       return p;
     });
-    return Response.json({ posicion });
+    return Response.json({ posicion: posicionConAntecedentes(posicion) });
   } catch (e) {
     return respuestaError(e);
   }

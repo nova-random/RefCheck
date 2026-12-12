@@ -1,0 +1,49 @@
+// POST /api/positions/:id/candidates/:cid/agente — the verification agent (lib/agente.ts).
+// First call: starts a session with the claims the data couldn't settle. Later calls: read how it's
+// going; when it's done, its verdicts are laid over the profile. The profile page calls this on its
+// own as soon as it opens and keeps calling while the agent works.
+// Optional body { candidato }: the browser's copy, for when this server never saw the candidate.
+// Returns { candidato, perfil }.
+import { empresa } from "@/lib/company";
+import { consultarAgente, hayAgente, iniciarAgente } from "@/lib/agente";
+import { perfilCompleto } from "@/lib/perfil-verificado";
+import type { CandidatoPos } from "@/lib/positions";
+import { ErrorUsuario, respuestaError } from "@/lib/server";
+import { modificar, obtener } from "@/lib/store";
+
+export async function POST(request: Request, ctx: RouteContext<"/api/positions/[id]/candidates/[cid]/agente">) {
+  const { id, cid } = await ctx.params;
+  try {
+    if (!hayAgente()) throw new ErrorUsuario("The verification agent isn't set up (AGENTE_ID, AGENTE_ENV_ID).", 503);
+    const body = (await request.json().catch(() => ({}))) as { candidato?: CandidatoPos };
+    const pos = await obtener(id);
+    if (!pos) throw new ErrorUsuario("That position doesn't exist.", 404);
+    const enServidor = pos.candidatos.find((x) => x.id === cid);
+    const actual = enServidor ?? (body.candidato?.id === cid ? body.candidato : undefined);
+    if (!actual) throw new ErrorUsuario("That candidate doesn't exist.", 404);
+    // The browser may have a newer agent state than this server (Vercel without shared storage).
+    const c: CandidatoPos = { ...actual, agente: actual.agente ?? body.candidato?.agente ?? null };
+    const nombreEmpresa = (await empresa()).nombre;
+
+    if (!c.agente) {
+      const perfil = await perfilCompleto(c, pos, nombreEmpresa);
+      if (!perfil) throw new ErrorUsuario("This CV hasn't been checked yet.", 409);
+      c.agente = await iniciarAgente(c, pos, perfil);
+    } else {
+      c.agente = await consultarAgente(c.agente);
+    }
+
+    try {
+      await modificar((ps) => {
+        const x = ps.find((p) => p.id === id)?.candidatos.find((y) => y.id === cid);
+        if (x) x.agente = c.agente;
+      });
+    } catch (error) {
+      console.error("Couldn't save the agent's state:", error);
+    }
+
+    return Response.json({ candidato: c, perfil: await perfilCompleto(c, pos, nombreEmpresa) });
+  } catch (e) {
+    return respuestaError(e);
+  }
+}

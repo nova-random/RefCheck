@@ -1,5 +1,6 @@
 // GET  /api/positions — every position with its candidates.
 // POST /api/positions — create positions: { posiciones: [{ titulo, departamento, ubicacion, descripcion, url, requisitos? }], fuente }
+import { anadirPlataformas } from "@/lib/company";
 import { listar, modificar } from "@/lib/store";
 import { nuevoId, type FuentePosicion, type Posicion, type Publicacion, type Requisito } from "@/lib/positions";
 import { ErrorUsuario, respuestaError } from "@/lib/server";
@@ -25,7 +26,7 @@ export async function POST(request: Request) {
   try {
     const body = (await request.json()) as { posiciones?: Entrada[]; fuente?: FuentePosicion };
     const entradas = (body.posiciones ?? []).filter((e) => e.titulo?.trim());
-    if (!entradas.length) throw new ErrorUsuario("Falta el nombre del puesto.");
+    if (!entradas.length) throw new ErrorUsuario("The job title is missing.");
     const ahora = new Date().toISOString();
     const nuevas: Posicion[] = entradas.map((e) => ({
       id: nuevoId(),
@@ -47,6 +48,8 @@ export async function POST(request: Request) {
     await modificar((ps) => {
       ps.unshift(...nuevas);
     });
+    // Postings imported from a platform mean the company uses it.
+    await anadirPlataformas(nuevas.flatMap((p) => (p.publicadaEn ?? []).map((x) => x.plataforma)));
     return Response.json({ posiciones: nuevas });
   } catch (e) {
     return respuestaError(e);

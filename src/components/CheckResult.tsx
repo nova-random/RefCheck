@@ -4,7 +4,7 @@
 import { numerarFuentes } from "@/lib/footnotes";
 import type { Informe } from "@/lib/claude";
 import type { CvClaims, Hallazgo, MentiraInyectada, Referente, ResultadoCheck } from "@/lib/types";
-import { btn2, Estado, Etiqueta, Marca, num, TONO_VEREDICTO, tFila, tMeta, tSeccion, tVeredicto, type Tono } from "./ui";
+import { NOMBRE_VEREDICTO, btn2, Estado, Etiqueta, Marca, num, TONO_VEREDICTO, tFila, tMeta, tSeccion, tVeredicto, type Tono } from "./ui";
 
 export interface Respuesta {
   claims: CvClaims;
@@ -13,10 +13,10 @@ export interface Respuesta {
 }
 
 const ESTADO: Record<ResultadoCheck["etapas"][number]["estado"], { tono: Tono; label: string }> = {
-  confirmada: { tono: "ok", label: "Confirmada" },
-  corroborable: { tono: "pendiente", label: "Hay quien lo confirme" },
-  no_verificable: { tono: "ninguno", label: "No verificable" },
-  contradicha: { tono: "riesgo", label: "Contradicha" },
+  confirmada: { tono: "ok", label: "Confirmed" },
+  corroborable: { tono: "pendiente", label: "Someone can confirm" },
+  no_verificable: { tono: "ninguno", label: "Can't be verified" },
+  contradicha: { tono: "riesgo", label: "Contradicted" },
 };
 
 const NIVEL: Record<Hallazgo["nivel"], string> = {
@@ -27,14 +27,14 @@ const NIVEL: Record<Hallazgo["nivel"], string> = {
 };
 
 const VIA = {
-  directa: "Conexión directa",
-  dos_saltos: "A dos saltos",
-  sin_camino: "Sin camino en la red",
+  directa: "Direct connection",
+  dos_saltos: "Two hops away",
+  sin_camino: "No path in the network",
 } as const;
 
 // "2021-08" → "08.2021" (DESIGN.md §5). Anything else is shown as written.
 const fecha = (s: string) => s.replace(/(\d{4})-(\d{2})/g, "$2.$1").replace(/\s+–\s+/g, "–");
-const periodo = (inicio: string | null, fin: string | null) => `${inicio ? fecha(inicio) : "?"}–${fin ? fecha(fin) : "hoy"}`;
+const periodo = (inicio: string | null, fin: string | null) => `${inicio ? fecha(inicio) : "?"}–${fin ? fecha(fin) : "present"}`;
 
 export function Resultado({
   r,
@@ -60,21 +60,21 @@ export function Resultado({
 
   return (
     <>
-      <section aria-label="Veredicto">
+      <section aria-label="Verdict">
         <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-3 border-b-2 border-ink pb-[18px]">
           <div className="min-w-0">
             <p className={tMeta}>
-              {claims.nombre} · {r.extraccion === "claude" ? "CV leído por Claude" : "CV de ejemplo leído sin IA"}
+              {claims.nombre} · {r.extraccion === "claude" ? "CV read by Claude" : "Example CV read without AI"}
               {segundos !== null && (
                 <>
                   {" "}
-                  · comprobado en <span className={num}>{segundos.toFixed(1).replace(".", ",")} s</span>
+                  · checked in <span className={num}>{segundos.toFixed(1)} s</span>
                 </>
               )}
             </p>
             <h2 className={`mt-1.5 flex items-center gap-3.5 ${tVeredicto} ${NIVEL_VEREDICTO[tono]}`}>
               <Marca tono={tono} className="h-[0.3em] w-[0.3em]" />
-              {resultado.veredicto}
+              {NOMBRE_VEREDICTO[resultado.veredicto]}
             </h2>
           </div>
           <p className="text-right">
@@ -85,31 +85,31 @@ export function Resultado({
           </p>
         </div>
         <dl className="grid grid-cols-2 border-b border-rule sm:grid-cols-4">
-          <Dato n={alertas} texto={alertas === 1 ? "alerta" : "alertas"} />
-          <Dato n={avisos} texto={avisos === 1 ? "aviso" : "avisos"} />
-          <Dato n={claims.experiencias.length} texto={claims.experiencias.length === 1 ? "etapa declarada" : "etapas declaradas"} />
+          <Dato n={alertas} texto={alertas === 1 ? "alert" : "alerts"} />
+          <Dato n={avisos} texto={avisos === 1 ? "warning" : "warnings"} />
+          <Dato n={claims.experiencias.length} texto={claims.experiencias.length === 1 ? "stated stage" : "stated stages"} />
           <Dato
             n={resultado.referentes.length}
-            texto={resultado.referentes.length === 1 ? "persona puede confirmar" : "personas pueden confirmar"}
+            texto={resultado.referentes.length === 1 ? "person can confirm" : "people can confirm"}
           />
         </dl>
         <p className={`mt-3 ${tMeta}`}>
           {resultado.candidato
-            ? `En la red como ${resultado.candidato.persona_id} (${resultado.candidato.nombre}): ${resultado.candidato.metodo.toLowerCase()}. Se compara con su historial registrado.`
-            : "No está en la red: solo se comprueban empresas, fechas y quién trabajó allí."}
+            ? `In the network as ${resultado.candidato.persona_id} (${resultado.candidato.nombre}): ${resultado.candidato.metodo.toLowerCase()}. Compared with their recorded history.`
+            : "Not in the network: only companies, dates and who worked there are checked."}
         </p>
       </section>
 
       {mentiras && mentiras.length > 0 && (
         <section aria-labelledby="mentiras" className="mt-6 rounded-panel border border-rule bg-surface px-5 py-4">
           <h2 id="mentiras" className={tSeccion}>
-            Mentiras inyectadas: <span className={num}>{mentiras.filter((m) => m.pillada).length}</span> de{" "}
-            <span className={num}>{mentiras.length}</span> detectadas
+            Injected lies: <span className={num}>{mentiras.filter((m) => m.pillada).length}</span> of{" "}
+            <span className={num}>{mentiras.length}</span> caught
           </h2>
           <ul className="mt-2 space-y-1.5 text-sm">
             {mentiras.map((m) => (
               <li key={m.tipo} className="flex flex-wrap items-baseline gap-x-3">
-                <Estado tono={m.pillada ? "ok" : "riesgo"}>{m.pillada ? "Detectada" : "Sin detectar"}</Estado>
+                <Estado tono={m.pillada ? "ok" : "riesgo"}>{m.pillada ? "Caught" : "Missed"}</Estado>
                 <span>{m.descripcion}</span>
               </li>
             ))}
@@ -120,9 +120,9 @@ export function Resultado({
       <section aria-labelledby="trayectoria" className="mt-7">
         <div className="flex flex-wrap items-baseline justify-between gap-2">
           <h2 id="trayectoria" className={tSeccion}>
-            Trayectoria declarada
+            Stated work history
           </h2>
-          <span className={tMeta}>contrastada con la red Nova</span>
+          <span className={tMeta}>checked against the Nova network</span>
         </div>
         <ol className="mt-1.5">
           {claims.experiencias.map((x, i) => {
@@ -149,7 +149,7 @@ export function Resultado({
                 {e && e.referentes > 0 && (
                   <p className={`col-span-2 ${tMeta} sm:col-start-2`}>
                     <span className={num}>{e.referentes}</span>{" "}
-                    {e.referentes === 1 ? "persona de la red estaba" : "personas de la red estaban"} allí a la vez
+                    {e.referentes === 1 ? "person in the network was" : "people in the network were"} there at the same time
                   </p>
                 )}
               </li>
@@ -166,7 +166,7 @@ export function Resultado({
           </ul>
         )}
         {fuentes.length > 0 && (
-          <ol aria-label="Fuentes" className={`${num} mt-4 space-y-0.5 text-xs leading-[1.8] text-muted`}>
+          <ol aria-label="Sources" className={`${num} mt-4 space-y-0.5 text-xs leading-[1.8] text-muted`}>
             {fuentes.map((f, i) => (
               <li key={f} id={`fuente-${i + 1}`}>
                 <span className="font-medium text-accent">[{i + 1}]</span> {f}
@@ -182,21 +182,21 @@ export function Resultado({
         <section aria-labelledby="informe" className="mt-8 border-t border-rule pt-6">
           <div className="flex flex-wrap items-baseline justify-between gap-2">
             <h2 id="informe" className={tSeccion}>
-              Informe
+              Report
             </h2>
-            <span className={tMeta}>Redactado por Claude a partir del chequeo</span>
+            <span className={tMeta}>Written by Claude from the check</span>
           </div>
           {informeEstado === "sin_clave" && (
-            <p className={`mt-2 ${tMeta}`}>Añade ANTHROPIC_API_KEY para el resumen y las preguntas de entrevista.</p>
+            <p className={`mt-2 ${tMeta}`}>Add ANTHROPIC_API_KEY for the summary and interview questions.</p>
           )}
-          {informeEstado === "cargando" && <p className={`mt-2 ${tMeta}`}>Redactando resumen y preguntas…</p>}
-          {informeEstado === "error" && <p className="mt-2 text-sm text-risk">No se ha podido redactar el informe.</p>}
+          {informeEstado === "cargando" && <p className={`mt-2 ${tMeta}`}>Writing the summary and questions…</p>}
+          {informeEstado === "error" && <p className="mt-2 text-sm text-risk">Couldn’t write the report.</p>}
           {informe && (
             <div className="mt-3 max-w-[70ch] space-y-5 text-sm leading-relaxed">
               <p>{informe.resumen}</p>
               {informe.riesgos.length > 0 && (
                 <div>
-                  <h3 className="mb-1 text-[15px] font-semibold">Riesgos</h3>
+                  <h3 className="mb-1 text-[15px] font-semibold">Risks</h3>
                   <ul className="space-y-1">
                     {informe.riesgos.map((x, i) => (
                       <li key={i}>
@@ -207,7 +207,7 @@ export function Resultado({
                 </div>
               )}
               <div>
-                <h3 className="mb-1 text-[15px] font-semibold">Preguntas para la entrevista</h3>
+                <h3 className="mb-1 text-[15px] font-semibold">Interview questions</h3>
                 <ol className="list-decimal space-y-1 pl-5">
                   {informe.preguntas_entrevista.map((q, i) => (
                     <li key={i}>{q}</li>
@@ -216,10 +216,10 @@ export function Resultado({
               </div>
               {informe.mensaje_referente && (
                 <div>
-                  <h3 className="mb-1 text-[15px] font-semibold">Mensaje para pedir confirmación</h3>
+                  <h3 className="mb-1 text-[15px] font-semibold">Message to ask for confirmation</h3>
                   <p className="whitespace-pre-wrap rounded-panel border border-rule bg-surface p-4">{informe.mensaje_referente}</p>
                   <button onClick={() => navigator.clipboard.writeText(informe.mensaje_referente!)} className={`mt-2 ${btn2}`}>
-                    Copiar mensaje
+                    Copy message
                   </button>
                 </div>
               )}
@@ -265,18 +265,18 @@ function Referentes({ refs, claims }: { refs: Referente[]; claims: CvClaims }) {
   return (
     <section aria-labelledby="confirmar" className="mt-7">
       <h2 id="confirmar" className={tSeccion}>
-        Quién puede confirmarlo
+        Who can confirm it
       </h2>
       <ul className="mt-2 divide-y divide-rule rounded-panel border border-rule bg-surface">
         {refs.slice(0, 10).map((x) => (
           <li key={`${x.persona_id}-${x.etapa}`} className="flex flex-wrap items-start justify-between gap-x-4 gap-y-1 px-5 py-3.5">
             <div className="min-w-0">
               <p className={`${tFila} break-words`}>
-                {x.nombre} puede confirmar {x.empresa}
+                {x.nombre} can confirm {x.empresa}
               </p>
               <p className={tMeta}>
-                <span className={num}>{x.persona_id}</span> · {x.rol_actual} · coincidieron{" "}
-                <span className={num}>{fecha(x.coincidencia)}</span> · etapa «{claims.experiencias[x.etapa]?.puesto}»
+                <span className={num}>{x.persona_id}</span> · {x.rol_actual} · overlapped{" "}
+                <span className={num}>{fecha(x.coincidencia)}</span> · stage “{claims.experiencias[x.etapa]?.puesto}”
               </p>
               <p className={tMeta}>{x.detalle_via}</p>
             </div>
@@ -286,7 +286,7 @@ function Referentes({ refs, claims }: { refs: Referente[]; claims: CvClaims }) {
       </ul>
       {refs.length > 10 && (
         <p className={`mt-2 ${tMeta}`}>
-          Y <span className={num}>{refs.length - 10}</span> más.
+          And <span className={num}>{refs.length - 10}</span> more.
         </p>
       )}
     </section>

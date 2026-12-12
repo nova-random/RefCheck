@@ -46,3 +46,6 @@ next-env.d.ts
 
 # brainstorming mockups (local only)
 .superpowers/
+
+# local verification cache (lib/cache-verificaciones.ts without Supabase)
+/store/verificaciones.json

@@ -69,3 +69,30 @@
     }
   }
 }
+
+/* Printing a page that carries a verification report (candidate-profile/Informe.tsx): only the report,
+   on A4, with its colours, and no claim or question split across two pages. */
+@media print {
+  @page {
+    size: A4;
+    margin: 14mm 14mm 16mm;
+  }
+  body:has(> .informe) {
+    display: block;
+    min-height: 0;
+    background: #fff;
+  }
+  body:has(> .informe) > :not(.informe) {
+    display: none !important;
+  }
+  .informe {
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+  .informe .evitar-corte {
+    break-inside: avoid;
+  }
+  .informe .evitar-corte-despues {
+    break-after: avoid;
+  }
+}

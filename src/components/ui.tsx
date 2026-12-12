@@ -60,22 +60,55 @@ export function Etiqueta({ fuerte, children }: { fuerte?: boolean; children: Rea
   return <span className={`text-[13px] ${fuerte ? "font-semibold text-ink" : "text-muted"}`}>{children}</span>;
 }
 
+/** Marks made-up data: sample positions and CVs, simulated postings and applicants. `motivo` explains why. */
+export function MarcaSimulado({ motivo }: { motivo: string }) {
+  return (
+    <span
+      title={motivo}
+      className="inline-flex shrink-0 items-center whitespace-nowrap rounded-[3px] border border-dashed border-control-border bg-surface px-1.5 py-0.5 text-[12px] font-semibold text-muted"
+    >
+      Simulated
+      <span className="sr-only">: {motivo}</span>
+    </span>
+  );
+}
+
+/** A strip over a page whose whole subject is made up (a sample CV, a simulated applicant). */
+export function FranjaSimulado({ motivo }: { motivo: string | null }) {
+  if (!motivo) return null;
+  return (
+    <div className="border-b border-dashed border-control-border bg-none-tint">
+      <p className="mx-auto flex max-w-6xl flex-wrap items-center gap-2 px-4 py-2 text-[13px] text-ink sm:px-7">
+        <MarcaSimulado motivo={motivo} />
+        {motivo}
+      </p>
+    </div>
+  );
+}
+
 export const TONO_VEREDICTO: Record<ResultadoCheck["veredicto"], Tono> = {
   Consistente: "ok",
   Revisar: "revisar",
   "Alto riesgo": "riesgo",
 };
 
+/** The verdict values are stored data (Spanish); this is how they read in the UI. */
+export const NOMBRE_VEREDICTO: Record<ResultadoCheck["veredicto"], string> = {
+  Consistente: "Consistent",
+  Revisar: "Review",
+  "Alto riesgo": "High risk",
+};
+
 export function ChipVeredicto({ veredicto }: { veredicto: ResultadoCheck["veredicto"] | null }) {
-  if (!veredicto) return <Estado tono="ninguno">Sin comprobar</Estado>;
-  return <Estado tono={TONO_VEREDICTO[veredicto]}>{veredicto}</Estado>;
+  if (!veredicto) return <Estado tono="ninguno">Not checked</Estado>;
+  return <Estado tono={TONO_VEREDICTO[veredicto]}>{NOMBRE_VEREDICTO[veredicto]}</Estado>;
 }
 
 const PRIORIDAD: Record<Prioridad["nivel"], { tono: Tono; texto: string }> = {
-  alta: { tono: "riesgo", texto: "Validar primero" },
-  media: { tono: "revisar", texto: "Validar" },
-  baja: { tono: "ok", texto: "Listo" },
-  sin_comprobar: { tono: "ninguno", texto: "Comprobar" },
+  alta: { tono: "riesgo", texto: "Validate first" },
+  media: { tono: "revisar", texto: "Validate" },
+  baja: { tono: "ok", texto: "Ready" },
+  sin_comprobar: { tono: "ninguno", texto: "Check" },
 };
 
 export function ChipPrioridad({ nivel }: { nivel: Prioridad["nivel"] }) {
@@ -85,7 +118,7 @@ export function ChipPrioridad({ nivel }: { nivel: Prioridad["nivel"] }) {
 
 export function Miga({ pasos }: { pasos: { href?: string; texto: string }[] }) {
   return (
-    <nav aria-label="Ruta" className="flex flex-wrap items-center gap-1 text-[13px] text-muted">
+    <nav aria-label="Breadcrumb" className="flex flex-wrap items-center gap-1 text-[13px] text-muted">
       {pasos.map((p, i) => (
         <span key={i} className="flex items-center gap-1">
           {i > 0 && <span aria-hidden>/</span>}
@@ -102,7 +135,7 @@ export function Miga({ pasos }: { pasos: { href?: string; texto: string }[] }) {
   );
 }
 
-export function Cargando({ texto = "Cargando…" }: { texto?: string }) {
+export function Cargando({ texto = "Loading…" }: { texto?: string }) {
   return <p className="py-16 text-center text-sm text-muted">{texto}</p>;
 }
 

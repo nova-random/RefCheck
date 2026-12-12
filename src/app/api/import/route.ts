@@ -15,16 +15,18 @@ import {
 import { ErrorUsuario, mensajeError, respuestaError } from "@/lib/server";
 
 const MAX_OFERTAS = 150;
+// LinkedIn through Apify can take a minute or two.
+export const maxDuration = 300;
 
 export async function POST(request: Request) {
   try {
     const { plataformas } = (await request.json()) as { plataformas?: { plataforma: string; cuenta: string }[] };
     const pedidas = (plataformas ?? []).filter((p) => p.cuenta?.trim());
-    if (!pedidas.length) throw new ErrorUsuario("Elige al menos una plataforma y escribe tu cuenta.");
+    if (!pedidas.length) throw new ErrorUsuario("Choose at least one platform and enter your account.");
 
     const ats = pedidas.filter((p) => PLATAFORMAS.includes(p.plataforma as Plataforma));
     const extra = pedidas.filter((p) => PLATAFORMAS_EXTRA.includes(p.plataforma as PlataformaExtra));
-    if (ats.length + extra.length !== pedidas.length) throw new ErrorUsuario("No conocemos una de esas plataformas.");
+    if (ats.length + extra.length !== pedidas.length) throw new ErrorUsuario("We don't know one of those platforms.");
 
     const fallo = (plataforma: ResultadoPlataforma["plataforma"], cuenta: string, e: unknown): ResultadoPlataforma => ({
       plataforma,

@@ -33,22 +33,22 @@ export async function POST(request: Request) {
       extraccion = "demo";
     } else if (!hayClave()) {
       return Response.json(
-        { error: "Falta ANTHROPIC_API_KEY en .env.local. Sin clave solo funcionan los CV de ejemplo." },
+        { error: "ANTHROPIC_API_KEY is missing from .env.local. Without a key, only sample CVs work." },
         { status: 503 },
       );
     } else {
-      return Response.json({ error: "Sube un CV o pega su texto." }, { status: 400 });
+      return Response.json({ error: "Upload a CV or paste its text." }, { status: 400 });
     }
 
     const resultado = verificar(claims, personaId);
     return Response.json({ claims, resultado, extraccion });
   } catch (error) {
     if (error instanceof Anthropic.AuthenticationError)
-      return Response.json({ error: "La clave de Anthropic no es válida." }, { status: 502 });
+      return Response.json({ error: "The Anthropic API key isn't valid." }, { status: 502 });
     if (error instanceof Anthropic.RateLimitError)
-      return Response.json({ error: "Límite de uso de la API: espera un momento." }, { status: 429 });
+      return Response.json({ error: "API rate limit reached. Wait a moment and try again." }, { status: 429 });
     if (error instanceof Anthropic.APIError)
-      return Response.json({ error: `Error de la API de Claude (${error.status}).` }, { status: 502 });
+      return Response.json({ error: `Claude API error (${error.status}).` }, { status: 502 });
     return Response.json({ error: (error as Error).message }, { status: 500 });
   }
 }

@@ -1,9 +1,12 @@
 // POST /api/positions/:id/candidates — adds one candidate and checks the CV right away.
 // Multipart: `fichero` (PDF or text) or `texto`; or `personaId` (+ `mentiras=1`) for an example CV from the network.
-import { modificar } from "@/lib/store";
+import { empresa } from "@/lib/company";
+import { arrancarAgente } from "@/lib/perfil-verificado";
+import { modificar, obtener } from "@/lib/store";
 import { construirCv } from "@/lib/demo";
 import { nuevoId, type CandidatoPos } from "@/lib/positions";
 import { buscar, comprobar, documentoDe, ErrorUsuario, mensajeError, respuestaError } from "@/lib/server";
+import { conAntecedentes } from "@/lib/background";
 
 export async function POST(request: Request, ctx: RouteContext<"/api/positions/[id]/candidates">) {
   const { id } = await ctx.params;
@@ -31,14 +34,14 @@ export async function POST(request: Request, ctx: RouteContext<"/api/positions/[
     let cv: { texto?: string; pdfBase64?: string } | undefined;
     if (personaId) {
       const demo = construirCv(personaId, form.get("mentiras") === "1");
-      if (!demo) throw new ErrorUsuario("Esa persona no está en la red.");
+      if (!demo) throw new ErrorUsuario("That person isn't in the network.");
       Object.assign(c, { fuente: "ejemplo", claims: demo.claims, nombre: demo.claims.nombre, mentiras: demo.mentiras.length ? demo.mentiras : null });
     } else {
       const doc = await documentoDe(form);
-      if (!doc || doc.url) throw new ErrorUsuario("Sube un CV en PDF o pega su texto.");
+      if (!doc || doc.url) throw new ErrorUsuario("Upload a CV as a PDF or paste its text.");
       c.fuente = doc.pdfBase64 ? "pdf" : "texto";
-      c.fichero = doc.nombre === "Texto pegado" ? null : doc.nombre;
-      c.nombre = c.fichero ?? "CV pegado";
+      c.fichero = doc.nombre === "Pasted text" ? null : doc.nombre;
+      c.nombre = c.fichero ?? "Pasted CV";
       cv = { texto: doc.texto, pdfBase64: doc.pdfBase64 };
     }
 
@@ -51,13 +54,15 @@ export async function POST(request: Request, ctx: RouteContext<"/api/positions/[
       c.estado = "error";
       c.error = mensajeError(e);
     }
+    const pos = await obtener(id);
+    if (pos) await arrancarAgente(c, pos, (await empresa()).nombre);
     const guardado = await modificar((ps) => {
       const p = buscar(ps, id);
       const i = p.candidatos.findIndex((x) => x.id === c.id);
       if (i >= 0) p.candidatos[i] = c;
       return c;
     });
-    return Response.json({ candidato: guardado }, { status: guardado.estado === "error" ? 422 : 200 });
+    return Response.json({ candidato: conAntecedentes(guardado) }, { status: guardado.estado === "error" ? 422 : 200 });
   } catch (e) {
     return respuestaError(e);
   }

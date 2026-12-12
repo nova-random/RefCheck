@@ -56,7 +56,7 @@ function respalda(e: ClaimedStage, r: Requisito): boolean {
 
 const anos = (m: number) => {
   const a = Math.round((m / 12) * 10) / 10;
-  return `${a.toString().replace(".", ",")} ${a === 1 ? "año" : "años"}`;
+  return `${a} ${a === 1 ? "year" : "years"}`;
 };
 
 const ORDEN_VIA = { directa: 0, dos_saltos: 1, sin_camino: 2 } as const;
@@ -80,33 +80,33 @@ export function cobertura(r: Requisito, claims: { experiencias: ClaimedStage[] }
       .sort((a, b) => ORDEN_VIA[a.via] - ORDEN_VIA[b.via])[0] ?? null;
 
   const base = { requisito: r, etapas, mesesDeclarados, mesesConfirmados, referente };
-  const pide = r.anos_minimos ? ` (pide ${r.anos_minimos})` : "";
+  const pide = r.anos_minimos ? ` (needs ${r.anos_minimos})` : "";
 
   if (etapas.length === 0)
-    return { ...base, estado: "sin_respaldo", motivo: "Ninguna etapa del CV lo menciona" };
+    return { ...base, estado: "sin_respaldo", motivo: "No stage in the CV mentions it" };
   if (mesesConfirmados >= necesita)
     return {
       ...base,
       estado: "confirmado",
-      motivo: r.anos_minimos ? `${anos(mesesConfirmados)} confirmados en la red` : "Confirmado en la red",
+      motivo: r.anos_minimos ? `${anos(mesesConfirmados)} confirmed in the network` : "Confirmed in the network",
     };
   if (etapas.some(mala) && mesesSinDudas < necesita)
     return {
       ...base,
       estado: "en_duda",
       motivo: r.anos_minimos
-        ? `Declara ${anos(mesesDeclarados)}${pide}, pero se apoya en etapas que no cuadran`
-        : "Se apoya en una etapa que no cuadra con la red",
+        ? `Claims ${anos(mesesDeclarados)}${pide}, but it rests on stages that don't add up`
+        : "Rests on a stage that doesn't add up with the network",
     };
   if (mesesDeclarados >= necesita)
     return {
       ...base,
       estado: "por_confirmar",
       motivo: r.anos_minimos
-        ? `Declara ${anos(mesesDeclarados)}${pide}; confirmados ${anos(mesesConfirmados)}`
-        : "Lo declara, pero la red aún no lo confirma",
+        ? `Claims ${anos(mesesDeclarados)}${pide}; ${anos(mesesConfirmados)} confirmed`
+        : "Claimed, but the network doesn't confirm it yet",
     };
-  return { ...base, estado: "sin_respaldo", motivo: `Declara ${anos(mesesDeclarados)}${pide}` };
+  return { ...base, estado: "sin_respaldo", motivo: `Claims ${anos(mesesDeclarados)}${pide}` };
 }
 
 /** How much each state pushes a CV up the validation queue. A requirement the CV does not even claim is a fit
@@ -118,8 +118,8 @@ export function prioridad(c: CandidatoPos, requisitos: Requisito[]): Prioridad {
     return {
       nivel: "sin_comprobar",
       puntos: 100,
-      titular: c.estado === "error" ? "No se ha podido comprobar" : "Sin comprobar",
-      siguiente: c.estado === "error" ? "Pega el texto del CV" : "Comprobar el CV",
+      titular: c.estado === "error" ? "Couldn't check it" : "Not checked",
+      siguiente: c.estado === "error" ? "Paste the CV text" : "Check the CV",
       coberturas: [],
     };
 
@@ -152,20 +152,20 @@ export function prioridad(c: CandidatoPos, requisitos: Requisito[]): Prioridad {
   if (foco) titular = `${foco.requisito.texto}: ${foco.motivo.charAt(0).toLowerCase()}${foco.motivo.slice(1)}`;
   else if (peor) titular = peor.titulo;
   else if (requisitos.length && coberturas.every((x) => x.estado === "confirmado"))
-    titular = "Todo lo que pide la posición está confirmado";
-  else titular = "Todo cuadra con la red";
+    titular = "Everything the position asks for is confirmed";
+  else titular = "Everything adds up with the network";
 
   // Whom to ask: about the requirement in focus, else about the worst finding someone can confirm.
   const ref = foco ? foco.referente : (serios.map((h) => refDe(h.etapa)).find(Boolean) ?? null);
   const etapa = ref ? c.claims.experiencias[ref.etapa] : null;
   const siguiente =
     nivel === "baja"
-      ? "Puede pasar a entrevista"
+      ? "Can move to interview"
       : ref && etapa
-        ? `Pregunta a ${ref.nombre}: coincidió con ${c.nombre.split(" ")[0]} en ${etapa.empresa} (${ref.coincidencia})`
+        ? `Ask ${ref.nombre}: they overlapped with ${c.nombre.split(" ")[0]} at ${etapa.empresa} (${ref.coincidencia})`
         : foco || peor
-          ? "Pregúntalo en la entrevista: nadie de la red puede confirmarlo"
-          : "Revisa el check completo";
+          ? "Ask in the interview: no one in the network can confirm it"
+          : "Review the full check";
 
   return { nivel, puntos, titular, siguiente, coberturas };
 }

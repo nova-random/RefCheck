@@ -7,7 +7,11 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
+    "test": "tsx --test src/lib/*.test.ts",
+    "perfil-demo": "tsx scripts/perfil-demo.ts",
     "eval": "tsx scripts/eval.ts red && tsx scripts/eval.ts fuera",
+    "nova-oauth": "tsx scripts/nova-oauth.ts",
+    "agente-setup": "tsx scripts/agente-setup.ts",
     "check:style": "tsx scripts/check-style.ts",
     "test:unit": "tsx --test \"scripts/**/*.test.ts\" \"src/**/*.test.ts\""
   },

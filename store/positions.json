@@ -1,21 +1,22 @@
 [
   {
     "id": "backend",
-    "titulo": "Desarrollador/a backend",
-    "departamento": "Ingeniería",
+    "titulo": "Backend developer",
+    "departamento": "Engineering",
     "ubicacion": "Madrid",
     "fuente": "ejemplo",
     "url": null,
-    "descripcion": "Buscamos una persona para el equipo de plataforma de pagos. Al menos 2 años desarrollando backend, idealmente en Java o Kotlin. Valoramos experiencia en consultora o producto de software.",
+    "descripcion": "We are looking for someone to join the payments platform team. At least 2 years building backends, ideally in Java or Kotlin. Experience at a consultancy or a software product company is a plus.",
     "requisitos": [
       {
         "id": "req1",
-        "texto": "2+ años de desarrollo backend",
+        "texto": "2+ years of backend development",
         "palabras": [
           "backend",
           "api",
           "apis",
           "microservicios",
+          "microservices",
           "servidor",
           "server"
         ],
@@ -24,7 +25,7 @@
       },
       {
         "id": "req2",
-        "texto": "Java o Kotlin",
+        "texto": "Java or Kotlin",
         "palabras": [
           "java",
           "kotlin",
@@ -35,9 +36,11 @@
       },
       {
         "id": "req3",
-        "texto": "Consultora o producto de software",
+        "texto": "Consultancy or software product",
         "palabras": [
           "consultora",
+          "consultancy",
+          "consulting",
           "software",
           "saas",
           "startup",
@@ -47,7 +50,7 @@
         "critico": false
       }
     ],
-    "enfoque": "Valida primero los años reales de backend en Java o Kotlin: es lo que más se infla para encajar en esta oferta y lo más caro si es falso.",
+    "enfoque": "Validate the real years of backend work in Java or Kotlin first. It is what gets inflated most to fit this posting, and the costliest if it is false.",
     "requisitosEstado": "listo",
     "documentos": [],
     "candidatos": [
@@ -111,14 +114,28 @@
           "formacion": [
             "Grado en Periodismo + formación intensiva en desarrollo de software"
           ],
-          "logros": []
+          "logros": [],
+          "idiomas": [
+            {
+              "idioma": "Español",
+              "nivel": "nativo"
+            },
+            {
+              "idioma": "Inglés",
+              "nivel": "B2"
+            }
+          ],
+          "certificaciones": [
+            "Certified Kubernetes Administrator",
+            "AWS Certified Solutions Architect – Associate"
+          ]
         },
         "resultado": {
           "candidato": {
             "persona_id": "R004",
             "nombre": "Rafael C.",
             "rol_actual": "Desarrollador backend Java",
-            "metodo": "Elegido a mano"
+            "metodo": "Picked by hand"
           },
           "puntuacion": 20,
           "veredicto": "Alto riesgo",
@@ -126,16 +143,16 @@
             {
               "codigo": "EMPRESA_NO_ENCONTRADA",
               "nivel": "alerta",
-              "titulo": "Empresa no encontrada",
-              "detalle": "\"Helixmont Advisory\" no está en el registro de empresas ni en el historial del candidato.",
+              "titulo": "Company not found",
+              "detalle": "\"Helixmont Advisory\" is not in the company registry or in the candidate's history.",
               "etapa": 0,
               "evidencia": []
             },
             {
               "codigo": "ETAPA_NO_EN_HISTORIAL",
               "nivel": "alerta",
-              "titulo": "Etapa que no consta",
-              "detalle": "Consultor senior en Helixmont Advisory no aparece en el historial registrado del candidato.",
+              "titulo": "Stage not on record",
+              "detalle": "Consultor senior at Helixmont Advisory is not in the candidate's recorded history.",
               "etapa": 0,
               "evidencia": [
                 "historial R004"
@@ -144,8 +161,8 @@
             {
               "codigo": "FECHAS_DISTINTAS",
               "nivel": "alerta",
-              "titulo": "Fechas distintas a las registradas",
-              "detalle": "El CV dice 2022-09 – 2024-08; el historial dice 2024-03 – 2024-08 (18 meses de diferencia).",
+              "titulo": "Dates differ from the record",
+              "detalle": "The CV says 2022-09 – 2024-08; their history says 2024-03 – 2024-08 (18 months apart).",
               "etapa": 3,
               "evidencia": [
                 "historial R004#3"
@@ -154,8 +171,8 @@
             {
               "codigo": "TITULO_INFLADO",
               "nivel": "alerta",
-              "titulo": "Puesto por encima del registrado",
-              "detalle": "El CV dice \"Tech lead backend Java\"; el historial dice \"Desarrollador backend Java\".",
+              "titulo": "Title higher than on record",
+              "detalle": "The CV says \"Tech lead backend Java\"; their history says \"Desarrollador backend Java\".",
               "etapa": 4,
               "evidencia": [
                 "historial R004#4"
@@ -164,8 +181,8 @@
             {
               "codigo": "ANOS_INFLADOS",
               "nivel": "alerta",
-              "titulo": "Más años de los que declaró a Nova",
-              "detalle": "El CV dice 13 años; en su perfil de Nova dijo 9.",
+              "titulo": "More years than they told Nova",
+              "detalle": "The CV says 13 years; their Nova profile says 9.",
               "etapa": null,
               "evidencia": [
                 "respuestas R004.anos_experiencia_total"
@@ -174,24 +191,24 @@
             {
               "codigo": "SOLAPAMIENTO",
               "nivel": "aviso",
-              "titulo": "Dos trabajos a la vez",
-              "detalle": "Restaurante Memiris y Indarta se solapan 16 meses. Puede ser legítimo (media jornada, freelance): pregúntalo.",
+              "titulo": "Two jobs at once",
+              "detalle": "Restaurante Memiris and Indarta overlap by 16 months. It can be legitimate (part-time, freelance): ask about it.",
               "etapa": 3,
               "evidencia": []
             },
             {
               "codigo": "HUECO",
               "nivel": "info",
-              "titulo": "Hueco en la trayectoria",
-              "detalle": "17 meses entre Helixmont Advisory y Diario Tipuris.",
+              "titulo": "Gap in the career",
+              "detalle": "17 months between Helixmont Advisory and Diario Tipuris.",
               "etapa": 1,
               "evidencia": []
             },
             {
               "codigo": "EMPRESA_VERIFICADA",
               "nivel": "ok",
-              "titulo": "La empresa existe",
-              "detalle": "Diario Tipuris: diario local (Pequeña empresa o startup (<50), Sevilla).",
+              "titulo": "Company exists",
+              "detalle": "Diario Tipuris: diario local (Small company or startup (<50), Sevilla).",
               "etapa": 1,
               "evidencia": [
                 "empresas E056"
@@ -200,8 +217,8 @@
             {
               "codigo": "ETAPA_CONFIRMADA",
               "nivel": "ok",
-              "titulo": "Etapa confirmada por su historial",
-              "detalle": "Periodista en Diario Tipuris, 2017-02 – 2021-12.",
+              "titulo": "Stage confirmed by their history",
+              "detalle": "Periodista at Diario Tipuris, 2017-02 – 2021-12.",
               "etapa": 1,
               "evidencia": [
                 "historial R004#1"
@@ -210,8 +227,8 @@
             {
               "codigo": "EMPRESA_VERIFICADA",
               "nivel": "ok",
-              "titulo": "La empresa existe",
-              "detalle": "Restaurante Memiris: bar restaurante (Pequeña empresa o startup (<50), Sevilla).",
+              "titulo": "Company exists",
+              "detalle": "Restaurante Memiris: bar restaurante (Small company or startup (<50), Sevilla).",
               "etapa": 2,
               "evidencia": [
                 "empresas E057"
@@ -220,8 +237,8 @@
             {
               "codigo": "ETAPA_CONFIRMADA",
               "nivel": "ok",
-              "titulo": "Etapa confirmada por su historial",
-              "detalle": "Camarero en Restaurante Memiris, 2022-01 – 2024-01.",
+              "titulo": "Stage confirmed by their history",
+              "detalle": "Camarero at Restaurante Memiris, 2022-01 – 2024-01.",
               "etapa": 2,
               "evidencia": [
                 "historial R004#2"
@@ -230,8 +247,8 @@
             {
               "codigo": "EMPRESA_VERIFICADA",
               "nivel": "ok",
-              "titulo": "La empresa existe",
-              "detalle": "Indarta: consultora tecnológica española grande (Gran empresa (250+), Varias ciudades).",
+              "titulo": "Company exists",
+              "detalle": "Indarta: consultora tecnológica española grande (Large company (250+), Varias ciudades).",
               "etapa": 3,
               "evidencia": [
                 "empresas E002"
@@ -240,8 +257,8 @@
             {
               "codigo": "EMPRESA_VERIFICADA",
               "nivel": "ok",
-              "titulo": "La empresa existe",
-              "detalle": "Indarta: consultora tecnológica española grande (Gran empresa (250+), Varias ciudades).",
+              "titulo": "Company exists",
+              "detalle": "Indarta: consultora tecnológica española grande (Large company (250+), Varias ciudades).",
               "etapa": 4,
               "evidencia": [
                 "empresas E002"
@@ -293,7 +310,7 @@
               "empresa": "Indarta",
               "coincidencia": "2023-09 – 2024-08",
               "via": "directa",
-              "detalle_via": "Excompañeros/as (débil, ¿pedir ayuda? No)",
+              "detalle_via": "Former colleagues (weak tie, open to helping: no)",
               "etapa": 3
             },
             {
@@ -303,7 +320,7 @@
               "empresa": "Indarta",
               "coincidencia": "2022-09 – 2024-08",
               "via": "directa",
-              "detalle_via": "Excompañeros/as (media, ¿pedir ayuda? Quizá)",
+              "detalle_via": "Former colleagues (medium tie, open to helping: maybe)",
               "etapa": 3
             },
             {
@@ -313,7 +330,7 @@
               "empresa": "Indarta",
               "coincidencia": "2022-09 – 2022-12",
               "via": "dos_saltos",
-              "detalle_via": "A través de Héctor V. (excompañeros/as)",
+              "detalle_via": "Through Héctor V. (former colleagues)",
               "etapa": 3
             },
             {
@@ -323,7 +340,7 @@
               "empresa": "Indarta",
               "coincidencia": "2024-09 – 2025-01",
               "via": "directa",
-              "detalle_via": "Excompañeros/as (débil, ¿pedir ayuda? No)",
+              "detalle_via": "Former colleagues (weak tie, open to helping: no)",
               "etapa": 4
             },
             {
@@ -333,7 +350,7 @@
               "empresa": "Indarta",
               "coincidencia": "2024-09 – 2025-11",
               "via": "directa",
-              "detalle_via": "Excompañeros/as (media, ¿pedir ayuda? Quizá)",
+              "detalle_via": "Former colleagues (medium tie, open to helping: maybe)",
               "etapa": 4
             },
             {
@@ -343,7 +360,7 @@
               "empresa": "Indarta",
               "coincidencia": "2025-02 – 2025-07",
               "via": "directa",
-              "detalle_via": "Compañeros/as de trabajo ahora (débil, ¿pedir ayuda? No)",
+              "detalle_via": "Current colleagues (weak tie, open to helping: no)",
               "etapa": 4
             }
           ]
@@ -352,7 +369,7 @@
         "mentiras": [
           {
             "tipo": "titulo_inflado",
-            "descripcion": "\"Desarrollador backend Java\" pasa a \"Tech lead backend Java\" en Indarta",
+            "descripcion": "\"Desarrollador backend Java\" becomes \"Tech lead backend Java\" at Indarta",
             "etapa": 4,
             "detectadaPor": [
               "TITULO_INFLADO"
@@ -360,7 +377,7 @@
           },
           {
             "tipo": "fechas_estiradas",
-            "descripcion": "Prácticas en Indarta desde 2022-09 en vez de 2024-03",
+            "descripcion": "Internship at Indarta from 2022-09 instead of 2024-03",
             "etapa": 3,
             "detectadaPor": [
               "FECHAS_DISTINTAS",
@@ -369,7 +386,7 @@
           },
           {
             "tipo": "empresa_inventada",
-            "descripcion": "Helixmont Advisory (2013-06 – 2015-09) no existe",
+            "descripcion": "Helixmont Advisory (2013-06 to 2015-09) does not exist",
             "etapa": 0,
             "detectadaPor": [
               "EMPRESA_NO_ENCONTRADA",
@@ -378,7 +395,7 @@
           },
           {
             "tipo": "anos_inflados",
-            "descripcion": "Declara 13 años en vez de 9",
+            "descripcion": "Claims 13 years instead of 9",
             "etapa": null,
             "detectadaPor": [
               "ANOS_INFLADOS"
@@ -386,7 +403,8 @@
           }
         ],
         "autorizacion": "no",
-        "creado": "2026-12-10T09:00:00.000Z"
+        "creado": "2026-12-10T09:00:00.000Z",
+        "comprobado": "2026-12-10T09:00:00.000Z"
       },
       {
         "id": "r190",
@@ -424,14 +442,27 @@
           "formacion": [
             "Grado en Ingeniería Informática"
           ],
-          "logros": []
+          "logros": [],
+          "idiomas": [
+            {
+              "idioma": "Español",
+              "nivel": "nativo"
+            },
+            {
+              "idioma": "Inglés",
+              "nivel": "B2"
+            }
+          ],
+          "certificaciones": [
+            "Professional Scrum Master I"
+          ]
         },
         "resultado": {
           "candidato": {
             "persona_id": "R190",
             "nombre": "Álvaro N.",
             "rol_actual": "Desarrollador backend junior",
-            "metodo": "Elegido a mano"
+            "metodo": "Picked by hand"
           },
           "puntuacion": 100,
           "veredicto": "Consistente",
@@ -439,8 +470,8 @@
             {
               "codigo": "EMPRESA_VERIFICADA",
               "nivel": "ok",
-              "titulo": "La empresa existe",
-              "detalle": "Indarta: consultora tecnológica española grande (Gran empresa (250+), Varias ciudades).",
+              "titulo": "Company exists",
+              "detalle": "Indarta: consultora tecnológica española grande (Large company (250+), Varias ciudades).",
               "etapa": 0,
               "evidencia": [
                 "empresas E002"
@@ -449,8 +480,8 @@
             {
               "codigo": "ETAPA_CONFIRMADA",
               "nivel": "ok",
-              "titulo": "Etapa confirmada por su historial",
-              "detalle": "Desarrollador backend en prácticas en Indarta, 2025-02 – 2025-07.",
+              "titulo": "Stage confirmed by their history",
+              "detalle": "Desarrollador backend en prácticas at Indarta, 2025-02 – 2025-07.",
               "etapa": 0,
               "evidencia": [
                 "historial R190#1"
@@ -459,8 +490,8 @@
             {
               "codigo": "EMPRESA_VERIFICADA",
               "nivel": "ok",
-              "titulo": "La empresa existe",
-              "detalle": "Indarta: consultora tecnológica española grande (Gran empresa (250+), Varias ciudades).",
+              "titulo": "Company exists",
+              "detalle": "Indarta: consultora tecnológica española grande (Large company (250+), Varias ciudades).",
               "etapa": 1,
               "evidencia": [
                 "empresas E002"
@@ -469,8 +500,8 @@
             {
               "codigo": "ETAPA_CONFIRMADA",
               "nivel": "ok",
-              "titulo": "Etapa confirmada por su historial",
-              "detalle": "Desarrollador backend junior en Indarta, 2025-07 – actualidad.",
+              "titulo": "Stage confirmed by their history",
+              "detalle": "Desarrollador backend junior at Indarta, 2025-07 – present.",
               "etapa": 1,
               "evidencia": [
                 "historial R190#2"
@@ -501,7 +532,7 @@
               "empresa": "Indarta",
               "coincidencia": "2025-02 – 2025-07",
               "via": "directa",
-              "detalle_via": "Compañeros/as de trabajo ahora (débil, ¿pedir ayuda? No)",
+              "detalle_via": "Current colleagues (weak tie, open to helping: no)",
               "etapa": 0
             },
             {
@@ -511,7 +542,7 @@
               "empresa": "Indarta",
               "coincidencia": "2025-02 – 2025-07",
               "via": "dos_saltos",
-              "detalle_via": "A través de Rafael C. (compañeros/as de trabajo ahora)",
+              "detalle_via": "Through Rafael C. (current colleagues)",
               "etapa": 0
             },
             {
@@ -519,9 +550,9 @@
               "nombre": "Rafael C.",
               "rol_actual": "Desarrollador backend Java",
               "empresa": "Indarta",
-              "coincidencia": "2025-07 – actualidad",
+              "coincidencia": "2025-07 – present",
               "via": "directa",
-              "detalle_via": "Compañeros/as de trabajo ahora (débil, ¿pedir ayuda? No)",
+              "detalle_via": "Current colleagues (weak tie, open to helping: no)",
               "etapa": 1
             },
             {
@@ -531,7 +562,7 @@
               "empresa": "Indarta",
               "coincidencia": "2025-07 – 2025-11",
               "via": "dos_saltos",
-              "detalle_via": "A través de Rafael C. (compañeros/as de trabajo ahora)",
+              "detalle_via": "Through Rafael C. (current colleagues)",
               "etapa": 1
             }
           ]
@@ -539,7 +570,8 @@
         "texto": null,
         "mentiras": null,
         "autorizacion": "si",
-        "creado": "2026-12-10T09:00:00.000Z"
+        "creado": "2026-12-10T09:00:00.000Z",
+        "comprobado": "2026-12-10T09:00:00.000Z"
       },
       {
         "id": "r006",
@@ -577,14 +609,25 @@
           "formacion": [
             "Grado en Ingeniería Informática"
           ],
-          "logros": []
+          "logros": [],
+          "idiomas": [
+            {
+              "idioma": "Español",
+              "nivel": "nativo"
+            },
+            {
+              "idioma": "Inglés",
+              "nivel": "B1"
+            }
+          ],
+          "certificaciones": []
         },
         "resultado": {
           "candidato": {
             "persona_id": "R006",
             "nombre": "Rubén L.",
             "rol_actual": "Desarrollador backend",
-            "metodo": "Elegido a mano"
+            "metodo": "Picked by hand"
           },
           "puntuacion": 100,
           "veredicto": "Consistente",
@@ -592,8 +635,8 @@
             {
               "codigo": "EMPRESA_VERIFICADA",
               "nivel": "ok",
-              "titulo": "La empresa existe",
-              "detalle": "Norvia: firma de auditoría y consultoría (big four) (Gran empresa (250+), Varias ciudades).",
+              "titulo": "Company exists",
+              "detalle": "Norvia: firma de auditoría y consultoría (big four) (Large company (250+), Varias ciudades).",
               "etapa": 0,
               "evidencia": [
                 "empresas E014"
@@ -602,8 +645,8 @@
             {
               "codigo": "ETAPA_CONFIRMADA",
               "nivel": "ok",
-              "titulo": "Etapa confirmada por su historial",
-              "detalle": "Desarrollador en prácticas en Norvia, 2020-09 – 2021-06.",
+              "titulo": "Stage confirmed by their history",
+              "detalle": "Desarrollador en prácticas at Norvia, 2020-09 – 2021-06.",
               "etapa": 0,
               "evidencia": [
                 "historial R006#1"
@@ -612,8 +655,8 @@
             {
               "codigo": "EMPRESA_VERIFICADA",
               "nivel": "ok",
-              "titulo": "La empresa existe",
-              "detalle": "Palteris: fintech de inversión (Pyme (50-250), Madrid).",
+              "titulo": "Company exists",
+              "detalle": "Palteris: fintech de inversión (Mid-size company (50-250), Madrid).",
               "etapa": 1,
               "evidencia": [
                 "empresas E060"
@@ -622,8 +665,8 @@
             {
               "codigo": "ETAPA_CONFIRMADA",
               "nivel": "ok",
-              "titulo": "Etapa confirmada por su historial",
-              "detalle": "Desarrollador backend en Palteris, 2021-07 – actualidad.",
+              "titulo": "Stage confirmed by their history",
+              "detalle": "Desarrollador backend at Palteris, 2021-07 – present.",
               "etapa": 1,
               "evidencia": [
                 "historial R006#2"
@@ -654,7 +697,7 @@
               "empresa": "Norvia",
               "coincidencia": "2021-01 – 2021-06",
               "via": "directa",
-              "detalle_via": "Excompañeros/as (débil, ¿pedir ayuda? No)",
+              "detalle_via": "Former colleagues (weak tie, open to helping: no)",
               "etapa": 0
             }
           ]
@@ -662,7 +705,8 @@
         "texto": null,
         "mentiras": null,
         "autorizacion": "no",
-        "creado": "2026-12-10T09:00:00.000Z"
+        "creado": "2026-12-10T09:00:00.000Z",
+        "comprobado": "2026-12-10T09:00:00.000Z"
       },
       {
         "id": "r005",
@@ -700,10 +744,21 @@
           "formacion": [
             "Licenciatura en Ciencias de la Computación (homologada)"
           ],
-          "logros": []
+          "logros": [],
+          "idiomas": [
+            {
+              "idioma": "Español",
+              "nivel": "nativo"
+            },
+            {
+              "idioma": "Inglés",
+              "nivel": "C1"
+            }
+          ],
+          "certificaciones": []
         },
         "resultado": null,
-        "texto": "YANELIS O.\nDesarrolladora backend · Madrid\n\nPERFIL\n6 años de experiencia. Estudió informática en Latinoamérica y trabajó unos meses en una empresa pública de software allí. Llegó a Madrid en 2021 y desde entonces es desarrolladora backend en el área de tecnología de una gran cadena de talleres y recambios.\n\nEXPERIENCIA\nDesarrolladora backend — Talleres Lebolo (Madrid)\n12/2021 – actualidad\nCadena de talleres y recambios del automóvil.\n\nDesarrolladora — Dergoto (Extranjero (Latinoamérica))\n07/2020 – 05/2021\nEmpresa pública de software.\n\nFORMACIÓN\nLicenciatura en Ciencias de la Computación (homologada)",
+        "texto": "YANELIS O.\nDesarrolladora backend · Madrid\n\nPERFIL\n6 años de experiencia. Estudió informática en Latinoamérica y trabajó unos meses en una empresa pública de software allí. Llegó a Madrid en 2021 y desde entonces es desarrolladora backend en el área de tecnología de una gran cadena de talleres y recambios.\n\nEXPERIENCIA\nDesarrolladora backend — Talleres Lebolo (Madrid)\n12/2021 – actualidad\nCadena de talleres y recambios del automóvil.\n\nDesarrolladora — Dergoto (Extranjero (Latinoamérica))\n07/2020 – 05/2021\nEmpresa pública de software.\n\nFORMACIÓN\nLicenciatura en Ciencias de la Computación (homologada)\n\nIDIOMAS\nEspañol (nativo), Inglés (C1)",
         "mentiras": null,
         "autorizacion": "no",
         "creado": "2026-12-10T09:00:00.000Z"
@@ -713,21 +768,22 @@
   },
   {
     "id": "datos",
-    "titulo": "Analista de datos",
-    "departamento": "Datos",
+    "titulo": "Data analyst",
+    "departamento": "Data",
     "ubicacion": "Madrid",
     "fuente": "ejemplo",
     "url": null,
-    "descripcion": "Analista para el equipo de negocio: SQL, cuadros de mando y algo de Python. Al menos 1 año como analista.",
+    "descripcion": "Analyst for the business team: SQL, dashboards and some Python. At least 1 year as an analyst.",
     "requisitos": [
       {
         "id": "req4",
-        "texto": "1+ año como analista de datos o BI",
+        "texto": "1+ year as a data or BI analyst",
         "palabras": [
           "datos",
           "data",
           "bi",
           "analista",
+          "analyst",
           "analytics",
           "business intelligence"
         ],
@@ -736,10 +792,11 @@
       },
       {
         "id": "req5",
-        "texto": "Python o ciencia de datos",
+        "texto": "Python or data science",
         "palabras": [
           "python",
           "ciencia de datos",
+          "data science",
           "data scientist",
           "machine learning"
         ],
@@ -747,7 +804,7 @@
         "critico": false
       }
     ],
-    "enfoque": "Valida primero que haya trabajado de verdad como analista con SQL: el título de «analista» se adapta fácil desde puestos de negocio.",
+    "enfoque": "Validate first that they really worked as an analyst with SQL. The \"analyst\" title is easy to borrow from business roles.",
     "requisitosEstado": "listo",
     "documentos": [],
     "candidatos": [
@@ -795,14 +852,32 @@
           "formacion": [
             "Grado universitario + máster en análisis de datos aplicado al deporte"
           ],
-          "logros": []
+          "logros": [],
+          "idiomas": [
+            {
+              "idioma": "Español",
+              "nivel": "nativo"
+            },
+            {
+              "idioma": "Valenciano",
+              "nivel": "nativo"
+            },
+            {
+              "idioma": "Inglés",
+              "nivel": "B2"
+            }
+          ],
+          "certificaciones": [
+            "Certified Kubernetes Administrator",
+            "AWS Certified Solutions Architect – Associate"
+          ]
         },
         "resultado": {
           "candidato": {
             "persona_id": "R010",
             "nombre": "Héctor V.",
             "rol_actual": "Analista de datos / BI",
-            "metodo": "Elegido a mano"
+            "metodo": "Picked by hand"
           },
           "puntuacion": 100,
           "veredicto": "Consistente",
@@ -810,8 +885,8 @@
             {
               "codigo": "EMPRESA_VERIFICADA",
               "nivel": "ok",
-              "titulo": "La empresa existe",
-              "detalle": "Indarta: consultora tecnológica española grande (Gran empresa (250+), Varias ciudades).",
+              "titulo": "Company exists",
+              "detalle": "Indarta: consultora tecnológica española grande (Large company (250+), Varias ciudades).",
               "etapa": 0,
               "evidencia": [
                 "empresas E002"
@@ -820,8 +895,8 @@
             {
               "codigo": "ETAPA_CONFIRMADA",
               "nivel": "ok",
-              "titulo": "Etapa confirmada por su historial",
-              "detalle": "Consultor de business intelligence en Indarta, 2023-09 – 2025-01.",
+              "titulo": "Stage confirmed by their history",
+              "detalle": "Consultor de business intelligence at Indarta, 2023-09 – 2025-01.",
               "etapa": 0,
               "evidencia": [
                 "historial R010#1"
@@ -830,8 +905,8 @@
             {
               "codigo": "EMPRESA_VERIFICADA",
               "nivel": "ok",
-              "titulo": "La empresa existe",
-              "detalle": "Administración autonómica · Valencia: administración autonómica (Sector público, Valencia).",
+              "titulo": "Company exists",
+              "detalle": "Administración autonómica · Valencia: administración autonómica (Public sector, Valencia).",
               "etapa": 1,
               "evidencia": [
                 "empresas E070"
@@ -840,8 +915,8 @@
             {
               "codigo": "ETAPA_CONFIRMADA",
               "nivel": "ok",
-              "titulo": "Etapa confirmada por su historial",
-              "detalle": "Analista de datos en Administración autonómica · Valencia, 2025-02 – 2025-07.",
+              "titulo": "Stage confirmed by their history",
+              "detalle": "Analista de datos at Administración autonómica · Valencia, 2025-02 – 2025-07.",
               "etapa": 1,
               "evidencia": [
                 "historial R010#2"
@@ -850,8 +925,8 @@
             {
               "codigo": "EMPRESA_VERIFICADA",
               "nivel": "ok",
-              "titulo": "La empresa existe",
-              "detalle": "Nubeca: gran consultora tecnológica multinacional (Gran empresa (250+), Varias ciudades).",
+              "titulo": "Company exists",
+              "detalle": "Nubeca: gran consultora tecnológica multinacional (Large company (250+), Varias ciudades).",
               "etapa": 2,
               "evidencia": [
                 "empresas E001"
@@ -860,8 +935,8 @@
             {
               "codigo": "ETAPA_CONFIRMADA",
               "nivel": "ok",
-              "titulo": "Etapa confirmada por su historial",
-              "detalle": "Analista de datos / BI en Nubeca, 2025-09 – actualidad.",
+              "titulo": "Stage confirmed by their history",
+              "detalle": "Analista de datos / BI at Nubeca, 2025-09 – present.",
               "etapa": 2,
               "evidencia": [
                 "historial R010#3"
@@ -899,7 +974,7 @@
               "empresa": "Indarta",
               "coincidencia": "2024-03 – 2024-08",
               "via": "directa",
-              "detalle_via": "Excompañeros/as (débil, ¿pedir ayuda? No)",
+              "detalle_via": "Former colleagues (weak tie, open to helping: no)",
               "etapa": 0
             },
             {
@@ -909,7 +984,7 @@
               "empresa": "Indarta",
               "coincidencia": "2023-09 – 2025-01",
               "via": "dos_saltos",
-              "detalle_via": "A través de Rafael C. (excompañeros/as)",
+              "detalle_via": "Through Rafael C. (former colleagues)",
               "etapa": 0
             },
             {
@@ -917,9 +992,9 @@
               "nombre": "Toni E.",
               "rol_actual": "Analista de datos junior",
               "empresa": "Nubeca",
-              "coincidencia": "2026-09 – actualidad",
+              "coincidencia": "2026-09 – present",
               "via": "directa",
-              "detalle_via": "Se conocieron en eventos o comunidades del sector (débil, ¿pedir ayuda? Quizá)",
+              "detalle_via": "Met at industry events or communities (weak tie, open to helping: maybe)",
               "etapa": 2
             }
           ]
@@ -927,7 +1002,8 @@
         "texto": null,
         "mentiras": null,
         "autorizacion": "si",
-        "creado": "2026-12-10T09:00:00.000Z"
+        "creado": "2026-12-10T09:00:00.000Z",
+        "comprobado": "2026-12-10T09:00:00.000Z"
       },
       {
         "id": "r009",
@@ -965,14 +1041,29 @@
           "formacion": [
             "Grado en Matemáticas"
           ],
-          "logros": []
+          "logros": [],
+          "idiomas": [
+            {
+              "idioma": "Español",
+              "nivel": "nativo"
+            },
+            {
+              "idioma": "Valenciano",
+              "nivel": "B2"
+            },
+            {
+              "idioma": "Inglés",
+              "nivel": "C1"
+            }
+          ],
+          "certificaciones": []
         },
         "resultado": {
           "candidato": {
             "persona_id": "R009",
             "nombre": "Andrea S.",
             "rol_actual": "Analista de datos junior",
-            "metodo": "Elegido a mano"
+            "metodo": "Picked by hand"
           },
           "puntuacion": 100,
           "veredicto": "Consistente",
@@ -980,8 +1071,8 @@
             {
               "codigo": "EMPRESA_VERIFICADA",
               "nivel": "ok",
-              "titulo": "La empresa existe",
-              "detalle": "Crenbasa: startup de software de gestión para restaurantes (Pequeña empresa o startup (<50), Valencia).",
+              "titulo": "Company exists",
+              "detalle": "Crenbasa: startup de software de gestión para restaurantes (Small company or startup (<50), Valencia).",
               "etapa": 0,
               "evidencia": [
                 "empresas E069"
@@ -990,8 +1081,8 @@
             {
               "codigo": "ETAPA_CONFIRMADA",
               "nivel": "ok",
-              "titulo": "Etapa confirmada por su historial",
-              "detalle": "Analista de datos en prácticas en Crenbasa, 2024-09 – 2025-01.",
+              "titulo": "Stage confirmed by their history",
+              "detalle": "Analista de datos en prácticas at Crenbasa, 2024-09 – 2025-01.",
               "etapa": 0,
               "evidencia": [
                 "historial R009#1"
@@ -1000,8 +1091,8 @@
             {
               "codigo": "EMPRESA_VERIFICADA",
               "nivel": "ok",
-              "titulo": "La empresa existe",
-              "detalle": "Crenbasa: startup de software de gestión para restaurantes (Pequeña empresa o startup (<50), Valencia).",
+              "titulo": "Company exists",
+              "detalle": "Crenbasa: startup de software de gestión para restaurantes (Small company or startup (<50), Valencia).",
               "etapa": 1,
               "evidencia": [
                 "empresas E069"
@@ -1010,8 +1101,8 @@
             {
               "codigo": "ETAPA_CONFIRMADA",
               "nivel": "ok",
-              "titulo": "Etapa confirmada por su historial",
-              "detalle": "Analista de datos junior en Crenbasa, 2025-02 – actualidad.",
+              "titulo": "Stage confirmed by their history",
+              "detalle": "Analista de datos junior at Crenbasa, 2025-02 – present.",
               "etapa": 1,
               "evidencia": [
                 "historial R009#2"
@@ -1039,7 +1130,8 @@
         "texto": null,
         "mentiras": null,
         "autorizacion": "no",
-        "creado": "2026-12-10T09:00:00.000Z"
+        "creado": "2026-12-10T09:00:00.000Z",
+        "comprobado": "2026-12-10T09:00:00.000Z"
       },
       {
         "id": "r011",
@@ -1077,14 +1169,33 @@
           "formacion": [
             "Grado en Ingeniería Informática + curso corto de machine learning"
           ],
-          "logros": []
+          "logros": [],
+          "idiomas": [
+            {
+              "idioma": "Español",
+              "nivel": "nativo"
+            },
+            {
+              "idioma": "Valenciano",
+              "nivel": "nativo"
+            },
+            {
+              "idioma": "Inglés",
+              "nivel": "B2"
+            },
+            {
+              "idioma": "Francés",
+              "nivel": "B1"
+            }
+          ],
+          "certificaciones": []
         },
         "resultado": {
           "candidato": {
             "persona_id": "R011",
             "nombre": "Toni E.",
             "rol_actual": "Analista de datos junior",
-            "metodo": "Elegido a mano"
+            "metodo": "Picked by hand"
           },
           "puntuacion": 100,
           "veredicto": "Consistente",
@@ -1092,8 +1203,8 @@
             {
               "codigo": "EMPRESA_VERIFICADA",
               "nivel": "ok",
-              "titulo": "La empresa existe",
-              "detalle": "Grupo Nutralia: multinacional de alimentación y bebidas (Gran empresa (250+), Varias ciudades).",
+              "titulo": "Company exists",
+              "detalle": "Grupo Nutralia: multinacional de alimentación y bebidas (Large company (250+), Varias ciudades).",
               "etapa": 0,
               "evidencia": [
                 "empresas E049"
@@ -1102,8 +1213,8 @@
             {
               "codigo": "ETAPA_CONFIRMADA",
               "nivel": "ok",
-              "titulo": "Etapa confirmada por su historial",
-              "detalle": "Programa de talento joven (área comercial) en Grupo Nutralia, 2024-01 – 2026-01.",
+              "titulo": "Stage confirmed by their history",
+              "detalle": "Programa de talento joven (área comercial) at Grupo Nutralia, 2024-01 – 2026-01.",
               "etapa": 0,
               "evidencia": [
                 "historial R011#1"
@@ -1112,8 +1223,8 @@
             {
               "codigo": "EMPRESA_VERIFICADA",
               "nivel": "ok",
-              "titulo": "La empresa existe",
-              "detalle": "Nubeca: gran consultora tecnológica multinacional (Gran empresa (250+), Varias ciudades).",
+              "titulo": "Company exists",
+              "detalle": "Nubeca: gran consultora tecnológica multinacional (Large company (250+), Varias ciudades).",
               "etapa": 1,
               "evidencia": [
                 "empresas E001"
@@ -1122,8 +1233,8 @@
             {
               "codigo": "ETAPA_CONFIRMADA",
               "nivel": "ok",
-              "titulo": "Etapa confirmada por su historial",
-              "detalle": "Analista de datos junior en Nubeca, 2026-09 – actualidad.",
+              "titulo": "Stage confirmed by their history",
+              "detalle": "Analista de datos junior at Nubeca, 2026-09 – present.",
               "etapa": 1,
               "evidencia": [
                 "historial R011#2"
@@ -1152,9 +1263,9 @@
               "nombre": "Héctor V.",
               "rol_actual": "Analista de datos / BI",
               "empresa": "Nubeca",
-              "coincidencia": "2026-09 – actualidad",
+              "coincidencia": "2026-09 – present",
               "via": "directa",
-              "detalle_via": "Se conocieron en eventos o comunidades del sector (débil, ¿pedir ayuda? Quizá)",
+              "detalle_via": "Met at industry events or communities (weak tie, open to helping: maybe)",
               "etapa": 1
             }
           ]
@@ -1162,7 +1273,8 @@
         "texto": null,
         "mentiras": null,
         "autorizacion": "no",
-        "creado": "2026-12-10T09:00:00.000Z"
+        "creado": "2026-12-10T09:00:00.000Z",
+        "comprobado": "2026-12-10T09:00:00.000Z"
       },
       {
         "id": "r075",
@@ -1232,14 +1344,31 @@
           "formacion": [
             "Grado en Biotecnología + máster en biología computacional"
           ],
-          "logros": []
+          "logros": [],
+          "idiomas": [
+            {
+              "idioma": "Español",
+              "nivel": "nativo"
+            },
+            {
+              "idioma": "Valenciano",
+              "nivel": "B2"
+            },
+            {
+              "idioma": "Inglés",
+              "nivel": "B2"
+            }
+          ],
+          "certificaciones": [
+            "Certificado en gestión sanitaria"
+          ]
         },
         "resultado": {
           "candidato": {
             "persona_id": "R075",
             "nombre": "Elisa C.",
             "rol_actual": "Responsable de equipo de ciencia de datos",
-            "metodo": "Elegido a mano"
+            "metodo": "Picked by hand"
           },
           "puntuacion": 93,
           "veredicto": "Consistente",
@@ -1247,16 +1376,16 @@
             {
               "codigo": "SOLAPAMIENTO",
               "nivel": "aviso",
-              "titulo": "Dos trabajos a la vez",
-              "detalle": "Curtasa y Aulea se solapan 16 meses. Puede ser legítimo (media jornada, freelance): pregúntalo.",
+              "titulo": "Two jobs at once",
+              "detalle": "Curtasa and Aulea overlap by 16 months. It can be legitimate (part-time, freelance): ask about it.",
               "etapa": 4,
               "evidencia": []
             },
             {
               "codigo": "EMPRESA_VERIFICADA",
               "nivel": "ok",
-              "titulo": "La empresa existe",
-              "detalle": "Centro de investigación público · Madrid: centro de investigación público (Sector público, Madrid).",
+              "titulo": "Company exists",
+              "detalle": "Centro de investigación público · Madrid: centro de investigación público (Public sector, Madrid).",
               "etapa": 0,
               "evidencia": [
                 "empresas E230"
@@ -1265,8 +1394,8 @@
             {
               "codigo": "ETAPA_CONFIRMADA",
               "nivel": "ok",
-              "titulo": "Etapa confirmada por su historial",
-              "detalle": "Bioinformática en Centro de investigación público · Madrid, 2018-09 – 2020-08.",
+              "titulo": "Stage confirmed by their history",
+              "detalle": "Bioinformática at Centro de investigación público · Madrid, 2018-09 – 2020-08.",
               "etapa": 0,
               "evidencia": [
                 "historial R075#1"
@@ -1275,8 +1404,8 @@
             {
               "codigo": "EMPRESA_VERIFICADA",
               "nivel": "ok",
-              "titulo": "La empresa existe",
-              "detalle": "Gildania: empresa de ciberseguridad (Pyme (50-250), Madrid).",
+              "titulo": "Company exists",
+              "detalle": "Gildania: empresa de ciberseguridad (Mid-size company (50-250), Madrid).",
               "etapa": 1,
               "evidencia": [
                 "empresas E231"
@@ -1285,8 +1414,8 @@
             {
               "codigo": "ETAPA_CONFIRMADA",
               "nivel": "ok",
-              "titulo": "Etapa confirmada por su historial",
-              "detalle": "Data scientist en Gildania, 2020-09 – 2021-08.",
+              "titulo": "Stage confirmed by their history",
+              "detalle": "Data scientist at Gildania, 2020-09 – 2021-08.",
               "etapa": 1,
               "evidencia": [
                 "historial R075#2"
@@ -1295,8 +1424,8 @@
             {
               "codigo": "EMPRESA_VERIFICADA",
               "nivel": "ok",
-              "titulo": "La empresa existe",
-              "detalle": "Indarta: consultora tecnológica española grande (Gran empresa (250+), Varias ciudades).",
+              "titulo": "Company exists",
+              "detalle": "Indarta: consultora tecnológica española grande (Large company (250+), Varias ciudades).",
               "etapa": 2,
               "evidencia": [
                 "empresas E002"
@@ -1305,8 +1434,8 @@
             {
               "codigo": "ETAPA_CONFIRMADA",
               "nivel": "ok",
-              "titulo": "Etapa confirmada por su historial",
-              "detalle": "Data scientist en proyectos de salud en Indarta, 2021-09 – 2022-12.",
+              "titulo": "Stage confirmed by their history",
+              "detalle": "Data scientist en proyectos de salud at Indarta, 2021-09 – 2022-12.",
               "etapa": 2,
               "evidencia": [
                 "historial R075#3"
@@ -1315,8 +1444,8 @@
             {
               "codigo": "EMPRESA_VERIFICADA",
               "nivel": "ok",
-              "titulo": "La empresa existe",
-              "detalle": "Curtasa: startup de ia aplicada a cardiología (Pequeña empresa o startup (<50), Madrid).",
+              "titulo": "Company exists",
+              "detalle": "Curtasa: startup de ia aplicada a cardiología (Small company or startup (<50), Madrid).",
               "etapa": 3,
               "evidencia": [
                 "empresas E232"
@@ -1325,8 +1454,8 @@
             {
               "codigo": "ETAPA_CONFIRMADA",
               "nivel": "ok",
-              "titulo": "Etapa confirmada por su historial",
-              "detalle": "Data scientist en Curtasa, 2023-01 – 2024-10.",
+              "titulo": "Stage confirmed by their history",
+              "detalle": "Data scientist at Curtasa, 2023-01 – 2024-10.",
               "etapa": 3,
               "evidencia": [
                 "historial R075#4"
@@ -1335,8 +1464,8 @@
             {
               "codigo": "EMPRESA_VERIFICADA",
               "nivel": "ok",
-              "titulo": "La empresa existe",
-              "detalle": "Aulea: escuela de negocios y grupo de educación privada (Gran empresa (250+), Varias ciudades).",
+              "titulo": "Company exists",
+              "detalle": "Aulea: escuela de negocios y grupo de educación privada (Large company (250+), Varias ciudades).",
               "etapa": 4,
               "evidencia": [
                 "empresas E046"
@@ -1345,8 +1474,8 @@
             {
               "codigo": "ETAPA_CONFIRMADA",
               "nivel": "ok",
-              "titulo": "Etapa confirmada por su historial",
-              "detalle": "Profesora a tiempo parcial de big data en Aulea, 2023-02 – 2024-06.",
+              "titulo": "Stage confirmed by their history",
+              "detalle": "Profesora a tiempo parcial de big data at Aulea, 2023-02 – 2024-06.",
               "etapa": 4,
               "evidencia": [
                 "historial R075#5"
@@ -1355,8 +1484,8 @@
             {
               "codigo": "EMPRESA_VERIFICADA",
               "nivel": "ok",
-              "titulo": "La empresa existe",
-              "detalle": "Cellelia: startup de salud materna (Pequeña empresa o startup (<50), Valencia).",
+              "titulo": "Company exists",
+              "detalle": "Cellelia: startup de salud materna (Small company or startup (<50), Valencia).",
               "etapa": 5,
               "evidencia": [
                 "empresas E233"
@@ -1365,8 +1494,8 @@
             {
               "codigo": "ETAPA_CONFIRMADA",
               "nivel": "ok",
-              "titulo": "Etapa confirmada por su historial",
-              "detalle": "Responsable de equipo de ciencia de datos en Cellelia, 2024-11 – actualidad.",
+              "titulo": "Stage confirmed by their history",
+              "detalle": "Responsable de equipo de ciencia de datos at Cellelia, 2024-11 – present.",
               "etapa": 5,
               "evidencia": [
                 "historial R075#6"
@@ -1425,7 +1554,7 @@
               "empresa": "Indarta",
               "coincidencia": "2021-09 – 2022-12",
               "via": "sin_camino",
-              "detalle_via": "No hay camino en la red: contacto en frío",
+              "detalle_via": "No path in the network: cold contact",
               "etapa": 2
             }
           ]
@@ -1433,23 +1562,24 @@
         "texto": null,
         "mentiras": null,
         "autorizacion": "no",
-        "creado": "2026-12-10T09:00:00.000Z"
+        "creado": "2026-12-10T09:00:00.000Z",
+        "comprobado": "2026-12-10T09:00:00.000Z"
       }
     ],
     "creada": "2026-12-10T09:00:00.000Z"
   },
   {
     "id": "frontend",
-    "titulo": "Desarrollador/a front-end",
-    "departamento": "Ingeniería",
-    "ubicacion": "Remoto",
+    "titulo": "Front-end developer",
+    "departamento": "Engineering",
+    "ubicacion": "Remote",
     "fuente": "ejemplo",
     "url": null,
-    "descripcion": "Front-end para la app web de clientes. 3 años o más con frameworks modernos.",
+    "descripcion": "Front-end for the customer web app. 3 or more years with modern frameworks.",
     "requisitos": [
       {
         "id": "req6",
-        "texto": "3+ años de front-end",
+        "texto": "3+ years of front-end",
         "palabras": [
           "front end",
           "frontend",
@@ -1465,7 +1595,7 @@
         "critico": true
       }
     ],
-    "enfoque": "Valida primero la experiencia real en front-end: muchos CV convierten puestos full stack o de diseño en «front-end» para esta oferta.",
+    "enfoque": "Validate real front-end experience first. Many CVs turn full stack or design roles into \"front-end\" for this posting.",
     "requisitosEstado": "listo",
     "documentos": [],
     "candidatos": [
@@ -1537,14 +1667,25 @@
           "formacion": [
             "Licenciatura en Ciencias + bootcamp de programación + curso de análisis de datos"
           ],
-          "logros": []
+          "logros": [],
+          "idiomas": [
+            {
+              "idioma": "Español",
+              "nivel": "nativo"
+            },
+            {
+              "idioma": "Inglés",
+              "nivel": "C1"
+            }
+          ],
+          "certificaciones": []
         },
         "resultado": {
           "candidato": {
             "persona_id": "R019",
             "nombre": "Begoña L.",
             "rol_actual": "Desarrolladora front-end",
-            "metodo": "Elegido a mano"
+            "metodo": "Picked by hand"
           },
           "puntuacion": 100,
           "veredicto": "Consistente",
@@ -1552,8 +1693,8 @@
             {
               "codigo": "EMPRESA_VERIFICADA",
               "nivel": "ok",
-              "titulo": "La empresa existe",
-              "detalle": "Universidad pública · Madrid: universidad pública (Sector público, Madrid).",
+              "titulo": "Company exists",
+              "detalle": "Universidad pública · Madrid: universidad pública (Public sector, Madrid).",
               "etapa": 0,
               "evidencia": [
                 "empresas E097"
@@ -1562,8 +1703,8 @@
             {
               "codigo": "ETAPA_CONFIRMADA",
               "nivel": "ok",
-              "titulo": "Etapa confirmada por su historial",
-              "detalle": "Investigadora (bases de datos geográficas) en Universidad pública · Madrid, 2000-10 – 2005-09.",
+              "titulo": "Stage confirmed by their history",
+              "detalle": "Investigadora (bases de datos geográficas) at Universidad pública · Madrid, 2000-10 – 2005-09.",
               "etapa": 0,
               "evidencia": [
                 "historial R019#1"
@@ -1572,8 +1713,8 @@
             {
               "codigo": "EMPRESA_VERIFICADA",
               "nivel": "ok",
-              "titulo": "La empresa existe",
-              "detalle": "Senvilia: empresas de servicios (contratos temporales) (Pyme (50-250), Madrid).",
+              "titulo": "Company exists",
+              "detalle": "Senvilia: empresas de servicios (contratos temporales) (Mid-size company (50-250), Madrid).",
               "etapa": 1,
               "evidencia": [
                 "empresas E098"
@@ -1582,8 +1723,8 @@
             {
               "codigo": "ETAPA_CONFIRMADA",
               "nivel": "ok",
-              "titulo": "Etapa confirmada por su historial",
-              "detalle": "Auxiliar administrativa en Senvilia, 2005-11 – 2011-03.",
+              "titulo": "Stage confirmed by their history",
+              "detalle": "Auxiliar administrativa at Senvilia, 2005-11 – 2011-03.",
               "etapa": 1,
               "evidencia": [
                 "historial R019#2"
@@ -1592,8 +1733,8 @@
             {
               "codigo": "EMPRESA_VERIFICADA",
               "nivel": "ok",
-              "titulo": "La empresa existe",
-              "detalle": "Gortusa: residencia de mayores (Pyme (50-250), Extranjero (Reino Unido)).",
+              "titulo": "Company exists",
+              "detalle": "Gortusa: residencia de mayores (Mid-size company (50-250), Extranjero (Reino Unido)).",
               "etapa": 2,
               "evidencia": [
                 "empresas E099"
@@ -1602,8 +1743,8 @@
             {
               "codigo": "ETAPA_CONFIRMADA",
               "nivel": "ok",
-              "titulo": "Etapa confirmada por su historial",
-              "detalle": "Auxiliar de residencia en Gortusa, 2011-05 – 2014-06.",
+              "titulo": "Stage confirmed by their history",
+              "detalle": "Auxiliar de residencia at Gortusa, 2011-05 – 2014-06.",
               "etapa": 2,
               "evidencia": [
                 "historial R019#3"
@@ -1612,8 +1753,8 @@
             {
               "codigo": "EMPRESA_VERIFICADA",
               "nivel": "ok",
-              "titulo": "La empresa existe",
-              "detalle": "Grevana: empresa de servicios (Pequeña empresa o startup (<50), Madrid).",
+              "titulo": "Company exists",
+              "detalle": "Grevana: empresa de servicios (Small company or startup (<50), Madrid).",
               "etapa": 3,
               "evidencia": [
                 "empresas E100"
@@ -1622,8 +1763,8 @@
             {
               "codigo": "ETAPA_CONFIRMADA",
               "nivel": "ok",
-              "titulo": "Etapa confirmada por su historial",
-              "detalle": "Administrativa en Grevana, 2014-09 – 2017-09.",
+              "titulo": "Stage confirmed by their history",
+              "detalle": "Administrativa at Grevana, 2014-09 – 2017-09.",
               "etapa": 3,
               "evidencia": [
                 "historial R019#4"
@@ -1632,8 +1773,8 @@
             {
               "codigo": "EMPRESA_VERIFICADA",
               "nivel": "ok",
-              "titulo": "La empresa existe",
-              "detalle": "Indarta: consultora tecnológica española grande (Gran empresa (250+), Varias ciudades).",
+              "titulo": "Company exists",
+              "detalle": "Indarta: consultora tecnológica española grande (Large company (250+), Varias ciudades).",
               "etapa": 4,
               "evidencia": [
                 "empresas E002"
@@ -1642,8 +1783,8 @@
             {
               "codigo": "ETAPA_CONFIRMADA",
               "nivel": "ok",
-              "titulo": "Etapa confirmada por su historial",
-              "detalle": "Desarrolladora front-end (externa en un banco) en Indarta, 2018-03 – 2025-11.",
+              "titulo": "Stage confirmed by their history",
+              "detalle": "Desarrolladora front-end (externa en un banco) at Indarta, 2018-03 – 2025-11.",
               "etapa": 4,
               "evidencia": [
                 "historial R019#5"
@@ -1652,8 +1793,8 @@
             {
               "codigo": "EMPRESA_VERIFICADA",
               "nivel": "ok",
-              "titulo": "La empresa existe",
-              "detalle": "Banco Meridia: gran banco español (Gran empresa (250+), Varias ciudades).",
+              "titulo": "Company exists",
+              "detalle": "Banco Meridia: gran banco español (Large company (250+), Varias ciudades).",
               "etapa": 5,
               "evidencia": [
                 "empresas E010"
@@ -1662,8 +1803,8 @@
             {
               "codigo": "ETAPA_CONFIRMADA",
               "nivel": "ok",
-              "titulo": "Etapa confirmada por su historial",
-              "detalle": "Desarrolladora front-end en Banco Meridia, 2025-12 – actualidad.",
+              "titulo": "Stage confirmed by their history",
+              "detalle": "Desarrolladora front-end at Banco Meridia, 2025-12 – present.",
               "etapa": 5,
               "evidencia": [
                 "historial R019#6"
@@ -1722,7 +1863,7 @@
               "empresa": "Indarta",
               "coincidencia": "2024-03 – 2024-08",
               "via": "directa",
-              "detalle_via": "Excompañeros/as (media, ¿pedir ayuda? Quizá)",
+              "detalle_via": "Former colleagues (medium tie, open to helping: maybe)",
               "etapa": 4
             },
             {
@@ -1732,7 +1873,7 @@
               "empresa": "Indarta",
               "coincidencia": "2023-09 – 2025-01",
               "via": "dos_saltos",
-              "detalle_via": "A través de Rafael C. (excompañeros/as)",
+              "detalle_via": "Through Rafael C. (former colleagues)",
               "etapa": 4
             },
             {
@@ -1742,7 +1883,7 @@
               "empresa": "Indarta",
               "coincidencia": "2025-02 – 2025-07",
               "via": "dos_saltos",
-              "detalle_via": "A través de Rafael C. (excompañeros/as)",
+              "detalle_via": "Through Rafael C. (former colleagues)",
               "etapa": 4
             },
             {
@@ -1752,7 +1893,7 @@
               "empresa": "Indarta",
               "coincidencia": "2021-09 – 2022-12",
               "via": "sin_camino",
-              "detalle_via": "No hay camino en la red: contacto en frío",
+              "detalle_via": "No path in the network: cold contact",
               "etapa": 4
             },
             {
@@ -1762,7 +1903,7 @@
               "empresa": "Indarta",
               "coincidencia": "2018-03 – 2018-08",
               "via": "sin_camino",
-              "detalle_via": "No hay camino en la red: contacto en frío",
+              "detalle_via": "No path in the network: cold contact",
               "etapa": 4
             },
             {
@@ -1770,9 +1911,9 @@
               "nombre": "Inma L.",
               "rol_actual": "Gestora de banca personal",
               "empresa": "Banco Meridia",
-              "coincidencia": "2025-12 – actualidad",
+              "coincidencia": "2025-12 – present",
               "via": "sin_camino",
-              "detalle_via": "No hay camino en la red: contacto en frío",
+              "detalle_via": "No path in the network: cold contact",
               "etapa": 5
             },
             {
@@ -1780,9 +1921,9 @@
               "nombre": "Jon A.",
               "rol_actual": "Gestor de banca personal",
               "empresa": "Banco Meridia",
-              "coincidencia": "2025-12 – actualidad",
+              "coincidencia": "2025-12 – present",
               "via": "sin_camino",
-              "detalle_via": "No hay camino en la red: contacto en frío",
+              "detalle_via": "No path in the network: cold contact",
               "etapa": 5
             }
           ]
@@ -1790,7 +1931,8 @@
         "texto": null,
         "mentiras": null,
         "autorizacion": "no",
-        "creado": "2026-12-10T09:00:00.000Z"
+        "creado": "2026-12-10T09:00:00.000Z",
+        "comprobado": "2026-12-10T09:00:00.000Z"
       },
       {
         "id": "r020",
@@ -1844,14 +1986,25 @@
           "formacion": [
             "Grado en Química + doctorado en química en el extranjero + formación intensiva en desarrollo web"
           ],
-          "logros": []
+          "logros": [],
+          "idiomas": [
+            {
+              "idioma": "Español",
+              "nivel": "nativo"
+            },
+            {
+              "idioma": "Inglés",
+              "nivel": "B1"
+            }
+          ],
+          "certificaciones": []
         },
         "resultado": {
           "candidato": {
             "persona_id": "R020",
             "nombre": "Gonzalo R.",
             "rol_actual": "Desarrollador front-end",
-            "metodo": "Elegido a mano"
+            "metodo": "Picked by hand"
           },
           "puntuacion": 100,
           "veredicto": "Consistente",
@@ -1859,8 +2012,8 @@
             {
               "codigo": "EMPRESA_VERIFICADA",
               "nivel": "ok",
-              "titulo": "La empresa existe",
-              "detalle": "Branpira: universidad (Universidad / centro de investigación, Extranjero (Alemania)).",
+              "titulo": "Company exists",
+              "detalle": "Branpira: universidad (University / research centre, Extranjero (Alemania)).",
               "etapa": 0,
               "evidencia": [
                 "empresas E101"
@@ -1869,8 +2022,8 @@
             {
               "codigo": "ETAPA_CONFIRMADA",
               "nivel": "ok",
-              "titulo": "Etapa confirmada por su historial",
-              "detalle": "Investigador y profesor de química en Branpira, 2017-03 – 2021-03.",
+              "titulo": "Stage confirmed by their history",
+              "detalle": "Investigador y profesor de química at Branpira, 2017-03 – 2021-03.",
               "etapa": 0,
               "evidencia": [
                 "historial R020#1"
@@ -1879,8 +2032,8 @@
             {
               "codigo": "EMPRESA_VERIFICADA",
               "nivel": "ok",
-              "titulo": "La empresa existe",
-              "detalle": "Nubeca: gran consultora tecnológica multinacional (Gran empresa (250+), Varias ciudades).",
+              "titulo": "Company exists",
+              "detalle": "Nubeca: gran consultora tecnológica multinacional (Large company (250+), Varias ciudades).",
               "etapa": 1,
               "evidencia": [
                 "empresas E001"
@@ -1889,8 +2042,8 @@
             {
               "codigo": "ETAPA_CONFIRMADA",
               "nivel": "ok",
-              "titulo": "Etapa confirmada por su historial",
-              "detalle": "Desarrollador front-end en Nubeca, 2021-11 – 2023-03.",
+              "titulo": "Stage confirmed by their history",
+              "detalle": "Desarrollador front-end at Nubeca, 2021-11 – 2023-03.",
               "etapa": 1,
               "evidencia": [
                 "historial R020#2"
@@ -1899,8 +2052,8 @@
             {
               "codigo": "EMPRESA_VERIFICADA",
               "nivel": "ok",
-              "titulo": "La empresa existe",
-              "detalle": "Gelgalena: startup de salud digital (Pequeña empresa o startup (<50), Madrid).",
+              "titulo": "Company exists",
+              "detalle": "Gelgalena: startup de salud digital (Small company or startup (<50), Madrid).",
               "etapa": 2,
               "evidencia": [
                 "empresas E102"
@@ -1909,8 +2062,8 @@
             {
               "codigo": "ETAPA_CONFIRMADA",
               "nivel": "ok",
-              "titulo": "Etapa confirmada por su historial",
-              "detalle": "Desarrollador front-end en Gelgalena, 2023-04 – 2024-01.",
+              "titulo": "Stage confirmed by their history",
+              "detalle": "Desarrollador front-end at Gelgalena, 2023-04 – 2024-01.",
               "etapa": 2,
               "evidencia": [
                 "historial R020#3"
@@ -1919,8 +2072,8 @@
             {
               "codigo": "EMPRESA_VERIFICADA",
               "nivel": "ok",
-              "titulo": "La empresa existe",
-              "detalle": "Plulbania: startup de software científico (Pequeña empresa o startup (<50), Madrid).",
+              "titulo": "Company exists",
+              "detalle": "Plulbania: startup de software científico (Small company or startup (<50), Madrid).",
               "etapa": 3,
               "evidencia": [
                 "empresas E103"
@@ -1929,8 +2082,8 @@
             {
               "codigo": "ETAPA_CONFIRMADA",
               "nivel": "ok",
-              "titulo": "Etapa confirmada por su historial",
-              "detalle": "Desarrollador front-end en Plulbania, 2024-02 – actualidad.",
+              "titulo": "Stage confirmed by their history",
+              "detalle": "Desarrollador front-end at Plulbania, 2024-02 – present.",
               "etapa": 3,
               "evidencia": [
                 "historial R020#4"
@@ -1975,7 +2128,7 @@
               "empresa": "Nubeca",
               "coincidencia": "2021-11 – 2023-01",
               "via": "sin_camino",
-              "detalle_via": "No hay camino en la red: contacto en frío",
+              "detalle_via": "No path in the network: cold contact",
               "etapa": 1
             }
           ]
@@ -1983,7 +2136,8 @@
         "texto": null,
         "mentiras": null,
         "autorizacion": "si",
-        "creado": "2026-12-10T09:00:00.000Z"
+        "creado": "2026-12-10T09:00:00.000Z",
+        "comprobado": "2026-12-10T09:00:00.000Z"
       }
     ],
     "creada": "2026-12-10T09:00:00.000Z"
@@ -1991,18 +2145,19 @@
   {
     "id": "pm",
     "titulo": "Product manager",
-    "departamento": "Producto",
+    "departamento": "Product",
     "ubicacion": "Madrid",
     "fuente": "ejemplo",
     "url": null,
-    "descripcion": "Product manager para la línea de pagos. 3 años gestionando producto digital.",
+    "descripcion": "Product manager for the payments line. 3 years managing a digital product.",
     "requisitos": [
       {
         "id": "req7",
-        "texto": "3+ años en gestión de producto",
+        "texto": "3+ years in product management",
         "palabras": [
           "product manager",
           "producto",
+          "product",
           "product owner",
           "pm"
         ],
@@ -2011,7 +2166,7 @@
       },
       {
         "id": "req8",
-        "texto": "Producto digital o SaaS",
+        "texto": "Digital product or SaaS",
         "palabras": [
           "saas",
           "software",
@@ -2024,7 +2179,7 @@
         "critico": false
       }
     ],
-    "enfoque": "Valida primero que haya sido product manager y no solo project manager o analista: es el salto de título más habitual.",
+    "enfoque": "Validate first that they were a product manager and not just a project manager or analyst. It is the most common title jump.",
     "requisitosEstado": "listo",
     "documentos": [],
     "candidatos": [
@@ -2088,14 +2243,35 @@
           "formacion": [
             "Máster en gestión turística + certificaciones de gestión de producto"
           ],
-          "logros": []
+          "logros": [],
+          "idiomas": [
+            {
+              "idioma": "Español",
+              "nivel": "nativo"
+            },
+            {
+              "idioma": "Catalán",
+              "nivel": "B2"
+            },
+            {
+              "idioma": "Inglés",
+              "nivel": "C1"
+            },
+            {
+              "idioma": "Francés",
+              "nivel": "B1"
+            }
+          ],
+          "certificaciones": [
+            "Certificado EFA"
+          ]
         },
         "resultado": {
           "candidato": {
             "persona_id": "R007",
             "nombre": "Iryna D.",
             "rol_actual": "Senior product manager",
-            "metodo": "Elegido a mano"
+            "metodo": "Picked by hand"
           },
           "puntuacion": 100,
           "veredicto": "Consistente",
@@ -2103,8 +2279,8 @@
             {
               "codigo": "EMPRESA_VERIFICADA",
               "nivel": "ok",
-              "titulo": "La empresa existe",
-              "detalle": "Venmemar: gran banco (Gran empresa (250+), Extranjero (Europa del Este)).",
+              "titulo": "Company exists",
+              "detalle": "Venmemar: gran banco (Large company (250+), Extranjero (Europa del Este)).",
               "etapa": 0,
               "evidencia": [
                 "empresas E061"
@@ -2113,8 +2289,8 @@
             {
               "codigo": "ETAPA_CONFIRMADA",
               "nivel": "ok",
-              "titulo": "Etapa confirmada por su historial",
-              "detalle": "Comercial de productos digitales en Venmemar, 2012-09 – 2014-12.",
+              "titulo": "Stage confirmed by their history",
+              "detalle": "Comercial de productos digitales at Venmemar, 2012-09 – 2014-12.",
               "etapa": 0,
               "evidencia": [
                 "historial R007#1"
@@ -2123,8 +2299,8 @@
             {
               "codigo": "EMPRESA_VERIFICADA",
               "nivel": "ok",
-              "titulo": "La empresa existe",
-              "detalle": "Venmemar: gran banco (Gran empresa (250+), Extranjero (Europa del Este)).",
+              "titulo": "Company exists",
+              "detalle": "Venmemar: gran banco (Large company (250+), Extranjero (Europa del Este)).",
               "etapa": 1,
               "evidencia": [
                 "empresas E061"
@@ -2133,8 +2309,8 @@
             {
               "codigo": "ETAPA_CONFIRMADA",
               "nivel": "ok",
-              "titulo": "Etapa confirmada por su historial",
-              "detalle": "Jefa de proyectos digitales en Venmemar, 2015-01 – 2016-12.",
+              "titulo": "Stage confirmed by their history",
+              "detalle": "Jefa de proyectos digitales at Venmemar, 2015-01 – 2016-12.",
               "etapa": 1,
               "evidencia": [
                 "historial R007#2"
@@ -2143,8 +2319,8 @@
             {
               "codigo": "EMPRESA_VERIFICADA",
               "nivel": "ok",
-              "titulo": "La empresa existe",
-              "detalle": "Crarsana: plataforma de pagos (Pyme (50-250), Extranjero (Europa del Este)).",
+              "titulo": "Company exists",
+              "detalle": "Crarsana: plataforma de pagos (Mid-size company (50-250), Extranjero (Europa del Este)).",
               "etapa": 2,
               "evidencia": [
                 "empresas E062"
@@ -2153,8 +2329,8 @@
             {
               "codigo": "ETAPA_CONFIRMADA",
               "nivel": "ok",
-              "titulo": "Etapa confirmada por su historial",
-              "detalle": "Product manager en Crarsana, 2017-01 – 2022-03.",
+              "titulo": "Stage confirmed by their history",
+              "detalle": "Product manager at Crarsana, 2017-01 – 2022-03.",
               "etapa": 2,
               "evidencia": [
                 "historial R007#3"
@@ -2163,8 +2339,8 @@
             {
               "codigo": "EMPRESA_VERIFICADA",
               "nivel": "ok",
-              "titulo": "La empresa existe",
-              "detalle": "Tunduris: fintech de pagos con sede fuera de españa (Pyme (50-250), Barcelona).",
+              "titulo": "Company exists",
+              "detalle": "Tunduris: fintech de pagos con sede fuera de españa (Mid-size company (50-250), Barcelona).",
               "etapa": 3,
               "evidencia": [
                 "empresas E063"
@@ -2173,8 +2349,8 @@
             {
               "codigo": "ETAPA_CONFIRMADA",
               "nivel": "ok",
-              "titulo": "Etapa confirmada por su historial",
-              "detalle": "Senior product manager (en remoto) en Tunduris, 2022-05 – 2024-05.",
+              "titulo": "Stage confirmed by their history",
+              "detalle": "Senior product manager (en remoto) at Tunduris, 2022-05 – 2024-05.",
               "etapa": 3,
               "evidencia": [
                 "historial R007#4"
@@ -2183,8 +2359,8 @@
             {
               "codigo": "EMPRESA_VERIFICADA",
               "nivel": "ok",
-              "titulo": "La empresa existe",
-              "detalle": "Varnaris: startup fintech de pagos con equipo internacional (Pequeña empresa o startup (<50), Barcelona).",
+              "titulo": "Company exists",
+              "detalle": "Varnaris: startup fintech de pagos con equipo internacional (Small company or startup (<50), Barcelona).",
               "etapa": 4,
               "evidencia": [
                 "empresas E064"
@@ -2193,8 +2369,8 @@
             {
               "codigo": "ETAPA_CONFIRMADA",
               "nivel": "ok",
-              "titulo": "Etapa confirmada por su historial",
-              "detalle": "Senior product manager (en remoto) en Varnaris, 2024-06 – actualidad.",
+              "titulo": "Stage confirmed by their history",
+              "detalle": "Senior product manager (en remoto) at Varnaris, 2024-06 – present.",
               "etapa": 4,
               "evidencia": [
                 "historial R007#5"
@@ -2243,7 +2419,8 @@
         "texto": null,
         "mentiras": null,
         "autorizacion": "si",
-        "creado": "2026-12-10T09:00:00.000Z"
+        "creado": "2026-12-10T09:00:00.000Z",
+        "comprobado": "2026-12-10T09:00:00.000Z"
       },
       {
         "id": "r008",
@@ -2297,14 +2474,32 @@
           "formacion": [
             "Grado en Ingeniería Biomédica + máster en diseño e ingeniería en el extranjero"
           ],
-          "logros": []
+          "logros": [],
+          "idiomas": [
+            {
+              "idioma": "Español",
+              "nivel": "nativo"
+            },
+            {
+              "idioma": "Catalán",
+              "nivel": "B2"
+            },
+            {
+              "idioma": "Inglés",
+              "nivel": "C1"
+            }
+          ],
+          "certificaciones": [
+            "Certificado en gestión sanitaria",
+            "Soporte vital avanzado (ERC)"
+          ]
         },
         "resultado": {
           "candidato": {
             "persona_id": "R008",
             "nombre": "Pol V.",
             "rol_actual": "Senior product manager",
-            "metodo": "Elegido a mano"
+            "metodo": "Picked by hand"
           },
           "puntuacion": 93,
           "veredicto": "Consistente",
@@ -2312,16 +2507,16 @@
             {
               "codigo": "SALTO_SENIORITY",
               "nivel": "aviso",
-              "titulo": "Ascenso muy rápido",
-              "detalle": "De \"Diseñador de innovación de producto y profesor de taller\" a \"Product manager junior\" en 16 meses.",
+              "titulo": "Very fast promotion",
+              "detalle": "From \"Diseñador de innovación de producto y profesor de taller\" to \"Product manager junior\" in 16 months.",
               "etapa": 2,
               "evidencia": []
             },
             {
               "codigo": "EMPRESA_VERIFICADA",
               "nivel": "ok",
-              "titulo": "La empresa existe",
-              "detalle": "Hospital público · Barcelona: hospital público (Sector público, Barcelona).",
+              "titulo": "Company exists",
+              "detalle": "Hospital público · Barcelona: hospital público (Public sector, Barcelona).",
               "etapa": 0,
               "evidencia": [
                 "empresas E065"
@@ -2330,8 +2525,8 @@
             {
               "codigo": "ETAPA_CONFIRMADA",
               "nivel": "ok",
-              "titulo": "Etapa confirmada por su historial",
-              "detalle": "Investigador en ingeniería biomédica en Hospital público · Barcelona, 2019-09 – 2021-08.",
+              "titulo": "Stage confirmed by their history",
+              "detalle": "Investigador en ingeniería biomédica at Hospital público · Barcelona, 2019-09 – 2021-08.",
               "etapa": 0,
               "evidencia": [
                 "historial R008#1"
@@ -2340,8 +2535,8 @@
             {
               "codigo": "EMPRESA_VERIFICADA",
               "nivel": "ok",
-              "titulo": "La empresa existe",
-              "detalle": "Estudio Relporo: estudio de diseño e innovación de producto (Pequeña empresa o startup (<50), Extranjero (Reino Unido)).",
+              "titulo": "Company exists",
+              "detalle": "Estudio Relporo: estudio de diseño e innovación de producto (Small company or startup (<50), Extranjero (Reino Unido)).",
               "etapa": 1,
               "evidencia": [
                 "empresas E066"
@@ -2350,8 +2545,8 @@
             {
               "codigo": "ETAPA_CONFIRMADA",
               "nivel": "ok",
-              "titulo": "Etapa confirmada por su historial",
-              "detalle": "Diseñador de innovación de producto y profesor de taller en Estudio Relporo, 2022-01 – 2023-04.",
+              "titulo": "Stage confirmed by their history",
+              "detalle": "Diseñador de innovación de producto y profesor de taller at Estudio Relporo, 2022-01 – 2023-04.",
               "etapa": 1,
               "evidencia": [
                 "historial R008#2"
@@ -2360,8 +2555,8 @@
             {
               "codigo": "EMPRESA_VERIFICADA",
               "nivel": "ok",
-              "titulo": "La empresa existe",
-              "detalle": "Dolemar: startup de dispositivos médicos (Pequeña empresa o startup (<50), Barcelona).",
+              "titulo": "Company exists",
+              "detalle": "Dolemar: startup de dispositivos médicos (Small company or startup (<50), Barcelona).",
               "etapa": 2,
               "evidencia": [
                 "empresas E067"
@@ -2370,8 +2565,8 @@
             {
               "codigo": "ETAPA_CONFIRMADA",
               "nivel": "ok",
-              "titulo": "Etapa confirmada por su historial",
-              "detalle": "Product manager junior en Dolemar, 2023-05 – 2026-04.",
+              "titulo": "Stage confirmed by their history",
+              "detalle": "Product manager junior at Dolemar, 2023-05 – 2026-04.",
               "etapa": 2,
               "evidencia": [
                 "historial R008#3"
@@ -2380,8 +2575,8 @@
             {
               "codigo": "EMPRESA_VERIFICADA",
               "nivel": "ok",
-              "titulo": "La empresa existe",
-              "detalle": "Quolsedia: multinacional de datos de salud (Gran empresa (250+), Barcelona).",
+              "titulo": "Company exists",
+              "detalle": "Quolsedia: multinacional de datos de salud (Large company (250+), Barcelona).",
               "etapa": 3,
               "evidencia": [
                 "empresas E068"
@@ -2390,8 +2585,8 @@
             {
               "codigo": "ETAPA_CONFIRMADA",
               "nivel": "ok",
-              "titulo": "Etapa confirmada por su historial",
-              "detalle": "Senior product manager en Quolsedia, 2026-05 – actualidad.",
+              "titulo": "Stage confirmed by their history",
+              "detalle": "Senior product manager at Quolsedia, 2026-05 – present.",
               "etapa": 3,
               "evidencia": [
                 "historial R008#4"
@@ -2433,7 +2628,8 @@
         "texto": null,
         "mentiras": null,
         "autorizacion": "no",
-        "creado": "2026-12-10T09:00:00.000Z"
+        "creado": "2026-12-10T09:00:00.000Z",
+        "comprobado": "2026-12-10T09:00:00.000Z"
       }
     ],
     "creada": "2026-12-10T09:00:00.000Z"
@@ -2441,15 +2637,15 @@
   {
     "id": "qa",
     "titulo": "QA automation engineer",
-    "departamento": "Ingeniería",
+    "departamento": "Engineering",
     "ubicacion": "Barcelona",
     "fuente": "ejemplo",
     "url": null,
-    "descripcion": "Automatización de pruebas end-to-end y de API. 3 años de experiencia en QA.",
+    "descripcion": "End-to-end and API test automation. 3 years of QA experience.",
     "requisitos": [
       {
         "id": "req9",
-        "texto": "3+ años en QA o testing",
+        "texto": "3+ years in QA or testing",
         "palabras": [
           "qa",
           "testing",
@@ -2457,13 +2653,14 @@
           "test",
           "pruebas",
           "calidad",
+          "quality",
           "automation"
         ],
         "anos_minimos": 3,
         "critico": true
       }
     ],
-    "enfoque": "Valida primero los años automatizando pruebas: suelen inflarse a partir de etapas de QA manual o de desarrollo.",
+    "enfoque": "Validate the years automating tests first. They are often inflated from manual QA or development stages.",
     "requisitosEstado": "listo",
     "documentos": [],
     "candidatos": [
@@ -2511,14 +2708,29 @@
           "formacion": [
             "Ciclo superior de realización audiovisual + formación en desarrollo web"
           ],
-          "logros": []
+          "logros": [],
+          "idiomas": [
+            {
+              "idioma": "Español",
+              "nivel": "nativo"
+            },
+            {
+              "idioma": "Euskera",
+              "nivel": "B2"
+            },
+            {
+              "idioma": "Inglés",
+              "nivel": "B2"
+            }
+          ],
+          "certificaciones": []
         },
         "resultado": {
           "candidato": {
             "persona_id": "R024",
             "nombre": "Ainhoa Z.",
             "rol_actual": "QA automation engineer",
-            "metodo": "Elegido a mano"
+            "metodo": "Picked by hand"
           },
           "puntuacion": 100,
           "veredicto": "Consistente",
@@ -2526,8 +2738,8 @@
             {
               "codigo": "EMPRESA_VERIFICADA",
               "nivel": "ok",
-              "titulo": "La empresa existe",
-              "detalle": "Agencia Gerbadia: agencia de desarrollo web (Pequeña empresa o startup (<50), Bilbao).",
+              "titulo": "Company exists",
+              "detalle": "Agencia Gerbadia: agencia de desarrollo web (Small company or startup (<50), Bilbao).",
               "etapa": 0,
               "evidencia": [
                 "empresas E113"
@@ -2536,8 +2748,8 @@
             {
               "codigo": "ETAPA_CONFIRMADA",
               "nivel": "ok",
-              "titulo": "Etapa confirmada por su historial",
-              "detalle": "Desarrolladora web en Agencia Gerbadia, 2013-09 – 2019-08.",
+              "titulo": "Stage confirmed by their history",
+              "detalle": "Desarrolladora web at Agencia Gerbadia, 2013-09 – 2019-08.",
               "etapa": 0,
               "evidencia": [
                 "historial R024#1"
@@ -2546,8 +2758,8 @@
             {
               "codigo": "EMPRESA_VERIFICADA",
               "nivel": "ok",
-              "titulo": "La empresa existe",
-              "detalle": "Teselia: consultora de software y datos de tamaño medio (Pyme (50-250), Varias ciudades).",
+              "titulo": "Company exists",
+              "detalle": "Teselia: consultora de software y datos de tamaño medio (Mid-size company (50-250), Varias ciudades).",
               "etapa": 1,
               "evidencia": [
                 "empresas E003"
@@ -2556,8 +2768,8 @@
             {
               "codigo": "ETAPA_CONFIRMADA",
               "nivel": "ok",
-              "titulo": "Etapa confirmada por su historial",
-              "detalle": "QA / tester en Teselia, 2019-09 – 2023-02.",
+              "titulo": "Stage confirmed by their history",
+              "detalle": "QA / tester at Teselia, 2019-09 – 2023-02.",
               "etapa": 1,
               "evidencia": [
                 "historial R024#2"
@@ -2566,8 +2778,8 @@
             {
               "codigo": "EMPRESA_VERIFICADA",
               "nivel": "ok",
-              "titulo": "La empresa existe",
-              "detalle": "Leltura: empresa de tecnología educativa (Pyme (50-250), Bilbao).",
+              "titulo": "Company exists",
+              "detalle": "Leltura: empresa de tecnología educativa (Mid-size company (50-250), Bilbao).",
               "etapa": 2,
               "evidencia": [
                 "empresas E114"
@@ -2576,8 +2788,8 @@
             {
               "codigo": "ETAPA_CONFIRMADA",
               "nivel": "ok",
-              "titulo": "Etapa confirmada por su historial",
-              "detalle": "QA automation engineer en Leltura, 2023-03 – actualidad.",
+              "titulo": "Stage confirmed by their history",
+              "detalle": "QA automation engineer at Leltura, 2023-03 – present.",
               "etapa": 2,
               "evidencia": [
                 "historial R024#3"
@@ -2615,7 +2827,7 @@
               "empresa": "Teselia",
               "coincidencia": "2021-06 – 2023-02",
               "via": "directa",
-              "detalle_via": "Excompañeros/as (débil, ¿pedir ayuda? No)",
+              "detalle_via": "Former colleagues (weak tie, open to helping: no)",
               "etapa": 1
             }
           ]
@@ -2623,7 +2835,8 @@
         "texto": null,
         "mentiras": null,
         "autorizacion": "si",
-        "creado": "2026-12-10T09:00:00.000Z"
+        "creado": "2026-12-10T09:00:00.000Z",
+        "comprobado": "2026-12-10T09:00:00.000Z"
       },
       {
         "id": "r025",
@@ -2669,14 +2882,31 @@
           "formacion": [
             "Bachillerato + cursos de desarrollo web y testing"
           ],
-          "logros": []
+          "logros": [],
+          "idiomas": [
+            {
+              "idioma": "Español",
+              "nivel": "nativo"
+            },
+            {
+              "idioma": "Euskera",
+              "nivel": "nativo"
+            },
+            {
+              "idioma": "Inglés",
+              "nivel": "B2"
+            }
+          ],
+          "certificaciones": [
+            "Professional Scrum Master I"
+          ]
         },
         "resultado": {
           "candidato": {
             "persona_id": "R025",
             "nombre": "Asier B.",
             "rol_actual": "QA automation engineer",
-            "metodo": "Elegido a mano"
+            "metodo": "Picked by hand"
           },
           "puntuacion": 100,
           "veredicto": "Consistente",
@@ -2684,24 +2914,24 @@
             {
               "codigo": "SOLAPAMIENTO",
               "nivel": "info",
-              "titulo": "Dos trabajos a la vez",
-              "detalle": "Autónomo/a y Grupo Fogón se solapan 80 meses. Puede ser legítimo (media jornada, freelance): pregúntalo.",
+              "titulo": "Two jobs at once",
+              "detalle": "Autónomo/a and Grupo Fogón overlap by 80 months. It can be legitimate (part-time, freelance): ask about it.",
               "etapa": 1,
               "evidencia": []
             },
             {
               "codigo": "SOLAPAMIENTO",
               "nivel": "info",
-              "titulo": "Dos trabajos a la vez",
-              "detalle": "Grupo Fogón y Teselia se solapan 21 meses. Puede ser legítimo (media jornada, freelance): pregúntalo.",
+              "titulo": "Two jobs at once",
+              "detalle": "Grupo Fogón and Teselia overlap by 21 months. It can be legitimate (part-time, freelance): ask about it.",
               "etapa": 2,
               "evidencia": []
             },
             {
               "codigo": "ETAPA_CONFIRMADA",
               "nivel": "ok",
-              "titulo": "Etapa confirmada por su historial",
-              "detalle": "Webs y redes sociales para pequeños negocios en Por cuenta propia, 2014-09 – 2021-05.",
+              "titulo": "Stage confirmed by their history",
+              "detalle": "Webs y redes sociales para pequeños negocios at Por cuenta propia, 2014-09 – 2021-05.",
               "etapa": 0,
               "evidencia": [
                 "historial R025#1"
@@ -2710,8 +2940,8 @@
             {
               "codigo": "EMPRESA_VERIFICADA",
               "nivel": "ok",
-              "titulo": "La empresa existe",
-              "detalle": "Grupo Fogón: grupo de restauración (Gran empresa (250+), Varias ciudades).",
+              "titulo": "Company exists",
+              "detalle": "Grupo Fogón: grupo de restauración (Large company (250+), Varias ciudades).",
               "etapa": 1,
               "evidencia": [
                 "empresas E037"
@@ -2720,8 +2950,8 @@
             {
               "codigo": "ETAPA_CONFIRMADA",
               "nivel": "ok",
-              "titulo": "Etapa confirmada por su historial",
-              "detalle": "Empleado de comida rápida (media jornada) en Grupo Fogón, 2014-09 – 2023-03.",
+              "titulo": "Stage confirmed by their history",
+              "detalle": "Empleado de comida rápida (media jornada) at Grupo Fogón, 2014-09 – 2023-03.",
               "etapa": 1,
               "evidencia": [
                 "historial R025#2"
@@ -2730,8 +2960,8 @@
             {
               "codigo": "EMPRESA_VERIFICADA",
               "nivel": "ok",
-              "titulo": "La empresa existe",
-              "detalle": "Teselia: consultora de software y datos de tamaño medio (Pyme (50-250), Varias ciudades).",
+              "titulo": "Company exists",
+              "detalle": "Teselia: consultora de software y datos de tamaño medio (Mid-size company (50-250), Varias ciudades).",
               "etapa": 2,
               "evidencia": [
                 "empresas E003"
@@ -2740,8 +2970,8 @@
             {
               "codigo": "ETAPA_CONFIRMADA",
               "nivel": "ok",
-              "titulo": "Etapa confirmada por su historial",
-              "detalle": "QA automation engineer en Teselia, 2021-06 – actualidad.",
+              "titulo": "Stage confirmed by their history",
+              "detalle": "QA automation engineer at Teselia, 2021-06 – present.",
               "etapa": 2,
               "evidencia": [
                 "historial R025#3"
@@ -2779,7 +3009,7 @@
               "empresa": "Teselia",
               "coincidencia": "2021-06 – 2023-02",
               "via": "directa",
-              "detalle_via": "Excompañeros/as (débil, ¿pedir ayuda? No)",
+              "detalle_via": "Former colleagues (weak tie, open to helping: no)",
               "etapa": 2
             }
           ]
@@ -2787,7 +3017,8 @@
         "texto": null,
         "mentiras": null,
         "autorizacion": "no",
-        "creado": "2026-12-10T09:00:00.000Z"
+        "creado": "2026-12-10T09:00:00.000Z",
+        "comprobado": "2026-12-10T09:00:00.000Z"
       }
     ],
     "creada": "2026-12-10T09:00:00.000Z"
@@ -2795,29 +3026,31 @@
   {
     "id": "sre",
     "titulo": "Platform engineer / SRE",
-    "departamento": "Ingeniería",
-    "ubicacion": "Remoto",
+    "departamento": "Engineering",
+    "ubicacion": "Remote",
     "fuente": "ejemplo",
     "url": null,
-    "descripcion": "SRE para la plataforma en la nube. 4 años en infraestructura o sistemas.",
+    "descripcion": "SRE for the cloud platform. 4 years in infrastructure or systems.",
     "requisitos": [
       {
         "id": "req10",
-        "texto": "4+ años en infraestructura, SRE o DevOps",
+        "texto": "4+ years in infrastructure, SRE or DevOps",
         "palabras": [
           "sre",
           "devops",
           "platform",
           "plataforma",
           "infraestructura",
+          "infrastructure",
           "sistemas",
+          "systems",
           "cloud"
         ],
         "anos_minimos": 4,
         "critico": true
       }
     ],
-    "enfoque": "Valida primero la experiencia en operación de plataformas: el puesto se suele estirar desde roles de sistemas o desarrollo.",
+    "enfoque": "Validate platform operations experience first. The role is often stretched from systems or development jobs.",
     "requisitosEstado": "listo",
     "documentos": [],
     "candidatos": [
@@ -2889,14 +3122,28 @@
           "formacion": [
             "Ingeniería Técnica en Informática"
           ],
-          "logros": []
+          "logros": [],
+          "idiomas": [
+            {
+              "idioma": "Español",
+              "nivel": "nativo"
+            },
+            {
+              "idioma": "Inglés",
+              "nivel": "C1"
+            }
+          ],
+          "certificaciones": [
+            "Professional Scrum Product Owner I",
+            "CFA nivel I"
+          ]
         },
         "resultado": {
           "candidato": {
             "persona_id": "R014",
             "nombre": "Enrique L.",
             "rol_actual": "Staff SRE en remoto",
-            "metodo": "Elegido a mano"
+            "metodo": "Picked by hand"
           },
           "puntuacion": 100,
           "veredicto": "Consistente",
@@ -2904,8 +3151,8 @@
             {
               "codigo": "EMPRESA_VERIFICADA",
               "nivel": "ok",
-              "titulo": "La empresa existe",
-              "detalle": "Donlalo Consultores: consultora de gestión documental (Pyme (50-250), Madrid).",
+              "titulo": "Company exists",
+              "detalle": "Donlalo Consultores: consultora de gestión documental (Mid-size company (50-250), Madrid).",
               "etapa": 0,
               "evidencia": [
                 "empresas E080"
@@ -2914,8 +3161,8 @@
             {
               "codigo": "ETAPA_CONFIRMADA",
               "nivel": "ok",
-              "titulo": "Etapa confirmada por su historial",
-              "detalle": "Consultor de gestión documental en Donlalo Consultores, 2006-09 – 2012-03.",
+              "titulo": "Stage confirmed by their history",
+              "detalle": "Consultor de gestión documental at Donlalo Consultores, 2006-09 – 2012-03.",
               "etapa": 0,
               "evidencia": [
                 "historial R014#1"
@@ -2924,8 +3171,8 @@
             {
               "codigo": "EMPRESA_VERIFICADA",
               "nivel": "ok",
-              "titulo": "La empresa existe",
-              "detalle": "Mennelena Consultores: consultora tecnológica (Gran empresa (250+), Extranjero (Reino Unido)).",
+              "titulo": "Company exists",
+              "detalle": "Mennelena Consultores: consultora tecnológica (Large company (250+), Extranjero (Reino Unido)).",
               "etapa": 1,
               "evidencia": [
                 "empresas E081"
@@ -2934,8 +3181,8 @@
             {
               "codigo": "ETAPA_CONFIRMADA",
               "nivel": "ok",
-              "titulo": "Etapa confirmada por su historial",
-              "detalle": "Consultor técnico en Mennelena Consultores, 2012-05 – 2014-08.",
+              "titulo": "Stage confirmed by their history",
+              "detalle": "Consultor técnico at Mennelena Consultores, 2012-05 – 2014-08.",
               "etapa": 1,
               "evidencia": [
                 "historial R014#2"
@@ -2944,8 +3191,8 @@
             {
               "codigo": "EMPRESA_VERIFICADA",
               "nivel": "ok",
-              "titulo": "La empresa existe",
-              "detalle": "Cirgeta: administración pública (servicios digitales) (Gran empresa (250+), Extranjero (Reino Unido)).",
+              "titulo": "Company exists",
+              "detalle": "Cirgeta: administración pública (servicios digitales) (Large company (250+), Extranjero (Reino Unido)).",
               "etapa": 2,
               "evidencia": [
                 "empresas E082"
@@ -2954,8 +3201,8 @@
             {
               "codigo": "ETAPA_CONFIRMADA",
               "nivel": "ok",
-              "titulo": "Etapa confirmada por su historial",
-              "detalle": "Ingeniero de sistemas en Cirgeta, 2014-09 – 2017-02.",
+              "titulo": "Stage confirmed by their history",
+              "detalle": "Ingeniero de sistemas at Cirgeta, 2014-09 – 2017-02.",
               "etapa": 2,
               "evidencia": [
                 "historial R014#3"
@@ -2964,8 +3211,8 @@
             {
               "codigo": "EMPRESA_VERIFICADA",
               "nivel": "ok",
-              "titulo": "La empresa existe",
-              "detalle": "Taldeta: banco digital (Gran empresa (250+), Extranjero (Reino Unido)).",
+              "titulo": "Company exists",
+              "detalle": "Taldeta: banco digital (Large company (250+), Extranjero (Reino Unido)).",
               "etapa": 3,
               "evidencia": [
                 "empresas E083"
@@ -2974,8 +3221,8 @@
             {
               "codigo": "ETAPA_CONFIRMADA",
               "nivel": "ok",
-              "titulo": "Etapa confirmada por su historial",
-              "detalle": "Ingeniero de fiabilidad (SRE) en Taldeta, 2017-03 – 2020-04.",
+              "titulo": "Stage confirmed by their history",
+              "detalle": "Ingeniero de fiabilidad (SRE) at Taldeta, 2017-03 – 2020-04.",
               "etapa": 3,
               "evidencia": [
                 "historial R014#4"
@@ -2984,8 +3231,8 @@
             {
               "codigo": "EMPRESA_VERIFICADA",
               "nivel": "ok",
-              "titulo": "La empresa existe",
-              "detalle": "Flardisol: plataforma de inversión en criptoactivos (Gran empresa (250+), Zaragoza).",
+              "titulo": "Company exists",
+              "detalle": "Flardisol: plataforma de inversión en criptoactivos (Large company (250+), Zaragoza).",
               "etapa": 4,
               "evidencia": [
                 "empresas E084"
@@ -2994,8 +3241,8 @@
             {
               "codigo": "ETAPA_CONFIRMADA",
               "nivel": "ok",
-              "titulo": "Etapa confirmada por su historial",
-              "detalle": "SRE sénior (en remoto) en Flardisol, 2020-05 – 2023-08.",
+              "titulo": "Stage confirmed by their history",
+              "detalle": "SRE sénior (en remoto) at Flardisol, 2020-05 – 2023-08.",
               "etapa": 4,
               "evidencia": [
                 "historial R014#5"
@@ -3004,8 +3251,8 @@
             {
               "codigo": "EMPRESA_VERIFICADA",
               "nivel": "ok",
-              "titulo": "La empresa existe",
-              "detalle": "Flardisol: plataforma de inversión en criptoactivos (Gran empresa (250+), Zaragoza).",
+              "titulo": "Company exists",
+              "detalle": "Flardisol: plataforma de inversión en criptoactivos (Large company (250+), Zaragoza).",
               "etapa": 5,
               "evidencia": [
                 "empresas E084"
@@ -3014,8 +3261,8 @@
             {
               "codigo": "ETAPA_CONFIRMADA",
               "nivel": "ok",
-              "titulo": "Etapa confirmada por su historial",
-              "detalle": "Staff SRE (en remoto) en Flardisol, 2023-09 – actualidad.",
+              "titulo": "Stage confirmed by their history",
+              "detalle": "Staff SRE (en remoto) at Flardisol, 2023-09 – present.",
               "etapa": 5,
               "evidencia": [
                 "historial R014#6"
@@ -3071,7 +3318,8 @@
         "texto": null,
         "mentiras": null,
         "autorizacion": "no",
-        "creado": "2026-12-10T09:00:00.000Z"
+        "creado": "2026-12-10T09:00:00.000Z",
+        "comprobado": "2026-12-10T09:00:00.000Z"
       },
       {
         "id": "r015",
@@ -3125,14 +3373,25 @@
           "formacion": [
             "Grado en Ciencias + máster en matemáticas aplicadas (en curso)"
           ],
-          "logros": []
+          "logros": [],
+          "idiomas": [
+            {
+              "idioma": "Español",
+              "nivel": "nativo"
+            },
+            {
+              "idioma": "Inglés",
+              "nivel": "C1"
+            }
+          ],
+          "certificaciones": []
         },
         "resultado": {
           "candidato": {
             "persona_id": "R015",
             "nombre": "Elisa H.",
             "rol_actual": "Platform engineer",
-            "metodo": "Elegido a mano"
+            "metodo": "Picked by hand"
           },
           "puntuacion": 100,
           "veredicto": "Consistente",
@@ -3140,8 +3399,8 @@
             {
               "codigo": "EMPRESA_VERIFICADA",
               "nivel": "ok",
-              "titulo": "La empresa existe",
-              "detalle": "Vortel: operadora de telecomunicaciones (Gran empresa (250+), Varias ciudades).",
+              "titulo": "Company exists",
+              "detalle": "Vortel: operadora de telecomunicaciones (Large company (250+), Varias ciudades).",
               "etapa": 0,
               "evidencia": [
                 "empresas E004"
@@ -3150,8 +3409,8 @@
             {
               "codigo": "ETAPA_CONFIRMADA",
               "nivel": "ok",
-              "titulo": "Etapa confirmada por su historial",
-              "detalle": "Desarrolladora en prácticas en Vortel, 2014-09 – 2015-06.",
+              "titulo": "Stage confirmed by their history",
+              "detalle": "Desarrolladora en prácticas at Vortel, 2014-09 – 2015-06.",
               "etapa": 0,
               "evidencia": [
                 "historial R015#1"
@@ -3160,8 +3419,8 @@
             {
               "codigo": "EMPRESA_VERIFICADA",
               "nivel": "ok",
-              "titulo": "La empresa existe",
-              "detalle": "Quadra: firma de auditoría y consultoría (big four) (Gran empresa (250+), Varias ciudades).",
+              "titulo": "Company exists",
+              "detalle": "Quadra: firma de auditoría y consultoría (big four) (Large company (250+), Varias ciudades).",
               "etapa": 1,
               "evidencia": [
                 "empresas E015"
@@ -3170,8 +3429,8 @@
             {
               "codigo": "ETAPA_CONFIRMADA",
               "nivel": "ok",
-              "titulo": "Etapa confirmada por su historial",
-              "detalle": "Desarrolladora en Quadra, 2015-07 – 2018-03.",
+              "titulo": "Stage confirmed by their history",
+              "detalle": "Desarrolladora at Quadra, 2015-07 – 2018-03.",
               "etapa": 1,
               "evidencia": [
                 "historial R015#2"
@@ -3180,8 +3439,8 @@
             {
               "codigo": "EMPRESA_VERIFICADA",
               "nivel": "ok",
-              "titulo": "La empresa existe",
-              "detalle": "Vuelia: aerolínea (Gran empresa (250+), Varias ciudades).",
+              "titulo": "Company exists",
+              "detalle": "Vuelia: aerolínea (Large company (250+), Varias ciudades).",
               "etapa": 2,
               "evidencia": [
                 "empresas E038"
@@ -3190,8 +3449,8 @@
             {
               "codigo": "ETAPA_CONFIRMADA",
               "nivel": "ok",
-              "titulo": "Etapa confirmada por su historial",
-              "detalle": "Desarrolladora y DevOps en Vuelia, 2018-04 – 2022-02.",
+              "titulo": "Stage confirmed by their history",
+              "detalle": "Desarrolladora y DevOps at Vuelia, 2018-04 – 2022-02.",
               "etapa": 2,
               "evidencia": [
                 "historial R015#3"
@@ -3200,8 +3459,8 @@
             {
               "codigo": "EMPRESA_VERIFICADA",
               "nivel": "ok",
-              "titulo": "La empresa existe",
-              "detalle": "Crarcona: multinacional de artículos deportivos (Gran empresa (250+), Zaragoza).",
+              "titulo": "Company exists",
+              "detalle": "Crarcona: multinacional de artículos deportivos (Large company (250+), Zaragoza).",
               "etapa": 3,
               "evidencia": [
                 "empresas E085"
@@ -3210,8 +3469,8 @@
             {
               "codigo": "ETAPA_CONFIRMADA",
               "nivel": "ok",
-              "titulo": "Etapa confirmada por su historial",
-              "detalle": "Platform engineer en Crarcona, 2022-03 – actualidad.",
+              "titulo": "Stage confirmed by their history",
+              "detalle": "Platform engineer at Crarcona, 2022-03 – present.",
               "etapa": 3,
               "evidencia": [
                 "historial R015#4"
@@ -3253,36 +3512,39 @@
         "texto": null,
         "mentiras": null,
         "autorizacion": "si",
-        "creado": "2026-12-10T09:00:00.000Z"
+        "creado": "2026-12-10T09:00:00.000Z",
+        "comprobado": "2026-12-10T09:00:00.000Z"
       }
     ],
     "creada": "2026-12-10T09:00:00.000Z"
   },
   {
     "id": "diseno",
-    "titulo": "Diseñador/a de producto",
-    "departamento": "Producto",
+    "titulo": "Product designer",
+    "departamento": "Product",
     "ubicacion": "Madrid",
     "fuente": "ejemplo",
     "url": null,
-    "descripcion": "Diseño de producto para la app de clientes. 3 años en UX/UI.",
+    "descripcion": "Product design for the customer app. 3 years in UX/UI.",
     "requisitos": [
       {
         "id": "req11",
-        "texto": "3+ años en diseño UX/UI",
+        "texto": "3+ years in UX/UI design",
         "palabras": [
           "ux",
           "ui",
           "diseno",
           "disenador",
           "disenadora",
+          "design",
+          "designer",
           "product designer"
         ],
         "anos_minimos": 3,
         "critico": true
       }
     ],
-    "enfoque": "Valida primero la experiencia en diseño de producto digital, no solo gráfico: es lo que más se adapta para encajar en esta oferta.",
+    "enfoque": "Validate digital product design experience first, not just graphic design. It is what gets stretched most to fit this posting.",
     "requisitosEstado": "listo",
     "documentos": [],
     "candidatos": [],
