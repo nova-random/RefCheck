@@ -1,11 +1,12 @@
 "use client";
-// Bring positions in: from a public job board (no key), from a posting or hiring document read by Claude,
-// or by hand. Imported postings get their requirements read right after, in the background.
+// Bring positions in, one tab per way: from a public job board (no key), from a posting read by Claude, or by
+// hand with a rich text description. Imported postings get their requirements read right after, in the background.
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { PlatformLogo } from "@/components/PlatformLogo";
-import { Aviso, btn1, btn2, campo, enlace, Etiqueta, Miga, Spinner, tarjeta } from "@/components/ui";
+import { RichText } from "@/components/RichText";
+import { Aviso, btn1, btn2, campo, enlace, Miga, Spinner, tarjeta } from "@/components/ui";
 import { api } from "@/lib/client";
 import type { Empresa } from "@/lib/company";
 import type { FuentePosicion, OfertaAgrupada, OfertaLeida, Posicion } from "@/lib/positions";
@@ -51,23 +52,84 @@ function leerRequisitos(posiciones: Posicion[]) {
     })();
 }
 
+type Leida = { oferta: OfertaLeida; documento: string; url: string | null; descripcion: string };
+
+type Via = "plataforma" | "oferta" | "mano";
+const VIAS: { id: Via; texto: string; ayuda: string }[] = [
+  { id: "plataforma", texto: "From a platform", ayuda: "The jobs on your job board or ATS" },
+  { id: "oferta", texto: "Upload a posting", ayuda: "One posting, as a PDF, a link or its text" },
+  { id: "mano", texto: "Write it yourself", ayuda: "A job that is not published yet" },
+];
+
 export default function Importar() {
+  const [via, setVia] = useState<Via>("plataforma");
+  // A posting Claude has read takes the whole page while the recruiter reviews it.
+  const [leida, setLeida] = useState<Leida | null>(null);
+  const botones = useRef<(HTMLButtonElement | null)[]>([]);
+
+  /** Arrow keys move between tabs, as in any tab list. */
+  function teclas(e: React.KeyboardEvent, i: number) {
+    const sig = e.key === "ArrowRight" ? i + 1 : e.key === "ArrowLeft" ? i - 1 : e.key === "Home" ? 0 : e.key === "End" ? VIAS.length - 1 : null;
+    if (sig === null) return;
+    e.preventDefault();
+    const k = (sig + VIAS.length) % VIAS.length;
+    setVia(VIAS[k].id);
+    botones.current[k]?.focus();
+  }
+
   return (
     <main className="mx-auto flex w-full max-w-6xl flex-col gap-5 px-6 pb-14 pt-5">
       <div className="flex flex-col gap-2.5">
         <Miga pasos={[{ href: "/positions", texto: "My jobs" }, { texto: "Import" }]} />
-        <h1 className="text-3xl font-bold tracking-[-0.02em]">Import jobs</h1>
+        <h1 className="text-3xl font-bold tracking-[-0.02em]">{leida ? "Review the posting" : "Add jobs"}</h1>
         <p className="text-[15px] text-muted">
-          Bring in your postings as they are published. Claude reads each one and works out what to validate first in the CVs.
+          {leida
+            ? "This is what Claude read. Fix anything it got wrong, then create the position."
+            : "Bring in your jobs however you have them. Claude reads each one and works out what to validate first in the CVs."}
         </p>
       </div>
-      <div className="grid grid-cols-1 items-start gap-5 lg:grid-cols-[3fr_2fr]">
-        <DesdePlataforma />
+      {leida ? (
+        <Revision leida={leida} setLeida={setLeida} />
+      ) : (
         <div className="flex flex-col gap-5">
-          <DesdeOferta />
-          <AMano />
+          <div role="tablist" aria-label="How to add the job" className="grid grid-cols-1 border-b border-rule sm:grid-cols-3">
+            {VIAS.map((v, i) => {
+              const activa = via === v.id;
+              return (
+                <button
+                  key={v.id}
+                  ref={(el) => {
+                    botones.current[i] = el;
+                  }}
+                  role="tab"
+                  id={`tab-${v.id}`}
+                  aria-selected={activa}
+                  aria-controls={`panel-${v.id}`}
+                  tabIndex={activa ? 0 : -1}
+                  onClick={() => setVia(v.id)}
+                  onKeyDown={(e) => teclas(e, i)}
+                  className={`-mb-px flex flex-col items-start gap-0.5 border-b-2 px-1 pb-3 pt-1 text-left transition-colors duration-[120ms] ease-out sm:px-0 sm:pr-4 ${
+                    activa ? "border-ink" : "border-transparent hover:border-control-border"
+                  }`}
+                >
+                  <span className={`text-base ${activa ? "font-bold text-ink" : "font-semibold text-muted"}`}>{v.texto}</span>
+                  <span className="text-[13px] text-muted">{v.ayuda}</span>
+                </button>
+              );
+            })}
+          </div>
+          {/* All three stay mounted, so switching tabs keeps what was typed. */}
+          <div role="tabpanel" id="panel-plataforma" aria-labelledby="tab-plataforma" hidden={via !== "plataforma"}>
+            <DesdePlataforma />
+          </div>
+          <div role="tabpanel" id="panel-oferta" aria-labelledby="tab-oferta" hidden={via !== "oferta"}>
+            <DesdeOferta onLeida={setLeida} />
+          </div>
+          <div role="tabpanel" id="panel-mano" aria-labelledby="tab-mano" hidden={via !== "mano"}>
+            <AMano />
+          </div>
         </div>
-      </div>
+      )}
     </main>
   );
 }
@@ -177,12 +239,9 @@ function DesdePlataforma() {
     });
 
   return (
-    <section aria-labelledby="plat" className={`${tarjeta} flex flex-col gap-4 p-5`}>
+    <section aria-label="From a platform" className={`${tarjeta} flex flex-col gap-4 p-6`}>
       <div className="flex flex-col gap-1">
-        <h2 id="plat" className="text-[17px] font-bold">
-          1. Bring them from a platform
-        </h2>
-        <p className="text-[13px] text-muted">
+        <p className="text-sm text-ink">
           {!empresa
             ? "Loading your company's platforms…"
             : suyas.length
@@ -249,7 +308,7 @@ function DesdePlataforma() {
         <div className="flex flex-col">
           <div className="flex flex-col gap-1.5 pb-2">
             <div className="flex flex-wrap items-center justify-between gap-3">
-              <h2 className="text-[17px] font-bold">2. Choose which to bring in</h2>
+              <h2 className="text-[17px] font-bold">Choose which to bring in</h2>
               <span className="text-[13px] text-muted">
                 {total > ofertas.length ? `The first ${ofertas.length} of ${total}` : `${ofertas.length} distinct postings`}
               </span>
@@ -328,31 +387,129 @@ function DesdePlataforma() {
   );
 }
 
-function DesdeOferta() {
-  const router = useRouter();
+function DesdeOferta({ onLeida }: { onLeida: (l: Leida) => void }) {
   const [texto, setTexto] = useState("");
-  const [leyendo, setLeyendo] = useState(false);
+  const [leyendo, setLeyendo] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
-  const [leida, setLeida] = useState<{ oferta: OfertaLeida; documento: string; url: string | null; descripcion: string } | null>(null);
-  const [guardando, setGuardando] = useState(false);
+  const [encima, setEncima] = useState(false);
   const input = useRef<HTMLInputElement>(null);
 
-  async function leer(body: FormData) {
-    setLeyendo(true);
+  async function leer(body: FormData, que: string) {
+    setLeyendo(que);
     setError(null);
-    setLeida(null);
     try {
-      setLeida(await api("/api/posting", { method: "POST", body }));
+      onLeida(await api<Leida>("/api/posting", { method: "POST", body }));
     } catch (e) {
       setError((e as Error).message);
-    } finally {
-      setLeyendo(false);
+      setLeyendo(null);
     }
   }
 
+  function leerFichero(f: File | undefined) {
+    if (!f) return;
+    const b = new FormData();
+    b.append("fichero", f);
+    leer(b, f.name);
+  }
+
+  return (
+    <section aria-label="Upload a posting" className={`${tarjeta} flex flex-col gap-3 p-6`}>
+      <p className="text-sm text-ink">
+        Upload it as a PDF, or paste its link or text from any site. Claude pulls out the role and what can be checked in
+        a CV. You review it before saving.
+      </p>
+      {leyendo ? (
+        <p role="status" className="flex min-h-40 items-center justify-center gap-2 rounded-control border border-rule bg-paper px-4 text-sm">
+          <Spinner />
+          <span>
+            Claude is reading <span className="font-semibold">{leyendo}</span>…
+          </span>
+        </p>
+      ) : (
+        <>
+          <button
+            type="button"
+            onClick={() => input.current?.click()}
+            onDragOver={(e) => {
+              e.preventDefault();
+              setEncima(true);
+            }}
+            onDragLeave={() => setEncima(false)}
+            onDrop={(e) => {
+              e.preventDefault();
+              setEncima(false);
+              leerFichero(e.dataTransfer.files?.[0]);
+            }}
+            className={`flex min-h-40 flex-col items-center justify-center gap-1 rounded-control border border-dashed px-4 text-center transition-colors duration-[120ms] ease-out ${
+              encima ? "border-accent bg-accent-tint" : "border-control-border bg-paper hover:bg-none-tint"
+            }`}
+          >
+            <span className="text-[15px] font-semibold">Drop the PDF here</span>
+            <span className="text-[13px] text-muted">
+              or <span className="font-medium text-accent">choose a file</span> · PDF or text
+            </span>
+          </button>
+          <input
+            ref={input}
+            type="file"
+            accept=".pdf,.txt,.md,application/pdf,text/plain"
+            className="hidden"
+            onChange={(e) => {
+              const f = e.target.files?.[0];
+              e.target.value = "";
+              leerFichero(f);
+            }}
+          />
+          <label htmlFor="oferta" className="pt-1 text-[13px] font-semibold">
+            Or paste the link or text
+          </label>
+          <textarea
+            id="oferta"
+            rows={3}
+            value={texto}
+            onChange={(e) => setTexto(e.target.value)}
+            placeholder="https://www.infojobs.net/… or the full text of the posting"
+            className={campo}
+          />
+          <div className="flex flex-wrap items-center gap-3">
+            <button
+              onClick={() => {
+                const b = new FormData();
+                b.append("texto", texto);
+                leer(b, "the posting");
+              }}
+              disabled={!texto.trim()}
+              className={btn2}
+            >
+              Read the posting
+            </button>
+            <span className="text-[13px] text-muted">For LinkedIn, paste the text: LinkedIn does not let us read its pages.</span>
+          </div>
+        </>
+      )}
+      {error && <Aviso>{error}</Aviso>}
+    </section>
+  );
+}
+
+/** The posting as Claude read it, for the recruiter to correct before it becomes a position. */
+function Revision({ leida, setLeida }: { leida: Leida; setLeida: (l: Leida | null) => void }) {
+  const router = useRouter();
+  const [guardando, setGuardando] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const { oferta } = leida;
+  const cambiar = (c: Partial<OfertaLeida>) => setLeida({ ...leida, oferta: { ...oferta, ...c } });
+  const reqs = oferta.requisitos.map((r, i) => ({ r, i }));
+  const imprescindibles = reqs.filter((x) => x.r.critico);
+  const deseables = reqs.filter((x) => !x.r.critico);
+  const alternar = (i: number) =>
+    cambiar({ requisitos: oferta.requisitos.map((r, j) => (j === i ? { ...r, critico: !r.critico } : r)) });
+  const quitar = (i: number) => cambiar({ requisitos: oferta.requisitos.filter((_, j) => j !== i) });
+  const origen = leida.url ?? (leida.documento === "Texto pegado" || leida.documento === "Pasted text" ? null : leida.documento);
+
   async function crear() {
-    if (!leida) return;
     setGuardando(true);
+    setError(null);
     try {
       const d = await api<{ posiciones: Posicion[] }>("/api/positions", {
         method: "POST",
@@ -360,10 +517,10 @@ function DesdeOferta() {
           fuente: leida.url ? "enlace" : "documento",
           posiciones: [
             {
-              ...leida.oferta,
+              ...oferta,
               descripcion: leida.descripcion,
               url: leida.url,
-              documento: leida.documento === "Texto pegado" || leida.documento === "Pasted text" ? null : leida.documento,
+              documento: leida.url || !origen ? null : leida.documento,
             },
           ],
         },
@@ -375,103 +532,110 @@ function DesdeOferta() {
     }
   }
 
-  const cambiar = (c: Partial<OfertaLeida>) => setLeida((l) => (l ? { ...l, oferta: { ...l.oferta, ...c } } : l));
+  const grupo = (titulo: string, xs: typeof reqs, critico: boolean) => (
+    <div className="flex flex-col">
+      <h3 className="flex items-baseline gap-2 border-b border-ink pb-2 text-[15px] font-bold">
+        {titulo} <span className="font-mono text-[13px] font-normal text-muted tabular-nums">{xs.length}</span>
+      </h3>
+      {xs.length ? (
+        <ul>
+          {xs.map(({ r, i }) => (
+            <li key={i} className="flex flex-wrap items-start gap-x-3 gap-y-1 border-b border-rule py-3">
+              <span
+                aria-hidden
+                className={`mt-[7px] h-[9px] w-[9px] shrink-0 rounded-[1px] ${critico ? "bg-ink" : "border-[1.5px] border-ink"}`}
+              />
+              <span className="min-w-0 flex-1 text-[15px] leading-snug">
+                {r.texto}
+                {r.anos_minimos ? <span className="ml-2 font-mono text-[13px] text-muted tabular-nums">{r.anos_minimos}+ yrs</span> : null}
+              </span>
+              <span className="flex shrink-0 gap-3 pl-6 text-[13px]">
+                <button onClick={() => alternar(i)} className="font-medium text-accent hover:underline">
+                  {critico ? "Make nice to have" : "Make must have"}
+                </button>
+                <button onClick={() => quitar(i)} className="text-muted hover:text-ink hover:underline" aria-label={`Remove: ${r.texto}`}>
+                  Remove
+                </button>
+              </span>
+            </li>
+          ))}
+        </ul>
+      ) : (
+        <p className="border-b border-rule py-3 text-[13px] text-muted">
+          {critico ? "None. Without a must have, every CV line weighs the same." : "None."}
+        </p>
+      )}
+    </div>
+  );
 
   return (
-    <section aria-labelledby="pegar" className={`${tarjeta} flex flex-col gap-3 p-5`}>
-      <h2 id="pegar" className="text-[17px] font-bold">
-        Just one posting?
-      </h2>
-      <p className="text-sm text-ink">
-        Paste the link or text of a posting from any site, or upload it as a PDF. Claude pulls out the role and what
-        can be checked in a CV. You review it before saving.
-      </p>
-      {!leida && (
-        <>
-          <label htmlFor="oferta" className="text-sm font-semibold">
-            Posting link or text
+    <section aria-label="The posting Claude read" className={`${tarjeta} flex flex-col`}>
+      <div className="flex flex-col gap-4 p-6">
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-[2fr_1fr_1fr]">
+          <label className="flex flex-col gap-1.5 text-[13px] font-semibold sm:col-span-2 lg:col-span-1">
+            Role
+            <input
+              value={oferta.titulo}
+              onChange={(e) => cambiar({ titulo: e.target.value })}
+              className={`${campo} text-[17px] font-semibold`}
+            />
+          </label>
+          <label className="flex flex-col gap-1.5 text-[13px] font-semibold">
+            Department
+            <input value={oferta.departamento ?? ""} onChange={(e) => cambiar({ departamento: e.target.value })} className={campo} />
+          </label>
+          <label className="flex flex-col gap-1.5 text-[13px] font-semibold">
+            Location
+            <input value={oferta.ubicacion ?? ""} onChange={(e) => cambiar({ ubicacion: e.target.value })} className={campo} />
+          </label>
+        </div>
+        {(oferta.resumen || origen) && (
+          <p className="max-w-[75ch] text-sm leading-relaxed text-ink">
+            {oferta.resumen}
+            {origen && (
+              <span className="text-[13px] text-muted">
+                {oferta.resumen ? " · " : ""}Read from <span className="font-mono text-ink">{origen}</span>
+              </span>
+            )}
+          </p>
+        )}
+      </div>
+
+      <div className="grid grid-cols-1 border-t border-rule lg:grid-cols-[3fr_2fr]">
+        <div className="flex flex-col gap-6 p-6">
+          <div className="flex flex-col gap-1">
+            <h2 className="text-lg font-bold tracking-[-0.01em]">What it asks for</h2>
+            <p className="text-[13px] text-muted">Must haves decide which CV lines get checked first. Move or remove any Claude got wrong.</p>
+          </div>
+          {grupo("Must have", imprescindibles, true)}
+          {grupo("Nice to have", deseables, false)}
+        </div>
+        <div className="flex flex-col gap-3 border-t border-rule bg-paper p-6 lg:border-l lg:border-t-0">
+          <h2 className="text-lg font-bold tracking-[-0.01em]">What to validate first</h2>
+          <label htmlFor="enfoque" className="text-[13px] text-muted">
+            In every CV for this job, this is checked before anything else. Claude wrote it from the must haves; put it in
+            your own words if you like.
           </label>
           <textarea
-            id="oferta"
+            id="enfoque"
             rows={5}
-            value={texto}
-            onChange={(e) => setTexto(e.target.value)}
-            placeholder="https://www.infojobs.net/… or the full text of the posting"
-            className={campo}
+            value={oferta.enfoque ?? ""}
+            onChange={(e) => cambiar({ enfoque: e.target.value })}
+            placeholder="E.g. that they really led a team, not just worked in one"
+            className={`${campo} text-[15px] leading-relaxed`}
           />
-          <div className="flex flex-wrap items-center gap-2">
-            <button
-              onClick={() => {
-                const b = new FormData();
-                b.append("texto", texto);
-                leer(b);
-              }}
-              disabled={!texto.trim() || leyendo}
-              className={btn2}
-            >
-              {leyendo && <Spinner />} Read the posting
-            </button>
-            <input
-              ref={input}
-              type="file"
-              accept=".pdf,.txt,.md,application/pdf,text/plain"
-              className="hidden"
-              onChange={(e) => {
-                const f = e.target.files?.[0];
-                e.target.value = "";
-                if (!f) return;
-                const b = new FormData();
-                b.append("fichero", f);
-                leer(b);
-              }}
-            />
-            <button onClick={() => input.current?.click()} disabled={leyendo} className={enlace}>
-              or upload the PDF
-            </button>
-          </div>
-          <span className="text-[13px] text-muted">For LinkedIn, paste the text. LinkedIn does not let us read its pages.</span>
-        </>
-      )}
-      {error && <Aviso>{error}</Aviso>}
-
-      {leida && (
-        <div className="flex flex-col gap-3">
-          <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
-            <label className="flex flex-col gap-1 text-[13px] font-semibold sm:col-span-3">
-              Role
-              <input value={leida.oferta.titulo} onChange={(e) => cambiar({ titulo: e.target.value })} className={campo} />
-            </label>
-            <label className="flex flex-col gap-1 text-[13px] font-semibold sm:col-span-2">
-              Department
-              <input value={leida.oferta.departamento ?? ""} onChange={(e) => cambiar({ departamento: e.target.value })} className={campo} />
-            </label>
-            <label className="flex flex-col gap-1 text-[13px] font-semibold">
-              Location
-              <input value={leida.oferta.ubicacion ?? ""} onChange={(e) => cambiar({ ubicacion: e.target.value })} className={campo} />
-            </label>
-          </div>
-          {leida.oferta.requisitos.length > 0 ? (
-            <ul className="flex flex-col gap-1.5">
-              {leida.oferta.requisitos.map((r, i) => (
-                <li key={i} className="flex items-start gap-2 text-sm">
-                  {r.critico ? <Etiqueta fuerte>Must-have</Etiqueta> : <Etiqueta>Nice-to-have</Etiqueta>}
-                  <span className="pt-1">{r.texto}</span>
-                </li>
-              ))}
-            </ul>
-          ) : (
-            <p className="text-[13px] text-muted">No requirements yet. You can upload more documents from the position.</p>
-          )}
-          <div className="flex flex-wrap gap-2">
-            <button onClick={crear} disabled={!leida.oferta.titulo.trim() || guardando} className={btn1}>
-              {guardando && <Spinner />} Create position
-            </button>
-            <button onClick={() => setLeida(null)} className={btn2}>
-              Read another
-            </button>
-          </div>
         </div>
-      )}
+      </div>
+
+      <div className="flex flex-wrap items-center gap-3 border-t border-rule px-6 py-4">
+        <button onClick={crear} disabled={!oferta.titulo.trim() || guardando} className={btn1}>
+          {guardando && <Spinner />} Create position
+        </button>
+        <button onClick={() => setLeida(null)} disabled={guardando} className={btn2}>
+          Read another posting
+        </button>
+        {error && <Aviso>{error}</Aviso>}
+      </div>
     </section>
   );
 }
@@ -482,17 +646,20 @@ function AMano() {
   const [departamento, setDepartamento] = useState("");
   const [ubicacion, setUbicacion] = useState("");
   const [notas, setNotas] = useState("");
+  const [guardando, setGuardando] = useState(false);
   const [error, setError] = useState<string | null>(null);
   return (
-    <section id="mano" aria-labelledby="mano-h" className={`${tarjeta} flex scroll-mt-6 flex-col gap-3 bg-paper p-5`}>
-      <h2 id="mano-h" className="text-[17px] font-bold">
-        Not published yet?
-      </h2>
-      <p className="text-sm text-ink">Type the role and, if you like, what you are looking for in your own words. Claude works out what to validate first.</p>
+    <section aria-label="Write it yourself" className={`${tarjeta} flex flex-col gap-4 p-6`}>
+      <p className="text-sm text-ink">
+        Type the role and, if you like, what you are looking for in your own words. Claude reads it and works out what to
+        validate first.
+      </p>
       <form
-        className="flex flex-col gap-2"
+        className="flex flex-col gap-4"
         onSubmit={async (e) => {
           e.preventDefault();
+          setGuardando(true);
+          setError(null);
           try {
             const d = await api<{ posiciones: Posicion[] }>("/api/positions", {
               method: "POST",
@@ -502,42 +669,45 @@ function AMano() {
             router.push(`/positions/${d.posiciones[0].id}`);
           } catch (err) {
             setError((err as Error).message);
+            setGuardando(false);
           }
         }}
       >
-        <label htmlFor="m-titulo" className="sr-only">
-          Role
-        </label>
-        <input id="m-titulo" value={titulo} onChange={(e) => setTitulo(e.target.value)} placeholder="Role, e.g. Data engineer" className={campo} />
-        <div className="flex gap-2">
-          <label htmlFor="m-dep" className="sr-only">
-            Department
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-[2fr_1fr_1fr]">
+          <label className="flex flex-col gap-1.5 text-[13px] font-semibold sm:col-span-2 lg:col-span-1">
+            Role
+            <input value={titulo} onChange={(e) => setTitulo(e.target.value)} placeholder="E.g. Data engineer" className={campo} />
           </label>
-          <input id="m-dep" value={departamento} onChange={(e) => setDepartamento(e.target.value)} placeholder="Department" className={campo} />
-          <label htmlFor="m-ubi" className="sr-only">
-            Location
+          <label className="flex flex-col gap-1.5 text-[13px] font-semibold">
+            Department <span className="sr-only">(optional)</span>
+            <input value={departamento} onChange={(e) => setDepartamento(e.target.value)} className={campo} />
           </label>
-          <input id="m-ubi" value={ubicacion} onChange={(e) => setUbicacion(e.target.value)} placeholder="Location" className={campo} />
+          <label className="flex flex-col gap-1.5 text-[13px] font-semibold">
+            Location <span className="sr-only">(optional)</span>
+            <input value={ubicacion} onChange={(e) => setUbicacion(e.target.value)} placeholder="City, Remote or Hybrid" className={campo} />
+          </label>
         </div>
-        <label htmlFor="m-notas" className="sr-only">
-          What you are looking for
-        </label>
-        <textarea
-          id="m-notas"
-          value={notas}
-          onChange={(e) => setNotas(e.target.value)}
-          rows={3}
-          placeholder="What you are looking for: experience, industry, what worries you… (optional)"
-          className={`${campo} min-h-0 py-2.5 text-sm`}
-        />
+        <div className="flex flex-col gap-1.5">
+          <label htmlFor="m-notas" className="text-[13px] font-semibold">
+            What you are looking for <span className="font-normal text-muted">· optional</span>
+          </label>
+          <RichText
+            id="m-notas"
+            onChange={setNotas}
+            placeholder="Experience, industry, must haves, what worries you…"
+          />
+          <span className="text-[13px] text-muted">The more you say about the must haves, the better Claude knows what to check first.</span>
+        </div>
         {error && <Aviso>{error}</Aviso>}
-        <button type="submit" disabled={!titulo.trim()} className={`${btn2} self-start`}>
-          Create manually
-        </button>
+        <div className="flex flex-wrap items-center gap-3 border-t border-rule pt-4">
+          <button type="submit" disabled={!titulo.trim() || guardando} className={btn1}>
+            {guardando && <Spinner />} Create position
+          </button>
+          <Link href="/positions" className={`${enlace} text-muted`}>
+            Cancel
+          </Link>
+        </div>
       </form>
-      <Link href="/positions" className={`${enlace} self-start text-muted`}>
-        Cancel
-      </Link>
     </section>
   );
 }
