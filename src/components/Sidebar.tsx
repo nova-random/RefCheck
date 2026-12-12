@@ -164,11 +164,18 @@ function sinMenu(ruta: string) {
   return ["/login", "/me", "/witness", "/oauth"].some((b) => ruta === b || ruta.startsWith(`${b}/`));
 }
 
-/** The product mark: a tick inside a soft raspberry tile. */
+/** The product mark (public/logo.svg): three lines of a CV and the tick that checks them, on the accent tile. */
 export const Sello = ({ lado = 28 }: { lado?: number }) => (
-  <svg aria-hidden width={lado} height={lado} viewBox="0 0 28 28">
-    <rect width="28" height="28" rx="9" fill="var(--color-accent)" />
-    <path d="M8 14.5l4 4 8-9" fill="none" stroke="#fff" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" />
+  <svg aria-hidden width={lado} height={lado} viewBox="0 0 32 32" fill="none">
+    <rect width="32" height="32" rx="9" fill="var(--color-accent)" />
+    <g stroke="#fff" strokeLinecap="round" strokeLinejoin="round">
+      <g strokeWidth="2.2" strokeOpacity=".6">
+        <path d="M6.5 11.5h6" />
+        <path d="M5 16.5h4.5" />
+        <path d="M7.5 21.5h4" />
+      </g>
+      <path d="M13.5 16.8l4 4L26 11" strokeWidth="3" />
+    </g>
   </svg>
 );
 

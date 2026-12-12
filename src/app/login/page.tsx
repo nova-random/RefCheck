@@ -9,6 +9,7 @@
 import { olvidar } from "@/lib/copy";
 import { useEffect, useRef, useState, type FocusEvent, type FormEvent } from "react";
 import { btn1 } from "@/components/ui";
+import { Sello } from "@/components/Sidebar";
 import { PlatformLogo } from "@/components/PlatformLogo";
 import { Escena } from "./Escena";
 import { useMovimiento } from "./movimiento";
@@ -138,13 +139,16 @@ export default function Login() {
     <div className="fixed inset-0 z-50 overflow-y-auto bg-paper text-ink lg:flex lg:flex-col">
       <header className="sticky top-0 z-10 border-b border-rule bg-surface">
         <div className="flex h-[60px] items-center justify-between px-4 sm:px-7">
-          <p className="text-[17px] font-bold tracking-[-0.01em]">Fast check</p>
+          <p className="flex items-center gap-2.5 text-[17px] font-bold tracking-[-0.02em]">
+            <Sello />
+            Fast check
+          </p>
         </div>
       </header>
 
       <main className="lg:grid lg:min-h-0 lg:flex-1 lg:grid-cols-3">
         <section aria-labelledby="login-titulo" className="relative flex items-center overflow-hidden px-4 py-16 sm:px-7 lg:col-span-1 lg:py-6">
-          <div className="relative mx-auto w-full max-w-[420px] rounded-panel border border-rule bg-surface px-6 py-8 sm:px-9 sm:py-10">
+          <div className="relative mx-auto w-full max-w-[420px] rounded-panel border border-rule bg-surface px-6 py-8 shadow-soft sm:px-9 sm:py-10">
             <h2 id="login-titulo" className="text-[28px] font-bold leading-tight tracking-[-0.025em]">
               {registro ? "Create your account" : "Sign in"}
             </h2>

@@ -100,12 +100,3 @@
     break-after: avoid;
   }
 }
-
-/* The sign-in page (app/login/layout.tsx) keeps its squarer shapes; colours and typeface are the app's. */
-.portada {
-  --radius-control: 4px;
-  --radius-panel: 8px;
-}
-.portada .fc-marca {
-  border-radius: 1px;
-}
