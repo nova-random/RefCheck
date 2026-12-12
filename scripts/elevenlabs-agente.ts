@@ -43,7 +43,9 @@ Rules:
 const PRIMER = "{{saludo}}";
 /** The other languages a call can be held in: the page asks for one with a language override. */
 const OTROS = ["en", "fr", "de", "it", "pt"];
-const PRESETS = Object.fromEntries(OTROS.map((l) => [l, { overrides: { agent: { language: l } } }]));
+/** The voices the team chose: one for Spanish (the agent's default) and one for English. Other languages use the English one. */
+const VOZ = { es: "LlZr3QuzbW4WrPjgATHG", en: "sEvGe9OwdHzYMnAxOHZM" };
+const PRESETS = Object.fromEntries(OTROS.map((l) => [l, { overrides: { agent: { language: l }, tts: { voice_id: VOZ.en } } }]));
 
 const HERRAMIENTA = {
   type: "client",
@@ -78,7 +80,7 @@ async function actualizar(id: string) {
     headers: { "xi-api-key": CLAVE!, "Content-Type": "application/json" },
     body: JSON.stringify({
       platform_settings: { overrides: { conversation_config_override: { conversation: { text_only: true }, agent: { language: true } } } },
-      conversation_config: { agent: { first_message: PRIMER, language: idioma, prompt: { prompt: PROMPT, built_in_tools: COLGAR } }, turn: TURNO, language_presets: PRESETS },
+      conversation_config: { agent: { first_message: PRIMER, language: idioma, prompt: { prompt: PROMPT, built_in_tools: COLGAR } }, turn: TURNO, tts: { voice_id: VOZ.es }, language_presets: PRESETS },
     }),
   });
   if (!res.ok) throw new Error(`update ${res.status}: ${(await res.text()).slice(0, 400)}`);
@@ -105,6 +107,7 @@ async function main() {
         },
       },
       turn: TURNO,
+      tts: { voice_id: VOZ.es },
       language_presets: PRESETS,
     },
   });
