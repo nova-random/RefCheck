@@ -1,14 +1,13 @@
 import type { Metadata } from "next";
-import { IBM_Plex_Mono, IBM_Plex_Sans } from "next/font/google";
+import { Figtree } from "next/font/google";
 import { Suspense } from "react";
 import { Account } from "@/components/Account";
-import { AppShell, Menu } from "@/components/Sidebar";
-import { hayCuentas, miRol } from "@/lib/auth";
+import { AppShell, Menu, MenuExtras } from "@/components/Sidebar";
+import { DEMO, hayCuentas, miRol, quienSoy } from "@/lib/auth";
 import "./globals.css";
 
-// IBM Plex: a working typeface with tabular figures, and a mono for dates, scores and sources (DESIGN.md §5).
-const plexSans = IBM_Plex_Sans({ variable: "--font-plex-sans", subsets: ["latin"] });
-const plexMono = IBM_Plex_Mono({ variable: "--font-plex-mono", subsets: ["latin"], weight: ["400", "500"] });
+// Figtree: a round, friendly face; figures use its tabular numerals.
+const figtree = Figtree({ variable: "--font-figtree", subsets: ["latin"] });
 
 export const metadata: Metadata = {
   title: "Fast check",
@@ -17,17 +16,28 @@ export const metadata: Metadata = {
 
 /** The menu of the signed-in user's part of the app. */
 async function MenuPorRol() {
-  return <Menu rol={hayCuentas ? await miRol() : "recruiter"} />;
+  if (!hayCuentas) return <Menu rol="recruiter" empresa={DEMO.empresa} />;
+  const [rol, yo] = await Promise.all([miRol(), quienSoy()]);
+  return <Menu rol={rol} empresa={yo?.empresa ?? ""} />;
+}
+
+async function ExtrasPorRol() {
+  return <MenuExtras rol={hayCuentas ? await miRol() : "recruiter"} />;
 }
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="en" className={`${plexSans.variable} ${plexMono.variable} h-full antialiased`}>
+    <html lang="en" className={`${figtree.variable} h-full antialiased`}>
       <body className="flex min-h-full flex-col bg-paper text-ink">
         <AppShell
           menu={
             <Suspense>
               <MenuPorRol />
+            </Suspense>
+          }
+          extras={
+            <Suspense>
+              <ExtrasPorRol />
             </Suspense>
           }
           cuenta={

@@ -37,7 +37,7 @@ export function FromBrowser({ posId, cid, titulo, aviso }: { posId: string; cid:
           posId={posId}
           candidato={estado.candidato}
           perfil={estado.perfil}
-          migas={[{ href: "/positions", texto: "Jobs" }, { href: `/positions/${posId}`, texto: titulo }, { texto: estado.perfil.candidate.name }]}
+          migas={[{ href: "/positions", texto: "My jobs" }, { href: `/positions/${posId}`, texto: titulo }, { texto: estado.perfil.candidate.name }]}
         />
       </>
     );

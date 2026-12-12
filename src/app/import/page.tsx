@@ -55,8 +55,8 @@ export default function Importar() {
   return (
     <main className="mx-auto flex w-full max-w-6xl flex-col gap-5 px-6 pb-14 pt-5">
       <div className="flex flex-col gap-2.5">
-        <Miga pasos={[{ href: "/positions", texto: "Jobs" }, { texto: "Import" }]} />
-        <h1 className="text-3xl font-bold tracking-[-0.02em]">Import positions</h1>
+        <Miga pasos={[{ href: "/positions", texto: "My jobs" }, { texto: "Import" }]} />
+        <h1 className="text-3xl font-bold tracking-[-0.02em]">Import jobs</h1>
         <p className="text-[15px] text-muted">
           Bring in your postings as they are published. Claude reads each one and works out what to validate first in the CVs.
         </p>
@@ -92,11 +92,9 @@ function DesdePlataforma() {
       .then(({ empresa: e }) => {
         if (!vivo) return;
         setEmpresa(e);
-        setCuentas(
-          Object.fromEntries(
-            PLATAFORMAS.filter((p) => e.plataformas.includes(p.id)).map((p) => [p.id, p.ejemplo.includes("/") || p.ejemplo.includes(".") ? "" : e.nombre]),
-          ),
-        );
+        // One platform at a time: the first of the company's (or of all, if it chose none) starts selected.
+        const primera = PLATAFORMAS.find((p) => e.plataformas.includes(p.id)) ?? PLATAFORMAS[0];
+        setCuentas({ [primera.id]: primera.ejemplo.includes("/") || primera.ejemplo.includes(".") ? "" : e.nombre });
       })
       .catch(() => vivo && setEmpresa({ nombre: "", plataformas: [] }));
     return () => {
@@ -109,6 +107,11 @@ function DesdePlataforma() {
   const mostradas = empresa && !suyas.length ? PLATAFORMAS : suyas;
   const marcadas = PLATAFORMAS.filter((p) => p.id in cuentas);
   const listas = marcadas.filter((p) => cuentas[p.id]?.trim());
+
+  /** The dropdown: one platform at a time. */
+  function elegirPlataforma(id: FuentePosicion) {
+    setCuentas({ [id]: "" });
+  }
 
   function alternarPlataforma(id: FuentePosicion) {
     setCuentas((c) => {
@@ -177,14 +180,14 @@ function DesdePlataforma() {
     <section aria-labelledby="plat" className={`${tarjeta} flex flex-col gap-4 p-5`}>
       <div className="flex flex-col gap-1">
         <h2 id="plat" className="text-[17px] font-bold">
-          1. Your platforms
+          1. Bring them from a platform
         </h2>
         <p className="text-[13px] text-muted">
           {!empresa
             ? "Loading your company's platforms…"
             : suyas.length
-              ? `The ones you chose when you signed up ${empresa.nombre}. Untick any you don't want to bring in. If a posting is on several, we merge it into one position.`
-              : "When you signed up your company you didn't choose any platform we can import postings from. Tick where you publish."}
+              ? "Pick the platform and tell us your account there. We read the jobs you have published."
+              : "Pick where you publish and tell us your account there. We read the jobs you have published."}
         </p>
       </div>
       {!empresa && (
@@ -192,23 +195,25 @@ function DesdePlataforma() {
           <Spinner /> Loading…
         </span>
       )}
-      <div role="group" aria-label="Platforms" className="grid grid-cols-2 gap-2 sm:grid-cols-3">
-        {mostradas.map((p) => {
-          const on = p.id in cuentas;
-          return (
-            <label
-              key={p.id}
-              className={`flex min-h-11 cursor-pointer items-center gap-2 rounded-control border px-3 text-sm font-medium ${
-                on ? "border-accent bg-accent-tint ring-1 ring-rule" : "border-rule bg-surface hover:border-control-border"
-              }`}
+      {mostradas.length > 0 && (
+        <label className="flex flex-col gap-1.5">
+          <span className="text-[13px] font-semibold">Where is the job published?</span>
+          <span className="flex items-center gap-2.5">
+            {marcadas[0] && <PlatformLogo id={marcadas[0].id} nombre={marcadas[0].nombre} />}
+            <select
+              value={marcadas[0]?.id ?? ""}
+              onChange={(e) => elegirPlataforma(e.target.value as FuentePosicion)}
+              className={`${campo} max-w-xs appearance-auto`}
             >
-              <input type="checkbox" checked={on} onChange={() => alternarPlataforma(p.id)} className="h-4 w-4" />
-              <PlatformLogo id={p.id} nombre={p.nombre} />
-              {p.nombre}
-            </label>
-          );
-        })}
-      </div>
+              {mostradas.map((p) => (
+                <option key={p.id} value={p.id}>
+                  {p.nombre}
+                </option>
+              ))}
+            </select>
+          </span>
+        </label>
+      )}
 
       {marcadas.length > 0 && (
         <form onSubmit={buscar} className="flex flex-col gap-3">

@@ -47,7 +47,7 @@ async function Ficha({ params }: Pick<PageProps<"/positions/[id]/candidates/[cid
       posId={pos.id}
       candidato={c}
       perfil={perfil}
-      migas={[{ href: "/positions", texto: "Jobs" }, { href: `/positions/${pos.id}`, texto: pos.titulo }, { texto: perfil.candidate.name }]}
+      migas={[{ href: "/positions", texto: "My jobs" }, { href: `/positions/${pos.id}`, texto: pos.titulo }, { texto: perfil.candidate.name }]}
       />
     </>
   );

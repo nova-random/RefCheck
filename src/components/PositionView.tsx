@@ -19,6 +19,7 @@ import {
   tarjeta,
   type Tono,
 } from "@/components/ui";
+import { NOMBRE_VEREDICTO } from "@/components/ui";
 import { api, usePosicion } from "@/lib/client";
 import { candidatoSimulado, dondePublicada, posicionSimulada, type CandidatoPos, type Posicion, type Requisito } from "@/lib/positions";
 import type { Antecedentes } from "@/lib/types";
@@ -76,7 +77,7 @@ export function VistaPosicion() {
     posicion.departamento,
     posicion.ubicacion,
     dondePublicada(posicion) ? `posted on ${dondePublicada(posicion)}` : null,
-    `${posicion.candidatos.length} ${posicion.candidatos.length === 1 ? "candidate" : "candidates"}`,
+    `${posicion.candidatos.length} ${posicion.candidatos.length === 1 ? "applicant" : "applicants"}`,
     pendientes.length ? `${pendientes.length} not checked` : null,
   ].filter(Boolean);
 
@@ -86,9 +87,9 @@ export function VistaPosicion() {
   const visibles = activo === "todos" ? filas : filas.filter((f) => estadoDe(f.c) === activo);
 
   return (
-    <main className="mx-auto flex w-full max-w-[1440px] flex-col gap-5 px-4 pb-14 pt-5 sm:px-6">
+    <main className="mx-auto flex w-full max-w-4xl flex-col gap-5 px-4 pb-14 pt-5 sm:px-6">
       <div className="flex flex-col gap-2.5">
-        <Miga pasos={[{ href: "/positions", texto: "Jobs" }, { texto: posicion.titulo }]} />
+        <Miga pasos={[{ href: "/positions", texto: "My jobs" }, { texto: posicion.titulo }]} />
         <div className="flex flex-wrap items-end justify-between gap-4">
           <div className="flex min-w-72 flex-1 flex-col gap-1.5">
             <h1 className="flex flex-wrap items-center gap-3 text-3xl font-bold tracking-[-0.02em]">
@@ -114,7 +115,7 @@ export function VistaPosicion() {
       </div>
 
       {/* Candidates on the left, what the position asks for on the right (below them on smaller screens). */}
-      <div className="grid grid-cols-1 items-start gap-5 xl:grid-cols-[minmax(0,1fr)_340px]">
+      <div className="flex flex-col gap-5">
         {filas.length === 0 ? (
           <div className={`${tarjeta} flex flex-col items-center gap-3 p-10 text-center`}>
             <p className="text-lg font-semibold">No candidates yet</p>
@@ -128,7 +129,7 @@ export function VistaPosicion() {
         ) : (
           <section aria-labelledby="cola" className="flex min-w-0 flex-col gap-3">
             <h2 id="cola" className="text-lg font-bold">
-              Validation order
+              Applicants, riskiest first
             </h2>
 
             <div role="group" aria-label="Filter candidates" className="flex flex-wrap gap-1.5">
@@ -140,8 +141,8 @@ export function VistaPosicion() {
                     key={f.id}
                     onClick={() => setFiltro(f.id)}
                     aria-pressed={on}
-                    className={`inline-flex min-h-11 items-center gap-2 rounded-control border px-3.5 text-sm font-medium ${
-                      on ? "border-ink bg-ink text-paper" : "border-control-border bg-surface text-ink hover:bg-none-tint"
+                    className={`inline-flex min-h-9 items-center gap-2 rounded-full px-3.5 text-sm font-medium ${
+                      on ? "bg-ink text-paper" : "bg-none-tint text-muted hover:text-ink"
                     }`}
                   >
                     {f.texto}
@@ -151,52 +152,31 @@ export function VistaPosicion() {
               })}
             </div>
 
-            <div className="hidden overflow-x-auto rounded-panel border border-rule bg-surface md:block">
-              <table className="w-full min-w-[960px] border-separate border-spacing-0 text-left">
-                <thead>
-                  <tr className="text-[13px] font-semibold text-muted">
-                    <th scope="col" className={`${th} w-10 text-right`}>
-                      <span className="sr-only">Order</span>#
-                    </th>
-                    <th scope="col" className={th}>Candidate</th>
-                    <th scope="col" className={`${th} w-32`}>Status</th>
-                    <th scope="col" className={`${th} w-28`}>Work experience</th>
-                    <th scope="col" className={`${th} w-[15%]`}>Education</th>
-                    <th scope="col" className={`${th} w-[15%]`} title="Registry lookups are simulated in the demo">Certifications <span className="font-normal normal-case text-muted">(simulated)</span></th>
-                    <th scope="col" className={`${th} w-[13%]`}>Languages</th>
-                    <th scope="col" className={`${th} w-28`} title="Press, tenders and talks are simulated in the demo">Public <span className="font-normal normal-case text-muted">(simulated)</span></th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {visibles.map(({ c }) => (
-                    <Fila
-                      key={c.id}
-                      posId={id}
-                      orden={filas.findIndex((f) => f.c.id === c.id) + 1}
-                      c={c}
-                      onComprobar={(t) => comprobar(c, t)}
-                    />
-                  ))}
-                </tbody>
-              </table>
-            </div>
-
-            <div className="flex flex-col gap-2.5 md:hidden">
+            <ul className={`${tarjeta} flex flex-col overflow-hidden`}>
               {visibles.map(({ c }) => (
-                <TarjetaCandidato
-                  key={c.id}
-                  posId={id}
-                  c={c}
-                  onComprobar={(t) => comprobar(c, t)}
-                />
+                <FilaLimpia key={c.id} posId={id} c={c} onComprobar={(t) => comprobar(c, t)} />
               ))}
-            </div>
+            </ul>
           </section>
         )}
 
-        <aside aria-label="Position priorities" className="xl:sticky xl:top-4 xl:max-h-[calc(100dvh-2rem)] xl:overflow-y-auto">
-          <Requisitos posicion={posicion} onCambio={setPosicion} />
-        </aside>
+        {/* What the job asks for stays folded: the applicants are what this page is about. */}
+        <details className={`${tarjeta} group order-first`}>
+          <summary className="flex min-h-14 list-none items-center justify-between gap-3 px-5 text-[15px] font-semibold [&::-webkit-details-marker]:hidden">
+            <span>
+              What this job asks for
+              <span className="ml-2 font-normal text-muted">
+                {posicion.requisitos.length} {posicion.requisitos.length === 1 ? "requirement" : "requirements"}
+              </span>
+            </span>
+            <svg aria-hidden width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" className="text-muted transition-transform group-open:rotate-180">
+              <path d="m4 6 4 4 4-4" />
+            </svg>
+          </summary>
+          <div className="border-t border-rule">
+            <Requisitos posicion={posicion} onCambio={setPosicion} />
+          </div>
+        </details>
       </div>
     </main>
   );
@@ -324,147 +304,84 @@ interface PropsCandidato {
   onComprobar: (texto?: string) => void;
 }
 
-function Fila({ posId, orden, c, onComprobar }: PropsCandidato & { orden: number }) {
+const iniciales = (n: string) =>
+  n
+    .split(/\s+/)
+    .map((p) => p[0])
+    .join("")
+    .slice(0, 2)
+    .toUpperCase();
+
+const PASTILLA: Record<string, string> = {
+  Consistente: "bg-ok-tint text-ok",
+  Revisar: "bg-review-tint text-review",
+  "Alto riesgo": "bg-risk-tint text-risk",
+};
+
+/** One applicant: who, how much of the CV holds up, and the verdict. Everything else is on their page. */
+function FilaLimpia({ posId, c, onComprobar }: PropsCandidato) {
   const [pegar, setPegar] = useState(false);
-  const td = "border-b border-rule px-3 py-3 align-top group-last:border-0";
+  const etapas = c.resultado?.etapas ?? [];
+  const ok = etapas.filter((e) => e.estado === "confirmada").length;
+  const mal = etapas.filter((e) => e.estado === "contradicha").length;
+  const v = c.resultado?.veredicto;
   return (
-    <>
-      <tr className="group hover:bg-none-tint">
-        <td className={`${td} pt-3.5 text-right text-sm font-semibold tabular-nums text-muted`}>{orden}</td>
-        <th scope="row" className={`${td} font-normal`}>
-          <Link href={`/positions/${posId}/candidates/${c.id}`} className="flex flex-col gap-0.5 hover:text-accent">
+    <li className="border-t border-rule first:border-0">
+      <div className="flex items-center gap-4 px-5 py-4 hover:bg-none-tint">
+        <Link href={`/positions/${posId}/candidates/${c.id}`} className="flex min-w-0 flex-1 items-center gap-4">
+          <span aria-hidden className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-none-tint text-sm font-semibold text-ink">
+            {iniciales(c.nombre)}
+          </span>
+          <span className="flex min-w-0 flex-1 flex-col">
             <span className="flex flex-wrap items-center gap-2 text-[15px] font-semibold">
               {c.nombre}
               {candidatoSimulado(c) && <MarcaSimulado motivo={candidatoSimulado(c)!} />}
             </span>
-            {c.titular && <span className="line-clamp-2 text-[13px] text-muted">{[c.titular, c.ciudad].filter(Boolean).join(" · ")}</span>}
-          </Link>
-        </th>
-        <td className={td}>
-          {/* The check's state lives here too: checking, failed (paste the text), or waiting. */}
+            {c.titular && <span className="truncate text-[13px] text-muted">{[c.titular, c.ciudad].filter(Boolean).join(" · ")}</span>}
+          </span>
+          {etapas.length > 0 && (
+            <span className="hidden w-52 shrink-0 flex-col gap-1.5 sm:flex">
+              <span className="text-[13px] text-muted">
+                <span className="font-semibold text-ink">{ok} of {etapas.length}</span> CV lines verified
+                {mal > 0 && <span className="text-risk"> · {mal} {mal === 1 ? "doesn't" : "don't"} add up</span>}
+              </span>
+              <span aria-hidden className="flex h-1.5 overflow-hidden rounded-full bg-rule">
+                <span className="bg-ok" style={{ width: `${(ok / etapas.length) * 100}%` }} />
+                <span className="bg-risk" style={{ width: `${(mal / etapas.length) * 100}%` }} />
+              </span>
+            </span>
+          )}
+        </Link>
+        <span className="flex w-32 shrink-0 justify-end">
           {c.estado === "comprobando" ? (
-            <span className="inline-flex items-center gap-2 pt-0.5 text-sm text-muted">
+            <span className="inline-flex items-center gap-2 text-sm text-muted">
               <Spinner /> Checking…
             </span>
+          ) : c.estado === "pendiente" ? (
+            <button onClick={() => onComprobar()} className={`${btn2} min-h-9!`}>
+              Check CV
+            </button>
           ) : c.estado === "error" ? (
-            <div className="flex flex-col items-start gap-0.5">
-              <span className="text-[13px] text-risk">{c.error}</span>
-              <button onClick={() => setPegar((x) => !x)} aria-expanded={pegar} className={`${enlace} min-h-0! py-1`}>
-                Paste the text
-              </button>
-            </div>
-          ) : (
-            <div className="flex flex-col items-start gap-1">
-              <ChipVeredicto veredicto={c.resultado?.veredicto ?? null} />
-              {c.estado === "pendiente" && (
-                <button onClick={() => onComprobar()} className={`${enlace} min-h-0! py-1`}>
-                  Check now
-                </button>
-              )}
-            </div>
-          )}
-        </td>
-        <td className={td}>
-          <Experiencia c={c} />
-        </td>
-        {c.antecedentes ? (
-          <>
-            <td className={td}>
-              <Estudios a={c.antecedentes} />
-            </td>
-            <td className={td}>
-              <Certificaciones a={c.antecedentes} />
-            </td>
-            <td className={td}>
-              <Idiomas a={c.antecedentes} />
-            </td>
-            <td className={td}>
-              <Publico a={c.antecedentes} />
-            </td>
-          </>
-        ) : (
-          <td colSpan={4} className={`${td} text-sm text-muted`}>
-            Filled in when the CV is checked.
-          </td>
-        )}
-      </tr>
-      {pegar && (
-        <tr>
-          <td colSpan={8} className="border-b border-rule px-3 py-3">
-            <PegarTexto
-              onEnviar={(t) => {
-                setPegar(false);
-                onComprobar(t);
-              }}
-            />
-          </td>
-        </tr>
-      )}
-    </>
-  );
-}
-
-function TarjetaCandidato({ posId, c, onComprobar }: PropsCandidato) {
-  const [pegar, setPegar] = useState(false);
-  return (
-    <div className={`${tarjeta} flex flex-col gap-2.5 p-4`}>
-      <Link href={`/positions/${posId}/candidates/${c.id}`} className="flex items-start justify-between gap-3">
-        <span className="flex flex-col">
-          <span className="flex flex-wrap items-center gap-2 text-base font-semibold">
-            {c.nombre}
-            {candidatoSimulado(c) && <MarcaSimulado motivo={candidatoSimulado(c)!} />}
-          </span>
-          {c.titular && <span className="text-[13px] text-muted">{c.titular}</span>}
-        </span>
-        <ChipVeredicto veredicto={c.resultado?.veredicto ?? null} />
-      </Link>
-      {c.antecedentes && (
-        <dl className="grid grid-cols-2 gap-x-4 gap-y-3 border-t border-rule pt-3">
-          {(
-            [
-              ["Education", Estudios],
-              ["Certifications (simulated)", Certificaciones],
-              ["Languages", Idiomas],
-              ["Public (simulated)", Publico],
-            ] as const
-          ).map(([t, Celda]) => (
-            <div key={t} className="flex min-w-0 flex-col gap-1">
-              <dt className="text-[12px] font-semibold text-muted">{t}</dt>
-              <dd>
-                <Celda a={c.antecedentes!} />
-              </dd>
-            </div>
-          ))}
-        </dl>
-      )}
-      {c.estado === "comprobando" && (
-        <span className="inline-flex items-center gap-2 text-sm text-muted">
-          <Spinner /> Checking…
-        </span>
-      )}
-      {c.estado === "pendiente" && (
-        <button onClick={() => onComprobar()} className={`${btn2} self-start`}>
-          Check now
-        </button>
-      )}
-      {c.estado === "error" && (
-        <>
-          <p className="text-sm text-risk">{c.error}</p>
-          {pegar ? (
-            <PegarTexto
-              onEnviar={(t) => {
-                setPegar(false);
-                onComprobar(t);
-              }}
-            />
-          ) : (
-            <button onClick={() => setPegar(true)} className={`${btn2} self-start`}>
+            <button onClick={() => setPegar((x) => !x)} aria-expanded={pegar} className={`${btn2} min-h-9!`}>
               Paste the text
             </button>
-          )}
-        </>
+          ) : v ? (
+            <span className={`rounded-full px-3 py-1 text-[13px] font-semibold ${PASTILLA[v]}`}>{NOMBRE_VEREDICTO[v]}</span>
+          ) : null}
+        </span>
+      </div>
+      {c.estado === "error" && <p className="px-5 pb-3 text-[13px] text-risk">{c.error}</p>}
+      {pegar && (
+        <div className="px-5 pb-4">
+          <PegarTexto
+            onEnviar={(t) => {
+              setPegar(false);
+              onComprobar(t);
+            }}
+          />
+        </div>
       )}
-    </div>
+    </li>
   );
 }
 

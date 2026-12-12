@@ -8,9 +8,9 @@ const transicion = "transition-colors duration-[120ms] ease-out";
 
 // The one pill on a screen: the main action.
 export const btn1 = `inline-flex min-h-11 items-center justify-center gap-2 whitespace-nowrap rounded-full bg-accent px-5 text-[15px] font-semibold text-white hover:bg-accent-hover disabled:opacity-40 ${transicion}`;
-export const btn2 = `inline-flex min-h-11 items-center justify-center gap-2 whitespace-nowrap rounded-control border border-control-border bg-surface px-4 text-sm font-semibold text-ink hover:bg-none-tint disabled:opacity-40 ${transicion}`;
+export const btn2 = `inline-flex min-h-11 items-center justify-center gap-2 whitespace-nowrap rounded-full border border-rule bg-surface px-4 text-sm font-semibold text-ink hover:bg-none-tint disabled:opacity-40 ${transicion}`;
 export const enlace = "inline-flex min-h-11 items-center text-sm font-medium text-accent hover:underline";
-export const tarjeta = "rounded-panel border border-rule bg-surface";
+export const tarjeta = "rounded-panel border border-rule bg-surface shadow-soft";
 export const campo =
   "min-h-11 w-full rounded-control border border-control-border bg-surface px-3 py-2 text-[15px] text-ink placeholder:text-muted";
 export const etiquetaSeccion = "text-[13px] font-semibold text-muted";
@@ -42,7 +42,7 @@ const MARCA: Record<Tono, string> = {
 };
 
 export function Marca({ tono, className = "h-[9px] w-[9px]" }: { tono: Tono; className?: string }) {
-  return <span aria-hidden className={`inline-block shrink-0 rounded-[1px] ${MARCA[tono]} ${className}`} />;
+  return <span aria-hidden className={`inline-block shrink-0 rounded-full ${MARCA[tono]} ${className}`} />;
 }
 
 export function Estado({ tono, children }: { tono: Tono; children: ReactNode }) {
