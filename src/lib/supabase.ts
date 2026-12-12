@@ -1,6 +1,6 @@
 // Supabase as the app's database (tables in supabase/migrations/0001_fast_check.sql), through its REST
-// API with the service role key: server-side only, never sent to the browser. Used by kv.ts when
-// SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY are set.
+// API with the secret key (sb_secret_… or the legacy service_role JWT): server-side only, never sent
+// to the browser. Used by kv.ts when SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY are set.
 import type { Empresa } from "./company";
 import type { CandidatoPos, Posicion } from "./positions";
 
@@ -18,7 +18,8 @@ async function rest<T>(
     ...resto,
     headers: {
       apikey: KEY_SB!,
-      Authorization: `Bearer ${KEY_SB}`,
+      // Legacy service_role keys are JWTs and go as Bearer too; new sb_secret_ keys go in apikey only.
+      ...(KEY_SB!.startsWith("eyJ") ? { Authorization: `Bearer ${KEY_SB}` } : {}),
       "Content-Type": "application/json",
       ...(prefer ? { Prefer: prefer } : {}),
     },
