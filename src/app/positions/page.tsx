@@ -2,9 +2,9 @@
 // Jobs: the open positions and what is pending for the recruiter in each one, highest-priority validations first.
 import Link from "next/link";
 import { useMemo } from "react";
-import { Aviso, btn1, btn2, Cargando, Chip, MarcaSimulado, Spinner, tarjeta } from "@/components/ui";
+import { Aviso, btn1, btn2, Cargando, Chip, Spinner, tarjeta } from "@/components/ui";
 import { api, usePosiciones } from "@/lib/client";
-import { dondePublicada, posicionSimulada, type Posicion } from "@/lib/positions";
+import { dondePublicada, type Posicion } from "@/lib/positions";
 import { prioridad } from "@/lib/priority";
 
 function resumen(p: Posicion) {
@@ -109,7 +109,6 @@ export default function Posiciones() {
                           <Link href={`/positions/${p.id}`} className="flex min-h-11 flex-col justify-center hover:text-accent">
                             <span className="flex flex-wrap items-center gap-2 text-[15px] font-semibold">
                               {p.titulo}
-                              {posicionSimulada(p) && <MarcaSimulado motivo={posicionSimulada(p)!} />}
                             </span>
                             <span className="text-[13px] text-muted">
                               {[p.departamento, p.ubicacion].filter(Boolean).join(" · ")}
@@ -149,7 +148,6 @@ export default function Posiciones() {
                     <span className="flex justify-between gap-3">
                       <span className="flex flex-wrap items-center gap-2 text-base font-semibold">
                         {p.titulo}
-                        {posicionSimulada(p) && <MarcaSimulado motivo={posicionSimulada(p)!} />}
                       </span>
                       <span className="whitespace-nowrap text-sm text-muted">
                         {r.comprobados} of {r.total}

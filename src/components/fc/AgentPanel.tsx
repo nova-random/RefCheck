@@ -170,6 +170,8 @@ export function AgentPanel({ agente, perfil, sinAgente }: { agente: EstadoAgente
     error: `Verification agent: ${agente?.error ?? "it failed"}. The profile shows what our data found.`,
   };
   const girando = fase === "arrancando" || fase === "en_cola" || fase === "corriendo";
+  // Once it is over its findings are in the profile: the panel shows only while it works, or if it failed.
+  if ((["listo", "guardado", "sin_agente"] as Fase[]).includes(fase)) return null;
 
   if (fase === "sin_agente") {
     return <p className="mx-auto mt-4 w-full max-w-6xl px-6 text-sm text-muted" role="status">{titular.sin_agente}</p>;

@@ -13,7 +13,6 @@ import {
   Etiqueta,
   campo,
   enlace,
-  MarcaSimulado,
   Miga,
   Spinner,
   tarjeta,
@@ -21,7 +20,7 @@ import {
 } from "@/components/ui";
 import { NOMBRE_VEREDICTO } from "@/components/ui";
 import { api, usePosicion } from "@/lib/client";
-import { candidatoSimulado, dondePublicada, posicionSimulada, type CandidatoPos, type Posicion, type Requisito } from "@/lib/positions";
+import { dondePublicada, type CandidatoPos, type Posicion, type Requisito } from "@/lib/positions";
 import type { Antecedentes } from "@/lib/types";
 import { prioridad, type Prioridad } from "@/lib/priority";
 
@@ -107,7 +106,6 @@ export function VistaPosicion() {
           <div className="flex min-w-72 flex-1 flex-col gap-1.5">
             <h1 className="flex flex-wrap items-center gap-3 text-3xl font-bold tracking-[-0.02em]">
               {posicion.titulo}
-              {posicionSimulada(posicion) && <MarcaSimulado motivo={posicionSimulada(posicion)!} />}
             </h1>
             <p className="text-[15px] text-muted">{sub.join(" · ")}</p>
           </div>
@@ -385,7 +383,6 @@ function FilaLimpia({ posId, c, onComprobar }: PropsCandidato) {
           <span className="flex min-w-0 flex-1 flex-col">
             <span className="flex flex-wrap items-center gap-2 text-[15px] font-semibold">
               {c.nombre}
-              {candidatoSimulado(c) && <MarcaSimulado motivo={candidatoSimulado(c)!} />}
             </span>
             {c.titular && <span className="truncate text-[13px] text-muted">{[c.titular, c.ciudad].filter(Boolean).join(" · ")}</span>}
           </span>

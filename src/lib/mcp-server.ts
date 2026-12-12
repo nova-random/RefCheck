@@ -311,10 +311,14 @@ export function crearServidor({ origen }: { origen: string }) {
       const res = await subirCandidato(new Request(enlace(`/api/positions/${job_id}/candidates`), { method: "POST", body: form }), {
         params: Promise.resolve({ id: job_id }),
       });
-      const d = (await res.json()) as { candidato?: CandidatoPos; error?: string };
+      const d = (await res.json()) as { candidato?: CandidatoPos; duplicado?: boolean; error?: string };
       const c = d.candidato;
       if (!c) return error(d.error ?? `Couldn't add the CV (${res.status}).`);
       const ficha = enlace(`/positions/${job_id}/candidates/${c.id}`);
+      if (d.duplicado)
+        return texto(
+          `${c.nombre} is already in ${p.titulo} (candidate_id ${c.id}), so this CV wasn't added again. Use get_candidate for their check. Open in Fast check: ${ficha}`,
+        );
       if (c.estado === "error") return error(`Added ${c.nombre} to ${p.titulo}, but the check failed: ${c.error}. Open it to retry: ${ficha}`);
 
       const { filas } = await filasOrdenadas();

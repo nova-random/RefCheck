@@ -4,10 +4,9 @@
 import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { Suspense, useMemo } from "react";
-import { Aviso, Cargando, ChipPrioridad, ChipVeredicto, campo, MarcaSimulado, tarjeta } from "@/components/ui";
+import { Aviso, Cargando, ChipPrioridad, ChipVeredicto, campo, tarjeta } from "@/components/ui";
 import { usePosiciones } from "@/lib/client";
 import { cuando, filasCandidatos, type FilaCandidato } from "@/lib/dashboard";
-import { candidatoSimulado } from "@/lib/positions";
 
 const ESTADOS: { id: string; texto: string; cumple: (f: FilaCandidato) => boolean }[] = [
   { id: "", texto: "Any status", cumple: () => true },
@@ -142,7 +141,6 @@ function Candidatos() {
                           <Link href={`/positions/${f.p.id}/candidates/${f.c.id}`} className="flex flex-col gap-0.5 hover:text-accent">
                             <span className="flex flex-wrap items-center gap-2 text-[15px] font-semibold">
                               {f.c.nombre}
-                              {f.simulado && <MarcaSimulado motivo={candidatoSimulado(f.c)!} />}
                             </span>
                             {f.c.titular && <span className="line-clamp-1 text-[13px] text-muted">{[f.c.titular, f.c.ciudad].filter(Boolean).join(" · ")}</span>}
                           </Link>
@@ -188,7 +186,6 @@ function Candidatos() {
                         <span className="flex flex-col">
                           <span className="flex flex-wrap items-center gap-2 text-base font-semibold">
                             {f.c.nombre}
-                            {f.simulado && <MarcaSimulado motivo={candidatoSimulado(f.c)!} />}
                           </span>
                           <span className="text-[13px] text-muted">{f.p.titulo}</span>
                         </span>
