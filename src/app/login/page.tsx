@@ -1,12 +1,13 @@
 "use client";
-// Recruiter sign-in. Demo only: there is no account system yet, so any valid-looking e-mail goes in
-// and the password is never stored or sent. The page covers the app header on purpose (fixed, full
-// viewport) so it can have its own look without touching the shared layout.
+// Recruiter sign-in and sign-up, against Supabase Auth (src/lib/auth.ts). Signing up creates the
+// person's company, with them as its first member; each company only ever sees its own positions.
+// The page covers the app header on purpose (fixed, full viewport) so it can have its own look
+// without touching the shared layout.
 //
 // Design: a white form on the left; on the right, a CV printed on paper that a reviewer marks up by
 // hand, line by line. Colours: --azul for the brand, pen colours (green, amber, red, pencil) for the marks.
 import { Bricolage_Grotesque, Caveat, Source_Serif_4 } from "next/font/google";
-import { useRouter } from "next/navigation";
+import { olvidar } from "@/lib/copy";
 import { useEffect, useState, type FormEvent, type ReactNode } from "react";
 
 const titulares = Bricolage_Grotesque({ subsets: ["latin"], variable: "--f-titular" });
@@ -150,21 +151,50 @@ function CvEnPapel() {
 const campo =
   "h-12 w-full rounded-lg border border-[#C9CDD6] bg-white px-3.5 text-[15px] text-[#14171F] placeholder:text-[#8A90A0] outline-none transition-colors focus:border-[#2743D6] focus:ring-2 focus:ring-[#2743D6]/25";
 
+/** Where to go once signed in: the page that sent you here, or the positions. */
+function destino() {
+  const next = new URLSearchParams(window.location.search).get("next");
+  return next && next.startsWith("/") && !next.startsWith("//") ? next : "/";
+}
+
 export default function Login() {
-  const router = useRouter();
+  const [modo, setModo] = useState<"entrar" | "registro">("entrar");
+  const [nombre, setNombre] = useState("");
+  const [empresa, setEmpresa] = useState("");
   const [email, setEmail] = useState("");
   const [clave, setClave] = useState("");
   const [verClave, setVerClave] = useState(false);
   const [entrando, setEntrando] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const registro = modo === "registro";
+
+  async function enviar(ruta: string, cuerpo?: unknown) {
+    setError(null);
+    setEntrando(true);
+    try {
+      const r = await fetch(ruta, {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: cuerpo ? JSON.stringify(cuerpo) : undefined,
+      });
+      const d = (await r.json().catch(() => ({}))) as { error?: string };
+      if (!r.ok) throw new Error(d.error ?? `Error ${r.status}`);
+      olvidar(); // a copy kept by this browser belongs to whoever used it before
+      window.location.assign(destino()); // full load, so the header shows who is signed in
+    } catch (e) {
+      setError((e as Error).message);
+      setEntrando(false);
+    }
+  }
 
   function alEnviar(e: FormEvent) {
     e.preventDefault();
+    if (registro && !nombre.trim()) return setError("Enter your name.");
+    if (registro && !empresa.trim()) return setError("Enter your company.");
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) return setError("Enter your work email, for example name@company.com.");
     if (!clave) return setError("Enter your password.");
-    setError(null);
-    setEntrando(true);
-    router.push("/");
+    if (registro && clave.length < 8) return setError("Use a longer password: at least 8 characters.");
+    void enviar(registro ? "/api/auth/signup" : "/api/auth/login", { nombre, empresa, email, password: clave });
   }
 
   return (
@@ -183,11 +213,27 @@ export default function Login() {
 
         <div className="mx-auto flex w-full max-w-[380px] flex-1 flex-col justify-center py-12">
           <h1 className="text-[38px] font-semibold leading-[1.05] tracking-tight" style={{ fontFamily: "var(--f-titular), sans-serif" }}>
-            Recruiter sign-in
+            {registro ? "Create your account" : "Recruiter sign-in"}
           </h1>
-          <p className="mt-3 text-[15.5px] leading-relaxed text-[#555B69]">Sign in to see your open positions and which candidates to validate first.</p>
+          <p className="mt-3 text-[15.5px] leading-relaxed text-[#555B69]">
+            {registro
+              ? "Your company gets its own space: only its members see its positions and candidates."
+              : "Sign in to see your open positions and which candidates to validate first."}
+          </p>
 
           <form onSubmit={alEnviar} noValidate className="mt-8 flex flex-col gap-4">
+            {registro && (
+              <>
+                <label className="flex flex-col gap-1.5">
+                  <span className="text-[14px] font-medium">Your name</span>
+                  <input id="login-nombre" autoComplete="name" value={nombre} onChange={(e) => setNombre(e.target.value)} className={campo} />
+                </label>
+                <label className="flex flex-col gap-1.5">
+                  <span className="text-[14px] font-medium">Company</span>
+                  <input id="login-empresa" autoComplete="organization" value={empresa} onChange={(e) => setEmpresa(e.target.value)} className={campo} />
+                </label>
+              </>
+            )}
             <label className="flex flex-col gap-1.5">
               <span className="text-[14px] font-medium">Work email</span>
               <input id="login-correo" type="email" autoComplete="username" placeholder="name@company.com" value={email} onChange={(e) => setEmail(e.target.value)} className={campo} />
@@ -198,7 +244,7 @@ export default function Login() {
                 <input
                   id="login-clave"
                   type={verClave ? "text" : "password"}
-                  autoComplete="current-password"
+                  autoComplete={registro ? "new-password" : "current-password"}
                   value={clave}
                   onChange={(e) => setClave(e.target.value)}
                   className={`${campo} pr-20`}
@@ -225,19 +271,31 @@ export default function Login() {
               disabled={entrando}
               className="mt-1 h-12 rounded-lg bg-[#2743D6] text-[15px] font-semibold text-white transition-colors hover:bg-[#1D34B0] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#2743D6] disabled:opacity-60"
             >
-              {entrando ? "Signing in…" : "Sign in"}
+              {entrando ? (registro ? "Creating your account…" : "Signing in…") : registro ? "Create account" : "Sign in"}
             </button>
           </form>
+
+          <p className="mt-5 text-[14px] text-[#555B69]">
+            {registro ? "Already have an account? " : "New to Fast check? "}
+            <button
+              type="button"
+              disabled={entrando}
+              onClick={() => {
+                setModo(registro ? "entrar" : "registro");
+                setError(null);
+              }}
+              className="font-semibold text-[#2743D6] underline decoration-[#2743D6]/40 underline-offset-4 hover:decoration-[#2743D6] focus-visible:outline-2 focus-visible:outline-[#2743D6]"
+            >
+              {registro ? "Sign in" : "Create an account"}
+            </button>
+          </p>
 
           <p className="mt-6 text-[14px] text-[#555B69]">
             Just looking?{" "}
             <button
               type="button"
               disabled={entrando}
-              onClick={() => {
-                setEntrando(true);
-                router.push("/");
-              }}
+              onClick={() => void enviar("/api/auth/demo")}
               className="font-semibold text-[#2743D6] underline decoration-[#2743D6]/40 underline-offset-4 hover:decoration-[#2743D6] focus-visible:outline-2 focus-visible:outline-[#2743D6]"
             >
               Use the demo account

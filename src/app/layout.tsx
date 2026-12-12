@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import Link from "next/link";
 import { Suspense } from "react";
+import { Account } from "@/components/Account";
 import { Pestanas } from "@/components/Header";
 import "./globals.css";
 
@@ -35,13 +36,9 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
               </Suspense>
             </nav>
             <div className="ml-auto flex items-center gap-2.5 sm:ml-0">
-              <span aria-hidden className="flex h-8 w-8 items-center justify-center rounded-full bg-blue-50 text-[13px] font-semibold text-blue-800">
-                PR
-              </span>
-              <span className="hidden flex-col sm:flex">
-                <span className="text-sm font-semibold">Pablo R.</span>
-                <span className="text-xs text-zinc-500">Talent acquisition · Derporis</span>
-              </span>
+              <Suspense>
+                <Account />
+              </Suspense>
             </div>
           </div>
         </header>

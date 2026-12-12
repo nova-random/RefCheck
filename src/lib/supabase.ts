@@ -1,30 +1,29 @@
-// Supabase as the app's database (tables in supabase/migrations/0001_fast_check.sql), through its REST
-// API with the secret key (sb_secret_… or the legacy service_role JWT): server-side only, never sent
-// to the browser. Used by kv.ts when SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY are set.
+// Supabase as the app's database (tables in supabase/migrations), through its REST API with the
+// signed-in user's token (see auth.ts): RLS lets each user reach only their own company's rows, so
+// one company can never read or change another's. Used by kv.ts when accounts are configured.
+import { cabecerasBd, ErrorAuth, hayCuentas, tokenActual, urlBd } from "./auth";
 import type { Empresa } from "./company";
 import type { CandidatoPos, Posicion } from "./positions";
 
-const URL_SB = process.env.SUPABASE_URL?.replace(/\/$/, "");
-const KEY_SB = process.env.SUPABASE_SERVICE_ROLE_KEY;
-
-export const haySupabase = Boolean(URL_SB && KEY_SB);
+export const haySupabase = hayCuentas;
 
 async function rest<T>(
   ruta: string,
   init: RequestInit & { prefer?: string } = {},
 ): Promise<T> {
+  const token = await tokenActual();
+  if (!token) throw new ErrorAuth("Sign in to continue.", 401);
   const { prefer, ...resto } = init;
-  const res = await fetch(`${URL_SB}/rest/v1/${ruta}`, {
+  const res = await fetch(`${urlBd()}/rest/v1/${ruta}`, {
     ...resto,
     headers: {
-      apikey: KEY_SB!,
-      // Legacy service_role keys are JWTs and go as Bearer too; new sb_secret_ keys go in apikey only.
-      ...(KEY_SB!.startsWith("eyJ") ? { Authorization: `Bearer ${KEY_SB}` } : {}),
+      ...cabecerasBd(token),
       "Content-Type": "application/json",
       ...(prefer ? { Prefer: prefer } : {}),
     },
     cache: "no-store",
   });
+  if (res.status === 401) throw new ErrorAuth("Your session ended. Sign in again.", 401);
   if (!res.ok)
     throw new Error(
       `Supabase ${res.status}: ${(await res.text()).slice(0, 300)}`,
@@ -103,13 +102,13 @@ export async function guardarPosiciones(ps: Posicion[]): Promise<void> {
     },
   );
   if (posiciones.length)
-    await rest("positions?on_conflict=id", {
+    await rest("positions?on_conflict=company_id,id", {
       method: "POST",
       body: JSON.stringify(posiciones),
       prefer: "resolution=merge-duplicates,return=minimal",
     });
   if (candidatos.length)
-    await rest("candidates?on_conflict=position_id,id", {
+    await rest("candidates?on_conflict=company_id,position_id,id", {
       method: "POST",
       body: JSON.stringify(candidatos),
       prefer: "resolution=merge-duplicates,return=minimal",
@@ -123,24 +122,19 @@ export async function guardarPosiciones(ps: Posicion[]): Promise<void> {
     );
 }
 
+/** The signed-in user's company (RLS returns only that one). */
 export async function leerEmpresa(): Promise<Empresa | null> {
   const filas = await rest<{ nombre: string; plataformas: string[] }[]>(
-    "company?select=nombre,plataformas&id=eq.1",
+    "companies?select=nombre,plataformas",
   );
   return filas[0] ?? null;
 }
 
+/** Updates the signed-in user's company; its name is set at sign-up and not changed here. */
 export async function guardarEmpresa(e: Empresa): Promise<void> {
-  await rest("company?on_conflict=id", {
-    method: "POST",
-    body: JSON.stringify([
-      {
-        id: 1,
-        nombre: e.nombre,
-        plataformas: e.plataformas,
-        actualizado: new Date().toISOString(),
-      },
-    ]),
-    prefer: "resolution=merge-duplicates,return=minimal",
+  await rest("companies?id=not.is.null", {
+    method: "PATCH",
+    body: JSON.stringify({ plataformas: e.plataformas }),
+    prefer: "return=minimal",
   });
 }

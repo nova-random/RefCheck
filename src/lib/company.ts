@@ -43,9 +43,11 @@ export function anadirPlataformas(ids: string[]): Promise<Empresa> {
   });
 }
 
+/** Back to the demo platforms. With accounts, the company keeps the name it signed up with. */
 export function restablecerEmpresa(): Promise<Empresa> {
   return enCola(async () => {
-    await guardar(INICIAL);
-    return structuredClone(INICIAL);
+    const e = { ...structuredClone(INICIAL), nombre: (await leerJson<Empresa>("company"))?.nombre ?? INICIAL.nombre };
+    await guardar(e);
+    return e;
   });
 }

@@ -1,0 +1,135 @@
+// Accounts and sessions with Supabase Auth, over its REST API (no client library).
+// The session lives in two httpOnly cookies: the access token (a JWT the database checks on every
+// query, so RLS keeps each company's rows apart) and the refresh token. src/proxy.ts refreshes the
+// access token before it runs out and sends anyone without a session to /login.
+// Only active when Supabase is configured (SUPABASE_URL + keys); without it the app has no accounts.
+import { AsyncLocalStorage } from "node:async_hooks";
+
+const URL_SB = process.env.SUPABASE_URL?.replace(/\/$/, "");
+const PUBLICA = process.env.SUPABASE_PUBLISHABLE_KEY;
+const SECRETA = process.env.SUPABASE_SERVICE_ROLE_KEY;
+
+export const hayCuentas = Boolean(URL_SB && PUBLICA && SECRETA);
+
+export const COOKIE_ACCESO = "fc-acceso";
+export const COOKIE_REFRESCO = "fc-refresco";
+
+export const DEMO = {
+  email: "pablo.r@derporis.example",
+  nombre: "Pablo R.",
+  empresa: "Derporis",
+  clave: process.env.DEMO_PASSWORD,
+};
+
+export interface Tokens {
+  access_token: string;
+  refresh_token: string;
+  expires_in: number;
+}
+
+export class ErrorAuth extends Error {
+  constructor(
+    message: string,
+    public status = 400,
+  ) {
+    super(message);
+  }
+}
+
+async function auth<T>(ruta: string, cuerpo: unknown, clave = PUBLICA!): Promise<T> {
+  const res = await fetch(`${URL_SB}/auth/v1/${ruta}`, {
+    method: "POST",
+    headers: { apikey: clave, "Content-Type": "application/json" },
+    body: JSON.stringify(cuerpo),
+    cache: "no-store",
+  });
+  const d = (await res.json().catch(() => ({}))) as { msg?: string; message?: string; error_description?: string; error_code?: string };
+  if (!res.ok) {
+    const codigo = d.error_code ?? "";
+    if (codigo === "invalid_credentials") throw new ErrorAuth("That email and password don't match.", 401);
+    if (codigo === "email_exists" || codigo === "user_already_exists") throw new ErrorAuth("There's already an account with that email. Sign in instead.", 409);
+    if (codigo === "weak_password") throw new ErrorAuth("Use a longer password: at least 8 characters.", 400);
+    throw new ErrorAuth(d.msg ?? d.message ?? d.error_description ?? `Sign-in error (${res.status}).`, res.status);
+  }
+  return d as T;
+}
+
+export function entrar(email: string, clave: string): Promise<Tokens> {
+  return auth<Tokens>("token?grant_type=password", { email, password: clave });
+}
+
+export function refrescar(refresh_token: string): Promise<Tokens> {
+  return auth<Tokens>("token?grant_type=refresh_token", { refresh_token });
+}
+
+/**
+ * Creates the account, already confirmed, and with it a new company (database trigger
+ * al_registrarse) of which this person is the first member. Then signs in.
+ */
+export async function registrar(d: { nombre: string; empresa: string; email: string; clave: string }): Promise<Tokens> {
+  if (d.clave.length < 8) throw new ErrorAuth("Use a longer password: at least 8 characters.");
+  await auth(
+    "admin/users",
+    { email: d.email, password: d.clave, email_confirm: true, user_metadata: { nombre: d.nombre, empresa: d.empresa } },
+    SECRETA!,
+  );
+  return entrar(d.email, d.clave);
+}
+
+/** What the JWT says about who is signed in (read only; the database is what verifies it). */
+export function leerToken(token: string | undefined): { sub: string; email: string; exp: number } | null {
+  if (!token) return null;
+  try {
+    const cuerpo = JSON.parse(Buffer.from(token.split(".")[1], "base64url").toString("utf8"));
+    return typeof cuerpo.sub === "string" ? { sub: cuerpo.sub, email: cuerpo.email ?? "", exp: cuerpo.exp ?? 0 } : null;
+  } catch {
+    return null;
+  }
+}
+
+/** Cookie settings for a new session. */
+export function cookiesDeSesion(t: Tokens) {
+  const base = { httpOnly: true, sameSite: "lax" as const, secure: process.env.NODE_ENV === "production", path: "/" };
+  return [
+    { name: COOKIE_ACCESO, value: t.access_token, ...base, maxAge: t.expires_in },
+    { name: COOKIE_REFRESCO, value: t.refresh_token, ...base, maxAge: 60 * 60 * 24 * 30 },
+  ];
+}
+
+// —— the token used for database calls in this request ——
+
+const tokenForzado = new AsyncLocalStorage<string>();
+
+/** Runs `fn` with this access token, for work done right after signing in (cookies not sent back yet). */
+export function conToken<T>(token: string, fn: () => Promise<T>): Promise<T> {
+  return tokenForzado.run(token, fn);
+}
+
+/** The signed-in user's access token for this request, or null. */
+export async function tokenActual(): Promise<string | null> {
+  const forzado = tokenForzado.getStore();
+  if (forzado) return forzado;
+  const { cookies } = await import("next/headers");
+  return (await cookies()).get(COOKIE_ACCESO)?.value ?? null;
+}
+
+export function cabecerasBd(token: string) {
+  return { apikey: PUBLICA!, Authorization: `Bearer ${token}` };
+}
+
+export const urlBd = () => URL_SB!;
+
+/** Who is signed in and their company, for the header. */
+export async function quienSoy(): Promise<{ nombre: string; email: string; empresa: string } | null> {
+  const token = await tokenActual();
+  const t = leerToken(token ?? undefined);
+  if (!token || !t) return null;
+  const res = await fetch(`${URL_SB}/rest/v1/members?select=nombre,companies(nombre)&user_id=eq.${t.sub}`, {
+    headers: cabecerasBd(token),
+    cache: "no-store",
+  });
+  if (!res.ok) return null;
+  const [m] = (await res.json()) as { nombre: string; companies: { nombre: string } | null }[];
+  if (!m) return null;
+  return { nombre: m.nombre || t.email, email: t.email, empresa: m.companies?.nombre ?? "" };
+}

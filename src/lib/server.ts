@@ -3,6 +3,7 @@ import Anthropic from "@anthropic-ai/sdk";
 import { verificar } from "./checks";
 import { extraerClaims, hayClave } from "./claude";
 import { aTexto, ErrorImportacion } from "./job-boards";
+import { ErrorAuth } from "./auth";
 import type { CandidatoPos, Posicion } from "./positions";
 
 export class ErrorUsuario extends Error {
@@ -143,7 +144,7 @@ export function mensajeError(e: unknown): string {
 
 export function respuestaError(e: unknown) {
   const status =
-    e instanceof ErrorUsuario ? e.status : e instanceof ErrorImportacion ? 422 : e instanceof Anthropic.APIError ? 502 : 500;
+    e instanceof ErrorUsuario || e instanceof ErrorAuth ? e.status : e instanceof ErrorImportacion ? 422 : e instanceof Anthropic.APIError ? 502 : 500;
   if (status === 500) console.error(e);
   return Response.json({ error: mensajeError(e) }, { status });
 }
