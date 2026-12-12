@@ -1,4 +1,4 @@
-// Creates (or updates) the three demo accounts, one per kind of user, all with DEMO_PASSWORD:
+// Creates (or updates) the demo accounts, one per kind of user plus a new candidate, all with DEMO_PASSWORD:
 //
 //   npm run demo-users
 //
@@ -23,15 +23,20 @@ interface Cuenta {
   /** Company created for the account by the al_registrarse trigger. */
   empresa: string;
   rol: Rol;
+  /** The dataset person whose verified CV /me shows. A candidate without one starts on the upload screen (/me/verify). */
+  persona?: string;
 }
 
 // The company account belongs to Motoria, the company the validations dashboard is built around
 // (src/lib/validations.ts), so it shows that company's own numbers. The candidate area always shows
 // the demo candidate (src/lib/candidate-area.ts, R010), so the account carries that person's name.
+// user@random.com is a candidate with nothing on file: they upload their CV and, if they want, their
+// work-life report. The address was asked for by the team; nothing in that flow sends e-mail.
 const CUENTAS: Cuenta[] = [
   { email: "pablo.r@derporis.example", nombre: "Pablo R.", empresa: "Derporis", rol: "recruiter" },
   { email: "rrhh@motoria.example", nombre: "HR team", empresa: "Motoria", rol: "empresa" },
-  { email: "hector.v@candidato.example", nombre: "Héctor V.", empresa: "Héctor V.", rol: "candidato" },
+  { email: "hector.v@candidato.example", nombre: "Héctor V.", empresa: "Héctor V.", rol: "candidato", persona: "R010" },
+  { email: "user@random.com", nombre: "New candidate", empresa: "New candidate", rol: "candidato" },
 ];
 
 async function main() {
@@ -56,7 +61,7 @@ async function main() {
   const existentes = new Map(((lista.users as { id: string; email: string }[] | undefined) ?? []).map((u) => [u.email, u.id]));
 
   for (const c of CUENTAS) {
-    const datos = { password: clave, email_confirm: true, user_metadata: { nombre: c.nombre, empresa: c.empresa, rol: c.rol } };
+    const datos = { password: clave, email_confirm: true, user_metadata: { nombre: c.nombre, empresa: c.empresa, rol: c.rol, persona_id: c.persona ?? null } };
     const id = existentes.get(c.email);
     const r = id ? await admin(`users/${id}`, "PUT", datos) : await admin("users", "POST", { email: c.email, ...datos });
     if (!r.ok) throw new Error(`${c.email}: ${String(r.d.msg ?? r.d.message ?? r.status)}`);

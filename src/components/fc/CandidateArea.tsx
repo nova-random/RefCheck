@@ -38,7 +38,9 @@ export function CandidateArea({ area }: { area: AreaCandidato }) {
             apply to.
           </p>
         </div>
-        <button className={boton2}>Upload a new CV</button>
+        <a href="/me/verify" className={boton2}>
+          Upload a new CV
+        </a>
       </div>
 
       <div role="tablist" aria-label="Sections" className="mt-7 flex gap-1 border-b border-rule">
