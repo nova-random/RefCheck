@@ -131,3 +131,26 @@ Si Node no está en el PATH, llama a `"C:\Program Files\nodejs\node.exe"` direct
 - **Ficheros de mlaina**: `profile.ts`, `page.tsx` y `FromBrowser.tsx` llevan overlays nuestros. Avisa antes de tocarlos.
 - **Formato y almacén local**: hay ficheros con CRLF (`autocrlf=true`). `store/positions.json` está en git y las pruebas locales lo modifican.
 - **Datos de la demo**: el dataset es sintético. En la demo se vende el método, no los datos.
+
+---
+
+## 5. Actualización: rama `feat/verifier-agent` (mlaina, 12-12-2026 noche)
+
+**Hecho, por número de la sección 2**
+- **1. Veredicto global combinado**: `lib/resultado-combinado.ts` recalcula puntuación y veredicto con los checks del perfil (motor + `evaluar` + agente + referentes) y lo guarda en `c.resultado`. Los números del motor antiguo quedan en `resultado.motor`. Se recalcula al comprobar, al importar del ATS, en cada consulta del agente y al llegar respuestas de referentes; los ejemplos del almacén salen ya combinados. demo-falso: la lista ya cuenta 5 false, como la ficha.
+- **5. Empresas inventadas**: regla 4 del prompt (`REGLAS_SESION` en `agente.ts`). Las reglas van en el primer mensaje de cada sesión: **no hace falta repetir `agente-setup`**.
+- **6. Alertas derivadas** («Two jobs at once», «Gap in the career», «Very fast promotion»): pasan a verified cuando las fechas (y los cargos) de las dos etapas están verificados; si alguno es false, se señala en el método.
+- **8. El motor nuevo se mide**: `npm run eval:perfil` (`scripts/eval-profile.ts`). Sin key: 90 % de las mentiras detectadas; 79 de 80 CV veraces sin ninguna línea marcada; 2 de 2434 líneas verdaderas marcadas.
+- **Reintentos** y **contactos sin dirección**: botón «Try again» (hasta 3 intentos, con otra clave de idempotencia) y campo para poner la dirección a mano.
+
+**Otros cambios**
+- **Cola del agente**: como mucho `AGENTE_PARALELO` sesiones a la vez (3 por defecto); el resto queda «en_cola» y arranca solo. Una sesión de más de 15 min pasa a Plan B.
+- **Progreso en la ficha** (`lib/agente-progreso.ts`, `components/fc/AgentPanel.tsx`): estado del agente y, línea por línea, cada consulta a Nova, búsqueda web y página abierta, con su minuto, veredicto y fuentes. Sale de los eventos de la sesión y de las líneas `CHECKING <id>: …` / `DONE <id>: <veredicto> — …` que el prompt pide escribir (regla 7).
+- **Menos falsas alarmas**: CV con solo años, años redondeados (+2 años como mucho = aviso), mes de traspaso entre empleos y nombres de empresa genéricos (`empresaDeEtapa` en `data.ts`). Se revisan todos los títulos del CV, no solo el más alto.
+- **Javier: toqué tu `evaluar.ts`**: el filtro de periodos solapados es `overlap > 0` (antes `>= 0`, que juntaba dos periodos que comparten el mes de traspaso, caso r190) y usa `empresaDeEtapa` para elegir la empresa de cada etapa.
+- `app/layout.tsx` llama a `connection()` antes de leer cookies: quita el error de `Date.now()` al prerenderizar.
+
+**Sigue pendiente (necesita la key de Vercel, admin o a Javier)**
+- 2, 3, 4, 9 y 11 de la sección 2. Al probar el agente en vivo, mirar en la ficha que las líneas pasan por «Checking now» y «Done»: si se quedan en «Waiting its turn» hasta el final, el agente no está escribiendo las líneas CHECKING/DONE.
+- 10 (agente de ElevenLabs) y 12 (migración `0004_verificaciones.sql`: en el proyecto `fast-check` de Supabase siguen faltando la tabla y por eso sale el PGRST205) y 13 (variables de Vercel, más `AGENTE_PARALELO` si se quiere otro tope).
+- Decisiones abiertas: `contact_reveal` (visto bueno de Javier), idioma del agente de voz, contestar respondiendo al correo.
