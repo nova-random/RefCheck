@@ -1,8 +1,10 @@
 // POST /api/me/verify — the candidate checks their own CV. Multipart form: `cv` (PDF or .txt) or `cvTexto`,
 // and optionally their work-life report as `vidaLaboral` (PDF or .txt) or `vidaTexto`.
 // Claude reads both documents (in parallel); the comparison is deterministic (lib/cv-review.ts).
-// Nothing is stored: the report is only used for this answer.
+// With an account, the CV and the result are saved to the candidate's profile (lib/candidate-cv.ts) and /me
+// shows them from then on. The work-life report itself is never stored, only how each line compared with it.
 import { extraerClaims, extraerVidaLaboral, hayClave } from "@/lib/claude";
+import { guardarMiCv, puedoGuardar } from "@/lib/candidate-cv";
 import { revisarCvCandidato } from "@/lib/cv-review";
 import { ErrorUsuario, respuestaError } from "@/lib/server";
 
@@ -30,7 +32,10 @@ export async function POST(request: Request) {
     const [claims, vidaLaboral] = await Promise.all([extraerClaims(cv), vida ? extraerVidaLaboral(vida) : Promise.resolve(null)]);
     if (!claims.experiencias.length)
       throw new ErrorUsuario("We couldn't find any work experience in that CV. If it's a scanned image, try pasting the text.");
-    return Response.json(revisarCvCandidato(claims, vidaLaboral));
+    const revision = revisarCvCandidato(claims, vidaLaboral);
+    const guardado = await puedoGuardar();
+    if (guardado) await guardarMiCv(claims, revision);
+    return Response.json({ ...revision, guardado });
   } catch (e) {
     return respuestaError(e);
   }

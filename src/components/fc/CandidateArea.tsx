@@ -12,7 +12,26 @@ export function CandidateArea({ area }: { area: AreaCandidato }) {
   const [pestana, setPestana] = useState<Pestana>("cv");
   const [contactos, setContactos] = useState<Contacto[]>(area.contactos);
   const [lineaElegida, setLineaElegida] = useState<string | null>(null);
-  const [solicitadas, setSolicitadas] = useState<string[]>([]);
+  const [solicitadas, setSolicitadas] = useState<string[]>(area.aplicadas ?? []);
+  const [aplicando, setAplicando] = useState<string | null>(null);
+  const [errorAplicar, setErrorAplicar] = useState<string | null>(null);
+
+  // A CV the candidate checked themselves is sent for real; the demo candidate's board only changes on screen.
+  async function solicitar(id: string) {
+    if (!area.propio) return setSolicitadas((s) => [...s, id]);
+    setAplicando(id);
+    setErrorAplicar(null);
+    try {
+      const r = await fetch("/api/me/apply", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ oferta: id }) });
+      const d = (await r.json()) as { error?: string };
+      if (!r.ok && r.status !== 409) throw new Error(d.error ?? "We couldn't send it. Try again in a moment.");
+      setSolicitadas((s) => [...s, id]);
+    } catch (e) {
+      setErrorAplicar((e as Error).message);
+    } finally {
+      setAplicando(null);
+    }
+  }
 
   const confirmadas = area.lineas.filter((l) => l.estado === "verificada").length;
   const porResolver = area.lineas.filter((l) => l.estado !== "verificada");
@@ -34,8 +53,9 @@ export function CandidateArea({ area }: { area: AreaCandidato }) {
             {confirmadas} of {area.lineas.length} lines of your CV are confirmed
           </h1>
           <p className="mt-2 max-w-2xl text-[15.5px] leading-relaxed text-muted">
-            Each line is checked once, with your former employers&apos; records or with people who worked with you. A confirmed line stays confirmed for every company you
-            apply to.
+            {area.propio
+              ? "Lines are confirmed with your work-life report or by people who worked with you. The rest are suggestions, and a confirmed line stays confirmed for every company you apply to."
+              : "Each line is checked once, with your former employers' records or with people who worked with you. A confirmed line stays confirmed for every company you apply to."}
           </p>
         </div>
         <a href="/me/verify" className={boton2}>
@@ -61,7 +81,9 @@ export function CandidateArea({ area }: { area: AreaCandidato }) {
 
       {pestana === "cv" && <Cv area={area} porResolver={porResolver} pedirPara={pedirPara} />}
       {pestana === "contactos" && <Contactos area={area} contactos={contactos} setContactos={setContactos} lineaElegida={lineaElegida} />}
-      {pestana === "ofertas" && <Ofertas ofertas={area.ofertas} solicitadas={solicitadas} solicitar={(id) => setSolicitadas((s) => [...s, id])} />}
+      {pestana === "ofertas" && (
+        <Ofertas ofertas={area.ofertas} solicitadas={solicitadas} solicitar={solicitar} aplicando={aplicando} error={errorAplicar} propio={Boolean(area.propio)} />
+      )}
     </main>
   );
 }
@@ -85,11 +107,15 @@ function Cv({ area, porResolver, pedirPara }: { area: AreaCandidato; porResolver
                   <span className="absolute left-0 top-3.5">
                     <Marca estado={l.estado} size={24} />
                   </span>
-                  <p className={`text-[16.5px] font-semibold leading-snug ${l.estado === "matizada" ? "underline decoration-wavy decoration-review underline-offset-4" : ""}`}>{l.titulo}</p>
+                  <p className={`text-[16.5px] font-semibold leading-snug ${l.estado === "matizada" && !area.propio ? "underline decoration-wavy decoration-review underline-offset-4" : ""}`}>{l.titulo}</p>
                   {l.tipo === "experiencia" && <p className="text-[14px] text-muted">{l.detalle}</p>}
-                  <p className="mt-0.5">
-                    <Nota estado={l.estado}>{l.nota}</Nota>
-                  </p>
+                  {area.propio ? (
+                    <p className="mt-0.5 text-[14.5px] leading-relaxed">{l.nota}</p>
+                  ) : (
+                    <p className="mt-0.5">
+                      <Nota estado={l.estado}>{l.nota}</Nota>
+                    </p>
+                  )}
                 </li>
               ))}
             </ul>
@@ -99,15 +125,17 @@ function Cv({ area, porResolver, pedirPara }: { area: AreaCandidato; porResolver
 
       <aside>
         <h2 className="text-[18px] font-semibold tracking-[-0.02em]">
-          {porResolver.length ? `${porResolver.length} lines need something from you` : "Nothing left to do"}
+          {!porResolver.length ? "Nothing left to do" : area.propio ? `${porResolver.length} ${porResolver.length === 1 ? "line" : "lines"} you could strengthen` : `${porResolver.length} lines need something from you`}
         </h2>
         <ul className="mt-3 flex flex-col gap-3">
           {porResolver.map((l) => (
             <li key={l.id} className="rounded-panel border border-rule bg-surface px-4 py-3.5">
-              <Etiqueta estado={l.estado} />
+              <Etiqueta estado={l.estado}>{area.propio ? ETIQUETA_PROPIA[l.estado] : undefined}</Etiqueta>
               <p className="mt-2 text-[14.5px] font-semibold leading-snug">{l.titulo}</p>
               <p className="mt-1 text-[13.5px] leading-relaxed text-muted">
-                {l.estado === "matizada"
+                {l.sugerencia
+                  ? l.sugerencia
+                  : l.estado === "matizada"
                   ? "A recruiter will see the employer's version beside yours. Fix the line, or ask a colleague to back yours."
                   : l.tipo === "formacion"
                     ? "Upload the certificate, or let us ask the school."
@@ -118,7 +146,14 @@ function Cv({ area, porResolver, pedirPara }: { area: AreaCandidato; porResolver
                   <button className={boton2}>Upload the certificate</button>
                 ) : (
                   <>
-                    {l.estado === "matizada" && <button className={boton2}>Fix the line</button>}
+                    {l.estado === "matizada" &&
+                      (area.propio ? (
+                        <a href="/me/verify" className={boton2}>
+                          Upload a new version
+                        </a>
+                      ) : (
+                        <button className={boton2}>Fix the line</button>
+                      ))}
                     <button className={boton2} onClick={() => pedirPara(l.id)}>
                       Ask a colleague
                     </button>
@@ -133,6 +168,9 @@ function Cv({ area, porResolver, pedirPara }: { area: AreaCandidato; porResolver
     </div>
   );
 }
+
+/** The candidate's own upload says it gently: nothing on it is "corrected" (lib/cv-review.ts). */
+const ETIQUETA_PROPIA: Record<LineaCv["estado"], string> = { verificada: "Confirmed", matizada: "Worth a look", desmentida: "Worth a look", pendiente: "Not confirmed yet" };
 
 // ---------- My contacts ----------
 const ESTADO_CONTACTO: Record<Contacto["estado"], string> = { sugerido: "Not asked yet", invitado: "Asked today · waiting for an answer", respondio: "Answered" };
@@ -242,7 +280,21 @@ const OPCIONES = {
 } as const;
 const hace = (d: number) => (d === 1 ? "Published yesterday" : `Published ${d} days ago`);
 
-function Ofertas({ ofertas, solicitadas, solicitar }: { ofertas: Oferta[]; solicitadas: string[]; solicitar: (id: string) => void }) {
+function Ofertas({
+  ofertas,
+  solicitadas,
+  solicitar,
+  aplicando,
+  error,
+  propio,
+}: {
+  ofertas: Oferta[];
+  solicitadas: string[];
+  solicitar: (id: string) => void;
+  aplicando: string | null;
+  error: string | null;
+  propio: boolean;
+}) {
   const [busca, setBusca] = useState("");
   const [lugar, setLugar] = useState("all");
   const [area, setArea] = useState("all");
@@ -314,6 +366,11 @@ function Ofertas({ ofertas, solicitadas, solicitar }: { ofertas: Oferta[]; solic
           </div>
         </div>
 
+        {error && (
+          <p role="alert" className="mt-3 rounded-control bg-review-tint px-3 py-2.5 text-sm text-review">
+            {error}
+          </p>
+        )}
         <ul className="mt-4 flex flex-col gap-3">
           {visibles.length === 0 && <li className="rounded-panel border border-rule bg-surface px-5 py-10 text-center text-[14.5px] text-muted">No offer matches these filters. Clear one to see more.</li>}
           {visibles.map((o) => {
@@ -375,8 +432,14 @@ function Ofertas({ ofertas, solicitadas, solicitar }: { ofertas: Oferta[]; solic
                 )}
 
                 <div className="flex flex-wrap gap-2 border-t border-rule px-5 py-3">
-                  <button className={hecha ? boton2 : boton} disabled={hecha} onClick={() => solicitar(o.id)}>
-                    {hecha ? "Applied with your verified CV" : "Apply with my verified CV"}
+                  <button className={hecha ? boton2 : boton} disabled={hecha || aplicando !== null} onClick={() => solicitar(o.id)}>
+                    {hecha
+                      ? propio
+                        ? `Applied · ${o.empresa} can see your checked CV`
+                        : "Applied with your verified CV"
+                      : aplicando === o.id
+                        ? "Sending…"
+                        : "Apply with my verified CV"}
                   </button>
                   <button className={boton2} aria-expanded={abre} onClick={() => setAbierta(abre ? null : o.id)}>
                     {abre ? "Hide the details" : "See the offer"}
@@ -390,7 +453,11 @@ function Ofertas({ ofertas, solicitadas, solicitar }: { ofertas: Oferta[]; solic
           The percentage is the share of the job&apos;s requirements backed by confirmed lines of your CV, with key requirements counting double. The chances are an estimate
           from that percentage and from what is on your CV, not a prediction from past hires.
         </p>
-        <p className="mt-2 text-[13px] text-muted">Example offers: the dataset has no job openings, so these are the app&apos;s example positions under companies of the dataset.</p>
+        <p className="mt-2 text-[13px] text-muted">
+          {propio
+            ? "These are the jobs open on Fast check right now. Applying sends your CV and how each line was confirmed; your work-life report itself is never shared."
+            : "Example offers: the dataset has no job openings, so these are the app's example positions under companies of the dataset."}
+        </p>
       </section>
     </div>
   );

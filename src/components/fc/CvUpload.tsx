@@ -1,7 +1,8 @@
 "use client";
 // The candidate's upload screen: their CV, and optionally their work-life report, checked line by line.
 // The wording is the candidate's (lib/cv-review.ts): anything that doesn't match is "worth a look", with the
-// usual reason first and one thing they can do. Nothing here is stored or shown to a recruiter.
+// usual reason first and one thing they can do. Signed in, the result is saved to their profile (/me); a
+// recruiter only sees it when they apply to a job from there.
 import { useRef, useState, type FormEvent, type ReactNode } from "react";
 import type { LineaRevisada, RevisionCv } from "@/lib/cv-review";
 import { CV_EJEMPLO, VIDA_LABORAL_EJEMPLO } from "@/lib/cv-sample";
@@ -22,7 +23,7 @@ export function CvUpload() {
   const [vida, setVida] = useState<Doc>(vacio);
   const [cargando, setCargando] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [revision, setRevision] = useState<RevisionCv | null>(null);
+  const [revision, setRevision] = useState<(RevisionCv & { guardado?: boolean }) | null>(null);
 
   async function enviar(c: Doc, v: Doc) {
     setCargando(true);
@@ -36,7 +37,7 @@ export function CvUpload() {
       const res = await fetch("/api/me/verify", { method: "POST", body: form });
       const d = await res.json();
       if (!res.ok) throw new Error(d.error ?? "Something went wrong. Try again in a moment.");
-      setRevision(d as RevisionCv);
+      setRevision(d as RevisionCv & { guardado?: boolean });
     } catch (e) {
       setError((e as Error).message);
     } finally {
@@ -76,7 +77,7 @@ export function CvUpload() {
     <main className="mx-auto w-full max-w-5xl flex-1 px-5 py-8">
       <h1 className="text-[32px] font-semibold leading-[1.08] tracking-[-0.02em]">Check your CV before you apply</h1>
       <p className="mt-2 max-w-2xl text-[15.5px] leading-relaxed text-muted">
-        We read your CV and confirm each line. Adding your work-life report confirms most jobs at once. Only you see the result, and you decide what to share.
+        We read your CV and confirm each line. Adding your work-life report confirms most jobs at once. Only you see the result until you apply to a job with it.
       </p>
 
       <form onSubmit={comprobar} className="mt-7">
@@ -96,7 +97,7 @@ export function CvUpload() {
             ayuda={
               <>
                 The <span lang="es">informe de vida laboral</span>, as a PDF from the Seguridad Social website. We only compare employers and dates, and we
-                don&apos;t keep it.
+                never keep the file.
               </>
             }
             doc={vida}
@@ -218,12 +219,12 @@ function Subida({
 }
 
 // ---------- the result ----------
-function Resultado({ r, otra }: { r: RevisionCv; otra: () => void }) {
+function Resultado({ r, otra }: { r: RevisionCv & { guardado?: boolean }; otra: () => void }) {
   const confirmadas = r.lineas.filter((l) => l.estado === "verificada").length;
   const grupo = (tipo: LineaRevisada["tipo"]) => r.lineas.filter((l) => l.tipo === tipo);
   const subtitulo =
     r.vidaLaboral === "cruzada"
-      ? "Lines that match your work-life report are confirmed. The rest are suggestions, not problems, and only you see them."
+      ? "Lines that match your work-life report are confirmed. The rest are suggestions, not problems, and only you see them until you apply."
       : "Without your work-life report we can only confirm what's in our company register. Adding it confirms most lines at once.";
 
   return (
@@ -234,10 +235,18 @@ function Resultado({ r, otra }: { r: RevisionCv; otra: () => void }) {
             {confirmadas} of {r.lineas.length} lines of your CV are confirmed
           </h1>
           <p className="mt-2 max-w-2xl text-[15.5px] leading-relaxed text-muted">{subtitulo}</p>
+          {r.guardado && <p className="mt-1 text-[13.5px] font-medium text-ok">Saved to your profile.</p>}
         </div>
-        <button className={boton2} onClick={otra}>
-          {r.vidaLaboral === "cruzada" ? "Check another CV" : "Add your work-life report"}
-        </button>
+        <div className="flex flex-wrap gap-2">
+          <button className={boton2} onClick={otra}>
+            {r.vidaLaboral === "cruzada" ? "Check another CV" : "Add your work-life report"}
+          </button>
+          {r.guardado && (
+            <a href="/me" className={boton}>
+              See jobs and apply
+            </a>
+          )}
+        </div>
       </div>
 
       {(r.otroTitular || r.vidaLaboral === "no_reconocida") && (

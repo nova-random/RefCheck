@@ -25,6 +25,8 @@ export interface LineaRevisada {
   sugerencia: string | null;
   /** Where the confirmation comes from, e.g. "Work-life report". */
   fuentes: string[];
+  /** The dates the work-life report gives for this job, e.g. "Sep 2018 – Dec 2021"; null if it isn't on it or wasn't added. */
+  registro: string | null;
 }
 
 export interface Colega {
@@ -179,6 +181,7 @@ export function revisarCvCandidato(claims: CvClaims, vida: VidaLaboral | null): 
             nota: `Your work-life report shows this job until ${mes(t.fin)}.`,
             sugerencia: `If you've moved on, setting the end date to ${mes(t.fin)} keeps your CV and your record in step.${parcial}`,
             fuentes,
+            registro: fechas,
           };
         if (Math.max(dIni, dFin) >= 3)
           return {
@@ -187,8 +190,9 @@ export function revisarCvCandidato(claims: CvClaims, vida: VidaLaboral | null): 
             nota: `Your work-life report shows ${fechas}, ${meses(Math.max(dIni, dFin))} from the dates on your CV.`,
             sugerencia: `Small differences are common (a trial period, a contract signed later, an internship before). Matching the dates, or adding a note, keeps it clear.${parcial}`,
             fuentes,
+            registro: fechas,
           };
-        return { ...base, estado: "verificada", nota: `Matches your work-life report: ${fechas}.${parcial}`, sugerencia: null, fuentes };
+        return { ...base, estado: "verificada", nota: `Matches your work-life report: ${fechas}.${parcial}`, sugerencia: null, fuentes, registro: fechas };
       }
       return {
         ...base,
@@ -196,6 +200,7 @@ export function revisarCvCandidato(claims: CvClaims, vida: VidaLaboral | null): 
         nota: "We didn't find this one in your work-life report.",
         sugerencia: `That's normal for work abroad, internships, freelance work or a company registered under another name. ${quienPuede}`,
         fuentes: enRegistro ? ["Company register"] : [],
+        registro: null,
       };
     }
 
@@ -206,6 +211,7 @@ export function revisarCvCandidato(claims: CvClaims, vida: VidaLaboral | null): 
       nota: enRegistro ? `${enRegistro} is in our company register.` : "This company isn't in our register yet, which is common for smaller or foreign companies.",
       sugerencia: `Add your work-life report to confirm it right away. ${quienPuede}`,
       fuentes: enRegistro ? ["Company register"] : [],
+      registro: null,
     };
   });
 
@@ -219,6 +225,7 @@ export function revisarCvCandidato(claims: CvClaims, vida: VidaLaboral | null): 
       nota: "Studies don't appear on the work-life report.",
       sugerencia: "A copy of the certificate is enough to confirm it.",
       fuentes: [],
+      registro: null,
     }),
   );
 
