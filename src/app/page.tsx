@@ -41,11 +41,11 @@ export default function Posiciones() {
   }
 
   return (
-    <main className="mx-auto flex w-full max-w-6xl flex-col gap-6 px-6 pb-14 pt-8">
+    <main className="mx-auto flex w-full max-w-6xl flex-col gap-6 px-4 pb-14 pt-7 sm:px-7">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div className="flex min-w-72 flex-1 flex-col gap-1.5">
-          <h1 className="text-3xl font-bold tracking-tight">Posiciones abiertas</h1>
-          <p className="text-[15px] text-zinc-500">
+          <h1 className="text-[32px] font-bold tracking-[-0.025em] leading-tight">Posiciones abiertas</h1>
+          <p className="text-[15px] text-muted">
             {posiciones ? `${posiciones.length} posiciones · ${tot.total} candidatos · ` : ""}cada CV contrastado con la red
             antes de la entrevista
           </p>
@@ -82,7 +82,7 @@ export default function Posiciones() {
           {posiciones.length === 0 ? (
             <div className={`${tarjeta} flex flex-col items-center gap-3 p-10 text-center`}>
               <p className="text-lg font-semibold">Aún no hay posiciones</p>
-              <p className="max-w-md text-sm text-zinc-500">
+              <p className="max-w-md text-sm text-muted">
                 Trae tus ofertas desde tu ATS o tu página de empleo, o sube la descripción del puesto.
               </p>
               <Link href="/import" className={btn1}>
@@ -91,46 +91,46 @@ export default function Posiciones() {
             </div>
           ) : (
             <>
-              <div className="hidden overflow-hidden rounded-xl border border-stone-200 bg-white md:block">
+              <div className="hidden overflow-hidden rounded-panel border border-rule bg-surface md:block">
                 <table className="w-full border-separate border-spacing-0 text-left">
                   <thead>
-                    <tr className="text-xs font-semibold uppercase tracking-wide text-zinc-500">
-                      <th scope="col" className="border-b border-stone-100 px-4 py-3.5">Posición</th>
-                      <th scope="col" className="border-b border-stone-100 px-4 py-3.5 text-right">Candidatos</th>
-                      <th scope="col" className="border-b border-stone-100 px-4 py-3.5">Comprobados</th>
-                      <th scope="col" className="border-b border-stone-100 px-4 py-3.5">Pendiente de ti</th>
+                    <tr className="text-[13px] font-semibold text-muted">
+                      <th scope="col" className="border-b border-ink px-4 py-3.5">Posición</th>
+                      <th scope="col" className="border-b border-ink px-4 py-3.5 text-right">Candidatos</th>
+                      <th scope="col" className="border-b border-ink px-4 py-3.5">Comprobados</th>
+                      <th scope="col" className="border-b border-ink px-4 py-3.5">Pendiente de ti</th>
                     </tr>
                   </thead>
                   <tbody>
                     {filas.map(({ p, r }) => (
-                      <tr key={p.id} className="group hover:bg-stone-50">
-                        <th scope="row" className="border-b border-stone-100 px-4 py-3 font-normal group-last:border-0">
-                          <Link href={`/positions/${p.id}`} className="flex min-h-11 flex-col justify-center hover:text-blue-800">
-                            <span className="text-[15px] font-semibold">{p.titulo}</span>
-                            <span className="text-[13px] text-zinc-500">
+                      <tr key={p.id} className="group hover:bg-none-tint">
+                        <th scope="row" className="border-b border-rule px-4 py-3 font-normal group-last:border-0">
+                          <Link href={`/positions/${p.id}`} className="flex min-h-11 flex-col justify-center hover:text-accent">
+                            <span className="text-base font-semibold">{p.titulo}</span>
+                            <span className="text-[13px] text-muted">
                               {[p.departamento, p.ubicacion].filter(Boolean).join(" · ")}
                               {dondePublicada(p) && ` · en ${dondePublicada(p)}`}
                             </span>
                           </Link>
                         </th>
-                        <td className="border-b border-stone-100 px-4 py-3 text-right text-[15px] font-semibold tabular-nums group-last:border-0">
+                        <td className="border-b border-rule px-4 py-3 text-right font-mono text-[15px] font-medium group-last:border-0">
                           {r.total}
                         </td>
-                        <td className="border-b border-stone-100 px-4 py-3 group-last:border-0">
+                        <td className="border-b border-rule px-4 py-3 group-last:border-0">
                           {r.total ? (
                             <div className="flex items-center gap-2.5 whitespace-nowrap">
-                              <div aria-hidden className="h-1.5 w-14 overflow-hidden rounded bg-stone-200">
-                                <div className="h-1.5 bg-zinc-900" style={{ width: `${(r.comprobados / r.total) * 100}%` }} />
+                              <div aria-hidden className="h-1.5 w-14 overflow-hidden rounded bg-rule">
+                                <div className="h-1.5 bg-ink" style={{ width: `${(r.comprobados / r.total) * 100}%` }} />
                               </div>
-                              <span className="text-sm tabular-nums">
+                              <span className="font-mono text-[13px]">
                                 {r.comprobados} de {r.total}
                               </span>
                             </div>
                           ) : (
-                            <span className="text-sm text-zinc-500">Sin candidatos todavía</span>
+                            <span className="text-sm text-muted">Sin candidatos todavía</span>
                           )}
                         </td>
-                        <td className="border-b border-stone-100 px-4 py-3 group-last:border-0">
+                        <td className="border-b border-rule px-4 py-3 group-last:border-0">
                           <Pendiente p={p} r={r} />
                         </td>
                       </tr>
@@ -144,7 +144,7 @@ export default function Posiciones() {
                   <Link key={p.id} href={`/positions/${p.id}`} className={`${tarjeta} flex flex-col gap-2.5 p-4`}>
                     <span className="flex justify-between gap-3">
                       <span className="text-base font-semibold">{p.titulo}</span>
-                      <span className="whitespace-nowrap text-sm text-zinc-500">
+                      <span className="whitespace-nowrap font-mono text-[13px] text-muted">
                         {r.comprobados} de {r.total}
                       </span>
                     </span>
@@ -155,7 +155,7 @@ export default function Posiciones() {
             </>
           )}
 
-          <button onClick={restablecer} className="self-start text-[13px] text-zinc-500 underline-offset-2 hover:underline">
+          <button onClick={restablecer} className="self-start text-[13px] text-muted underline-offset-2 hover:underline">
             Volver a las posiciones de ejemplo
           </button>
         </>
@@ -167,11 +167,11 @@ export default function Posiciones() {
 function Cifra({ titulo, valor, de, nota, rojo }: { titulo: string; valor: number; de?: number; nota?: string; rojo?: boolean }) {
   return (
     <div className={`${tarjeta} flex flex-col gap-1 px-5 py-4`}>
-      <span className="text-[13px] text-zinc-500">{titulo}</span>
-      <span className="text-[28px] font-bold tracking-tight">
+      <span className="text-[13px] text-muted">{titulo}</span>
+      <span className="font-mono text-[28px] font-medium tracking-[-0.02em]">
         {valor}{" "}
-        {de !== undefined && <span className="text-[15px] font-medium text-zinc-500">de {de}</span>}
-        {nota && <span className={`text-[15px] font-medium ${rojo ? "text-red-700" : "text-zinc-500"}`}>{nota}</span>}
+        {de !== undefined && <span className="font-sans text-[15px] font-normal text-muted">de {de}</span>}
+        {nota && <span className={`font-sans text-[15px] font-semibold ${rojo ? "text-risk" : "text-muted"}`}>{nota}</span>}
       </span>
     </div>
   );
@@ -181,20 +181,20 @@ function Pendiente({ p, r, dentroDeEnlace }: { p: Posicion; r: ReturnType<typeof
   const chips = [];
   if (p.requisitosEstado === "leyendo")
     chips.push(
-      <span key="l" className="inline-flex items-center gap-2 text-sm text-zinc-500">
+      <span key="l" className="inline-flex items-center gap-2 text-sm text-muted">
         <Spinner /> Leyendo la oferta
       </span>,
     );
   if (r.primero) chips.push(<Chip key="a" tono="riesgo">{r.primero} validar primero</Chip>);
   if (r.validar) chips.push(<Chip key="m" tono="revisar">{r.validar} a validar</Chip>);
   if (r.sinComprobar) chips.push(<Chip key="s" tono="ninguno">{r.sinComprobar} sin comprobar</Chip>);
-  if (!r.total && dentroDeEnlace) return <span className="text-sm font-semibold text-blue-800">Añadir candidatos</span>;
+  if (!r.total && dentroDeEnlace) return <span className="text-sm font-semibold text-accent">Añadir candidatos</span>;
   if (!r.total)
     return (
-      <Link href={`/positions/${p.id}/add`} className="text-sm font-semibold text-blue-800 hover:text-blue-950">
+      <Link href={`/positions/${p.id}/add`} className="text-sm font-semibold text-accent hover:underline">
         Añadir candidatos
       </Link>
     );
-  if (!chips.length) return <span className="text-sm text-zinc-500">Nada pendiente</span>;
+  if (!chips.length) return <span className="text-sm text-muted">Nada pendiente</span>;
   return <div className="flex flex-wrap gap-1.5">{chips}</div>;
 }

@@ -37,7 +37,7 @@ export function VistaPosicion() {
 
   const [comprobandoTodos, setComprobandoTodos] = useState(false);
 
-  if (error) return <main className="mx-auto w-full max-w-6xl px-6 pt-8"><Aviso>{error}</Aviso></main>;
+  if (error) return <main className="mx-auto w-full max-w-6xl px-4 pt-8 sm:px-7"><Aviso>{error}</Aviso></main>;
   if (!posicion) return <Cargando />;
 
   const pendientes = posicion.candidatos.filter((c) => c.estado === "pendiente" || c.estado === "error");
@@ -75,13 +75,13 @@ export function VistaPosicion() {
   ].filter(Boolean);
 
   return (
-    <main className="mx-auto flex w-full max-w-6xl flex-col gap-5 px-6 pb-14 pt-5">
+    <main className="mx-auto flex w-full max-w-6xl flex-col gap-6 px-4 pb-14 pt-5 sm:px-7">
       <div className="flex flex-col gap-2.5">
         <Miga pasos={[{ href: "/", texto: "Posiciones" }, { texto: posicion.titulo }]} />
         <div className="flex flex-wrap items-end justify-between gap-4">
           <div className="flex min-w-72 flex-1 flex-col gap-1.5">
-            <h1 className="text-3xl font-bold tracking-tight">{posicion.titulo}</h1>
-            <p className="text-[15px] text-zinc-500">{sub.join(" · ")}</p>
+            <h1 className="text-[32px] font-bold tracking-[-0.025em] leading-tight">{posicion.titulo}</h1>
+            <p className="text-[15px] text-muted">{sub.join(" · ")}</p>
           </div>
           <div className="flex flex-wrap gap-2.5">
             {pendientes.some((c) => c.estado === "pendiente") && (
@@ -104,7 +104,7 @@ export function VistaPosicion() {
       {filas.length === 0 ? (
         <div className={`${tarjeta} flex flex-col items-center gap-3 p-10 text-center`}>
           <p className="text-lg font-semibold">Sin candidatos todavía</p>
-          <p className="max-w-md text-sm text-zinc-500">
+          <p className="max-w-md text-sm text-muted">
             Sube sus CV en PDF y se comprueban solos. Los ordenaremos según lo que pide esta posición.
           </p>
           <Link href={`/positions/${id}/add`} className={btn1}>
@@ -114,23 +114,23 @@ export function VistaPosicion() {
       ) : (
         <section aria-labelledby="cola" className="flex flex-col gap-2.5">
           <div className="flex flex-wrap items-baseline justify-between gap-2">
-            <h2 id="cola" className="text-lg font-bold">
+            <h2 id="cola" className="text-lg font-bold tracking-[-0.01em]">
               Orden de validación
             </h2>
-            <p className="text-[13px] text-zinc-500">
+            <p className="text-[13px] text-muted">
               Primero, quien apoya lo imprescindible en etapas que no cuadran con la red.
             </p>
           </div>
 
-          <div className="hidden overflow-hidden rounded-xl border border-stone-200 bg-white lg:block">
+          <div className="hidden overflow-hidden rounded-panel border border-rule bg-surface lg:block">
             <table className="w-full border-separate border-spacing-0 text-left">
               <thead>
-                <tr className="text-xs font-semibold uppercase tracking-wide text-zinc-500">
-                  <th scope="col" className="w-[24%] border-b border-stone-100 px-4 py-3.5">Candidato</th>
-                  <th scope="col" className="w-[12%] border-b border-stone-100 px-4 py-3.5">Veredicto</th>
-                  <th scope="col" className="w-[26%] border-b border-stone-100 px-4 py-3.5">Qué validar</th>
-                  <th scope="col" className="w-[22%] border-b border-stone-100 px-4 py-3.5">Siguiente paso</th>
-                  <th scope="col" className="w-[16%] border-b border-stone-100 px-4 py-3.5">Referencias</th>
+                <tr className="text-[13px] font-semibold text-muted">
+                  <th scope="col" className="w-[24%] border-b border-ink px-4 py-3.5">Candidato</th>
+                  <th scope="col" className="w-[12%] border-b border-ink px-4 py-3.5">Veredicto</th>
+                  <th scope="col" className="w-[26%] border-b border-ink px-4 py-3.5">Qué validar</th>
+                  <th scope="col" className="w-[22%] border-b border-ink px-4 py-3.5">Siguiente paso</th>
+                  <th scope="col" className="w-[16%] border-b border-ink px-4 py-3.5">Referencias</th>
                 </tr>
               </thead>
               <tbody>
@@ -161,7 +161,7 @@ export function VistaPosicion() {
               />
             ))}
           </div>
-          <p className="text-[13px] text-zinc-500">Al pulsar un candidato se abre su ficha con el check completo.</p>
+          <p className="text-[13px] text-muted">Al pulsar un candidato se abre su ficha con el check completo.</p>
         </section>
       )}
     </main>
@@ -185,15 +185,15 @@ interface PropsCandidato {
 function Fila({ posId, c, pr, requisitos, onComprobar, onAutorizacion }: PropsCandidato & { requisitos: number }) {
   const [pegar, setPegar] = useState(false);
   const enRed = c.resultado?.candidato ? "Miembro de la red" : c.resultado ? "Fuera de la red" : c.fichero ?? "CV recibido";
-  const td = "border-b border-stone-100 px-4 py-3.5 align-top group-last:border-0";
+  const td = "border-b border-rule px-4 py-3.5 align-top group-last:border-0";
   return (
     <>
-      <tr className="group hover:bg-stone-50">
+      <tr className="group hover:bg-none-tint">
         <th scope="row" className={`${td} font-normal`}>
-          <Link href={`/positions/${posId}/candidates/${c.id}`} className="flex min-h-11 flex-col gap-0.5 hover:text-blue-800">
-            <span className="text-[15px] font-semibold">{c.nombre}</span>
-            {c.titular && <span className="text-[13px] text-zinc-500">{[c.titular, c.ciudad].filter(Boolean).join(" · ")}</span>}
-            <span className="text-[13px] text-zinc-500">{enRed}</span>
+          <Link href={`/positions/${posId}/candidates/${c.id}`} className="flex min-h-11 flex-col gap-0.5 hover:text-accent">
+            <span className="text-base font-semibold">{c.nombre}</span>
+            {c.titular && <span className="text-[13px] text-muted">{[c.titular, c.ciudad].filter(Boolean).join(" · ")}</span>}
+            <span className="text-[13px] text-muted">{enRed}</span>
           </Link>
         </th>
         <td className={td}>
@@ -204,19 +204,19 @@ function Fila({ posId, c, pr, requisitos, onComprobar, onAutorizacion }: PropsCa
         </td>
         <td className={td}>
           {c.estado === "comprobando" ? (
-            <span className="inline-flex items-center gap-2 text-sm text-zinc-500">
+            <span className="inline-flex items-center gap-2 text-sm text-muted">
               <Spinner /> Comprobando…
             </span>
           ) : c.estado === "error" ? (
-            <span className="text-sm text-red-800">{c.error}</span>
+            <span className="text-sm text-risk">{c.error}</span>
           ) : c.estado === "pendiente" ? (
-            <span className="text-sm text-zinc-500">—</span>
+            <span className="text-sm text-muted">Pendiente de comprobar</span>
           ) : (
             <div className="flex flex-col gap-0.5">
-              <span className={`text-sm font-semibold ${pr.nivel === "alta" ? "text-red-800" : pr.nivel === "media" ? "text-amber-800" : ""}`}>
+              <span className={`text-sm font-semibold ${pr.nivel === "alta" ? "text-risk" : pr.nivel === "media" ? "text-review" : ""}`}>
                 {pr.titular}
               </span>
-              {resumenCobertura(pr, requisitos) && <span className="text-[13px] text-zinc-500">{resumenCobertura(pr, requisitos)}</span>}
+              {resumenCobertura(pr, requisitos) && <span className="text-[13px] text-muted">{resumenCobertura(pr, requisitos)}</span>}
             </div>
           )}
         </td>
@@ -230,7 +230,7 @@ function Fila({ posId, c, pr, requisitos, onComprobar, onAutorizacion }: PropsCa
               Pegar el texto
             </button>
           ) : c.estado === "listo" ? (
-            <span className="text-sm text-zinc-700">{pr.siguiente}</span>
+            <span className="text-sm text-ink">{pr.siguiente}</span>
           ) : null}
         </td>
         <td className={td}>
@@ -239,7 +239,7 @@ function Fila({ posId, c, pr, requisitos, onComprobar, onAutorizacion }: PropsCa
       </tr>
       {pegar && (
         <tr>
-          <td colSpan={5} className="border-b border-stone-100 px-4 py-3">
+          <td colSpan={5} className="border-b border-rule px-4 py-3">
             <PegarTexto
               onEnviar={(t) => {
                 setPegar(false);
@@ -260,23 +260,23 @@ function TarjetaCandidato({ posId, c, pr, onComprobar, onAutorizacion }: PropsCa
       <Link href={`/positions/${posId}/candidates/${c.id}`} className="flex items-start justify-between gap-3">
         <span className="flex flex-col">
           <span className="text-base font-semibold">{c.nombre}</span>
-          {c.titular && <span className="text-[13px] text-zinc-500">{c.titular}</span>}
+          {c.titular && <span className="text-[13px] text-muted">{c.titular}</span>}
         </span>
         <ChipPrioridad nivel={pr.nivel} />
       </Link>
       {c.estado === "listo" && (
         <>
           <p className="text-sm">
-            <span className={`font-semibold ${pr.nivel === "alta" ? "text-red-800" : pr.nivel === "media" ? "text-amber-800" : ""}`}>
+            <span className={`font-semibold ${pr.nivel === "alta" ? "text-risk" : pr.nivel === "media" ? "text-review" : ""}`}>
               {pr.titular}
             </span>
           </p>
-          <p className="text-[13px] text-zinc-500">{pr.siguiente}</p>
+          <p className="text-[13px] text-muted">{pr.siguiente}</p>
           <Autorizacion c={c} onCambio={onAutorizacion} />
         </>
       )}
       {c.estado === "comprobando" && (
-        <span className="inline-flex items-center gap-2 text-sm text-zinc-500">
+        <span className="inline-flex items-center gap-2 text-sm text-muted">
           <Spinner /> Comprobando…
         </span>
       )}
@@ -287,7 +287,7 @@ function TarjetaCandidato({ posId, c, pr, onComprobar, onAutorizacion }: PropsCa
       )}
       {c.estado === "error" && (
         <>
-          <p className="text-sm text-red-800">{c.error}</p>
+          <p className="text-sm text-risk">{c.error}</p>
           {pegar ? (
             <PegarTexto
               onEnviar={(t) => {
@@ -307,12 +307,12 @@ function TarjetaCandidato({ posId, c, pr, onComprobar, onAutorizacion }: PropsCa
 }
 
 function Autorizacion({ c, onCambio }: { c: CandidatoPos; onCambio: (v: CandidatoPos["autorizacion"]) => void }) {
-  if (!c.resultado?.referentes.length) return <span className="text-[13px] text-zinc-500">Nadie en la red</span>;
-  if (c.autorizacion === "si") return <span className="text-sm font-semibold text-emerald-800">Autorizado</span>;
+  if (!c.resultado?.referentes.length) return <span className="text-[13px] text-muted">Nadie en la red</span>;
+  if (c.autorizacion === "si") return <span className="text-sm font-semibold text-ok">Autorizado</span>;
   if (c.autorizacion === "pedida")
     return (
       <div className="flex flex-col items-start">
-        <span className="text-[13px] text-amber-800">Pedida · mensaje copiado</span>
+        <span className="text-[13px] text-review">Pedida · mensaje copiado</span>
         <button onClick={() => onCambio("si")} className={enlace}>
           Ha dicho que sí
         </button>
@@ -320,7 +320,7 @@ function Autorizacion({ c, onCambio }: { c: CandidatoPos; onCambio: (v: Candidat
     );
   return (
     <div className="flex flex-col items-start gap-1.5">
-      <span className="text-[13px] text-amber-800">Sin autorizar</span>
+      <span className="text-[13px] text-review">Sin autorizar</span>
       <button onClick={() => onCambio("pedida")} className={btn2} title="Copia un mensaje para pedírsela al candidato">
         Pedir autorización
       </button>
@@ -343,7 +343,7 @@ function PegarTexto({ onEnviar }: { onEnviar: (texto: string) => void }) {
   );
 }
 
-// —— Requirements of the position ——
+// Requirements of the position
 
 function Requisitos({ posicion, onCambio }: { posicion: Posicion; onCambio: (p: Posicion) => void }) {
   const [subiendo, setSubiendo] = useState(false);
@@ -387,10 +387,10 @@ function Requisitos({ posicion, onCambio }: { posicion: Posicion; onCambio: (p: 
     <section aria-labelledby="req" className={`${tarjeta} flex flex-col gap-4 p-5`}>
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="flex flex-col gap-1">
-          <h2 id="req" className="text-lg font-bold">
+          <h2 id="req" className="text-lg font-bold tracking-[-0.01em]">
             Qué importa en esta posición
           </h2>
-          <p className="text-[13px] text-zinc-500">
+          <p className="text-[13px] text-muted">
             {posicion.documentos.length
               ? `Leído de ${posicion.documentos.join(", ")}. `
               : posicion.requisitos.length && posicion.fuente !== "ejemplo"
@@ -417,26 +417,26 @@ function Requisitos({ posicion, onCambio }: { posicion: Posicion; onCambio: (p: 
       </div>
 
       {posicion.enfoque && !leyendo && (
-        <p className="rounded-[10px] border-l-4 border-blue-700 bg-blue-50 px-3.5 py-2.5 text-[15px] text-zinc-900">
-          <span className="font-semibold text-blue-900">Prioridad de validación. </span>
+        <p className="border-y border-rule py-3 text-[15px] text-ink">
+          <span className="font-semibold">Prioridad de validación. </span>
           {posicion.enfoque}
         </p>
       )}
 
       {leyendo && (
-        <p className="inline-flex items-center gap-2 text-sm text-zinc-600">
+        <p className="inline-flex items-center gap-2 text-sm text-muted">
           <Spinner /> Claude está leyendo y ajustando los requisitos y la prioridad…
         </p>
       )}
       {error && <Aviso>{error}</Aviso>}
 
       {posicion.requisitos.length === 0 && !leyendo ? (
-        <p className="text-sm text-zinc-500">
+        <p className="text-sm text-muted">
           Aún no hay requisitos. Escribe abajo qué buscas, o sube la oferta, y Claude sacará lo que se puede comprobar
           con la trayectoria.
         </p>
       ) : (
-        <ul className="flex flex-col divide-y divide-stone-100">
+        <ul className="flex flex-col divide-y divide-rule">
           {posicion.requisitos.map((r) => (
             <li key={r.id} className="flex flex-wrap items-center justify-between gap-3 py-2">
               <span className="flex min-w-0 flex-1 items-center gap-2.5">
@@ -452,7 +452,7 @@ function Requisitos({ posicion, onCambio }: { posicion: Posicion; onCambio: (p: 
               <button
                 onClick={() => guardar(posicion.requisitos.filter((x) => x.id !== r.id))}
                 aria-label={`Quitar «${r.texto}»`}
-                className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-lg text-zinc-400 hover:bg-stone-100 hover:text-zinc-700"
+                className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-control text-muted hover:bg-none-tint hover:text-ink"
               >
                 ×
               </button>
@@ -462,7 +462,7 @@ function Requisitos({ posicion, onCambio }: { posicion: Posicion; onCambio: (p: 
       )}
 
       <form
-        className="flex flex-col gap-2 rounded-[10px] bg-stone-50 p-3.5"
+        className="flex flex-col gap-2 rounded-control bg-paper p-3.5"
         onSubmit={(e) => {
           e.preventDefault();
           const body = new FormData();
@@ -484,16 +484,16 @@ function Requisitos({ posicion, onCambio }: { posicion: Posicion; onCambio: (p: 
           rows={3}
           disabled={leyendo}
           placeholder="Lo que te dijo el hiring manager, qué falló en la última contratación, un requisito («3+ años de backend en Java») o el enlace a la oferta"
-          className={`${campo} min-h-0 bg-white py-2.5 text-sm`}
+          className={`${campo} min-h-0 bg-surface py-2.5 text-sm`}
         />
         <div className="flex flex-wrap items-center gap-3">
           <button type="submit" disabled={!texto.trim() || leyendo} className={btn1}>
             {leyendo && <Spinner />} Sacar conclusiones
           </button>
-          <span className="text-[13px] text-zinc-500">Claude ajusta los requisitos y la prioridad de validación con lo que escribas.</span>
+          <span className="text-[13px] text-muted">Claude ajusta los requisitos y la prioridad de validación con lo que escribas.</span>
         </div>
       </form>
-      <p className="text-xs text-zinc-500">
+      <p className="text-xs text-muted">
         Solo cuentan los requisitos que se ven en la trayectoria: puestos, tecnologías en el nombre del puesto, sectores y años.
       </p>
     </section>
