@@ -100,7 +100,7 @@ export function FichaCandidato() {
           )}
 
           {informeEstado === "idle" && !informe && (
-            <button onClick={pedirInforme} className={`${btn2} self-start`}>
+            <button onClick={pedirInforme} className={`${btn2} max-w-full self-start whitespace-normal! py-2 text-left`}>
               Pedir a Claude resumen, preguntas de entrevista y mensaje al referente
             </button>
           )}

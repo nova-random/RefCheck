@@ -29,3 +29,7 @@ test("reports line numbers", () => {
 test("flags hex colours in SVG attributes", () => {
   assert.equal(findViolations('<svg fill="none" stroke="#52525B">').length, 1);
 });
+
+test("flags retired colours on accent and caret utilities", () => {
+  assert.equal(findViolations('<input className="accent-blue-700 caret-zinc-900">').length, 2);
+});

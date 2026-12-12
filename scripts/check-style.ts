@@ -5,7 +5,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 
 const RULES = [
-  /\b(?:bg|text|border|ring|outline|divide|decoration|placeholder|from|via|to|fill|stroke|shadow)-(?:zinc|stone|slate|gray|neutral|red|amber|emerald|green|blue|indigo|sky|violet|purple|yellow|orange|rose|teal|cyan)-\d{2,3}(?:\/\d+)?\b/g,
+  /\b(?:bg|text|border|ring|outline|divide|decoration|placeholder|from|via|to|fill|stroke|shadow|accent|caret)-(?:zinc|stone|slate|gray|neutral|red|amber|emerald|green|blue|indigo|sky|violet|purple|yellow|orange|rose|teal|cyan)-\d{2,3}(?:\/\d+)?\b/g,
   /\[#[0-9a-fA-F]{3,8}\]/g,
   /\b(?:stroke|fill|color)="#[0-9a-fA-F]{3,8}"/g,
   /\buppercase\b[^"'`]*\btracking-(?:wide|wider|widest)\b/g,

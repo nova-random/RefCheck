@@ -165,7 +165,7 @@ export function FromAts({
                         type="checkbox"
                         checked={elegidos.has(i.externalId)}
                         onChange={() => alternar(i.externalId)}
-                        className="h-[18px] w-[18px] shrink-0 accent-zinc-900"
+                        className="h-[18px] w-[18px] shrink-0"
                       />
                       <span className="flex min-w-0 flex-1 flex-col">
                         <span className="text-sm font-semibold">{i.nombre}</span>

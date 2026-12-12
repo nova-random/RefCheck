@@ -133,7 +133,7 @@ export function EjemploRed({ onAnadir }: { onAnadir: (personaId: string, nombre:
       </select>
       <div className="flex flex-wrap items-center justify-between gap-3">
         <label className="flex min-h-11 items-center gap-2 text-sm">
-          <input type="checkbox" checked={mentiras} onChange={(e) => setMentiras(e.target.checked)} className="h-4 w-4 accent-zinc-900" />
+          <input type="checkbox" checked={mentiras} onChange={(e) => setMentiras(e.target.checked)} className="h-4 w-4" />
           Con mentiras
         </label>
         <button

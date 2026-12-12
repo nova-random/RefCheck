@@ -166,7 +166,7 @@ function DesdePlataforma() {
                 on ? "border-accent bg-accent-tint ring-1 ring-rule" : "border-rule bg-surface hover:border-control-border"
               }`}
             >
-              <input type="checkbox" checked={on} onChange={() => alternarPlataforma(p.id)} className="h-4 w-4 accent-blue-700" />
+              <input type="checkbox" checked={on} onChange={() => alternarPlataforma(p.id)} className="h-4 w-4" />
               {p.nombre}
             </label>
           );
@@ -253,7 +253,7 @@ function DesdePlataforma() {
                         type="checkbox"
                         checked={elegidas.has(o.externalId)}
                         onChange={() => alternar(o.externalId)}
-                        className="h-[18px] w-[18px] shrink-0 accent-zinc-900"
+                        className="h-[18px] w-[18px] shrink-0"
                       />
                       <span className="flex min-w-0 flex-1 flex-col gap-0.5">
                         <span className="text-[15px] font-semibold">{o.titulo}</span>

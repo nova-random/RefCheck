@@ -239,11 +239,11 @@ const NIVEL_VEREDICTO: Record<Tono, string> = {
   pendiente: "text-ink",
 };
 
-function Dato({ n, texto }: { n: number; texto: string }) {
+export function Dato({ n, texto }: { n: number; texto: string }) {
   return (
-    <div className="py-3.5">
-      <dd className={`${num} text-2xl font-medium`}>{n}</dd>
+    <div className="flex flex-col-reverse py-3.5">
       <dt className={tMeta}>{texto}</dt>
+      <dd className={`${num} text-2xl font-medium`}>{n}</dd>
     </div>
   );
 }
