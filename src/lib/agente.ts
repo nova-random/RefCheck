@@ -331,6 +331,11 @@ export function aplicarAgente(perfil: Perfil, e: EstadoAgente | null | undefined
     const prev: Check | undefined = checks[r.id];
     if (!prev || r.status === "unverified" || !r.sources.length) continue;
     const nombres = new Set(r.sources.map((s) => s.name));
+    // A referee who spoke to it already decided it (lib/referentes.ts): the agent adds its sources, it doesn't overrule.
+    if (prev.status !== "unverified" && prev.sources.some((s) => s.kind === "Reference")) {
+      checks[r.id] = { ...prev, sources: [...prev.sources, ...r.sources.filter((s) => !prev.sources.some((x) => x.name === s.name))] };
+      continue;
+    }
     checks[r.id] = {
       ...prev,
       status: r.status,

@@ -193,16 +193,18 @@ export function Ficha({
                 The message says who asks, not for which role.
               </p>
             </div>
-            <button
-              type="button"
-              className={btn1}
-              disabled={!!ocupado || pendiente}
-              title={pendiente ? "Wait for the agent: it is also finding ex-colleagues in Nova." : undefined}
-              onClick={() => enviar({ accion: "preguntar" })}
-            >
-              {ocupado === "preguntar" && <Spinner />}
-              {contactos.length ? "Ask again" : "Ask referees"}
-            </button>
+            {!contactos.some((ct) => ct.estado !== "borrador") && (
+              <button
+                type="button"
+                className={btn1}
+                disabled={!!ocupado || pendiente}
+                title={pendiente ? "Wait for the agent: it is also finding ex-colleagues in Nova." : undefined}
+                onClick={() => enviar({ accion: "preguntar" })}
+              >
+                {ocupado === "preguntar" && <Spinner />}
+                {contactos.length ? "Ask again" : "Ask referees"}
+              </button>
+            )}
           </div>
 
           {error && <Aviso>{error}</Aviso>}

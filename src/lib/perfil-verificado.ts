@@ -44,7 +44,9 @@ const revisiones = new Map<string, Revision>();
 /** Embellishment risk and critical claims: Claude when there is a key, the signals alone otherwise. */
 async function revisionDe(c: CandidatoPos, pos: Posicion, perfil: Perfil): Promise<Revision> {
   const requisitos = pos.requisitos.map((r) => `${r.critico ? "!" : ""}${r.texto}`).join("|");
-  const clave = `${pos.id}|${c.id}|${c.comprobado ?? c.creado}|${requisitos}|${pos.enfoque ?? ""}|${hayClave()}`;
+  // What referees answered is part of the key: their replies re-run the review (risk and critical claims).
+  const refs = (c.referentes ?? []).flatMap((ct) => ct.preguntas.map((p) => p.respuesta?.clasificacion ?? "-")).join(",");
+  const clave = `${pos.id}|${c.id}|${c.comprobado ?? c.creado}|${requisitos}|${pos.enfoque ?? ""}|${hayClave()}|${refs}`;
   const hit = revisiones.get(clave);
   if (hit) return hit;
 

@@ -4,17 +4,21 @@
 // records the answer (client tool `registrar_respuesta`, declared in scripts/elevenlabs-agente.ts).
 // On a real link (lib/testigo.ts) the agent asks the questions the recruiter approved, and when the call ends
 // the transcript goes to POST /api/witness/reply, where it is read like any reply. The demo saves nothing.
+// Hanging up: the agent calls its end_call tool after the goodbye (scripts/elevenlabs-agente.ts); if it doesn't,
+// the page hangs up itself once the goodbye has been said and the witness adds nothing.
 import { ConversationProvider, useConversation } from "@elevenlabs/react";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import type { Conversacion } from "@/lib/candidate-area";
-import { ESTADO, Marca, Nota, boton, boton2, entrada, type Estado } from "./brand";
+import { boton, boton2, entrada } from "./brand";
 
 interface Mensaje {
   de: "agente" | "testigo";
   texto: string;
 }
-/** What the agent records, in the app's own terms (lib/referentes.ts). */
-const A_ESTADO: Record<string, Estado> = { confirma: "verificada", matiza: "matizada", contradice: "desmentida", no_sabe: "pendiente" };
+/** A goodbye from the agent: once it has finished saying it, the call can end. */
+const DESPEDIDA = /\b(adi[oó]s|hasta luego|hasta pronto|que vaya bien|que te vaya bien|good ?bye|bye|take care)\b/i;
+/** How long after the goodbye the page waits for the witness before hanging up. */
+const ESPERA_COLGAR = 4000;
 
 export function WitnessVoice({ conversacion, token }: { conversacion: Conversacion; token: string }) {
   return (
@@ -26,7 +30,6 @@ export function WitnessVoice({ conversacion, token }: { conversacion: Conversaci
 
 function Llamada({ c, token }: { c: Conversacion; token: string }) {
   const [mensajes, setMensajes] = useState<Mensaje[]>([]);
-  const [marca, setMarca] = useState<{ estado: Estado; nota: string } | null>(null);
   const [fase, setFase] = useState<"antes" | "abriendo" | "hablando" | "fin">("antes");
   const [error, setError] = useState<string | null>(null);
   const [texto, setTexto] = useState("");
@@ -38,6 +41,8 @@ function Llamada({ c, token }: { c: Conversacion; token: string }) {
   const [envio, setEnvio] = useState<"enviando" | "enviado" | { error: string } | null>(c.respondida ? "enviado" : null);
   const transcripcion = useRef<Mensaje[]>([]);
   const enviada = useRef(!!c.respondida);
+  // The agent said goodbye and the witness hasn't spoken since: hang up when it stops talking.
+  const [despedida, setDespedida] = useState(false);
 
   const conv = useConversation({
     onMessage: (m) => {
@@ -45,20 +50,19 @@ function Llamada({ c, token }: { c: Conversacion; token: string }) {
       if (m.message?.trim()) {
         transcripcion.current = [...transcripcion.current, { de, texto: m.message }];
         setMensajes((x) => [...x, { de, texto: m.message }]);
+        setDespedida(de === "agente" && DESPEDIDA.test(m.message));
       }
     },
     onConnect: () => setFase("hablando"),
     onDisconnect: () => {
+      setDespedida(false);
       setFase((f) => (f === "antes" ? f : "fin"));
       void mandar();
     },
     onError: (e) => setError(typeof e === "string" ? e : "The call dropped. You can start it again."),
     clientTools: {
-      registrar_respuesta: (p: Record<string, unknown>) => {
-        const estado = A_ESTADO[String(p.resultado)] ?? "pendiente";
-        setMarca({ estado, nota: String(p.nota ?? "").slice(0, 160) || ESTADO[estado].texto });
-        return "recorded";
-      },
+      // The verdict stays with the agent and the recruiter: what the CV says is never shown to the witness.
+      registrar_respuesta: () => "recorded",
     },
   });
 
@@ -66,6 +70,31 @@ function Llamada({ c, token }: { c: Conversacion; token: string }) {
     const caja = fin.current?.parentElement;
     if (caja) caja.scrollTop = caja.scrollHeight;
   }, [mensajes]);
+
+  // Backstop for end_call: after the goodbye, once the agent's voice has stopped (in writing it never speaks),
+  // a short wait for the witness, then hang up. Anything the witness says cancels it.
+  const sesion = useRef(conv);
+  useEffect(() => {
+    sesion.current = conv;
+  });
+  const abierta = fase === "hablando";
+  useEffect(() => {
+    if (!despedida || !abierta || conv.isSpeaking) return;
+    const t = setTimeout(() => sesion.current.endSession(), ESPERA_COLGAR);
+    return () => clearTimeout(t);
+  }, [despedida, abierta, conv.isSpeaking]);
+
+  // Leaving the page hangs up too: no voice or open session left behind.
+  useEffect(
+    () => () => {
+      try {
+        sesion.current.endSession();
+      } catch {
+        // nothing was open
+      }
+    },
+    [],
+  );
 
   /** Real link: the call's transcript goes to the hiring team, once, when it ends with something said by the referee. */
   async function mandar() {
@@ -108,6 +137,7 @@ function Llamada({ c, token }: { c: Conversacion; token: string }) {
     e.preventDefault();
     if (!texto.trim()) return;
     conv.sendUserMessage(texto.trim());
+    setDespedida(false);
     transcripcion.current = [...transcripcion.current, { de: "testigo", texto: texto.trim() }];
     setMensajes((x) => [...x, { de: "testigo", texto: texto.trim() }]);
     setTexto("");
@@ -229,19 +259,13 @@ function Llamada({ c, token }: { c: Conversacion; token: string }) {
           <p className="text-[19px] font-semibold leading-tight">{c.candidato}</p>
           <p className="mt-3 border-b border-ink pb-1 text-[13px] font-semibold text-muted">What you are asked about</p>
           <div className="relative mt-3 pl-8">
-            <span className="absolute left-0 top-0">{marca && <Marca estado={marca.estado} />}</span>
-            <p className={`text-[15.5px] font-semibold leading-snug ${marca?.estado === "matizada" ? "underline decoration-wavy decoration-review underline-offset-4" : marca?.estado === "desmentida" ? "line-through decoration-risk/70" : ""}`}>
+            <p className="text-[15.5px] font-semibold leading-snug">
               {/* The job title and dates of the CV are not shown: the witness gives their own version first. */}
               Their time at {c.empresa}
             </p>
             <p className="mt-1 text-[13.5px] text-muted">
               What they did there and when, as you remember it
             </p>
-            {marca && (
-              <p className="mt-1">
-                <Nota estado={marca.estado}>{marca.nota}</Nota>
-              </p>
-            )}
           </div>
         </div>
         <div className="text-[13.5px] leading-relaxed text-muted">
