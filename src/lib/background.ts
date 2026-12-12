@@ -207,8 +207,8 @@ function publico(personaId: string): Antecedentes["publico"] {
 // —— all together ——
 
 export function antecedentes(c: CandidatoPos): Antecedentes | null {
-  // Only once the CV has been checked: before that we haven't looked anything up.
-  if (!c.claims || c.estado !== "listo") return null;
+  // Only once the CV has been checked: before that (or with verification off) we haven't looked anything up.
+  if (!c.claims || c.estado !== "listo" || !c.resultado) return null;
   const anios = c.claims.experiencias.map((e) => Number(e.inicio.slice(0, 4))).filter((n) => n > 1950);
   const primerAnio = anios.length ? Math.min(...anios) : 2018;
   const personaId = c.personaId ?? c.resultado?.candidato?.persona_id ?? null;

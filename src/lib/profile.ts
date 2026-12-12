@@ -20,7 +20,7 @@ import { historial, normalizar } from "./data";
 import { prioridad, type EstadoRequisito } from "./priority";
 import type { CandidatoPos, Posicion } from "./positions";
 import type { Etapa } from "./data";
-import type { Hallazgo, Referente } from "./types";
+import type { CvClaims, Hallazgo, Referente } from "./types";
 
 const MESES = [
   "Jan",
@@ -104,7 +104,8 @@ export function perfilDe(
 ): Perfil | null {
   const claims = c.claims;
   const r = c.resultado;
-  if (!claims || !r || c.estado !== "listo") return null;
+  if (!claims || c.estado !== "listo") return null;
+  if (!r) return perfilSinVerificar(c, claims, pos, empresa);
   const ant = antecedentes(c);
 
   const checks: Record<string, Check> = {};
@@ -660,6 +661,64 @@ export function perfilDe(
     requisitos: requisitosDe(c, pos),
     events: espaciados(events, checks),
     guide,
+  };
+}
+
+/**
+ * The CV laid out as it is, with nothing checked: for CVs read while verification is off (see
+ * VERIFICAR in server.ts). No marks, no questions, no timeline markers; every stage "as claimed".
+ */
+function perfilSinVerificar(c: CandidatoPos, claims: CvClaims, pos: Posicion, empresa: string): Perfil {
+  const exps = claims.experiencias;
+  const sections: CvSection[] = [
+    {
+      title: "Experience",
+      items: exps.map((x, i) => ({
+        id: `exp${i}`,
+        heading: [{ t: x.empresa }],
+        sub: [{ t: x.puesto + (x.ciudad ? ` · ${x.ciudad}` : "") }],
+        dates: [{ t: rango(x.inicio, x.fin) }],
+        bullets: x.descripcion ? [[{ t: x.descripcion.replace(/\.?$/, ".") }]] : [],
+      })),
+    },
+  ];
+  const lista = (title: string, id: string, ts: string[]) => {
+    const xs = ts.map((t) => t.trim()).filter(Boolean);
+    if (xs.length) sections.push({ title, items: [{ id, heading: [{ t: xs[0] }], sub: [], dates: [], bullets: xs.slice(1).map((t) => [{ t }]) }] });
+  };
+  lista("Education", "edu", claims.formacion);
+  const idiomas = (claims.idiomas ?? []).map((l) => (l.nivel ? `${l.idioma} (${l.nivel})` : l.idioma));
+  lista("Certifications & languages", "certs", [
+    ...(claims.certificaciones ?? []),
+    ...(idiomas.length ? [`Languages: ${idiomas.join(", ")}`] : []),
+  ]);
+  lista("Achievements", "logros", claims.logros ?? []);
+
+  const stages: Stage[] = exps.flatMap((x, i) =>
+    aMeses(x.inicio) === null
+      ? []
+      : [{ id: `exp${i}`, label: `${x.empresa} · ${x.puesto}`, claimed: [decimal(x.inicio, HOY - 1), x.fin ? decimal(x.fin, HOY) : HOY], found: null }],
+  );
+  const nombre = claims.nombre || c.nombre;
+  return {
+    job: { company: empresa, role: pos.titulo, appliedOn: fecha(c.creado), stage: "Screening" },
+    candidate: {
+      name: nombre,
+      initials: nombre.split(/\s+/).map((p) => p[0]).join("").slice(0, 2).toUpperCase(),
+      location: claims.ciudad ?? "",
+      headline: [
+        { t: [claims.titular, claims.anos_experiencia_declarados != null ? `${claims.anos_experiencia_declarados} years of experience` : null].filter(Boolean).join(". ") + "." },
+      ],
+      checkedOn: fecha(c.comprobado ?? c.creado),
+    },
+    sections,
+    checks: {},
+    checkOrder: [],
+    checkItem: {},
+    itemLabel: {},
+    stages,
+    events: [],
+    guide: [],
   };
 }
 
