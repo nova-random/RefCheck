@@ -402,7 +402,8 @@ export async function consultarAgente(e: EstadoAgente): Promise<EstadoAgente> {
       : leida;
   const progreso = l.eventos ? progresoDe(l.eventos, e.lineas) : e.progreso;
   if (l.estado === "corriendo") return { ...e, progreso };
-  const terminado = new Date().toISOString();
+  // When the session really ended (its last event), not when we happened to look: nobody may have been reading.
+  const terminado = l.eventos?.findLast((x) => x.processed_at)?.processed_at ?? new Date().toISOString();
   // Plan B: a failed session falls back on the saved run of this CV, when there is one (and says why).
   const plB = e.huella ? guardados[e.huella] : undefined;
   const planB = (motivo: string): EstadoAgente => ({
