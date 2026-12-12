@@ -3,8 +3,9 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import type { Perfil } from "@/app/candidate-profile/data";
-import { Aviso, Cargando, enlace } from "@/components/ui";
+import { Aviso, Cargando, enlace, FranjaSimulado } from "@/components/ui";
 import { candidatoGuardado } from "@/lib/copy";
+import { candidatoSimulado } from "@/lib/positions";
 import type { CandidatoPos } from "@/lib/positions";
 import { Ficha } from "./Ficha";
 
@@ -30,12 +31,15 @@ export function FromBrowser({ posId, cid, titulo, aviso }: { posId: string; cid:
   if (!estado) return <Cargando />;
   if (estado.perfil && estado.candidato)
     return (
-      <Ficha
-        posId={posId}
-        candidato={estado.candidato}
-        perfil={estado.perfil}
-        migas={[{ href: "/", texto: "Positions" }, { href: `/positions/${posId}`, texto: titulo }, { texto: estado.perfil.candidate.name }]}
-      />
+      <>
+        <FranjaSimulado motivo={candidatoSimulado(estado.candidato)} />
+        <Ficha
+          posId={posId}
+          candidato={estado.candidato}
+          perfil={estado.perfil}
+          migas={[{ href: "/", texto: "Positions" }, { href: `/positions/${posId}`, texto: titulo }, { texto: estado.perfil.candidate.name }]}
+        />
+      </>
     );
   return (
     <main className="mx-auto flex w-full max-w-6xl flex-col items-start gap-3 px-6 pt-8">

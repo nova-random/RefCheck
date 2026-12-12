@@ -1,10 +1,11 @@
 import Link from "next/link";
 import { connection } from "next/server";
 import { Suspense } from "react";
-import { Aviso, Cargando, enlace } from "@/components/ui";
+import { Aviso, Cargando, enlace, FranjaSimulado } from "@/components/ui";
 import { empresa } from "@/lib/company";
 import { perfilDe } from "@/lib/profile";
 import { evaluadosDe } from "@/lib/perfil-verificado";
+import { candidatoSimulado } from "@/lib/positions";
 import { obtener } from "@/lib/store";
 import { Ficha as FichaReferentes } from "./Ficha";
 import { FromBrowser } from "./FromBrowser";
@@ -41,11 +42,14 @@ async function Ficha({ params }: Pick<PageProps<"/positions/[id]/candidates/[cid
     );
 
   return (
-    <FichaReferentes
+    <>
+      <FranjaSimulado motivo={candidatoSimulado(c)} />
+      <FichaReferentes
       posId={pos.id}
       candidato={c}
       perfil={perfil}
       migas={[{ href: "/", texto: "Positions" }, { href: `/positions/${pos.id}`, texto: pos.titulo }, { texto: perfil.candidate.name }]}
-    />
+      />
+    </>
   );
 }

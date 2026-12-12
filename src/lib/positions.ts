@@ -134,3 +134,22 @@ export function dondePublicada(p: Pick<Posicion, "fuente" | "publicadaEn">): str
   if (["ejemplo", "manual", "documento", "enlace"].includes(p.fuente)) return null;
   return NOMBRE_FUENTE[p.fuente];
 }
+
+// —— what is made up ——
+// Shown with a "Simulated" mark wherever it appears, so nobody takes it for real data.
+
+/** Why a position is simulated, or null if it is real. */
+export function posicionSimulada(p: Pick<Posicion, "fuente" | "publicadaEn">): string | null {
+  if (p.fuente === "ejemplo") return "Sample position made up for the demo.";
+  const en = p.publicadaEn ?? [];
+  if (en.length && en.every((x) => x.simulado))
+    return `Simulated posting: ${en.map((x) => x.plataforma).join(", ")} can't be read without a key or partner access, so it mirrors your other postings.`;
+  return null;
+}
+
+/** Why a candidate is simulated, or null if it is a real CV. */
+export function candidatoSimulado(c: Pick<CandidatoPos, "fuente" | "origen">): string | null {
+  if (c.fuente === "ejemplo") return "Sample CV of a made-up person from Nova's synthetic network.";
+  if (c.origen?.simulado) return `Simulated applicant: ${c.origen.plataforma} can't be read without a key, so it was made up from the network.`;
+  return null;
+}

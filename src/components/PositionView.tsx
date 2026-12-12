@@ -12,12 +12,13 @@ import {
   ChipVeredicto,
   campo,
   enlace,
+  MarcaSimulado,
   Miga,
   Spinner,
   tarjeta,
 } from "@/components/ui";
 import { api, usePosicion } from "@/lib/client";
-import { dondePublicada, type CandidatoPos, type Posicion, type Requisito } from "@/lib/positions";
+import { candidatoSimulado, dondePublicada, posicionSimulada, type CandidatoPos, type Posicion, type Requisito } from "@/lib/positions";
 import type { Antecedentes } from "@/lib/types";
 import { prioridad, type Prioridad } from "@/lib/priority";
 
@@ -88,7 +89,10 @@ export function VistaPosicion() {
         <Miga pasos={[{ href: "/", texto: "Positions" }, { texto: posicion.titulo }]} />
         <div className="flex flex-wrap items-end justify-between gap-4">
           <div className="flex min-w-72 flex-1 flex-col gap-1.5">
-            <h1 className="text-3xl font-bold tracking-tight">{posicion.titulo}</h1>
+            <h1 className="flex flex-wrap items-center gap-3 text-3xl font-bold tracking-tight">
+              {posicion.titulo}
+              {posicionSimulada(posicion) && <MarcaSimulado motivo={posicionSimulada(posicion)!} />}
+            </h1>
             <p className="text-[15px] text-zinc-500">{sub.join(" · ")}</p>
           </div>
           <div className="flex flex-wrap gap-2.5">
@@ -156,9 +160,9 @@ export function VistaPosicion() {
                     <th scope="col" className={`${th} w-32`}>Status</th>
                     <th scope="col" className={`${th} w-28`}>Work experience</th>
                     <th scope="col" className={`${th} w-[15%]`}>Education</th>
-                    <th scope="col" className={`${th} w-[15%]`}>Certifications</th>
+                    <th scope="col" className={`${th} w-[15%]`} title="Registry lookups are simulated in the demo">Certifications <span className="font-normal normal-case text-violet-700">(simulated)</span></th>
                     <th scope="col" className={`${th} w-[13%]`}>Languages</th>
-                    <th scope="col" className={`${th} w-28`}>Public</th>
+                    <th scope="col" className={`${th} w-28`} title="Press, tenders and talks are simulated in the demo">Public <span className="font-normal normal-case text-violet-700">(simulated)</span></th>
                   </tr>
                 </thead>
                 <tbody>
@@ -334,7 +338,10 @@ function Fila({ posId, orden, c, onComprobar }: PropsCandidato & { orden: number
         <td className={`${td} pt-3.5 text-right text-sm font-semibold tabular-nums text-zinc-400`}>{orden}</td>
         <th scope="row" className={`${td} font-normal`}>
           <Link href={`/positions/${posId}/candidates/${c.id}`} className="flex flex-col gap-0.5 hover:text-blue-800">
-            <span className="text-[15px] font-semibold">{c.nombre}</span>
+            <span className="flex flex-wrap items-center gap-2 text-[15px] font-semibold">
+              {c.nombre}
+              {candidatoSimulado(c) && <MarcaSimulado motivo={candidatoSimulado(c)!} />}
+            </span>
             {c.titular && <span className="line-clamp-2 text-[13px] text-zinc-500">{[c.titular, c.ciudad].filter(Boolean).join(" · ")}</span>}
           </Link>
         </th>
@@ -408,7 +415,10 @@ function TarjetaCandidato({ posId, c, onComprobar }: PropsCandidato) {
     <div className={`${tarjeta} flex flex-col gap-2.5 p-4`}>
       <Link href={`/positions/${posId}/candidates/${c.id}`} className="flex items-start justify-between gap-3">
         <span className="flex flex-col">
-          <span className="text-base font-semibold">{c.nombre}</span>
+          <span className="flex flex-wrap items-center gap-2 text-base font-semibold">
+            {c.nombre}
+            {candidatoSimulado(c) && <MarcaSimulado motivo={candidatoSimulado(c)!} />}
+          </span>
           {c.titular && <span className="text-[13px] text-zinc-500">{c.titular}</span>}
         </span>
         <ChipVeredicto veredicto={c.resultado?.veredicto ?? null} />
@@ -418,9 +428,9 @@ function TarjetaCandidato({ posId, c, onComprobar }: PropsCandidato) {
           {(
             [
               ["Education", Estudios],
-              ["Certifications", Certificaciones],
+              ["Certifications (simulated)", Certificaciones],
               ["Languages", Idiomas],
-              ["Public", Publico],
+              ["Public (simulated)", Publico],
             ] as const
           ).map(([t, Celda]) => (
             <div key={t} className="flex min-w-0 flex-col gap-1">

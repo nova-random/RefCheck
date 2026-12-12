@@ -2,9 +2,9 @@
 // Open positions: what is pending for the recruiter in each one, highest-priority validations first.
 import Link from "next/link";
 import { useMemo } from "react";
-import { Aviso, btn1, btn2, Cargando, Chip, Spinner, tarjeta } from "@/components/ui";
+import { Aviso, btn1, btn2, Cargando, Chip, MarcaSimulado, Spinner, tarjeta } from "@/components/ui";
 import { api, usePosiciones } from "@/lib/client";
-import { dondePublicada, type Posicion } from "@/lib/positions";
+import { dondePublicada, posicionSimulada, type Posicion } from "@/lib/positions";
 import { prioridad } from "@/lib/priority";
 
 function resumen(p: Posicion) {
@@ -107,7 +107,10 @@ export default function Posiciones() {
                       <tr key={p.id} className="group hover:bg-stone-50">
                         <th scope="row" className="border-b border-stone-100 px-4 py-3 font-normal group-last:border-0">
                           <Link href={`/positions/${p.id}`} className="flex min-h-11 flex-col justify-center hover:text-blue-800">
-                            <span className="text-[15px] font-semibold">{p.titulo}</span>
+                            <span className="flex flex-wrap items-center gap-2 text-[15px] font-semibold">
+                              {p.titulo}
+                              {posicionSimulada(p) && <MarcaSimulado motivo={posicionSimulada(p)!} />}
+                            </span>
                             <span className="text-[13px] text-zinc-500">
                               {[p.departamento, p.ubicacion].filter(Boolean).join(" · ")}
                               {dondePublicada(p) && ` · on ${dondePublicada(p)}`}
@@ -144,7 +147,10 @@ export default function Posiciones() {
                 {filas.map(({ p, r }) => (
                   <Link key={p.id} href={`/positions/${p.id}`} className={`${tarjeta} flex flex-col gap-2.5 p-4`}>
                     <span className="flex justify-between gap-3">
-                      <span className="text-base font-semibold">{p.titulo}</span>
+                      <span className="flex flex-wrap items-center gap-2 text-base font-semibold">
+                        {p.titulo}
+                        {posicionSimulada(p) && <MarcaSimulado motivo={posicionSimulada(p)!} />}
+                      </span>
                       <span className="whitespace-nowrap text-sm text-zinc-500">
                         {r.comprobados} of {r.total}
                       </span>

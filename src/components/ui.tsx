@@ -41,6 +41,32 @@ export function Chip({ tono, children, punto = true }: { tono: Tono; children: R
   );
 }
 
+/** Marks made-up data: sample positions and CVs, simulated postings and applicants. `motivo` explains why. */
+export function MarcaSimulado({ motivo }: { motivo: string }) {
+  return (
+    <span
+      title={motivo}
+      className="inline-flex shrink-0 items-center whitespace-nowrap rounded-md border border-dashed border-violet-300 bg-violet-50 px-1.5 py-0.5 text-[11px] font-semibold uppercase tracking-wide text-violet-700"
+    >
+      Simulated
+      <span className="sr-only">: {motivo}</span>
+    </span>
+  );
+}
+
+/** A strip over a page whose whole subject is made up (a sample CV, a simulated applicant). */
+export function FranjaSimulado({ motivo }: { motivo: string | null }) {
+  if (!motivo) return null;
+  return (
+    <div className="border-b border-dashed border-violet-300 bg-violet-50">
+      <p className="mx-auto flex max-w-6xl flex-wrap items-center gap-2 px-6 py-2 text-[13px] text-violet-900">
+        <MarcaSimulado motivo={motivo} />
+        {motivo}
+      </p>
+    </div>
+  );
+}
+
 export const TONO_VEREDICTO: Record<ResultadoCheck["veredicto"], Tono> = {
   Consistente: "verde",
   Revisar: "ambar",
