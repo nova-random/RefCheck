@@ -121,3 +121,35 @@ test("a non-allowlisted address goes to the outbox; a provider error is recorded
   const fallo = await enviarContacto(contacto({ email: { direccion: "mate@team.dev", fuente: "deducido", nota: "" } }), "c1", { cfg, enviar: roto });
   assert.deepEqual([fallo.envio?.estado, fallo.envio?.error], ["fallido", "Invalid from address"]);
 });
+
+test("a failed message is retried on its own a minute later with a new idempotency key, up to the limit", async () => {
+  const { MAX_INTENTOS } = await import("./correo");
+  const cfg = configCorreo({ RESEND_API_KEY: "k", CORREO_REMITENTE: "me@x.dev", CORREO_PERMITIDOS: "ana@globex.com" });
+  const claves: string[] = [];
+  const falla: Enviar = async (_c, o) => {
+    claves.push(o.idempotencia);
+    throw new Error("Resend answered 500.");
+  };
+  const hace2min = new Date(Date.now() - 120_000).toISOString();
+  let ct = await enviarContacto(contacto(), "c1", { cfg, enviar: falla });
+  assert.equal(ct.envio?.estado, "fallido");
+  assert.equal(ct.envio?.intentos, 1);
+  // Too soon: untouched.
+  assert.equal(await enviarContacto(ct, "c1", { cfg, enviar: falla }), ct);
+  for (let i = 2; i <= MAX_INTENTOS; i++) ct = await enviarContacto({ ...ct, envio: { ...ct.envio!, en: hace2min } }, "c1", { cfg, enviar: falla });
+  assert.equal(ct.envio?.intentos, MAX_INTENTOS);
+  assert.equal(new Set(claves).size, MAX_INTENTOS);
+  const ultimo = { ...ct, envio: { ...ct.envio!, en: hace2min } };
+  assert.equal(await enviarContacto(ultimo, "c1", { cfg, enviar: falla }), ultimo);
+});
+
+test("by hand: try a failed message again, or give it the address nobody found", async () => {
+  const { reintentar, ponerEmail } = await import("./correo");
+  const fallido = contacto({ envio: { estado: "fallido", a: "ana@acme.com", intentos: 3, error: "x" } });
+  assert.equal(reintentar(fallido).envio?.estado, "esperando_email");
+  const sin = contacto({ email: { direccion: null, fuente: "deducido", nota: "" }, envio: { estado: "esperando_email" } });
+  const con = ponerEmail(sin, " Ana@Acme.com ");
+  assert.equal(con.email?.direccion, "ana@acme.com");
+  assert.equal(con.email?.fuente, "manual");
+  assert.throws(() => ponerEmail(sin, "not an address"));
+});

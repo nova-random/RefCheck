@@ -42,7 +42,7 @@ export interface ContactoRef {
   /** The referee's own link to answer by chat or voice (/witness/<signed token>), set on approval. */
   enlace?: string;
   /** The referee's email address, looked up after approval (Nova contact_reveal, the web, or deduced). */
-  email?: { direccion: string | null; fuente: "nova" | "web" | "deducido"; nota: string; idioma?: string | null };
+  email?: { direccion: string | null; fuente: "nova" | "web" | "deducido" | "manual"; nota: string; idioma?: string | null };
   /** Delivery of the approved message (lib/correo.ts). Once "enviado", it is never sent again. */
   envio?: EnvioRef;
 }
@@ -55,6 +55,8 @@ export interface EnvioRef {
   id_proveedor?: string;
   /** Why it failed, or why it stayed in the outbox. */
   error?: string;
+  /** Delivery attempts so far (lib/correo.ts retries a failed one a few times, then waits for the recruiter). */
+  intentos?: number;
 }
 
 export const MAX_AFIRMACIONES = 3;

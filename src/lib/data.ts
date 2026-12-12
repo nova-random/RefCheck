@@ -132,6 +132,38 @@ export function normalizar(s: string): string {
 const empresasNorm = empresas.map((e) => ({ e, n: normalizar(e.nombre) }));
 
 /** Finds a company of the registry by name: exact first, then one name containing the other. */
+const mesesDe = (ym: string | null | undefined, porDefecto: number) => {
+  const m = /^(\d{4})-(\d{2})/.exec(ym ?? "");
+  return m ? Number(m[1]) * 12 + Number(m[2]) - 1 : porDefecto;
+};
+
+/**
+ * The company of a CV stage. A shortened name ("Marenta", "Restaurante") would match whichever registry
+ * company contains it first; when we know whose CV it is, it is the employer of their own history whose
+ * name starts that way and whose dates overlap the stage, if there is exactly one.
+ */
+export function empresaDeEtapa(
+  x: { empresa: string; inicio: string | null; fin: string | null },
+  personaId: string | null | undefined,
+): Empresa | null {
+  const n = normalizar(x.empresa);
+  if (!n) return null;
+  const exacta = empresasNorm.find((e) => e.n === n);
+  if (exacta) return exacta.e;
+  if (personaId) {
+    const hoy = 2026 * 12 + 11;
+    const ini = mesesDe(x.inicio, 0);
+    const fin = mesesDe(x.fin, hoy);
+    const suyas = (historialPorPersona.get(personaId) ?? []).filter((e) => {
+      if (!e.empresa_id || !` ${normalizar(e.empresa)} `.startsWith(` ${n} `)) return false;
+      return Math.min(fin, mesesDe(e.fin, hoy)) - Math.max(ini, mesesDe(e.inicio, 0)) >= 0;
+    });
+    const ids = [...new Set(suyas.map((e) => e.empresa_id))];
+    if (ids.length === 1) return empresaPorId.get(ids[0]) ?? null;
+  }
+  return buscarEmpresa(x.empresa);
+}
+
 export function buscarEmpresa(nombre: string): Empresa | null {
   const n = normalizar(nombre);
   if (!n) return null;

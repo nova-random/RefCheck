@@ -2,11 +2,12 @@
 // Body: { accion: "preguntar" } to draft the messages, { accion: "aprobar", quitar? } to approve them (their addresses are
 // looked up, then they go out by email or to the outbox: lib/correo.ts), { accion: "emails" } to see how that lookup goes,
 // { accion: "responder", contactoId, texto? } for a reply (typed, or simulated when texto is empty), or { accion: "actualizar" }
-// to pick up the replies referees gave through their own link (lib/testigo.ts). Optional { candidato }: the browser's copy,
+// to pick up the replies referees gave through their own link (lib/testigo.ts), { accion: "reintentar", contactoId } to try a
+// failed or outboxed message again, or { accion: "email", contactoId, direccion } for an address the recruiter typed. Optional { candidato }: the browser's copy,
 // for when this server never saw the candidate (see lib/copy.ts). Returns { candidato, perfil }.
 import { empresa } from "@/lib/company";
-import { enviarPendientes } from "@/lib/correo";
-import { perfilCompleto } from "@/lib/perfil-verificado";
+import { enviarPendientes, ponerEmail, reintentar } from "@/lib/correo";
+import { perfilCompleto, recalcularResultado } from "@/lib/perfil-verificado";
 import type { CandidatoPos } from "@/lib/positions";
 import { actualizarEmails, aprobarReferentes, buscarEmails, preguntarReferentes, responderReferente } from "@/lib/referentes-servidor";
 import { ErrorUsuario, respuestaError } from "@/lib/server";
@@ -14,11 +15,12 @@ import { modificar, obtener } from "@/lib/store";
 import { baseUrl, fusionarRespuestas, ponerEnlaces } from "@/lib/testigo";
 
 interface Cuerpo {
-  accion?: "preguntar" | "aprobar" | "emails" | "responder" | "actualizar";
+  accion?: "preguntar" | "aprobar" | "emails" | "responder" | "actualizar" | "reintentar" | "email";
   /** With "aprobar": drafts the recruiter removed before approving. */
   quitar?: string[];
   contactoId?: string;
   texto?: string | null;
+  direccion?: string;
   candidato?: CandidatoPos;
 }
 
@@ -43,11 +45,28 @@ export async function POST(request: Request, ctx: RouteContext<"/api/positions/[
     else if (body.accion === "emails") c = await actualizarEmails(actual);
     else if (body.accion === "responder" && body.contactoId) c = await responderReferente(actual, body.contactoId, body.texto);
     else if (body.accion === "actualizar") c = actual;
+    else if ((body.accion === "reintentar" || body.accion === "email") && body.contactoId) {
+      const ct = actual.referentes?.find((x) => x.id === body.contactoId);
+      if (!ct) throw new ErrorUsuario("That message doesn't exist.", 404);
+      let nuevo = ct;
+      if (body.accion === "reintentar") nuevo = reintentar(ct);
+      else {
+        try {
+          nuevo = ponerEmail(ct, body.direccion ?? "");
+        } catch (e) {
+          throw new ErrorUsuario((e as Error).message);
+        }
+      }
+      c = { ...actual, referentes: actual.referentes!.map((x) => (x.id === ct.id ? nuevo : x)) };
+    }
     else throw new ErrorUsuario("Unknown action.");
 
     // Approved messages get the referee's own link, then those with an address go out now (or to the outbox);
     // idempotent, so safe after every action.
     c = await enviarPendientes(ponerEnlaces(c, id, baseUrl(new URL(request.url).origin)));
+
+    // Referees' answers move the overall verdict too (list, dashboard, MCP).
+    const perfil = (await recalcularResultado(c, pos, nombreEmpresa)) ?? (await perfilCompleto(c, pos, nombreEmpresa));
 
     // Keep it on the server too (best effort: on Vercel the browser keeps its copy). A candidate only the browser
     // had is added, so the referee's link can find it.
@@ -60,13 +79,13 @@ export async function POST(request: Request, ctx: RouteContext<"/api/positions/[
           const fusionado = fusionarRespuestas(c, guardado);
           guardado.referentes = fusionado.referentes;
           guardado.emails = c.emails ?? null;
+          guardado.resultado = c.resultado;
         } else if (p && c.referentes?.some((ct) => ct.estado !== "borrador")) p.candidatos.push(c);
       });
     } catch (error) {
       console.error("Couldn't save the reference check:", error);
     }
 
-    const perfil = await perfilCompleto(c, pos, nombreEmpresa);
     return Response.json({ candidato: c, perfil });
   } catch (e) {
     return respuestaError(e);

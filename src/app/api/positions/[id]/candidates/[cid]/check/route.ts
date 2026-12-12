@@ -1,8 +1,9 @@
 // POST /api/positions/:id/candidates/:cid/check — checks a pending CV, or re-reads it from new
 // `texto` / `fichero` (e.g. a scanned PDF the recruiter now pastes as text).
 import { empresa } from "@/lib/company";
+import { sesionesEnCurso } from "@/lib/agente";
 import { arrancarAgente } from "@/lib/perfil-verificado";
-import { modificar, obtener } from "@/lib/store";
+import { listar, modificar, obtener } from "@/lib/store";
 import { buscar, comprobar, documentoDe, ErrorUsuario, mensajeError, respuestaError } from "@/lib/server";
 import { conAntecedentes } from "@/lib/background";
 
@@ -25,7 +26,7 @@ export async function POST(request: Request, ctx: RouteContext<"/api/positions/[
       c.estado = "error";
       c.error = mensajeError(e);
     }
-    if (p) await arrancarAgente(c, p, (await empresa()).nombre);
+    if (p) await arrancarAgente(c, p, (await empresa()).nombre, sesionesEnCurso(await listar(), cid));
     const guardado = await modificar((ps) => {
       const pos = buscar(ps, id);
       const i = pos.candidatos.findIndex((x) => x.id === cid);

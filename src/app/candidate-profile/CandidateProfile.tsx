@@ -8,7 +8,7 @@
 //   · Suggested interview questions next to each finding, collected into an interview guide drawer.
 
 import { createContext, useContext, useEffect, useState } from "react";
-import { btn1, btn2, enlace, Estado, Etiqueta, etiquetaSeccion, Marca, Miga as MigaRuta, num, tarjeta, tFila, tMeta, type Tono, tSeccion, tTitulo } from "@/components/ui";
+import { btn1, btn2, Estado, Etiqueta, etiquetaSeccion, Marca, Miga as MigaRuta, num, tarjeta, tFila, tMeta, type Tono, tSeccion } from "@/components/ui";
 import { type Check, counts, demo, type Perfil, type Seg, STATUS, type Status, statusOrder } from "./data";
 import { Informe } from "./Informe";
 
@@ -19,11 +19,6 @@ function byRisk(checks: Perfil["checks"]) {
   return (a: string, b: string) => statusOrder.indexOf(checks[a].status) - statusOrder.indexOf(checks[b].status);
 }
 const withQuestion = ({ checks, checkOrder }: Perfil) => checkOrder.filter((id) => checks[id].question).sort(byRisk(checks));
-// Critical claims first (a critical claim with no sources is the first thing to look at), then by risk.
-const issueIds = ({ checks, checkOrder }: Perfil) =>
-  checkOrder
-    .filter((id) => checks[id].status !== "verified")
-    .sort((a, b) => Number(!!checks[b].critical) - Number(!!checks[a].critical) || byRisk(checks)(a, b));
 const RIESGO: Record<NonNullable<Perfil["revision"]>["riesgo"], { label: string; tono: Tono; caja: string }> = {
   low: { label: "Low", tono: "ok", caja: "bg-ok-tint" },
   medium: { label: "Medium", tono: "revisar", caja: "bg-review-tint" },
@@ -40,10 +35,6 @@ function useGuide(initial: string[]) {
   return { picked, toggle, has: (id: string) => picked.includes(id) };
 }
 type Guide = ReturnType<typeof useGuide>;
-
-function scrollToItem(item: string) {
-  document.getElementById(`cv-${item}`)?.scrollIntoView({ behavior: "smooth", block: "center" });
-}
 
 /** Breadcrumb back into the app, e.g. Positions › Backend › Rafael C. */
 export interface Miga {
@@ -64,137 +55,164 @@ export function CandidateProfile({ perfil = demo, migas, referencias = "none" }:
 
 function Profile({ migas, referencias }: { migas?: Miga[]; referencias: Referencias }) {
   const perfil = usePerfil();
-  const { candidate, sections, checks, checkItem, stages, guide: initialGuide } = perfil;
+  const { candidate, sections, checkItem, stages, guide: initialGuide } = perfil;
   const [sel, setSel] = useState<string | null>(null);
   const [mode, setMode] = useState<Mode>("all");
-  const [tab, setTab] = useState<"overview" | "evidence">("overview");
   const [active, setActive] = useState<string | null>(null);
   const [drawer, setDrawer] = useState(false);
+  const [ficha, setFicha] = useState(false);
   const guide = useGuide(initialGuide);
 
+  // Every claim opens the same side sheet with how it was checked.
   const select = (id: string) => {
     setSel(id);
-    setTab("evidence");
     setActive(checkItem[id]);
-  };
-  const open = (id: string) => {
-    select(id);
     setDrawer(false);
-    scrollToItem(checkItem[id]);
+    setFicha(true);
   };
   const text = (segs: Seg[]) => <AnnotatedText segs={segs} mode={mode} sel={sel} onSelect={select} />;
 
   return (
-    // The timeline is sticky and grows with the number of stages: the side panel and scroll targets sit below it.
-    <div className="pb-24" style={{ "--tl": "0px" } as React.CSSProperties}>
+    <div style={{ "--tl": "0px" } as React.CSSProperties}>
       <AppHeader migas={migas} referencias={referencias} />
 
-      {/* The career timeline stays folded: the header already says where the application stands. */}
-      <details className="group border-b border-rule bg-surface px-4 sm:px-7">
-        <summary className="mx-auto flex min-h-12 max-w-7xl list-none items-center gap-2 text-sm font-semibold text-ink [&::-webkit-details-marker]:hidden">
-          <svg aria-hidden width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" className="text-muted transition-transform group-open:rotate-90">
-            <path d="m6 4 4 4-4 4" />
-          </svg>
-          Career timeline
-          <span className="font-normal text-muted">
-            {stages.length} {stages.length === 1 ? "job" : "jobs"}, as claimed and as verified
-          </span>
-        </summary>
-        <div className="mx-auto max-w-7xl min-w-[760px] overflow-x-auto pb-3">
-          <Timeline
-            active={active}
-            onStage={(id) => {
-              setActive(id);
-              scrollToItem(id);
-            }}
-            onEvent={open}
-          />
+      {/* The CV as written, marked phrase by phrase; the rest is folded, one click away. */}
+      <main className="mx-auto flex max-w-4xl flex-col gap-3 px-4 pt-2 pb-6 sm:px-7">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <ModeToggle mode={mode} setMode={setMode} />
+          <Legend />
         </div>
-      </details>
-
-      <main className="mx-auto grid max-w-7xl gap-6 px-4 py-6 sm:px-7 lg:grid-cols-[1fr_400px]">
-        <div className="min-w-0">
-          <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
-            <ModeToggle mode={mode} setMode={setMode} />
-            <Legend />
-          </div>
-          <article className={`${tarjeta} px-5 py-8 leading-relaxed sm:px-14 sm:py-12`}>
-            <h2 className="text-[28px] font-bold leading-tight tracking-[-0.02em]">{candidate.name}</h2>
-            <p className={`mt-1 ${tMeta}`}>{[candidate.location, candidate.email].filter(Boolean).join(" · ")}</p>
-            <p id="cv-summary" className="mt-5 scroll-mt-[calc(var(--tl)+40px)] text-[15px]">
-              {text(candidate.headline)}
-            </p>
-            {sections.map((sec) => (
-              <section key={sec.title} className="mt-8">
-                <h3 className={`mb-3 border-b border-rule pb-1 ${etiquetaSeccion}`}>{sec.title}</h3>
-                {sec.items.map((it) => (
-                  <div key={it.id} id={`cv-${it.id}`} className={`-mx-3 mb-3 scroll-mt-[calc(var(--tl)+40px)] rounded-control px-3 py-2 transition-colors duration-[120ms] ${active === it.id ? "bg-accent-tint" : ""}`}>
-                    <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-0.5">
-                      <div className="text-[15px] font-semibold">
-                        {text(it.heading)}
-                        {it.sub.length > 0 && (
-                          <span className="font-normal text-muted">
-                            {", "}
-                            {text(it.sub)}
-                          </span>
-                        )}
+        <article className={`${tarjeta} px-5 py-8 leading-relaxed sm:px-12 sm:py-10`}>
+          <h2 className="text-[26px] font-bold leading-tight tracking-[-0.02em]">{candidate.name}</h2>
+          <p className={`mt-1 mb-5 ${tMeta}`}>{[candidate.location, candidate.email].filter(Boolean).join(" · ")}</p>
+              <p id="cv-summary" className="text-[15px]">
+                {text(candidate.headline)}
+              </p>
+              {sections.map((sec) => (
+                <section key={sec.title} className="mt-7">
+                  <h3 className={`mb-3 border-b border-rule pb-1 ${etiquetaSeccion}`}>{sec.title}</h3>
+                  {sec.items.map((it) => (
+                    <div key={it.id} id={`cv-${it.id}`} className={`-mx-3 mb-3 rounded-control px-3 py-2 transition-colors duration-[120ms] ${active === it.id ? "bg-accent-tint" : ""}`}>
+                      <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-0.5">
+                        <div className="text-[15px] font-semibold">
+                          {text(it.heading)}
+                          {it.sub.length > 0 && (
+                            <span className="font-normal text-muted">
+                              {", "}
+                              {text(it.sub)}
+                            </span>
+                          )}
+                        </div>
+                        <div className={`shrink-0 ${num} text-[13px] text-muted`}>{text(it.dates)}</div>
                       </div>
-                      <div className={`shrink-0 ${num} text-[13px] text-muted`}>{text(it.dates)}</div>
+                      {it.bullets.length > 0 && (
+                        <ul className="mt-1.5 list-disc space-y-1 pl-5 text-[15px]">
+                          {it.bullets.map((b, i) => (
+                            <li key={i}>{text(b)}</li>
+                          ))}
+                        </ul>
+                      )}
                     </div>
-                    {it.bullets.length > 0 && (
-                      <ul className="mt-1.5 list-disc space-y-1 pl-5 text-[15px]">
-                        {it.bullets.map((b, i) => (
-                          <li key={i}>{text(b)}</li>
-                        ))}
-                      </ul>
-                    )}
-                  </div>
-                ))}
-              </section>
-            ))}
-          </article>
-        </div>
+                  ))}
+                </section>
+              ))}
+        </article>
 
-        <aside className={`${tarjeta} h-fit lg:sticky lg:top-[var(--tl)] lg:max-h-[calc(100vh-var(--tl)-20px)] lg:overflow-y-auto`}>
-          <div className="sticky top-0 z-10 flex border-b border-rule bg-surface px-2 text-sm" role="tablist">
-            {(
-              [
-                ["overview", "Overview"],
-                ["evidence", "Evidence"],
-              ] as const
-            ).map(([k, l]) => (
-              <button
-                key={k}
-                role="tab"
-                aria-selected={tab === k}
-                onClick={() => setTab(k)}
-                className={`-mb-px min-h-11 flex-1 border-b-2 px-3 transition-colors duration-[120ms] ${tab === k ? "border-ink font-semibold text-ink" : "border-transparent font-medium text-muted hover:text-ink"}`}
-              >
-                {l}
-              </button>
-            ))}
+        {perfil.revision && (
+          <Pliegue titulo={`Embellishment risk: ${RIESGO[perfil.revision.riesgo].label}`} nota={`${perfil.revision.motivos.length} ${perfil.revision.motivos.length === 1 ? "reason" : "reasons"}`}>
+            <ul className="list-disc space-y-1 px-5 pb-2 pl-10 text-sm">
+              {perfil.revision.motivos.map((m) => (
+                <li key={m}>{m}</li>
+              ))}
+            </ul>
+            <p className={`px-5 pb-5 ${tMeta}`}>
+              Up to <span className={num}>{perfil.revision.tope}</span> critical claims are checked in depth.
+            </p>
+          </Pliegue>
+        )}
+
+        {perfil.requisitos && perfil.requisitos.length > 0 && (
+          <Pliegue titulo="What the job asks for" nota={`${perfil.requisitos.filter((r) => r.status === "verified").length} of ${perfil.requisitos.length} confirmed`}>
+            <ul className="divide-y divide-rule border-t border-rule">
+              {perfil.requisitos.map((r) => (
+                <li key={r.texto} className="flex items-start gap-2.5 px-5 py-3 text-sm">
+                  <Marca tono={TONO[r.status]} className="mt-[6px] h-[9px] w-[9px]" />
+                  <span className="flex-1">
+                    <span className="font-semibold">{r.texto}</span>
+                    {!r.critico && <span className="text-muted"> · nice-to-have</span>}
+                    <span className="block text-[13px] text-muted">
+                      {r.estado}: {r.motivo}
+                    </span>
+                    {r.quien && <span className="block text-[13px]">{r.quien}</span>}
+                  </span>
+                </li>
+              ))}
+            </ul>
+          </Pliegue>
+        )}
+
+        <Pliegue titulo="Career timeline" nota={`${stages.length} ${stages.length === 1 ? "job" : "jobs"}, as claimed and as verified`}>
+          <div className="overflow-x-auto border-t border-rule px-3 pb-3">
+            <div className="min-w-[760px]">
+              <Timeline active={active} onStage={setActive} onEvent={select} />
+            </div>
           </div>
-          <div className="p-5">
-            {tab === "overview" ? (
-              <Overview guide={guide} onOpen={open} />
-            ) : sel ? (
-              <div>
-                <button onClick={() => setTab("overview")} className={`${enlace} mb-2 min-h-9`}>
-                  ← Back to overview
-                </button>
-                <HowWeChecked check={checks[sel]} />
-                <AskRow id={sel} guide={guide} />
-              </div>
-            ) : (
-              <p className="text-sm text-muted">Click a highlighted phrase in the CV, a stage, or a marker on the timeline to see how we checked it.</p>
-            )}
-          </div>
-        </aside>
+        </Pliegue>
       </main>
 
-      <GuideDrawer guide={guide} open={drawer} setOpen={setDrawer} onOpen={open} />
+      <FichaClaim id={ficha ? sel : null} cerrar={() => setFicha(false)} guide={guide} />
+      <GuideDrawer guide={guide} open={drawer} setOpen={setDrawer} onOpen={select} />
       <Informe perfil={perfil} guia={guide.picked} />
     </div>
+  );
+}
+
+/** A folded section: its title and a short note; the content opens in place. */
+function Pliegue({ titulo, nota, children }: { titulo: string; nota?: string; children: React.ReactNode }) {
+  return (
+    <details className={`group ${tarjeta} overflow-hidden`}>
+      <summary className="flex min-h-14 cursor-pointer list-none items-center gap-3 px-5 text-[15px] font-semibold text-ink [&::-webkit-details-marker]:hidden">
+        <span className="flex-1">
+          {titulo}
+          {nota && <span className="ml-2 text-sm font-normal text-muted">{nota}</span>}
+        </span>
+        <svg aria-hidden width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" className="shrink-0 text-muted transition-transform group-open:rotate-180">
+          <path d="m4 6 4 4 4-4" />
+        </svg>
+      </summary>
+      {children}
+    </details>
+  );
+}
+
+/** The side sheet of one claim: what the CV says, what we found and where, and the question to ask. */
+function FichaClaim({ id, cerrar, guide }: { id: string | null; cerrar: () => void; guide: Guide }) {
+  const { checks } = usePerfil();
+  const open = !!id;
+  useEffect(() => {
+    if (!open) return;
+    const onKey = (e: KeyboardEvent) => e.key === "Escape" && cerrar();
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [open, cerrar]);
+  return (
+    <>
+      <div className={`fixed inset-0 z-40 bg-ink/20 ${open ? "" : "pointer-events-none hidden"}`} onClick={cerrar} />
+      <section role="dialog" aria-label="How this claim was checked" inert={!open} className={`fixed top-0 right-0 z-50 flex h-full w-full max-w-md flex-col border-l border-rule bg-surface shadow-[0_1px_2px_rgba(17,19,22,0.18)] ${open ? "" : "hidden"}`}>
+        <div className="flex items-center justify-between border-b border-rule px-5 py-3">
+          <h2 className={tSeccion}>How we checked it</h2>
+          <button onClick={cerrar} aria-label="Close" className="inline-flex h-11 w-11 items-center justify-center rounded-control text-muted transition-colors duration-[120ms] hover:bg-none-tint hover:text-ink">
+            ✕
+          </button>
+        </div>
+        {id && (
+          <div className="flex-1 overflow-y-auto p-5">
+            <HowWeChecked check={checks[id]} />
+            <AskRow id={id} guide={guide} />
+          </div>
+        )}
+      </section>
+    </>
   );
 }
 
@@ -209,10 +227,11 @@ function AppHeader({ migas, referencias }: { migas?: Miga[]; referencias: Refere
   // CV check and only if the recruiter asks for them, so until then that step is optional, not pending.
   const pasos = [
     { texto: "Applied", nota: job.appliedOn, hecho: true },
-    { texto: "CV checked", nota: candidate.checkedOn, hecho: total > 0 },
+    { texto: "CV checked", nota: `${n.verified} of ${total} verified`, hecho: total > 0 },
     referencias === "none"
       ? { texto: "References", nota: "Optional, if you want them", hecho: false, opcional: true }
       : { texto: "References", nota: referencias === "replied" ? "Answers in" : "Asked, waiting", hecho: referencias === "replied" },
+    { texto: "Your decision", nota: "Interview, or not", hecho: false, opcional: true },
   ];
   const actual = pasos.findIndex((p) => !p.hecho && !("opcional" in p));
   const titular =
@@ -223,8 +242,8 @@ function AppHeader({ migas, referencias }: { migas?: Miga[]; referencias: Refere
         : "Everything on this CV checks out";
   const tono = n.false > 0 ? "text-risk" : n.partial + n.unverified > 0 ? "text-review" : "text-ok";
   return (
-    <header className="bg-surface">
-      <div className="mx-auto max-w-7xl px-4 pt-5 sm:px-7">
+    <header>
+      <div className="mx-auto max-w-4xl px-4 pt-5 sm:px-7">
         {migas ? (
           <MigaRuta pasos={migas} />
         ) : (
@@ -234,7 +253,7 @@ function AppHeader({ migas, referencias }: { migas?: Miga[]; referencias: Refere
         )}
       </div>
 
-      <div className="mx-auto flex max-w-7xl flex-wrap items-center gap-x-5 gap-y-4 px-4 pt-3 sm:px-7">
+      <div className="mx-auto flex max-w-4xl flex-wrap items-center gap-x-5 gap-y-4 px-4 pt-3 sm:px-7">
         <span aria-hidden className="flex h-16 w-16 shrink-0 items-center justify-center rounded-full bg-none-tint text-xl font-bold text-ink">
           {candidate.initials}
         </span>
@@ -250,67 +269,42 @@ function AppHeader({ migas, referencias }: { migas?: Miga[]; referencias: Refere
         </button>
       </div>
 
-      <div className="mx-auto grid max-w-7xl gap-4 px-4 pt-6 pb-6 sm:px-7 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
-        {/* The verdict, in one sentence and one bar. */}
-        <section aria-label="Verification" className="flex flex-col justify-between gap-5 rounded-panel bg-none-tint p-6">
-          <div>
-            <p className="text-[13px] font-semibold text-muted">CV verification</p>
-            <p className={`mt-1.5 text-[26px] font-bold leading-tight tracking-[-0.02em] ${tono}`}>{titular}</p>
-            <p className="mt-1.5 text-[15px] text-muted">
-              <span className="font-semibold text-ink">
-                {n.verified} of {total}
-              </span>{" "}
-              claims verified{revision ? ` · embellishment risk ${revision.riesgo}` : ""}
-            </p>
-          </div>
-          <StackedBar className="h-2.5 rounded-full" />
-        </section>
-
-        {/* The application's progress. */}
-        <section aria-label="Application status" className="rounded-panel bg-none-tint p-6">
-          <p className="text-[13px] font-semibold text-muted">Application status</p>
-          <ol className="mt-4 grid grid-cols-3">
-            {pasos.map((p, k) => {
-              const opcional = "opcional" in p;
-              const estado = p.hecho ? "hecho" : k === actual ? "actual" : "futuro";
-              return (
-                <li key={p.texto} aria-current={estado === "actual" ? "step" : undefined} className="relative flex flex-col gap-2 pr-3">
-                  {k > 0 && (
-                    <span
-                      aria-hidden
-                      className={`absolute right-[calc(100%-0px)] top-[13px] w-[calc(100%-28px)] ${
-                        opcional ? "border-t-2 border-dashed border-rule" : `h-0.5 ${p.hecho ? "bg-ok" : "bg-rule"}`
-                      }`}
-                    />
+      {/* The application as a pipeline: each stage an arrow, filled once it is done. */}
+      <section aria-label="Application status" className="mx-auto max-w-4xl px-4 pt-6 pb-4 sm:px-7">
+        <ol className="flex flex-col gap-1 sm:flex-row sm:gap-0">
+          {pasos.map((p, k) => {
+            const estado = p.hecho ? "hecho" : k === actual ? "actual" : "futuro";
+            const forma =
+              k === 0
+                ? "sm:[clip-path:polygon(0_0,calc(100%-18px)_0,100%_50%,calc(100%-18px)_100%,0_100%)]"
+                : k === pasos.length - 1
+                  ? "sm:[clip-path:polygon(0_0,100%_0,100%_100%,0_100%,18px_50%)]"
+                  : "sm:[clip-path:polygon(0_0,calc(100%-18px)_0,100%_50%,calc(100%-18px)_100%,0_100%,18px_50%)]";
+            return (
+              <li
+                key={p.texto}
+                aria-current={estado === "actual" ? "step" : undefined}
+                className={`flex min-h-[76px] flex-1 flex-col justify-center rounded-control px-5 py-3 sm:rounded-none sm:first:rounded-l-panel sm:last:rounded-r-panel ${k > 0 ? "sm:-ml-2.5 sm:pl-9" : ""} ${forma} ${
+                  estado === "hecho" ? "bg-accent text-white" : estado === "actual" ? "bg-accent-tint text-ink" : "bg-none-tint text-muted"
+                }`}
+              >
+                <span className="flex items-center gap-1.5 text-sm font-bold">
+                  {estado === "hecho" && (
+                    <svg aria-hidden width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round">
+                      <path d="M4 8.4l2.6 2.6L12 5.3" />
+                    </svg>
                   )}
-                  <span
-                    aria-hidden
-                    className={`relative flex h-7 w-7 items-center justify-center rounded-full text-[13px] font-bold ${
-                      estado === "hecho"
-                        ? "bg-ok text-white"
-                        : estado === "actual"
-                          ? "bg-surface text-accent ring-2 ring-accent"
-                          : opcional
-                            ? "border-2 border-dashed border-rule bg-surface text-muted"
-                            : "bg-surface text-muted ring-1 ring-rule"
-                    }`}
-                  >
-                    {estado === "hecho" ? (
-                      <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
-                        <path d="M4 8.4l2.6 2.6L12 5.3" />
-                      </svg>
-                    ) : (
-                      k + 1
-                    )}
-                  </span>
-                  <span className={`text-sm font-semibold ${estado === "futuro" ? "text-muted" : "text-ink"}`}>{p.texto}</span>
-                  <span className="text-[13px] text-muted">{p.nota}</span>
-                </li>
-              );
-            })}
-          </ol>
-        </section>
-      </div>
+                  {p.texto}
+                </span>
+                <span className={`mt-0.5 text-[13px] ${estado === "hecho" ? "text-white/80" : "text-muted"}`}>{p.nota}</span>
+              </li>
+            );
+          })}
+        </ol>
+        <p className="mt-4 text-[15px] text-muted">
+          <span className={`font-bold ${tono}`}>{titular}.</span> {n.verified} of {total} claims verified{revision ? ` · embellishment risk ${revision.riesgo}` : ""}. Click any marked phrase in the CV to see how it was checked.
+        </p>
+      </section>
     </header>
   );
 }
@@ -453,88 +447,6 @@ function Legend() {
 }
 
 /* side panel */
-
-function Overview({ guide, onOpen }: { guide: Guide; onOpen: (id: string) => void }) {
-  const perfil = usePerfil();
-  const { checks, checkOrder, checkItem, itemLabel } = perfil;
-  const c = counts(perfil);
-  return (
-    <>
-      <div className="flex items-baseline gap-2 border-b-2 border-ink pb-3">
-        <span className={`${num} text-[40px] font-medium leading-none`}>{c.verified}</span>
-        <span className="text-sm text-muted">
-          of <span className={num}>{checkOrder.length}</span> claims verified
-        </span>
-      </div>
-      <StackedBar className="mt-3" />
-      <dl className="mt-3 grid grid-cols-4 gap-2">
-        {ORDEN_LEYENDA.map((s) => (
-          <div key={s} className="flex flex-col-reverse">
-            <dt className="flex items-center gap-1.5 text-[12px] text-muted">
-              <Marca tono={TONO[s]} className="h-2 w-2" />
-              {STATUS[s].short}
-            </dt>
-            <dd className={`${num} text-lg font-medium ${STATUS[s].text}`}>{c[s]}</dd>
-          </div>
-        ))}
-      </dl>
-      {perfil.revision && (
-        <div className={`mt-5 rounded-control px-3.5 py-3 text-sm ${RIESGO[perfil.revision.riesgo].caja}`}>
-          <Estado tono={RIESGO[perfil.revision.riesgo].tono}>Embellishment risk: {RIESGO[perfil.revision.riesgo].label}</Estado>
-          <ul className="mt-1.5 list-disc space-y-0.5 pl-5 text-[13px]">
-            {perfil.revision.motivos.map((m) => (
-              <li key={m}>{m}</li>
-            ))}
-          </ul>
-          <p className={`mt-1.5 ${tMeta}`}>
-            Up to <span className={num}>{perfil.revision.tope}</span> critical claims are checked in depth.
-          </p>
-        </div>
-      )}
-      {perfil.requisitos && perfil.requisitos.length > 0 && (
-        <>
-          <h3 className={`mt-6 mb-1 ${tFila}`}>What the position needs</h3>
-          <ul className="divide-y divide-rule border-y border-rule">
-            {perfil.requisitos.map((r) => (
-              <li key={r.texto} className="flex items-start gap-2 py-2.5 text-sm">
-                <Marca tono={TONO[r.status]} className="mt-[6px] h-[9px] w-[9px]" />
-                <span className="flex-1">
-                  <span className="font-semibold">{r.texto}</span>
-                  {!r.critico && <span className="text-muted"> · nice-to-have</span>}
-                  <span className="block text-[13px] text-muted">
-                    {r.estado}: {r.motivo}
-                  </span>
-                  {r.quien && <span className="block text-[13px]">{r.quien}</span>}
-                </span>
-              </li>
-            ))}
-          </ul>
-        </>
-      )}
-      <h3 className={`mt-6 mb-1 ${tFila}`}>Needs your attention</h3>
-      <ul className="divide-y divide-rule border-y border-rule">
-        {issueIds(perfil).map((id) => {
-          const ch = checks[id];
-          const rojo = ch.critical && ch.status === "unverified";
-          return (
-            <li key={id} className="py-3 text-sm">
-              <button onClick={() => onOpen(id)} className="block w-full rounded-[2px] text-left">
-                <span className="flex flex-wrap items-center gap-x-2">
-                  <Marca tono={rojo ? "riesgo" : TONO[ch.status]} />
-                  <span className="flex-1 font-semibold">{ch.label}</span>
-                  {ch.critical && <CriticalTag />}
-                  <span className="text-[12px] text-muted">{itemLabel[checkItem[id]]}</span>
-                </span>
-                <span className="mt-0.5 block pl-[17px] text-[13px] text-muted">{ch.found ?? "No evidence either way."}</span>
-              </button>
-              <AskRow id={id} guide={guide} />
-            </li>
-          );
-        })}
-      </ul>
-    </>
-  );
-}
 
 function HowWeChecked({ check }: { check: Check }) {
   return (
@@ -728,19 +640,4 @@ function GuideDrawer({ guide, open, setOpen, onOpen }: { guide: Guide; open: boo
 
 /* small bits */
 
-function CriticalTag() {
-  return <span className="text-[12px] font-semibold text-risk">Critical</span>;
-}
 
-function StackedBar({ className = "" }: { className?: string }) {
-  const perfil = usePerfil();
-  const { checkOrder } = perfil;
-  const c = counts(perfil);
-  return (
-    <div className={`flex h-2 gap-px overflow-hidden rounded-[2px] bg-rule ${className}`}>
-      {ORDEN_LEYENDA.map((s) => (
-        <div key={s} className={STATUS[s].bar} style={{ width: `${(c[s] / checkOrder.length) * 100}%` }} />
-      ))}
-    </div>
-  );
-}

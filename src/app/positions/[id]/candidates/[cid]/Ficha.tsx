@@ -5,7 +5,8 @@
 import { useEffect, useRef, useState } from "react";
 import { CandidateProfile, type Miga } from "@/app/candidate-profile/CandidateProfile";
 import type { Perfil } from "@/app/candidate-profile/data";
-import { Aviso, btn1, Chip, Spinner, tarjeta, type Tono } from "@/components/ui";
+import { AgentPanel } from "@/components/fc/AgentPanel";
+import { Aviso, btn1, btn2, campo, Chip, Spinner, tarjeta, type Tono } from "@/components/ui";
 import { guardarCandidatos } from "@/lib/copy";
 import type { CandidatoPos } from "@/lib/positions";
 import type { Clasificacion, ContactoRef } from "@/lib/referentes";
@@ -16,7 +17,6 @@ const CLASIF: Record<Clasificacion, { texto: string; tono: Tono }> = {
   contradice: { texto: "Contradicts", tono: "riesgo" },
   no_sabe: { texto: "Doesn't know", tono: "ninguno" },
 };
-
 
 export function Ficha({
   posId,
@@ -35,9 +35,9 @@ export function Ficha({
   const [error, setError] = useState<string | null>(null);
 
   async function enviar(
-    cuerpo: { accion: "preguntar" },
+    cuerpo: { accion: "preguntar" } | { accion: "reintentar"; contactoId: string } | { accion: "email"; contactoId: string; direccion: string },
   ) {
-    setOcupado(cuerpo.accion);
+    setOcupado("contactoId" in cuerpo ? cuerpo.contactoId : cuerpo.accion);
     setError(null);
     try {
       const r = await fetch(`/api/positions/${posId}/candidates/${candidato.id}/referees`, {
@@ -64,7 +64,7 @@ export function Ficha({
   }, [candidato]);
   const [sinAgente, setSinAgente] = useState(false);
   const agente = candidato.agente;
-  const pendiente = !sinAgente && (!agente || agente.estado === "corriendo");
+  const pendiente = !sinAgente && (!agente || agente.estado === "corriendo" || agente.estado === "en_cola");
   useEffect(() => {
     if (!pendiente) return;
     let vivo = true;
@@ -171,13 +171,13 @@ export function Ficha({
 
   return (
     <>
-      <EstadoAgente agente={agente} sinAgente={sinAgente} />
+      <AgentPanel agente={agente} perfil={perfil} sinAgente={sinAgente} />
       <CandidateProfile
         perfil={perfil}
         migas={migas}
         referencias={contactos.some((ct) => ct.estado === "respondido") ? "replied" : contactos.some((ct) => ct.estado !== "borrador") ? "asked" : "none"}
       />
-      <section className="mx-auto w-full max-w-6xl px-6 pb-16" aria-labelledby="referees">
+      <section className="mx-auto w-full max-w-4xl px-4 pb-16 sm:px-7" aria-labelledby="referees">
         <div className={`${tarjeta} flex flex-col gap-4 p-5`}>
           <div className="flex flex-wrap items-start justify-between gap-3">
             <div className="flex max-w-2xl flex-col gap-1">
@@ -232,33 +232,21 @@ export function Ficha({
           {contactos.length > 0 && (
             <ul className="flex flex-col">
               {contactos.map((ct) => (
-                <Referente key={ct.id} ct={ct} />
+                <Referente
+                  key={ct.id}
+                  ct={ct}
+                  ocupado={ocupado === ct.id}
+                  bloqueado={!!ocupado}
+                  buscandoEmail={buscandoEmails}
+                  onReintentar={() => enviar({ accion: "reintentar", contactoId: ct.id })}
+                  onEmail={(direccion) => enviar({ accion: "email", contactoId: ct.id, direccion })}
+                />
               ))}
             </ul>
           )}
         </div>
       </section>
     </>
-  );
-}
-
-function EstadoAgente({ agente, sinAgente }: { agente: CandidatoPos["agente"]; sinAgente: boolean }) {
-  if (sinAgente && !agente) return null;
-  const n = agente?.lineas.length ?? 0;
-  const hechas = agente?.resultados?.filter((r) => r.status !== "unverified" && r.sources.length).length ?? 0;
-  const texto =
-    !agente || agente.estado === "corriendo"
-      ? `Verification agent: checking ${n ? `${n} claims` : "the claims"} our data couldn't settle on the web and in Nova Recruiter…`
-      : agente.estado === "error"
-        ? `Verification agent: ${agente.error ?? "it failed"}. The profile shows what our data found.`
-        : n === 0
-          ? "Verification agent: nothing left to check, our data settled every claim."
-          : `Verification agent: done. It found evidence for ${hechas} of ${n} claims.`;
-  return (
-    <div className="mx-auto mt-4 flex w-full max-w-6xl items-center gap-2 px-6 text-sm text-muted" role="status">
-      {(!agente || agente.estado === "corriendo") && <Spinner />}
-      {texto}
-    </div>
   );
 }
 
@@ -276,15 +264,38 @@ const PASTILLA = {
   mal: "bg-risk-tint text-risk",
 } as const;
 
-/** One referee: who they are, and what they answered in their conversation with the assistant. */
-function Referente({ ct }: { ct: ContactoRef }) {
+/**
+ * One referee: who they are, and what they answered in their conversation with the assistant. An invitation
+ * that wasn't delivered can be tried again, and one with no address found (or a wrong one) can get one typed in.
+ */
+function Referente({
+  ct,
+  ocupado,
+  bloqueado,
+  buscandoEmail,
+  onReintentar,
+  onEmail,
+}: {
+  ct: ContactoRef;
+  ocupado: boolean;
+  bloqueado: boolean;
+  buscandoEmail: boolean;
+  onReintentar: () => void;
+  onEmail: (direccion: string) => void;
+}) {
+  const [direccion, setDireccion] = useState("");
+  const [editando, setEditando] = useState(false);
   const respondido = ct.estado === "respondido" && ct.respuesta;
   const sinEnviar = ct.envio?.estado === "en_bandeja" || ct.envio?.estado === "fallido";
+  const sinDireccion = !respondido && !buscandoEmail && ct.envio?.estado === "esperando_email" && !ct.email?.direccion;
+  const pedirDireccion = !respondido && ct.envio?.estado !== "enviado" && (sinDireccion || editando);
   const estado = respondido
     ? { clase: PASTILLA.ok, texto: "Answered" }
     : sinEnviar
       ? { clase: PASTILLA.mal, texto: "Invitation not delivered" }
-      : { clase: PASTILLA.espera, texto: "Invited · waiting" };
+      : sinDireccion
+        ? { clase: PASTILLA.mal, texto: "No email address found" }
+        : { clase: PASTILLA.espera, texto: "Invited · waiting" };
   return (
     <li className="flex flex-col gap-4 border-t border-rule py-5 first:border-0 first:pt-1 last:pb-1">
       <div className="flex flex-wrap items-center gap-4">
@@ -322,13 +333,59 @@ function Referente({ ct }: { ct: ContactoRef }) {
         </div>
       ) : (
         <p className="text-sm text-muted sm:pl-[60px]">
-          {sinEnviar ? "The e-mail could not be sent. " : "Their answers will appear here as soon as they finish talking to the assistant. "}
+          {sinEnviar
+            ? `The e-mail could not be sent${ct.envio?.error ? ` (${ct.envio.error})` : ""}. `
+            : sinDireccion
+              ? "We couldn't find their e-mail address. Type it below and the invitation goes out. "
+              : "Their answers will appear here as soon as they finish talking to the assistant. "}
+          {ct.email?.direccion && !respondido && <span>Address: {ct.email.direccion}{ct.email.fuente === "manual" ? " (typed by you)" : ""}. </span>}
           {ct.enlace && (
             <a className="font-medium text-accent hover:underline" href={ct.enlace} target="_blank" rel="noreferrer">
               Their conversation link
             </a>
           )}
         </p>
+      )}
+
+      {!respondido && (sinEnviar || pedirDireccion || (ct.envio && ct.envio.estado !== "enviado")) && (
+        <div className="flex flex-wrap items-center gap-2 sm:pl-[60px]">
+          {sinEnviar && (
+            <button type="button" className={btn2} disabled={bloqueado} onClick={onReintentar}>
+              {ocupado && !pedirDireccion && <Spinner />} Try again
+            </button>
+          )}
+          {pedirDireccion ? (
+            <form
+              className="flex flex-wrap items-center gap-2"
+              onSubmit={(e) => {
+                e.preventDefault();
+                if (direccion.trim()) onEmail(direccion.trim());
+                setEditando(false);
+              }}
+            >
+              <label className="sr-only" htmlFor={`email-${ct.id}`}>
+                {ct.referente.nombre}&apos;s e-mail address
+              </label>
+              <input
+                id={`email-${ct.id}`}
+                type="email"
+                className={`${campo} w-72`}
+                placeholder="name@company.com"
+                value={direccion}
+                onChange={(e) => setDireccion(e.target.value)}
+              />
+              <button type="submit" className={btn2} disabled={bloqueado || !direccion.trim()}>
+                {ocupado && <Spinner />} Use this address
+              </button>
+            </form>
+          ) : (
+            !buscandoEmail && (
+              <button type="button" className={btn2} disabled={bloqueado} onClick={() => setEditando(true)}>
+                Change address
+              </button>
+            )
+          )}
+        </div>
       )}
     </li>
   );

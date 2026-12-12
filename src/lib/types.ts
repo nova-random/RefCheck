@@ -90,6 +90,10 @@ export interface ResultadoCheck {
   hallazgos: Hallazgo[];
   etapas: EtapaResultado[];
   referentes: Referente[];
+  /** The original rule engine's score and verdict, once `puntuacion` and `veredicto` come from the full profile. */
+  motor?: { puntuacion: number; veredicto: "Consistente" | "Revisar" | "Alto riesgo" };
+  /** Claim counts from the full profile: records, verification agent and referees (resultado-combinado.ts). */
+  combinado?: import("./resultado-combinado").Combinado;
 }
 
 /** Lies injected into a demo CV, used to show (and measure) what the check catches. */

@@ -2,13 +2,14 @@
 // over the profile screen (profile.ts). Achievements go to the Claude judge when there is a key.
 // Never throws: on any failure the profile keeps the original engine's checks.
 import type { Perfil } from "@/app/candidate-profile/data";
-import { aplicarAgente, iniciarAgente, puedeAgente } from "./agente";
+import { agenteGuardado, aplicarAgente, iniciarAgente, puedeAgente } from "./agente";
 import { conCache } from "./cache-verificaciones";
 import { hayClave, juzgarLogros, revisarCv } from "./claude";
 import { evaluarCv, type CheckVerificado } from "./evaluar";
 import type { CandidatoPos, Posicion } from "./positions";
 import { perfilDe } from "./profile";
 import { prepararContactos } from "./referentes";
+import { combinarResultado, resolverDerivadas } from "./resultado-combinado";
 import { modificar } from "./store";
 import {
   aplicarRevision,
@@ -110,7 +111,8 @@ export async function perfilCompleto(c: CandidatoPos, pos: Posicion, empresa: st
   if (!base || !base.checkOrder.length || !c.claims) return base;
   // The agent's verdicts first, so the cache stores them for other CVs of the same person.
   const perfil = aplicarAgente(base, c.agente);
-  const conPrevias = await conCache(perfil, c);
+  // Overlaps, gaps and promotions follow from the dates and titles once those are settled.
+  const conPrevias = resolverDerivadas(await conCache(perfil, c), c.claims, c.resultado?.hallazgos ?? []);
   let completo = conPrevias;
   try {
     completo = aplicarRevision(conPrevias, await revisionDe(c, pos, conPrevias));
@@ -137,15 +139,58 @@ function conPlanReferentes(perfil: Perfil, c: CandidatoPos, empresa: string): Pe
 }
 
 /**
- * One shot on upload: as soon as a CV is checked, the verification agent starts on what's left, so the
- * recruiter finds it working (or done) when they open the profile. Never fails the upload.
+ * Stores on `c.resultado` the score and verdict from the full profile (records, agent, referees), so
+ * the list, the dashboard and the MCP see the same thing as the profile. Returns the profile.
  */
-export async function arrancarAgente(c: CandidatoPos, pos: Posicion, empresa: string): Promise<void> {
-  if (!puedeAgente(c) || c.estado !== "listo" || c.agente) return;
+export async function recalcularResultado(c: CandidatoPos, pos: Posicion, empresa: string): Promise<Perfil | null> {
+  if (!c.resultado) return null;
   try {
     const perfil = await perfilCompleto(c, pos, empresa);
-    if (perfil) c.agente = await iniciarAgente(c, pos, perfil);
+    if (perfil) c.resultado = combinarResultado(c.resultado, perfil);
+    return perfil;
   } catch (error) {
-    console.error("Couldn't start the verification agent on upload:", error);
+    console.error("Couldn't recompute the overall verdict; keeping the original one:", error);
+    return null;
   }
+}
+
+/**
+ * One shot on upload: as soon as a CV is checked, the verification agent starts on what's left, so the
+ * recruiter finds it working (or done) when they open the profile; with `enCurso` sessions already
+ * running it is queued, and starts when its profile asks again. Then the overall verdict is
+ * recomputed from the full profile (with a saved run, that already includes the agent). Never fails the upload.
+ */
+export async function arrancarAgente(c: CandidatoPos, pos: Posicion, empresa: string, enCurso = 0): Promise<void> {
+  if (c.estado !== "listo") return;
+  if (puedeAgente(c) && !c.agente) {
+    try {
+      const perfil = await perfilCompleto(c, pos, empresa);
+      if (perfil) c.agente = await iniciarAgente(c, pos, perfil, enCurso);
+    } catch (error) {
+      console.error("Couldn't start the verification agent on upload:", error);
+    }
+  }
+  await recalcularResultado(c, pos, empresa);
+}
+
+/**
+ * The sample candidates' overall verdict from their full profile, with no network and no Claude: the HR
+ * records and the agent's saved run (data/agente-guardado.json) when there is one. For the positions the
+ * app starts with, so the list matches the profiles from the first load.
+ */
+export async function combinarEjemplos(posiciones: Posicion[]): Promise<Posicion[]> {
+  for (const pos of posiciones)
+    for (const c of pos.candidatos) {
+      if (!c.claims || !c.resultado || c.estado !== "listo") continue;
+      try {
+        const { checks } = await evaluarCv(c.claims, { personaId: c.personaId });
+        const base = perfilDe(c, pos, "", checks);
+        if (!base) continue;
+        const perfil = resolverDerivadas(aplicarAgente(base, c.agente ?? agenteGuardado(c)), c.claims, c.resultado.hallazgos);
+        c.resultado = combinarResultado(c.resultado, perfil);
+      } catch (error) {
+        console.error(`Couldn't combine the verdict of sample candidate ${c.id}:`, error);
+      }
+    }
+  return posiciones;
 }

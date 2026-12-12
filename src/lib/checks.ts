@@ -2,6 +2,7 @@
 // No LLM here, so every finding points at the dataset rows behind it.
 import {
   buscarEmpresa,
+  empresaDeEtapa,
   enIngles,
   historialPorEmpresa,
   historialPorPersona,
@@ -196,7 +197,7 @@ export function verificar(claims: CvClaims, personaId?: string | null, sinIdenti
   claims.experiencias.forEach((x, i) => {
     const ini = aMeses(x.inicio);
     const fin = finMeses(x.fin);
-    const empresa = buscarEmpresa(x.empresa);
+    const empresa = empresaDeEtapa(x, candidato?.persona_id);
     const quien = `${x.puesto} at ${x.empresa}`;
     let estado: EtapaResultado["estado"] = "no_verificable";
 
@@ -266,8 +267,11 @@ export function verificar(claims: CvClaims, personaId?: string | null, sinIdenti
           });
         }
 
-        const dIni = ini === null ? 0 : Math.abs(ini - r0);
-        const dFin = Math.abs(fin - r1);
+        // A CV that only gives years (every stage written January to December) is compared by year.
+        const soloAnos = x.inicio.trim().endsWith("-01") && (!x.fin || x.fin.trim().endsWith("-12"));
+        const porAnio = (a: number, b: number) => 12 * Math.abs(Math.floor(a / 12) - Math.floor(b / 12));
+        const dIni = ini === null ? 0 : soloAnos ? porAnio(ini, r0) : Math.abs(ini - r0);
+        const dFin = soloAnos && x.fin ? porAnio(fin, r1) : Math.abs(fin - r1);
         if (Math.max(dIni, dFin) > 3) {
           contradicha ||= Math.max(dIni, dFin) > 9;
           hallazgos.push({
@@ -351,7 +355,9 @@ export function verificar(claims: CvClaims, personaId?: string | null, sinIdenti
   for (let a = 0; a < ordenadas.length; a++) {
     for (let b = a + 1; b < ordenadas.length; b++) {
       const s = solape(ordenadas[a].ini!, ordenadas[a].fin, ordenadas[b].ini!, ordenadas[b].fin);
-      if (s > 3) {
+      // CVs that only give years ("2014 – 2018", "2018 – 2021") share the boundary year: not an overlap.
+      const soloAnos = [ordenadas[a].x, ordenadas[b].x].every((x) => x.inicio.trim().endsWith("-01") && (!x.fin || x.fin.trim().endsWith("-12")));
+      if (s > (soloAnos ? 12 : 3)) {
         const [ea, eb] = [ordenadas[a].x, ordenadas[b].x];
         const parcial = [ea, eb].some((x) => PARCIAL.test(`${x.empresa} ${x.puesto}`));
         hallazgos.push({
@@ -412,7 +418,8 @@ export function verificar(claims: CvClaims, personaId?: string | null, sinIdenti
       if (declarados > registrados + 1) {
         hallazgos.push({
           codigo: "ANOS_INFLADOS",
-          nivel: "alerta",
+          // Two years more is rounding up; beyond that, the CV is inventing experience.
+          nivel: declarados > registrados + 2 ? "alerta" : "aviso",
           titulo: "More years than they told Nova",
           detalle: `The CV says ${declarados} years; their Nova profile says ${registrados}.`,
           etapa: null,

@@ -3,7 +3,7 @@
 import type { Check, Source, Status } from "../app/candidate-profile/data";
 import { trocear, type Afirmacion, type TipoAfirmacion } from "./afirmaciones";
 import { aMeses, rangoPuesto, verificar } from "./checks";
-import { buscarEmpresa, normalizar, personaPorId } from "./data";
+import { empresaDeEtapa, normalizar, personaPorId } from "./data";
 import { empleadoEn, periodoPara, registroDe, type EmpleadoRegistro, type PeriodoRegistro } from "./registros";
 import type { Codigo, CvClaims, Hallazgo } from "./types";
 
@@ -60,7 +60,7 @@ export async function evaluarCv(
 
   // Per stage: the company, the employee record and the period that matches the stage.
   const etapas = claims.experiencias.map((x) => {
-    const empresa = buscarEmpresa(x.empresa);
+    const empresa = empresaDeEtapa(x, personaId);
     const empleado = empresa && personaId ? empleadoEn(empresa.empresa_id, personaId) : null;
     const periodo = empleado ? periodoPara(empleado, x.inicio, x.fin) : null;
     return { empresa, empleado, periodo };
@@ -276,10 +276,11 @@ export async function evaluarCv(
     // fechas
     if (periodo) {
       // Compare against the combined span of the periods overlapping the CV entry (several roles in one entry).
+      // Sharing only the handover month (intern until July, junior from July) is the next entry, not this one.
       const ini = aMeses(x.inicio);
       const fin = aMeses(x.fin ?? HOY)!;
       const solapan = etapas[i].empleado!.periodos.filter(
-        (p) => Math.min(fin, aMeses(p.fecha_baja ?? HOY)!) - Math.max(ini ?? -Infinity, aMeses(p.fecha_alta)!) >= 0,
+        (p) => p === periodo || Math.min(fin, aMeses(p.fecha_baja ?? HOY)!) - Math.max(ini ?? -Infinity, aMeses(p.fecha_alta)!) > 0,
       );
       const alta = Math.min(...solapan.map((p) => aMeses(p.fecha_alta)!), aMeses(periodo.fecha_alta)!);
       const baja = Math.max(...solapan.map((p) => aMeses(p.fecha_baja ?? HOY)!), aMeses(periodo.fecha_baja ?? HOY)!);

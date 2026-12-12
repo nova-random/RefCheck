@@ -86,8 +86,33 @@ export const enviarResend: Enviar = async (correo, { clave, remitente, idempoten
   return { id: d.id };
 };
 
-/** Approved messages (estado "enviado") whose delivery hasn't been settled yet. Replied or draft ones are left alone. */
-const pendiente = (ct: ContactoRef) => ct.estado === "enviado" && (!ct.envio || ct.envio.estado === "esperando_email");
+/** A failed delivery is tried again on its own this many times in all, a minute apart; then only by hand. */
+export const MAX_INTENTOS = 3;
+const ESPERA_REINTENTO_MS = 60_000;
+
+const reintentable = (e: EnvioRef, ahora: number) =>
+  e.estado === "fallido" && (e.intentos ?? 1) < MAX_INTENTOS && !!e.en && ahora - new Date(e.en).getTime() >= ESPERA_REINTENTO_MS;
+
+/**
+ * Approved messages (estado "enviado") whose delivery hasn't been settled yet, or failed and may be tried
+ * again. Replied or draft ones are left alone.
+ */
+const pendiente = (ct: ContactoRef, ahora = Date.now()) =>
+  ct.estado === "enviado" && (!ct.envio || ct.envio.estado === "esperando_email" || reintentable(ct.envio, ahora));
+
+/** The recruiter asks to try a failed (or outboxed) message again: it goes on the next delivery round. */
+export function reintentar(ct: ContactoRef): ContactoRef {
+  if (ct.estado !== "enviado" || !ct.envio || (ct.envio.estado !== "fallido" && ct.envio.estado !== "en_bandeja")) return ct;
+  return { ...ct, envio: { estado: "esperando_email", intentos: ct.envio.intentos ?? 1 } };
+}
+
+/** The recruiter typed the referee's address (none was found, or the found one was wrong). */
+export function ponerEmail(ct: ContactoRef, direccion: string): ContactoRef {
+  const d = direccion.trim().toLowerCase();
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(d)) throw new Error("That email address doesn't look right.");
+  if (ct.estado === "borrador" || ct.envio?.estado === "enviado") return ct;
+  return { ...ct, email: { direccion: d, fuente: "manual", nota: "Entered by the recruiter." }, envio: { estado: "esperando_email", ...(ct.envio?.intentos ? { intentos: ct.envio.intentos } : {}) } };
+}
 
 /**
  * Tries to deliver one approved message. Idempotent: a message already sent, in the outbox or failed comes
@@ -100,25 +125,27 @@ export async function enviarContacto(
 ): Promise<ContactoRef> {
   if (!pendiente(ct)) return ct;
   const direccion = ct.email?.direccion?.trim();
-  if (!direccion) return ct.envio?.estado === "esperando_email" ? ct : { ...ct, envio: { estado: "esperando_email" } };
+  if (!direccion) return ct.envio?.estado === "esperando_email" ? ct : { ...ct, envio: { estado: "esperando_email", ...(ct.envio?.intentos ? { intentos: ct.envio.intentos } : {}) } };
 
   const en = new Date().toISOString();
+  const intentos = (ct.envio?.intentos ?? 0) + 1;
   const d = decidirEnvio(direccion, cfg);
   let envio: EnvioRef;
   if (d.modo === "bandeja") {
     console.info(`[correo] outbox: ${ct.id} to ${d.a} (${d.motivo})`);
-    envio = { estado: "en_bandeja", a: d.a, en, error: d.motivo };
+    envio = { estado: "en_bandeja", a: d.a, en, error: d.motivo, intentos };
   } else {
     try {
       const { id } = await enviar(componerCorreo(ct, d), {
         clave: cfg.clave!,
         remitente: cfg.remitente!,
-        idempotencia: `ref-${candidatoId}-${ct.id}-${ct.enviado}`,
+        // A new key per attempt: Resend would otherwise replay the first (failed) answer.
+        idempotencia: `ref-${candidatoId}-${ct.id}-${ct.enviado}${intentos > 1 ? `-${intentos}` : ""}`,
       });
-      envio = { estado: "enviado", a: d.a, en, id_proveedor: id };
+      envio = { estado: "enviado", a: d.a, en, id_proveedor: id, intentos };
     } catch (error) {
-      console.error(`[correo] sending ${ct.id} failed:`, error);
-      envio = { estado: "fallido", a: d.a, en, error: (error as Error).message };
+      console.error(`[correo] sending ${ct.id} failed (attempt ${intentos}):`, error);
+      envio = { estado: "fallido", a: d.a, en, error: (error as Error).message, intentos };
     }
   }
   return { ...ct, envio };
@@ -126,7 +153,7 @@ export async function enviarContacto(
 
 /** Delivers every approved message that can go now. Call it after approving and after each email lookup update. */
 export async function enviarPendientes(c: CandidatoPos, opciones?: { cfg?: ConfigCorreo; enviar?: Enviar }): Promise<CandidatoPos> {
-  if (!c.referentes?.some(pendiente)) return c;
+  if (!c.referentes?.some((ct) => pendiente(ct))) return c;
   const referentes = await Promise.all(c.referentes.map((ct) => enviarContacto(ct, c.id, opciones)));
   return { ...c, referentes };
 }

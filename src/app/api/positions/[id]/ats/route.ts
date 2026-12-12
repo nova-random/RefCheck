@@ -1,9 +1,11 @@
 // GET  /api/positions/:id/ats                 → the connectors, which ones have a key and which the company uses
 // GET  /api/positions/:id/ats?plataforma=x    → that ATS's applicants for the position (real or simulated)
 // POST /api/positions/:id/ats {plataforma, ids} → brings those applicants in and checks their CVs
-import { obtener, modificar } from "@/lib/store";
+import { listar, obtener, modificar } from "@/lib/store";
+import { sesionesEnCurso } from "@/lib/agente";
 import { bandeja, comoActivar, conector, listaConectores, traer, usadas } from "@/lib/ats";
 import { empresa } from "@/lib/company";
+import { arrancarAgente } from "@/lib/perfil-verificado";
 import type { Posicion } from "@/lib/positions";
 import { buscar, ErrorUsuario, respuestaError } from "@/lib/server";
 
@@ -51,6 +53,13 @@ export async function POST(request: Request, ctx: RouteContext<"/api/positions/[
     if (!elegidos.length) throw new ErrorUsuario("Those applicants are already in this position.");
     const con = conector(plataforma);
     const candidatos = await Promise.all(elegidos.map((i) => traer(i, con, b.modo === "simulado")));
+    // Same as an upload: the verification agent starts (or queues) and the verdict comes from the full profile.
+    const nombreEmpresa = (await empresa()).nombre;
+    let enCurso = sesionesEnCurso(await listar());
+    for (const c of candidatos) {
+      await arrancarAgente(c, pos, nombreEmpresa, enCurso);
+      if (c.agente?.estado === "corriendo") enCurso++;
+    }
     await modificar((ps) => {
       buscar(ps, id).candidatos.unshift(...candidatos);
     });

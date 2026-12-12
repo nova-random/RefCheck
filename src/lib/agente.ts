@@ -9,6 +9,7 @@ import Anthropic from "@anthropic-ai/sdk";
 import { z } from "zod";
 import type { Check, Perfil, Source, Status } from "@/app/candidate-profile/data";
 import guardadosJson from "../../data/agente-guardado.json";
+import { progresoDe, type EventoAgente, type ProgresoAgente } from "./agente-progreso";
 import { normalizar } from "./data";
 import type { CandidatoPos, Posicion } from "./positions";
 
@@ -54,6 +55,22 @@ Finish with one message that is only a JSON object, no other text:
  "colegas":[{"etapa":<stage number from colleagues_wanted>,"nombre":"<full name>","nova_id":"<Nova profile id>","rol_en_empresa":"<their title there>","desde":"YYYY-MM","hasta":"YYYY-MM or null if still there","rol_actual":"<current title>","empresa_actual":"<current company>"}]}
 Include every claim id you received, in English. "colegas" may be empty.`;
 
+/**
+ * Rules added after the agent was created. They go in every session's first message, so they apply
+ * without re-running `npm run agente-setup` (which needs the organization's key).
+ */
+export const REGLAS_SESION = `<how_to_work>
+1. Find the candidate in Nova first and read their full experience history once (profile_details, "experiences"). Settle every stage's company, title and dates from that one read before going to the web.
+2. Company, title and dates of the same stage usually come from the same profile entry: judge them together, but give each claim its own verdict.
+3. Dates: up to 3 months off is verified; 4 to 12 months off is partial; more than 12 months off is false. Titles: same level is verified (wording may differ, e.g. "Software Engineer" vs "Developer"); one level lower is partial; a clearly different or much lower role is false.
+4. Invented or hidden employers: if you have the candidate's full Nova history and a CV employer isn't on it while the history shows a different employer for those same dates, that employer claim is false (quote the profile entry for those dates), and so are its title and dates. If the history just has a gap there, it's partial (profiles are often incomplete). If, on top of that, the company leaves no trace on the web (no website, registry entry or press), say so in "found".
+5. Degrees: compare with the education on their Nova profile (and the university's site if needed). A degree the CV claims that the profile doesn't list, while the profile lists their other studies, is partial; one the profile contradicts (a different level or field at that school) is false.
+6. Claims marked "critical" matter most for this position: spend your effort there first, then the stages, then the rest.
+7. Report progress as you go, each on its own line in a short message: before starting on claims write "CHECKING <id>, <id>: <what you'll look at>"; when a claim is settled write "DONE <id>: <verified|partial|false|unverified> — <one sentence>". The recruiter watches these live.
+8. Spend at most a few web searches per claim; if nothing turns up, mark it unverified and move on. Finishing with every claim beats perfect evidence on a few.
+9. Every id in claims_to_check gets exactly one entry in "lineas".
+</how_to_work>`;
+
 export interface ResultadoLinea {
   id: string;
   status: Status;
@@ -77,7 +94,8 @@ export interface Colega {
 
 export interface EstadoAgente {
   sesion: string | null;
-  estado: "corriendo" | "listo" | "error";
+  /** "en_cola": waiting for a free slot (MAX_SESIONES), so parallel CVs don't hit Nova's rate limit. */
+  estado: "en_cola" | "corriendo" | "listo" | "error";
   /** Claim ids sent to the agent. */
   lineas: string[];
   resultados?: ResultadoLinea[];
@@ -91,6 +109,10 @@ export interface EstadoAgente {
   huella?: string;
   /** Taken from a saved run (data/agente-guardado.json), not from a live session. */
   guardado?: boolean;
+  /** Why the live session gave way to the saved run (Plan B), when it did. */
+  motivoGuardado?: string;
+  /** What it did claim by claim, while running and after (agente-progreso.ts). Not in saved runs. */
+  progreso?: ProgresoAgente;
 }
 
 // —— saved runs: the example CVs open with the agent already done, and Plan B if Nova fails ——
@@ -158,22 +180,41 @@ export const hayAgente = () => Boolean(process.env.ANTHROPIC_API_KEY && AGENTE_I
 let cliente: Anthropic | null = null;
 const client = () => (cliente ??= new Anthropic());
 
+/** Claims beyond the critical ones and the stage facts: only while the run stays this short. */
 const MAX_LINEAS = 20;
+/**
+ * Company, title and dates of a stage come from the same profile entry, so they cost the agent almost
+ * nothing once it has read the history: they all go (up to this many), so no stage is left unchecked.
+ */
+const MAX_CON_ETAPAS = 36;
 
-/** After the critical ones: titles and dates of every stage, then employers, then achievements, then the rest. */
-const rangoTipo = (id: string) => (/^e\d+-(role|dates)$/.test(id) ? 0 : /^e\d+-co$/.test(id) ? 1 : /^logro-/.test(id) ? 2 : 3);
+const esDatoDeEtapa = (id: string) => /^e\d+-(co|role|dates)$/.test(id);
 
-/** What goes to the agent: claims not settled (critical ones first), plus critical ones only doubtful. */
+/** After the critical ones: titles and dates of every stage, then employers, degrees, achievements and the rest. */
+const rangoTipo = (id: string) =>
+  /^e\d+-(role|dates)$/.test(id) ? 0 : /^e\d+-co$/.test(id) ? 1 : id.startsWith("edu") ? 2 : /^logro-/.test(id) ? 3 : 4;
+
+/**
+ * What goes to the agent: claims not settled (critical ones first), plus doubtful ones that are critical or
+ * are a stage's company, title or dates (a company our records don't know may be invented) or a degree.
+ */
 export function lineasParaAgente(perfil: Pick<Perfil, "checks" | "checkOrder">): string[] {
-  return perfil.checkOrder
-    // Not the concerns our checks derive from other claims ("two jobs at once"): the agent checks the facts behind them.
+  const orden = perfil.checkOrder
+    // Not the concerns our checks derive from other claims ("two jobs at once"): they follow from the facts
+    // behind them once the agent settles those (resultado-combinado.ts → resolverDerivadas).
     .filter((id) => !id.startsWith("pub-") && !/-t\d+$/.test(id))
     .filter((id) => {
       const ch = perfil.checks[id];
-      return ch.status === "unverified" || (ch.status === "partial" && !!ch.critical);
+      // Doubtful degrees too: a made-up master's is a classic, and the Nova profile lists their education.
+      return ch.status === "unverified" || (ch.status === "partial" && (!!ch.critical || esDatoDeEtapa(id) || id.startsWith("edu")));
     })
-    .sort((a, b) => Number(!!perfil.checks[b].critical) - Number(!!perfil.checks[a].critical) || rangoTipo(a) - rangoTipo(b))
-    .slice(0, MAX_LINEAS);
+    .sort((a, b) => Number(!!perfil.checks[b].critical) - Number(!!perfil.checks[a].critical) || rangoTipo(a) - rangoTipo(b));
+  const out: string[] = [];
+  for (const id of orden) {
+    if (out.length >= MAX_CON_ETAPAS) break;
+    if (perfil.checks[id].critical || esDatoDeEtapa(id) || out.length < MAX_LINEAS) out.push(id);
+  }
+  return out;
 }
 
 const MAX_ETAPAS = 3;
@@ -216,12 +257,29 @@ function mensaje(c: CandidatoPos, pos: Posicion, perfil: Perfil, ids: string[], 
       null,
       2,
     )}\n</colleagues_wanted>`,
+    REGLAS_SESION,
     "Check them and finish with the JSON object.",
   ].join("\n\n");
 }
 
-/** Starts a session for this CV. Returns the state to keep on the candidate. */
-export async function iniciarAgente(c: CandidatoPos, pos: Posicion, perfil: Perfil): Promise<EstadoAgente> {
+/**
+ * How many verification sessions may run at once. Nova rate-limits its API (429) and each session makes
+ * dozens of calls, so more CVs than this wait in a queue (estado "en_cola") and start as others finish.
+ */
+export const MAX_SESIONES = Math.max(1, Number(process.env.AGENTE_PARALELO) || 3);
+
+/** Verification sessions still running across these positions (but this candidate), for the queue. */
+export function sesionesEnCurso(posiciones: Posicion[], salvo?: string): number {
+  return posiciones
+    .flatMap((p) => p.candidatos)
+    .filter((x) => x.id !== salvo && x.agente?.estado === "corriendo" && x.agente.sesion && !pasado(x.agente.creado, MAX_MINUTOS_AGENTE)).length;
+}
+
+/**
+ * Starts a session for this CV, or queues it when `enCurso` sessions already fill the slots. Returns the
+ * state to keep on the candidate.
+ */
+export async function iniciarAgente(c: CandidatoPos, pos: Posicion, perfil: Perfil, enCurso = 0): Promise<EstadoAgente> {
   const guardado = agenteGuardado(c);
   if (guardado) return guardado;
   const creado = new Date().toISOString();
@@ -229,6 +287,7 @@ export async function iniciarAgente(c: CandidatoPos, pos: Posicion, perfil: Perf
   const etapas = etapasParaColegas(c, perfil, lineas);
   if (soloGuardado() || !hayAgente()) return { sesion: null, estado: "listo", lineas: [], etapas: [], resultados: [], colegas: [], creado, terminado: creado };
   if (!lineas.length && !etapas.length) return { sesion: null, estado: "listo", lineas, etapas, resultados: [], colegas: [], creado, terminado: creado };
+  if (enCurso >= MAX_SESIONES) return { sesion: null, estado: "en_cola", lineas, etapas, creado, huella: huellaCv(c) };
   const sesion = await client().beta.sessions.create({
     agent: AGENTE_ID!,
     environment_id: AGENTE_ENV_ID!,
@@ -244,7 +303,8 @@ export async function iniciarAgente(c: CandidatoPos, pos: Posicion, perfil: Perf
 
 /** The JSON object at the end of the agent's last message, validated; null if there isn't one. */
 function jsonDe(texto: string): unknown {
-  const bloque = /```(?:json)?\s*([\s\S]*?)```/.exec(texto)?.[1] ?? texto.slice(texto.indexOf("{"), texto.lastIndexOf("}") + 1);
+  const bloques = [...texto.matchAll(/```(?:json)?\s*([\s\S]*?)```/g)].map((m) => m[1]);
+  const bloque = bloques.at(-1) ?? texto.slice(texto.indexOf("{"), texto.lastIndexOf("}") + 1);
   try {
     return JSON.parse(bloque);
   } catch {
@@ -287,40 +347,80 @@ export function leerTodo(texto: string, ids: string[], etapas: number[]): { resu
   return { resultados, colegas };
 }
 
-type Lectura = { estado: "corriendo" } | { estado: "error"; error: string } | { estado: "listo"; texto: string };
+type Lectura = ({ estado: "corriendo" } | { estado: "error"; error: string } | { estado: "listo"; texto: string; anteriores: string[] }) & {
+  /** Everything the session did so far, for the per-claim progress (agente-progreso.ts). */
+  eventos?: EventoAgente[];
+};
+
+const textoDe = (content: unknown): string =>
+  Array.isArray(content) ? content.map((b) => (b && typeof b === "object" && "text" in b ? String((b as { text: unknown }).text) : "")).join("") : "";
+
+/** The session's events, reduced to what the progress and the final answer need. */
+async function leerEventos(id: string): Promise<{ eventos: EventoAgente[]; fin: string | null }> {
+  const eventos: EventoAgente[] = [];
+  let fin: string | null = null;
+  for await (const ev of client().beta.sessions.events.list(id)) {
+    const base = { id: ev.id, type: ev.type, processed_at: "processed_at" in ev ? (ev.processed_at as string) : undefined };
+    if (ev.type === "agent.message") eventos.push({ ...base, text: textoDe(ev.content) });
+    else if (ev.type === "agent.tool_use" || ev.type === "agent.mcp_tool_use") eventos.push({ ...base, name: ev.name, input: ev.input });
+    else if (ev.type === "agent.tool_result") eventos.push({ ...base, respuestaA: ev.tool_use_id, is_error: !!ev.is_error, text: textoDe(ev.content).slice(0, 300) });
+    else if (ev.type === "agent.mcp_tool_result") eventos.push({ ...base, respuestaA: ev.mcp_tool_use_id, is_error: !!ev.is_error, text: textoDe(ev.content).slice(0, 300) });
+    else if (ev.type === "session.error") eventos.push({ ...base, text: JSON.stringify(ev.error).slice(0, 300) });
+    else if (ev.type === "session.status_idle") fin = ev.stop_reason.type;
+  }
+  return { eventos, fin };
+}
 
 /** How a session is going: still working, failed, or done with its last message. */
 async function leerSesion(id: string): Promise<Lectura> {
   const sesion = await client().beta.sessions.retrieve(id);
-  if (sesion.status === "running" || sesion.status === "rescheduling") return { estado: "corriendo" };
-  if (sesion.status === "terminated") return { estado: "error", error: "The agent's session ended unexpectedly." };
-  // Idle: find how the last turn ended and the agent's last message.
-  let ultimoMensaje: string | null = null;
-  let fin: string | null = null;
-  for await (const ev of client().beta.sessions.events.list(id)) {
-    if (ev.type === "agent.message") ultimoMensaje = ev.content.map((b) => ("text" in b ? b.text : "")).join("");
-    if (ev.type === "session.status_idle") fin = ev.stop_reason.type;
-  }
-  if (!fin) return { estado: "corriendo" }; // idle before it started: still waiting
-  if (fin !== "end_turn") return { estado: "error", error: `The agent stopped (${fin}).` };
-  return ultimoMensaje ? { estado: "listo", texto: ultimoMensaje } : { estado: "error", error: "The agent didn't answer." };
+  // Always read what it did so far: the profile shows it claim by claim while it works.
+  const { eventos, fin } = await leerEventos(id);
+  if (sesion.status === "running" || sesion.status === "rescheduling") return { estado: "corriendo", eventos };
+  if (sesion.status === "terminated") return { estado: "error", error: "The agent's session ended unexpectedly.", eventos };
+  // Idle: how the last turn ended and the agent's last message.
+  if (!fin) return { estado: "corriendo", eventos }; // idle before it started: still waiting
+  if (fin !== "end_turn") return { estado: "error", error: `The agent stopped (${fin}).`, eventos };
+  const mensajes = eventos.filter((e) => e.type === "agent.message").map((e) => e.text ?? "");
+  const texto = mensajes.pop();
+  // Older messages too, newest first: the JSON sometimes comes just before a closing sentence.
+  return texto ? { estado: "listo", texto, anteriores: mensajes.reverse(), eventos } : { estado: "error", error: "The agent didn't answer.", eventos };
 }
+
+/** A session still running after this long is given up on (Plan B if there is one). */
+export const MAX_MINUTOS_AGENTE = 15;
+
+const pasado = (desde: string, minutos: number, ahora = Date.now()) => ahora - new Date(desde).getTime() > minutos * 60_000;
 
 /** Reads how a running session is going and returns the updated state. */
 export async function consultarAgente(e: EstadoAgente): Promise<EstadoAgente> {
   if (e.estado !== "corriendo" || !e.sesion) return e;
-  const l = await leerSesion(e.sesion);
-  if (l.estado === "corriendo") return e;
-  const terminado = new Date().toISOString();
-  // Plan B: a failed session falls back on the saved run of this CV, when there is one.
+  const leida = await leerSesion(e.sesion);
+  const l: Lectura =
+    leida.estado === "corriendo" && pasado(e.creado, MAX_MINUTOS_AGENTE)
+      ? { estado: "error", error: `The agent took more than ${MAX_MINUTOS_AGENTE} minutes.`, eventos: leida.eventos }
+      : leida;
+  const progreso = l.eventos ? progresoDe(l.eventos, e.lineas) : e.progreso;
+  if (l.estado === "corriendo") return { ...e, progreso };
+  // When the session really ended (its last event), not when we happened to look: nobody may have been reading.
+  const terminado = l.eventos?.findLast((x) => x.processed_at)?.processed_at ?? new Date().toISOString();
+  // Plan B: a failed session falls back on the saved run of this CV, when there is one (and says why).
   const plB = e.huella ? guardados[e.huella] : undefined;
-  if (l.estado === "error") return plB ? { ...plB.agente, sesion: e.sesion, estado: "listo", huella: e.huella, guardado: true } : { ...e, estado: "error", error: l.error, terminado };
-  const todo = leerTodo(l.texto, e.lineas, e.etapas ?? []);
-  if (!todo)
-    return plB
-      ? { ...plB.agente, sesion: e.sesion, estado: "listo", huella: e.huella, guardado: true }
-      : { ...e, estado: "error", error: "The agent's answer couldn't be read.", terminado };
-  return { ...e, estado: "listo", ...todo, terminado };
+  const planB = (motivo: string): EstadoAgente => ({
+    ...plB!.agente,
+    sesion: e.sesion,
+    estado: "listo",
+    huella: e.huella,
+    guardado: true,
+    motivoGuardado: motivo,
+    progreso,
+    creado: e.creado,
+    terminado,
+  });
+  if (l.estado === "error") return plB ? planB(l.error) : { ...e, estado: "error", error: l.error, terminado, progreso };
+  const todo = [l.texto, ...l.anteriores].map((t) => leerTodo(t, e.lineas, e.etapas ?? [])).find((x) => x !== null) ?? null;
+  if (!todo) return plB ? planB("The agent's answer couldn't be read.") : { ...e, estado: "error", error: "The agent's answer couldn't be read.", terminado, progreso };
+  return { ...e, estado: "listo", ...todo, terminado, progreso };
 }
 
 /** Lays the agent's verdicts over the profile. A verdict without evidence doesn't count. */
@@ -377,7 +477,7 @@ Finish with one message that is only a JSON object, no other text:
 
 export interface EmailContacto {
   direccion: string | null;
-  fuente: "nova" | "web" | "deducido";
+  fuente: "nova" | "web" | "deducido" | "manual";
   nota: string;
   /** Their main language, from their Nova profile, when the agent found it. */
   idioma?: string | null;
@@ -459,7 +559,10 @@ export function leerEmails(texto: string, ids: string[]): Record<string, EmailCo
 
 export async function consultarBusquedaEmails(e: EstadoEmails): Promise<EstadoEmails> {
   if (e.estado !== "corriendo" || !e.sesion) return e;
-  const l = await leerSesion(e.sesion);
+  // A lookup that never ends would leave its referees waiting for an address forever: give up, they get a guess.
+  const l: Lectura = pasado(e.creado, MAX_MINUTOS_AGENTE)
+    ? { estado: "error", error: `The contacts agent took more than ${MAX_MINUTOS_AGENTE} minutes.` }
+    : await leerSesion(e.sesion);
   if (l.estado === "corriendo") return e;
   const terminado = new Date().toISOString();
   if (l.estado === "error") return { ...e, estado: "error", error: l.error, terminado };

@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Figtree } from "next/font/google";
+import { connection } from "next/server";
 import { Suspense } from "react";
 import { Account } from "@/components/Account";
 import { AppShell, Menu, MenuExtras } from "@/components/Sidebar";
@@ -17,11 +18,13 @@ export const metadata: Metadata = {
 /** The menu of the signed-in user's part of the app. */
 async function MenuPorRol() {
   if (!hayCuentas) return <Menu rol="recruiter" empresa={DEMO.empresa} />;
+  await connection(); // the role and the name come from this request's cookies
   const [rol, yo] = await Promise.all([miRol(), quienSoy()]);
   return <Menu rol={rol} empresa={yo?.empresa ?? ""} />;
 }
 
 async function ExtrasPorRol() {
+  if (hayCuentas) await connection();
   return <MenuExtras rol={hayCuentas ? await miRol() : "recruiter"} />;
 }
 
