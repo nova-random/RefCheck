@@ -155,9 +155,11 @@ const EMISORES: [RegExp, string][] = [
   [/apics|cscp/i, "ASCM"],
 ];
 
-function certificaciones(lista: string[], semilla: string, primerAnio: number): Antecedentes["certificaciones"] {
+function certificaciones(lista: string[], semilla: string | null, primerAnio: number): Antecedentes["certificaciones"] {
   return lista.map((nombre) => {
     const emisor = EMISORES.find(([re]) => re.test(nombre))?.[1] ?? "the issuer";
+    // The register is simulated from our dataset: someone who isn't in it (a real CV) isn't looked up here.
+    if (!semilla) return { nombre, emisor, estado: "sin_comprobar", detalle: `Not in our data: the ${emisor} registry wasn't checked here.` };
     const x = h(`${semilla}:${nombre}`);
     // Granted after the career started, and at least a year ago.
     const base = Math.min(Math.max(primerAnio, 2012), 2024);
@@ -216,7 +218,7 @@ export function antecedentes(c: CandidatoPos): Antecedentes | null {
   const enCv = new Set(c.claims.experiencias.map((e) => normalizar(e.empresa)));
   return {
     estudios: estudios(c.claims.formacion, regs),
-    certificaciones: certificaciones(c.claims.certificaciones ?? [], personaId ?? c.nombre, primerAnio),
+    certificaciones: certificaciones(c.claims.certificaciones ?? [], personaId, primerAnio),
     idiomas: idiomas(c.claims.idiomas ?? [], regs),
     // Only what backs a job the CV claims: a public trace of a job left off the CV isn't a claim to check.
     publico: personaId ? publico(personaId).filter((p) => p.empresa && enCv.has(normalizar(p.empresa))) : [],
