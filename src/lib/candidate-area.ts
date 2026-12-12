@@ -10,6 +10,7 @@ import path from "node:path";
 import { buscarEmpresa, enIngles, historialPorEmpresa, historialPorPersona, normalizar, personaPorId, vecinos } from "./data";
 import { registroDe } from "./registros";
 import { posicionesEjemplo } from "./seed";
+import type { Requisito } from "./positions";
 import type { CvClaims } from "./types";
 
 export const CANDIDATO_DEMO = "R010";
@@ -25,6 +26,8 @@ export interface LineaCv {
   nota: string;
   /** Company of the line, for matching contacts. */
   empresa: string | null;
+  /** What the candidate could do about it, when the line comes from their own upload (lib/cv-review.ts). */
+  sugerencia?: string | null;
 }
 export interface Contacto {
   id: string;
@@ -83,6 +86,36 @@ export interface AreaCandidato {
   lineas: LineaCv[];
   contactos: Contacto[];
   ofertas: Oferta[];
+  /** The candidate's own upload (/me/verify), not a dataset person: applying is real, and the wording is theirs. */
+  propio?: boolean;
+  /** Offer ids already applied to. */
+  aplicadas?: string[];
+}
+
+/** An open position, as the job board shows it. */
+export interface PuestoAbierto {
+  id: string;
+  titulo: string;
+  empresa: string;
+  lugar: string;
+  departamento: string;
+  hace: number;
+  descripcion: string;
+  requisitos: Pick<Requisito, "texto" | "critico" | "palabras">[];
+}
+
+/** Each position's requirements set against the CV lines, best chances first. */
+export function ofertasPara(lineas: LineaCv[], textoDe: (l: LineaCv) => string, puestos: PuestoAbierto[]): Oferta[] {
+  return puestos
+    .map((p) => {
+      const requisitos = p.requisitos.map((r) => {
+        const hits = lineas.filter((l) => l.tipo === "experiencia" && r.palabras.some((w) => textoDe(l).split(" ").includes(normalizar(w)) || (w.includes(" ") && textoDe(l).includes(normalizar(w)))));
+        const cobertura: Oferta["requisitos"][number]["cobertura"] = hits.some((l) => l.estado === "verificada") ? "confirmado" : hits.length ? "sin_confirmar" : "falta";
+        return { texto: r.texto, critico: r.critico, cobertura };
+      });
+      return { id: p.id, titulo: p.titulo, empresa: p.empresa, lugar: p.lugar, departamento: p.departamento, hace: p.hace, descripcion: p.descripcion, requisitos, ...encaje(requisitos) };
+    })
+    .sort((a, b) => ORDEN_OPCIONES[a.opciones] - ORDEN_OPCIONES[b.opciones] || b.verificacion - a.verificacion);
 }
 
 const MES = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
@@ -152,16 +185,11 @@ export async function areaDelCandidato(personaId = CANDIDATO_DEMO): Promise<Area
 
   // Offers: the example positions, with each requirement set against the CV lines.
   const texto = (l: LineaCv) => normalizar(`${l.titulo} ${cv.experiencias[Number(l.id.split("-")[1])]?.descripcion ?? ""}`);
-  const ofertas = posicionesEjemplo()
-    .map((p, n) => {
-      const requisitos = p.requisitos.map((r) => {
-        const hits = lineas.filter((l) => l.tipo === "experiencia" && r.palabras.some((w) => texto(l).split(" ").includes(normalizar(w)) || (w.includes(" ") && texto(l).includes(normalizar(w)))));
-        const cobertura: Oferta["requisitos"][number]["cobertura"] = hits.some((l) => l.estado === "verificada") ? "confirmado" : hits.length ? "sin_confirmar" : "falta";
-        return { texto: r.texto, critico: r.critico, cobertura };
-      });
-      return { id: p.id, titulo: p.titulo, empresa: PUBLICAN[n % PUBLICAN.length], lugar: p.ubicacion ?? "", departamento: p.departamento ?? "", hace: 1 + ((n * 3) % 9), descripcion: p.descripcion, requisitos, ...encaje(requisitos) };
-    })
-    .sort((a, b) => ORDEN_OPCIONES[a.opciones] - ORDEN_OPCIONES[b.opciones] || b.verificacion - a.verificacion);
+  const ofertas = ofertasPara(
+    lineas,
+    texto,
+    posicionesEjemplo().map((p, n) => ({ id: p.id, titulo: p.titulo, empresa: PUBLICAN[n % PUBLICAN.length], lugar: p.ubicacion ?? "", departamento: p.departamento ?? "", hace: 1 + ((n * 3) % 9), descripcion: p.descripcion, requisitos: p.requisitos })),
+  );
 
   return { nombre: persona.nombre_ficticio, titular: cv.titular ?? persona.rol_actual, ciudad: cv.ciudad ?? persona.ciudad, lineas, contactos: contactos.slice(0, 5), ofertas };
 }

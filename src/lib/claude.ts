@@ -366,3 +366,47 @@ export async function clasificarRespuestas(
     res.parsed_output.clasificaciones.filter((c) => ids.has(c.id)).map(({ id, ...v }) => [id, v]),
   );
 }
+
+// ---------- the Spanish Social Security work-life report (informe de vida laboral) ----------
+const VidaLaboralSchema = z.object({
+  es_vida_laboral: z
+    .boolean()
+    .describe("true if the document is a Spanish Social Security work-life report (Informe de Vida Laboral) or an equivalent official record of employment registrations"),
+  titular: z.string().nullable().describe("Name of the person the report belongs to, as written"),
+  altas: z.array(
+    z.object({
+      empresa: z.string().describe("Employer name (razón social / nombre o razón social) exactly as written. For self-employment (RETA, autónomos) write it as given"),
+      regimen: z.enum(["general", "autonomos", "otro"]).describe("general: Régimen General; autonomos: RETA / Régimen Especial de Trabajadores Autónomos; otro: any other scheme"),
+      alta: z.string().describe("Fecha de alta (start date), YYYY-MM-DD"),
+      baja: z.string().nullable().describe("Fecha de baja (end date), YYYY-MM-DD; null if the registration is still open (shown as '--' or empty)"),
+      parcial: z
+        .number()
+        .nullable()
+        .describe("Part-time share as a percentage of full time (the C.T.P. column is in thousandths: 500 means 50). 100 if full time; null if the column is empty"),
+      dias: z.number().nullable().describe("Days counted for that registration, if shown"),
+    }),
+  ),
+});
+export type VidaLaboral = z.infer<typeof VidaLaboralSchema>;
+
+const SYSTEM_VIDA_LABORAL = `You read a Spanish Social Security work-life report (Informe de Vida Laboral) into structured rows, without judging it.
+Copy employer names exactly as written. One row per registration (alta), in the order they appear. Do not merge rows and do not make anything up.
+If the document is not a work-life report, set es_vida_laboral to false and leave altas empty.`;
+
+/** Reads a work-life report (PDF or text) into its registrations. */
+export async function extraerVidaLaboral(doc: { texto?: string; pdfBase64?: string }): Promise<VidaLaboral> {
+  const content: Anthropic.Beta.BetaContentBlockParam[] = [];
+  if (doc.pdfBase64) content.push({ type: "document", source: { type: "base64", media_type: "application/pdf", data: doc.pdfBase64 } });
+  content.push({ type: "text", text: doc.texto ? `<informe>\n${doc.texto}\n</informe>\n\nRead this report.` : "Read this report." });
+  const res = await client().beta.messages.parse({
+    model: MODEL,
+    max_tokens: 16000,
+    ...FALLBACK,
+    output_config: { effort: "low", format: betaZodOutputFormat(VidaLaboralSchema) },
+    system: SYSTEM_VIDA_LABORAL,
+    messages: [{ role: "user", content }],
+  });
+  if (res.stop_reason === "refusal") throw new Error("Claude could not process this report.");
+  if (!res.parsed_output) throw new Error("Couldn't read the work-life report.");
+  return res.parsed_output;
+}

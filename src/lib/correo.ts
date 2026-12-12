@@ -3,6 +3,7 @@
 // CORREO_REDIRIGIR sends everything to one of our own inboxes (the real recipient goes in the subject and
 // body). Anything else, and everything when there is no RESEND_API_KEY, stays in the outbox: recorded on
 // the message (envio.estado = "en_bandeja"), never sent. A message that was sent is never sent again.
+import { htmlInvitacion } from "./correo-html";
 import type { CandidatoPos } from "./positions";
 import type { ContactoRef, EnvioRef } from "./referentes";
 
@@ -43,7 +44,9 @@ export function decidirEnvio(direccion: string, cfg: ConfigCorreo): Decision {
 export interface Correo {
   to: string;
   subject: string;
+  /** The fallback, and what clients that don't show HTML display. */
   text: string;
+  html?: string;
 }
 
 /** The message as it goes out: the approved text plus, when there is one, the referee's own link (lib/testigo.ts). */
@@ -57,11 +60,12 @@ export function cuerpoConEnlace(ct: ContactoRef): string {
 
 export function componerCorreo(ct: ContactoRef, d: Extract<Decision, { modo: "enviar" }>): Correo {
   const cuerpo = cuerpoConEnlace(ct);
-  if (!d.redirigido) return { to: d.a, subject: ct.asunto, text: cuerpo };
+  if (!d.redirigido) return { to: d.a, subject: ct.asunto, text: cuerpo, html: htmlInvitacion(ct) };
   return {
     to: d.a,
     subject: `[Demo · for ${ct.referente.nombre} <${d.original}>] ${ct.asunto}`,
     text: `[Demo redirect: this message was meant for ${ct.referente.nombre} <${d.original}>.]\n\n${cuerpo}`,
+    html: htmlInvitacion(ct, { paraOriginal: { nombre: ct.referente.nombre, direccion: d.original } }),
   };
 }
 
@@ -79,7 +83,13 @@ export const enviarResend: Enviar = async (correo, { clave, remitente, idempoten
       "content-type": "application/json",
       "idempotency-key": idempotencia,
     },
-    body: JSON.stringify({ from: remitente, to: [correo.to], subject: correo.subject, text: correo.text }),
+    body: JSON.stringify({
+      from: remitente,
+      to: [correo.to],
+      subject: correo.subject,
+      text: correo.text,
+      ...(correo.html ? { html: correo.html } : {}),
+    }),
   });
   const d = (await r.json().catch(() => ({}))) as { id?: string; message?: string };
   if (!r.ok || !d.id) throw new Error(d.message ?? `Resend answered ${r.status}.`);

@@ -21,7 +21,7 @@ Si no contesta o salta el buzón: **Didn't pick up** y **Call again**. Si la lla
 
 ## El número
 
-- Nadie lo escribe en la app y no está en git: vive en la tabla `telefonos_contacto` de Supabase (migración `supabase/migrations/0007_telefonos_contacto.sql`). Solo se llama a quien está en esa tabla.
+- Nadie lo escribe en la app y no está en git: vive en la tabla `telefonos_contacto` de Supabase (migración `supabase/migrations/0008_telefonos_contacto.sql`). Solo se llama a quien está en esa tabla.
 - En la app solo se ve oculto («+34 ··· ··· 366»).
 - Para cambiarlo (por ejemplo, el de alguien del jurado antes de presentar), desde la raíz del repo, con `.env.local` (que tiene `SUPABASE_URL` y `SUPABASE_SERVICE_ROLE_KEY`):
 
@@ -33,7 +33,7 @@ Si no contesta o salta el buzón: **Didn't pick up** y **Call again**. Si la lla
 
 ## Pasos para dejarlo listo
 
-1. **Supabase**: aplicar `0007_telefonos_contacto.sql` en el proyecto `fast-check` y guardar el número con `npm run telefono`.
+1. **Supabase**: aplicar `0008_telefonos_contacto.sql` en el proyecto `fast-check` y guardar el número con `npm run telefono`.
 2. **Twilio**: cuenta de pago y un número.
 3. **ElevenLabs** → Agents → Phone numbers → *Import number* → Twilio: el número, el **Account SID** y el **Auth Token**. Asignarle el agente de los referentes (`ELEVENLABS_AGENT_ID`).
 4. Copiar el id del número importado en ElevenLabs (empieza por `phnum_`; no es el SID de Twilio que empieza por `PN`) a `ELEVENLABS_PHONE_NUMBER_ID` en Vercel, y **Redeploy**.

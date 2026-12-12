@@ -30,7 +30,7 @@ Cualquier cambio en estas variables necesita un **Redeploy** de producción.
 
 Las direcciones de los referentes se deducen del patrón `nombre.apellido@empresa` y no están confirmadas. Por eso `CORREO_REDIRIGIR` manda todo a un solo buzón. Cada correo redirigido lleva el destinatario real en el asunto:
 
-> [Demo · for Claudia P. <claudia.p@motoria.com>] A quick question about your time at Motoria
+> [Demo · for Claudia P. <claudia.p@motoria.com>] Tell us about Rafael C. at Motoria
 
 - **Para cambiar el buzón de la demo:** edita `CORREO_REDIRIGIR` y haz redeploy.
 - **Para enviar a los referentes de verdad:** vacía `CORREO_REDIRIGIR`. Solo tiene sentido con direcciones reales; las deducidas probablemente rebotan.
