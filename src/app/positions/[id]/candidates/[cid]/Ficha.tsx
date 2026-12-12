@@ -154,6 +154,21 @@ export function Ficha({
   const contactos = candidato.referentes ?? [];
   const actual = candidato.claims?.experiencias.find((x) => !x.fin)?.empresa;
 
+  // Who the reference check would ask, worked out by the server. While the agent works it can still change
+  // (it settles claims, and finds ex-colleagues in Nova), so nothing is decided until it's done.
+  const plan = perfil.referentes;
+  const preguntados = contactos.some((ct) => ct.estado !== "borrador");
+  const nadaQuePreguntar = (!!candidato.referentes && !contactos.length) || (!pendiente && !preguntados && plan?.aPreguntar === 0);
+  // Critical claims we couldn't verify go to referees on their own: the recruiter doesn't have to press anything.
+  const automatico = !preguntados && !!plan?.criticos && plan.aPreguntar > 0;
+  const lanzado = useRef(false);
+  useEffect(() => {
+    if (!automatico || pendiente || candidato.referentes || lanzado.current) return;
+    lanzado.current = true;
+    void enviar({ accion: "preguntar" });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [automatico, pendiente, candidato.referentes]);
+
   return (
     <>
       <EstadoAgente agente={agente} sinAgente={sinAgente} />
@@ -175,7 +190,8 @@ export function Ficha({
                 and the invitation never says which company or role is hiring.
               </p>
             </div>
-            {!contactos.some((ct) => ct.estado !== "borrador") && (
+            {/* Only when there is someone to ask about something, and it isn't going out on its own. */}
+            {!nadaQuePreguntar && !preguntados && (!automatico || (!!error && !ocupado)) && (
               <button
                 type="button"
                 className={btn1}
@@ -197,7 +213,16 @@ export function Ficha({
             </p>
           )}
 
-          {candidato.referentes && !contactos.length && (
+          {automatico && !error && (
+            <p className="flex items-center gap-2 text-sm text-muted">
+              {(pendiente || ocupado === "preguntar") && <Spinner />}
+              {pendiente
+                ? "Some critical claims are still open: if the agent can't confirm them, we'll ask referees as soon as it finishes."
+                : "Asking referees about the critical claims we couldn't verify…"}
+            </p>
+          )}
+
+          {nadaQuePreguntar && (
             <p className="text-sm text-muted">
               Nothing to ask: every open claim is either confirmed by data, at the current company, or at a stage with nobody who
               overlapped. They go to the interview questions.

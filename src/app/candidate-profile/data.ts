@@ -404,6 +404,11 @@ export interface Perfil {
   requisitos?: { texto: string; critico: boolean; status: Status; estado: string; motivo: string; quien: string | null }[];
   /** How embellished the CV looks and how many claims get checked in depth (lib/revision.ts). */
   revision?: { riesgo: "low" | "medium" | "high"; motivos: string[]; tope: number };
+  /**
+   * Who the reference check would write to now (lib/referentes.ts): how many referees, and whether it is
+   * about critical claims we couldn't verify — then it goes out on its own, without the recruiter.
+   */
+  referentes?: { aPreguntar: number; criticos: boolean };
 }
 
 export const STATUS: Record<Status, { label: string; short: string; icon: string; text: string; bg: string; ring: string; mark: string; bar: string }> = {

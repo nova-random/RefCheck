@@ -8,6 +8,7 @@ import { hayClave, juzgarLogros, revisarCv } from "./claude";
 import { evaluarCv, type CheckVerificado } from "./evaluar";
 import type { CandidatoPos, Posicion } from "./positions";
 import { perfilDe } from "./profile";
+import { prepararContactos } from "./referentes";
 import { modificar } from "./store";
 import {
   aplicarRevision,
@@ -110,11 +111,28 @@ export async function perfilCompleto(c: CandidatoPos, pos: Posicion, empresa: st
   // The agent's verdicts first, so the cache stores them for other CVs of the same person.
   const perfil = aplicarAgente(base, c.agente);
   const conPrevias = await conCache(perfil, c);
+  let completo = conPrevias;
   try {
-    return aplicarRevision(conPrevias, await revisionDe(c, pos, conPrevias));
+    completo = aplicarRevision(conPrevias, await revisionDe(c, pos, conPrevias));
   } catch (error) {
     console.error("CV review failed; showing the profile without it:", error);
-    return conPrevias;
+  }
+  return conPlanReferentes(completo, c, empresa);
+}
+
+/**
+ * Whether there is anyone to ask, and about what, before anybody presses the button: the same pick the
+ * reference check makes (prepararContactos). Only while it hasn't been asked: afterwards the round is there.
+ */
+function conPlanReferentes(perfil: Perfil, c: CandidatoPos, empresa: string): Perfil {
+  if (c.referentes?.length) return perfil;
+  try {
+    const contactos = prepararContactos(c, perfil, empresa);
+    const criticos = contactos.some((ct) => ct.preguntas.some((p) => perfil.checks[p.checkId]?.critical));
+    return { ...perfil, referentes: { aPreguntar: contactos.length, criticos } };
+  } catch (error) {
+    console.error("Couldn't work out who the reference check would ask:", error);
+    return perfil;
   }
 }
 
