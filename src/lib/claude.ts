@@ -1,7 +1,8 @@
-// The two Claude calls: read the CV into claims, then write the recruiter's summary.
+// The Claude calls: read the CV into claims, judge its achievements, write the recruiter's summary, read job postings.
 import Anthropic from "@anthropic-ai/sdk";
 import { betaZodOutputFormat } from "@anthropic-ai/sdk/helpers/beta/zod";
 import { z } from "zod";
+import type { JuezLogros, VeredictoLogro } from "./evaluar";
 import type { CvClaims, ResultadoCheck } from "./types";
 
 const MODEL = "claude-opus-5-5";
@@ -119,6 +120,57 @@ export async function redactarInforme(claims: CvClaims, check: ResultadoCheck): 
   if (!res.parsed_output) throw new Error("No se ha podido redactar el informe.");
   return res.parsed_output;
 }
+
+const VeredictosSchema = z.object({
+  veredictos: z.array(
+    z.object({
+      id: z.string().describe("El id del logro del CV, tal cual"),
+      status: z
+        .enum(["verified", "partial", "false", "unverified"])
+        .describe(
+          "verified: un logro registrado lo respalda tal cual; partial: lo respalda pero el CV exagera la cifra o el papel; false: un logro registrado lo contradice; unverified: ningún logro registrado tiene que ver con él",
+        ),
+      found: z
+        .string()
+        .nullable()
+        .describe("El logro registrado en el que te basas, citado con su empresa y su papel; null si unverified"),
+      confidence: z.number().int().min(0).max(100),
+    }),
+  ),
+});
+
+const SYSTEM_LOGROS = `Comparas los logros que se atribuye un CV con los logros que las empresas donde trabajó tienen registrados de esa persona (con el papel que tuvo en cada uno).
+- Los logros registrados son la verdad. Juzga cada logro del CV solo contra ellos: no uses conocimiento propio ni supongas nada.
+- Mismo hecho con otras palabras cuenta como el mismo logro. Fíjate en cifras, plazos, alcance y en el papel: "lideré" frente a "participé" o "colaboré" es una exageración (partial).
+- Que un logro no aparezca registrado no lo hace falso: es unverified. Solo es false si un registro dice algo incompatible.
+- Devuelve un veredicto por cada id que recibas. Escribe en español.`;
+
+/** The achievement judge for evaluarCv: one call for all the CV's achievements. */
+export const juzgarLogros: JuezLogros = async (logros, registrados) => {
+  const res = await client().beta.messages.parse({
+    model: MODEL,
+    max_tokens: 8000,
+    ...FALLBACK,
+    output_config: { effort: "low", format: betaZodOutputFormat(VeredictosSchema) },
+    system: SYSTEM_LOGROS,
+    messages: [
+      {
+        role: "user",
+        content: `<logros_cv>\n${JSON.stringify(logros, null, 2)}\n</logros_cv>\n\n<logros_registrados>\n${JSON.stringify(
+          registrados,
+          null,
+          2,
+        )}\n</logros_registrados>`,
+      },
+    ],
+  });
+  if (res.stop_reason === "refusal") throw new Error("Claude no ha podido juzgar los logros.");
+  if (!res.parsed_output) throw new Error("No se han podido juzgar los logros.");
+  const ids = new Set(logros.map((l) => l.id));
+  const salida: Record<string, VeredictoLogro> = {};
+  for (const { id, ...v } of res.parsed_output.veredictos) if (ids.has(id)) salida[id] = v;
+  return salida;
+};
 
 const OfertaSchema = z.object({
   titulo: z.string().describe("Nombre del puesto, corto, como lo diría un reclutador"),

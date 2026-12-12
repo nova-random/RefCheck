@@ -1,8 +1,8 @@
 // POST /api/profile — multipart form: `cv` (PDF or text file), `texto`, or `cvId` (an id from data/cvs/verdad.json).
-// Answers a PerfilVerificado. The achievement judge is not wired yet, so achievements come out unverified.
+// Answers a PerfilVerificado. With an API key, Claude judges the achievements against the HR records.
 import { readFile } from "node:fs/promises";
 import path from "node:path";
-import { extraerClaims, hayClave } from "@/lib/claude";
+import { extraerClaims, hayClave, juzgarLogros } from "@/lib/claude";
 import { evaluarCv } from "@/lib/evaluar";
 import { ErrorUsuario, respuestaError } from "@/lib/server";
 import type { CvClaims } from "@/lib/types";
@@ -53,7 +53,7 @@ export async function POST(request: Request) {
       throw new ErrorUsuario("Sube un CV, pega su texto o indica un cvId.");
     }
 
-    return Response.json(await evaluarCv(claims, { personaId }));
+    return Response.json(await evaluarCv(claims, { personaId, juez: hayClave() ? juzgarLogros : undefined }));
   } catch (e) {
     return respuestaError(e);
   }
