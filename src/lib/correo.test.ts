@@ -11,7 +11,7 @@ function contacto(over: Partial<ContactoRef> = {}): ContactoRef {
     id: "ref-p1",
     referente: { persona_id: "p1", nombre: "Ana Ruiz", rol_actual: "CTO", empresa: "X", coincidencia: "2019 – 2021", via: "directa", detalle_via: "", etapa: 0 },
     empresa: "Globex",
-    asunto: "A quick question about your time at Globex",
+    asunto: "Tell us about Leo M. at Globex",
     cuerpo: "Hi Ana,\n\n1. What was their role?",
     preguntas: [],
     enviado: "2026-12-12T10:00:00.000Z",

@@ -272,7 +272,7 @@ export function prepararContactos(c: CandidatoPos, perfil: Perfil, empresaClient
           id: `ref-${r.persona_id}`,
           referente: r,
           empresa,
-          asunto: `A quick question about your time at ${empresa}`,
+          asunto: `Tell us about ${candidato} at ${empresa}`,
           cuerpo: "",
           preguntas: [],
           enviado: ahora,

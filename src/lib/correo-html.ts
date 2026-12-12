@@ -89,7 +89,7 @@ export function htmlInvitacion(ct: ContactoRef, { paraOriginal = null }: Opcione
       <tr><td style="padding:0 4px 16px;font-family:${SANS};font-size:17px;font-weight:700;letter-spacing:-0.01em;color:${C.ink};">Fast check</td></tr>
       ${aviso}
       <tr><td class="fc-tarjeta" style="background:${C.surface};border:1px solid ${C.rule};border-radius:8px;padding:32px 32px 28px;">
-        <h1 class="fc-titulo" style="margin:0 0 14px;font-family:${SANS};font-size:24px;line-height:1.25;font-weight:700;letter-spacing:-0.02em;color:${C.ink};">A quick question about your time at ${esc(ct.empresa)}</h1>
+        <h1 class="fc-titulo" style="margin:0 0 14px;font-family:${SANS};font-size:24px;line-height:1.25;font-weight:700;letter-spacing:-0.02em;color:${C.ink};">${esc(ct.asunto)}</h1>
         <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:0 0 24px;"><tr><td style="border-top:2px solid ${C.ink};font-size:0;line-height:0;">&nbsp;</td></tr></table>
         ${saludo ? p(saludo) : ""}
         ${resto.map((t) => p(t)).join("\n        ")}

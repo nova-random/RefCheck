@@ -7,7 +7,7 @@ const ct: ContactoRef = {
   id: "ref-p1",
   referente: { persona_id: "p1", nombre: "Ana <Ruiz>", rol_actual: "CTO", empresa: "X", coincidencia: "2019-01 – 2021-06", via: "directa", detalle_via: "", etapa: 0 },
   empresa: "Globex & Co",
-  asunto: "A quick question about your time at Globex & Co",
+  asunto: "Tell us about Leo M. at Globex & Co",
   cuerpo: "Hi Ana,\n\nI'm writing from Fast check about <your> time.\n\nOur assistant will ask a few questions.\n\nThanks a lot,\nThe Fast check team",
   preguntas: [],
   enviado: "2026-12-12T10:00:00.000Z",
@@ -18,6 +18,7 @@ const ct: ContactoRef = {
 test("the invitation HTML carries the text, the link as the one button, and the overlap", () => {
   const h = htmlInvitacion(ct);
   assert.match(h, /^<!DOCTYPE html>/);
+  assert.match(h, /<h1[^>]*>Tell us about Leo M\. at Globex &amp; Co<\/h1>/);
   assert.match(h, /Hi Ana,/);
   assert.match(h, /Our assistant will ask a few questions\./);
   assert.match(h, /href="https:\/\/fast\.example\/witness\/abc\?x=1&amp;y=2"[^>]*>Answer the questions</);
