@@ -4,35 +4,49 @@
 import { WebStandardStreamableHTTPServerTransport } from "@modelcontextprotocol/sdk/server/webStandardStreamableHttp.js";
 import { conToken, hayCuentas } from "@/lib/auth";
 import { sesionDeClave } from "@/lib/mcp-keys";
+import { CORS } from "@/lib/oauth";
 import { crearServidor } from "@/lib/mcp-server";
 
 export const maxDuration = 120;
 
-const rechazo = (status: number, mensaje: string) =>
+// A 401 points the client to the OAuth metadata (RFC 9728), so it can send the recruiter to sign in.
+const rechazo = (request: Request, status: number, mensaje: string) =>
   Response.json(
     { jsonrpc: "2.0", error: { code: -32001, message: mensaje }, id: null },
-    { status, headers: status === 401 ? { "WWW-Authenticate": 'Bearer realm="Fast check"' } : undefined },
+    {
+      status,
+      headers: {
+        ...CORS,
+        ...(status === 401
+          ? { "WWW-Authenticate": `Bearer realm="Fast check", resource_metadata="${new URL(request.url).origin}/.well-known/oauth-protected-resource"` }
+          : {}),
+      },
+    },
   );
 
 async function manejar(request: Request) {
-  if (!hayCuentas) return rechazo(503, "This Fast check has no accounts configured.");
+  if (!hayCuentas) return rechazo(request, 503, "This Fast check has no accounts configured.");
   const clave = request.headers.get("authorization")?.match(/^Bearer\s+(\S+)$/i)?.[1];
-  if (!clave) return rechazo(401, "Missing key. Create one in Fast check → Connect AI and send it as 'Authorization: Bearer fc_…'.");
+  if (!clave) return rechazo(request, 401, "Sign in to Fast check to connect (OAuth), or send a key from Connect AI as 'Authorization: Bearer fc_…'.");
   let token: string | null;
   try {
     token = await sesionDeClave(clave);
   } catch {
-    return rechazo(502, "Couldn't open a session for this key. Try again in a moment.");
+    return rechazo(request, 502, "Couldn't open a session for this key. Try again in a moment.");
   }
-  if (!token) return rechazo(401, "That key isn't valid or was revoked. Create a new one in Fast check → Connect AI.");
+  if (!token) return rechazo(request, 401, "That key isn't valid or was revoked. Create a new one in Fast check → Connect AI.");
 
   const origen = new URL(request.url).origin;
   return conToken(token, async () => {
     const server = crearServidor({ origen });
     const transport = new WebStandardStreamableHTTPServerTransport({ sessionIdGenerator: undefined, enableJsonResponse: true });
     await server.connect(transport);
-    return transport.handleRequest(request);
+    const res = await transport.handleRequest(request);
+    for (const [k, v] of Object.entries(CORS)) res.headers.set(k, v);
+    return res;
   });
 }
+
+export const OPTIONS = () => new Response(null, { status: 204, headers: CORS });
 
 export { manejar as GET, manejar as POST, manejar as DELETE };

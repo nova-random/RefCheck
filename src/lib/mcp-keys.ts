@@ -14,9 +14,10 @@ export const hashClave = (clave: string) => createHash("sha256").update(clave).d
 /** What the app shows to tell keys apart: the first characters, never the whole key. */
 export const prefijoClave = (clave: string) => `${clave.slice(0, 7)}…`;
 
-const admin = () => ({ apikey: SECRETA!, Authorization: `Bearer ${SECRETA}`, "Content-Type": "application/json" });
+/** Headers for server-only calls with the service role. */
+export const admin = () => ({ apikey: SECRETA!, Authorization: `Bearer ${SECRETA}`, "Content-Type": "application/json" });
 
-async function json<T>(res: Response, que: string): Promise<T> {
+export async function json<T>(res: Response, que: string): Promise<T> {
   if (!res.ok) throw new Error(`${que}: Supabase ${res.status}`);
   return (await res.json()) as T;
 }
@@ -71,4 +72,17 @@ export async function sesionDeClave(clave: string): Promise<string | null> {
       body: JSON.stringify({ usada: new Date().toISOString() }),
     }).catch(() => {});
   return s.token;
+}
+
+/** Creates a key for this user (used by OAuth: the access token an assistant gets is a key). */
+export async function claveParaUsuario(userId: string, nombre: string): Promise<string> {
+  const clave = nuevaClave();
+  const res = await fetch(`${URL_SB}/rest/v1/mcp_keys`, {
+    method: "POST",
+    headers: admin(),
+    body: JSON.stringify({ user_id: userId, nombre: nombre.slice(0, 60), hash: hashClave(clave), prefijo: prefijoClave(clave) }),
+    cache: "no-store",
+  });
+  if (!res.ok) throw new Error(`key: Supabase ${res.status}`);
+  return clave;
 }

@@ -127,9 +127,9 @@ export function Menu({ rol }: { rol: Rol }) {
   );
 }
 
-/** Pages with a layout of their own: sign-in, the candidate's area and the witness conversation. */
+/** Pages with a layout of their own: sign-in, the candidate's area, the witness conversation and the OAuth consent. */
 function sinMenu(ruta: string) {
-  return ["/login", "/me", "/witness"].some((b) => ruta === b || ruta.startsWith(`${b}/`));
+  return ["/login", "/me", "/witness", "/oauth"].some((b) => ruta === b || ruta.startsWith(`${b}/`));
 }
 
 const Marca = () => (
