@@ -111,6 +111,8 @@ export interface EstadoAgente {
   guardado?: boolean;
   /** Why the live session gave way to the saved run (Plan B), when it did. */
   motivoGuardado?: string;
+  /** Played in the browser by agente-simulado.ts because the real agent could not start: no evidence. */
+  simulado?: boolean;
   /** What it did claim by claim, while running and after (agente-progreso.ts). Not in saved runs. */
   progreso?: ProgresoAgente;
 }

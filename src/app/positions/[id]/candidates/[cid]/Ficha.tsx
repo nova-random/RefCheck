@@ -2,11 +2,14 @@
 // The candidate profile (teammate's screen) plus the reference check under it: "Ask referees" sends
 // the messages, each one can get a simulated reply or one typed by someone in the room, and the
 // profile above updates with what they said. See lib/referentes.ts.
+import { useSearchParams } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { CandidateProfile, type Miga } from "@/app/candidate-profile/CandidateProfile";
 import type { Perfil } from "@/app/candidate-profile/data";
 import { AgentPanel } from "@/components/fc/AgentPanel";
+import { EnCurso, FlujoVerificacion } from "@/components/fc/FlujoVerificacion";
 import { Aviso, btn1, btn2, campo, Chip, Spinner, tarjeta, type Tono } from "@/components/ui";
+import { agenteSimulado, lineasSimuladas } from "@/lib/agente-simulado";
 import { guardarCandidatos } from "@/lib/copy";
 import type { Autocomprobado, CandidatoPos } from "@/lib/positions";
 import type { Clasificacion, ContactoRef } from "@/lib/referentes";
@@ -17,6 +20,16 @@ const CLASIF: Record<Clasificacion, { texto: string; tono: Tono }> = {
   contradice: { texto: "Contradicts", tono: "riesgo" },
   no_sabe: { texto: "Doesn't know", tono: "ninguno" },
 };
+
+/** When this tab started the simulated run for a candidate (kept across reloads). */
+function inicioSimulacion(cid: string): string {
+  const clave = `fc-simulacion-${cid}`;
+  const guardado = sessionStorage.getItem(clave);
+  if (guardado) return guardado;
+  const ahora = new Date().toISOString();
+  sessionStorage.setItem(clave, ahora);
+  return ahora;
+}
 
 export function Ficha({
   posId,
@@ -30,6 +43,8 @@ export function Ficha({
   migas: Miga[];
 }) {
   const [candidato, setCandidato] = useState(inicial);
+  // Just uploaded (?flujo=1): open on the flow, to watch the check as it happens.
+  const recienSubido = useSearchParams().get("flujo") === "1";
   const [perfil, setPerfil] = useState(perfilInicial);
   const [ocupado, setOcupado] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -68,9 +83,15 @@ export function Ficha({
   }, [candidato]);
   const [sinAgente, setSinAgente] = useState(false);
   const agente = candidato.agente;
-  const pendiente = !sinAgente && (!agente || agente.estado === "corriendo" || agente.estado === "en_cola");
+  // The agent only has work when our records left claims open; with none, there's nothing to start or show.
+  const necesitaAgente = lineasSimuladas(perfil).length > 0;
+  // A CV that just came in (the upload sends here with ?flujo=1, or it's minutes old): only then is a check
+  // that hasn't started shown as starting, or simulated when the real agent can't run. An older CV already
+  // has its result: it isn't played again.
+  const [reciente] = useState(() => recienSubido || Date.now() - new Date(inicial.creado).getTime() < 15 * 60_000);
+  const agenteVivo = !sinAgente && (agente ? agente.estado === "corriendo" || agente.estado === "en_cola" : necesitaAgente);
   useEffect(() => {
-    if (!pendiente) return;
+    if (!agenteVivo) return;
     let vivo = true;
     const t = setTimeout(
       async () => {
@@ -99,7 +120,26 @@ export function Ficha({
       vivo = false;
       clearTimeout(t);
     };
-  }, [pendiente, agente, posId]);
+  }, [agenteVivo, agente, posId]);
+
+  // When the real agent can't start here, a simulated run is played instead (lib/agente-simulado.ts), so the
+  // flow can still be shown: same steps, on a clock, marked as simulated and with no evidence. Its start is
+  // kept for the tab, so a reload carries on where it was.
+  const simular = (sinAgente || agente?.estado === "error") && necesitaAgente && reciente;
+  const [simulacion, setSimulacion] = useState<{ inicio: string; ahora: number } | null>(null);
+  useEffect(() => {
+    if (!simular) return;
+    const tic = () =>
+      setSimulacion((s) => ({ inicio: s?.inicio ?? inicioSimulacion(candidato.id), ahora: Date.now() }));
+    const t = setInterval(tic, 600);
+    return () => clearInterval(t);
+  }, [simular, candidato.id]);
+  const simulado = simular && simulacion ? agenteSimulado(perfil, simulacion.inicio, simulacion.ahora) : null;
+  const simulando = simular && (!simulado || simulado.estado !== "listo");
+  /** What the screen shows of the agent: the real one, or the simulated run. */
+  const agenteVista = simulado ?? agente;
+  // Shown as running: an agent that is really working, one about to start on a new CV, or the simulated run.
+  const pendiente = (agente ? agenteVivo : agenteVivo && reciente) || simulando;
 
   // After approving, the referees' addresses are looked up (contacts agent): keep reading until it's done.
   const buscandoEmails = candidato.emails?.estado === "corriendo";
@@ -177,6 +217,7 @@ export function Ficha({
 
   const repliedCount = contactos.filter((ct) => ct.estado === "respondido").length;
   const askedCount = contactos.filter((ct) => ct.estado !== "borrador").length;
+  const esperandoRespuestas = contactos.some((ct) => ct.estado === "enviado");
   const refereesLabel =
     repliedCount > 0 ? `${repliedCount} replied` : askedCount > 0 ? `${askedCount} waiting` : contactos.length > 0 ? `${contactos.length}` : undefined;
 
@@ -259,9 +300,39 @@ export function Ficha({
         posId={posId}
         candId={candidato.id}
         referencias={repliedCount > 0 ? "replied" : askedCount > 0 ? "asked" : "none"}
-        agentBanner={<AgentPanel agente={agente} perfil={perfil} sinAgente={sinAgente} />}
+        // While it works, one line under the name says what it is doing and the detail is in the flow tab:
+        // the agent's panel only shows if the real agent failed and there's no simulated run in its place.
+        agentBanner={agente?.estado === "error" && !simular ? <AgentPanel agente={agente} perfil={perfil} sinAgente={sinAgente} /> : undefined}
         refereesSection={refereesPanel}
         refereesLabel={refereesLabel}
+        abrirEnFlujo={pendiente || recienSubido}
+        flujo={(onSelect) => (
+          <FlujoVerificacion
+            perfil={perfil}
+            agente={agenteVista}
+            sinAgente={sinAgente && !simulado}
+            contactos={contactos}
+            pendiente={pendiente}
+            buscandoEmails={buscandoEmails}
+            escribiendo={ocupado === "preguntar"}
+            onSelect={onSelect}
+          />
+        )}
+        // While anything is still running (the agent, finding emails, writing to referees, or referees who
+        // haven't answered yet) the summary gives way to one live line; pressing it unfolds the flow.
+        enCurso={
+          pendiente || buscandoEmails || ocupado === "preguntar" || esperandoRespuestas
+            ? (alternar, abierto) => (
+                <EnCurso
+                  agente={agenteVista}
+                  fase={pendiente ? undefined : buscandoEmails ? "emails" : ocupado === "preguntar" ? "escribiendo" : "esperando"}
+                  detalle={!pendiente && !buscandoEmails && ocupado !== "preguntar" ? `${repliedCount} of ${askedCount} answered` : undefined}
+                  onAlternar={alternar}
+                  abierto={abierto}
+                />
+              )
+            : undefined
+        }
       />
       {candidato.autocomprobado && <VidaLaboral a={candidato.autocomprobado} />}
     </>

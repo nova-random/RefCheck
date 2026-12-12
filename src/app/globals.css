@@ -158,3 +158,12 @@
     break-after: avoid;
   }
 }
+
+/* Waits that end quickly show nothing: the loading line appears only after 400ms. */
+@keyframes fc-aparece {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+.fc-tarde {
+  animation: fc-aparece 200ms ease-out 400ms both;
+}

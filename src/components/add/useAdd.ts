@@ -1,8 +1,9 @@
 "use client";
 // What every "add candidates" layout shares: sending CVs (files, text, a network example, ATS applicants)
-// and following each one until its check is done.
+// and following each one until its check is done. One CV goes on to its profile as soon as it's read (the
+// agent keeps checking there); several go on to the position's list at once, and are checked there.
 import { useCallback, useState } from "react";
-import { api } from "@/lib/client";
+import { api, marcarEnVuelo } from "@/lib/client";
 import type { CandidatoPos } from "@/lib/positions";
 
 export interface Envio {
@@ -21,7 +22,15 @@ const EN_PARALELO = 3;
 export const ACEPTA = ".pdf,.txt,.md,application/pdf,text/plain";
 const valido = (f: File) => /\.(pdf|txt|md)$/i.test(f.name) || f.type === "application/pdf" || f.type.startsWith("text/");
 
-export function useAdd(posId: string, alTerminar?: () => void) {
+export interface Destinos {
+  /** Only one CV was sent and it was read: open its profile. */
+  alUno?: (c: CandidatoPos) => void;
+  /** Several were sent: go to the position's list while they're checked. */
+  alVarios?: () => void;
+}
+
+export function useAdd(posId: string, alTerminar?: () => void, destinos: Destinos = {}) {
+  const { alUno, alVarios } = destinos;
   const [envios, setEnvios] = useState<Envio[]>([]);
 
   const poner = useCallback(
@@ -29,19 +38,38 @@ export function useAdd(posId: string, alTerminar?: () => void) {
     [],
   );
 
+  /** Sends one CV; answers with the new candidate once it's read, or null (error, or already there). */
   const enviar = useCallback(
-    async (clave: string, body: FormData) => {
+    async (clave: string, body: FormData): Promise<CandidatoPos | null> => {
+      let nuevo: CandidatoPos | null = null;
+      marcarEnVuelo(posId, 1);
       try {
         const d = await api<{ candidato: CandidatoPos; duplicado?: boolean }>(`/api/positions/${posId}/candidates`, { method: "POST", body });
         const c = d.candidato;
         if (d.duplicado) poner(clave, { estado: "listo", candidato: c, nombre: c.nombre, aviso: YA_ESTA });
-        else poner(clave, c.estado === "error" ? { estado: "error", error: c.error ?? undefined, candidato: c } : { estado: "listo", candidato: c, nombre: c.nombre });
+        else if (c.estado === "error") poner(clave, { estado: "error", error: c.error ?? undefined, candidato: c });
+        else {
+          poner(clave, { estado: "listo", candidato: c, nombre: c.nombre });
+          nuevo = c;
+        }
       } catch (e) {
         poner(clave, { estado: "error", error: (e as Error).message });
+      } finally {
+        marcarEnVuelo(posId, -1);
       }
       alTerminar?.();
+      return nuevo;
     },
     [posId, poner, alTerminar],
+  );
+
+  /** One CV: its profile once read. Several: the list right away. */
+  const enviarYSeguir = useCallback(
+    async (clave: string, body: FormData) => {
+      const c = await enviar(clave, body);
+      if (c) alUno?.(c);
+    },
+    [enviar, alUno],
   );
 
   const subir = useCallback(
@@ -59,19 +87,19 @@ export function useAdd(posId: string, alTerminar?: () => void) {
         })),
         ...es,
       ]);
+      if (nuevos.length === 1) return enviarYSeguir(nuevos[0].clave, conFichero(nuevos[0].f));
+      if (nuevos.length > 1) alVarios?.();
       // A few at a time: each CV is one Claude call.
       const cola = [...nuevos];
       await Promise.all(
         Array.from({ length: EN_PARALELO }, async () => {
           for (let x = cola.shift(); x; x = cola.shift()) {
-            const body = new FormData();
-            body.append("fichero", x.f);
-            await enviar(x.clave, body);
+            await enviar(x.clave, conFichero(x.f));
           }
         }),
       );
     },
-    [enviar],
+    [enviar, enviarYSeguir, alVarios],
   );
 
   const enviarTexto = useCallback(
@@ -80,9 +108,9 @@ export function useAdd(posId: string, alTerminar?: () => void) {
       setEnvios((es) => [{ clave, nombre: "Pasted CV", origen: "Text", estado: "enviando" }, ...es]);
       const body = new FormData();
       body.append("texto", texto);
-      return enviar(clave, body);
+      return enviarYSeguir(clave, body);
     },
-    [enviar],
+    [enviarYSeguir],
   );
 
   const enviarEjemplo = useCallback(
@@ -92,9 +120,9 @@ export function useAdd(posId: string, alTerminar?: () => void) {
       const body = new FormData();
       body.append("personaId", personaId);
       if (mentiras) body.append("mentiras", "1");
-      return enviar(clave, body);
+      return enviarYSeguir(clave, body);
     },
-    [enviar],
+    [enviarYSeguir],
   );
 
   /** Applicants from an ATS: shown at once as in progress, then replaced by their checked candidate. */
@@ -105,6 +133,8 @@ export function useAdd(posId: string, alTerminar?: () => void) {
         ...inscritos.map((i) => ({ clave: clave(i.externalId), nombre: i.nombre, origen: nombrePlataforma, estado: "enviando" as const })),
         ...es,
       ]);
+      if (inscritos.length > 1) alVarios?.();
+      marcarEnVuelo(posId, 1);
       try {
         const d = await api<{ candidatos: CandidatoPos[] }>(`/api/positions/${posId}/ats`, {
           method: "POST",
@@ -115,13 +145,23 @@ export function useAdd(posId: string, alTerminar?: () => void) {
         // The ones the server left out were already in the position.
         const traidos = new Set(d.candidatos.map((c) => c.origen!.externalId));
         for (const i of inscritos) if (!traidos.has(i.externalId)) poner(clave(i.externalId), { estado: "listo", aviso: YA_ESTA });
+        const [solo] = d.candidatos;
+        if (inscritos.length === 1 && solo && solo.estado !== "error") alUno?.(solo);
       } catch (e) {
         for (const i of inscritos) poner(clave(i.externalId), { estado: "error", error: (e as Error).message });
+      } finally {
+        marcarEnVuelo(posId, -1);
       }
       alTerminar?.();
     },
-    [posId, poner, alTerminar],
+    [posId, poner, alTerminar, alUno, alVarios],
   );
 
   return { envios, subir, enviarTexto, enviarEjemplo, traerAts };
+}
+
+function conFichero(f: File) {
+  const body = new FormData();
+  body.append("fichero", f);
+  return body;
 }

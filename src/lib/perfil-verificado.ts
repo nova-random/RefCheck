@@ -1,6 +1,7 @@
 // Per-claim checks against the companies' HR records (evaluar.ts) for a position's candidate, to lay
 // over the profile screen (profile.ts). Achievements go to the Claude judge when there is a key.
 // Never throws: on any failure the profile keeps the original engine's checks.
+import { after } from "next/server";
 import type { Perfil } from "@/app/candidate-profile/data";
 import { agenteGuardado, aplicarAgente, iniciarAgente, puedeAgente } from "./agente";
 import { conCache } from "./cache-verificaciones";
@@ -23,6 +24,27 @@ import {
 
 const cache = new Map<string, CheckVerificado[]>();
 
+// Claude calls already running in the background, by key, so opening a page twice doesn't ask twice.
+const refrescando = new Set<string>();
+
+/**
+ * Runs `trabajo` after the response (next/server's after), so a page never waits for Claude: it shows what
+ * was saved last and the fresh answer is there the next time. Outside a request it just runs detached.
+ */
+function refrescar(clave: string, trabajo: () => Promise<unknown>) {
+  if (refrescando.has(clave)) return;
+  refrescando.add(clave);
+  const correr = () =>
+    trabajo()
+      .catch((error) => console.error("Background refresh of the profile failed:", error))
+      .finally(() => refrescando.delete(clave));
+  try {
+    after(correr);
+  } catch {
+    void correr();
+  }
+}
+
 /**
  * Keeps what Claude answered on the candidate itself (and in the store), so the next time the profile
  * opens — on this server or another — it's read back instead of asked again. Never fails the profile.
@@ -40,13 +62,18 @@ async function recordar(c: CandidatoPos, pos: Posicion, memo: NonNullable<Candid
   }
 }
 
-async function evaluadosDe(c: CandidatoPos, pos: Posicion): Promise<CheckVerificado[] | null> {
+async function evaluadosDe(c: CandidatoPos, pos: Posicion, sinEsperar = false): Promise<CheckVerificado[] | null> {
   // Not checked (verification off, see VERIFICAR in server.ts): nothing to lay over, no Claude call.
   if (!c.claims || c.estado !== "listo" || !c.resultado) return null;
   const clave = `${c.id}|${c.comprobado ?? c.creado}|${hayClave()}`;
   if (c.memo?.evaluados?.clave === clave) return c.memo.evaluados.checks;
   const hit = cache.get(clave);
   if (hit) return hit;
+  // A page doesn't wait: the last saved checks (or the original ones) now, Claude's in the background.
+  if (sinEsperar) {
+    refrescar(`evaluados|${clave}`, () => evaluadosDe(c, pos));
+    return c.memo?.evaluados?.checks ?? null;
+  }
   try {
     const { checks } = await evaluarCv(c.claims, {
       personaId: c.personaId,
@@ -64,7 +91,7 @@ async function evaluadosDe(c: CandidatoPos, pos: Posicion): Promise<CheckVerific
 const revisiones = new Map<string, Revision>();
 
 /** Embellishment risk and critical claims: Claude when there is a key, the signals alone otherwise. */
-async function revisionDe(c: CandidatoPos, pos: Posicion, perfil: Perfil): Promise<Revision> {
+async function revisionDe(c: CandidatoPos, pos: Posicion, perfil: Perfil, sinEsperar = false): Promise<Revision> {
   const requisitos = pos.requisitos.map((r) => `${r.critico ? "!" : ""}${r.texto}`).join("|");
   // What referees answered is part of the key: their replies re-run the review (risk and critical claims).
   const refs = (c.referentes ?? []).flatMap((ct) => ct.preguntas.map((p) => p.respuesta?.clasificacion ?? "-")).join(",");
@@ -79,6 +106,11 @@ async function revisionDe(c: CandidatoPos, pos: Posicion, perfil: Perfil): Promi
   const base = riesgoDeterminista(senales);
   const lineas = lineasRevisables(perfil);
   let r: Revision = { ...base, criticas: criticasDeterministas(lineas, pos, topeCriticas(base.riesgo)) };
+  // A page doesn't wait for Claude: the last saved review (or the signals alone) now, the new one after.
+  if (sinEsperar && hayClave() && lineas.length) {
+    refrescar(`revision|${clave}`, () => revisionDe(c, pos, perfil));
+    return c.memo?.revision?.r ?? r;
+  }
   if (hayClave() && lineas.length) {
     try {
       const ids = new Set(lineas.map((l) => l.id));
@@ -104,10 +136,11 @@ async function revisionDe(c: CandidatoPos, pos: Posicion, perfil: Perfil): Promi
 /**
  * The candidate's profile with everything that runs on its own when a CV comes in: the original engine,
  * the HR records (evaluar.ts), earlier verifications (cache), and the embellishment risk with the
- * critical claims. Null when the CV hasn't been read yet.
+ * critical claims. Null when the CV hasn't been read yet. `sinEsperar` (pages): never wait for Claude; what
+ * changed since the last answer is asked in the background and shows on the next opening.
  */
-export async function perfilCompleto(c: CandidatoPos, pos: Posicion, empresa: string): Promise<Perfil | null> {
-  const base = perfilDe(c, pos, empresa, await evaluadosDe(c, pos));
+export async function perfilCompleto(c: CandidatoPos, pos: Posicion, empresa: string, { sinEsperar = false } = {}): Promise<Perfil | null> {
+  const base = perfilDe(c, pos, empresa, await evaluadosDe(c, pos, sinEsperar));
   if (!base || !base.checkOrder.length || !c.claims) return base;
   // The agent's verdicts first, so the cache stores them for other CVs of the same person.
   const perfil = aplicarAgente(base, c.agente);
@@ -115,7 +148,7 @@ export async function perfilCompleto(c: CandidatoPos, pos: Posicion, empresa: st
   const conPrevias = resolverDerivadas(await conCache(perfil, c), c.claims, c.resultado?.hallazgos ?? []);
   let completo = conPrevias;
   try {
-    completo = aplicarRevision(conPrevias, await revisionDe(c, pos, conPrevias));
+    completo = aplicarRevision(conPrevias, await revisionDe(c, pos, conPrevias, sinEsperar));
   } catch (error) {
     console.error("CV review failed; showing the profile without it:", error);
   }

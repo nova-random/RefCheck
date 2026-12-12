@@ -23,7 +23,7 @@ async function Ficha({ params }: Pick<PageProps<"/positions/[id]/candidates/[cid
   const { id, cid } = await params;
   const pos = await obtener(id);
   const c = pos?.candidatos.find((x) => x.id === cid);
-  const perfil = pos && c ? await perfilCompleto(c, pos, (await empresa()).nombre) : null;
+  const perfil = pos && c ? await perfilCompleto(c, pos, (await empresa()).nombre, { sinEsperar: true }) : null;
 
   // Unknown here but maybe kept by the browser (Vercel without shared storage).
   if (pos && !c) return <FromBrowser posId={pos.id} cid={cid} titulo={pos.titulo} aviso="That candidate doesn't exist." />;

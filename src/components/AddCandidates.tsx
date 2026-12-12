@@ -1,10 +1,11 @@
 "use client";
 // Add candidates to a position. On wide screens two columns, so nothing needs scrolling: a CV you have (PDF,
 // or written or pasted text) on the left, applicants waiting in the company's ATS or job boards on the right.
-// On narrower screens the same, one under the other. Every CV is checked on arrival.
+// On narrower screens the same, one under the other. Every CV is checked on arrival: one CV opens its
+// profile as soon as it's read, several take you to the position's list while they're checked.
 import Link from "next/link";
-import { useParams } from "next/navigation";
-import { useState } from "react";
+import { useParams, useRouter } from "next/navigation";
+import { useEffect, useRef, useState } from "react";
 import { FromAts } from "@/components/FromAts";
 import { Aviso, btn2, Cargando, enlace, etiquetaSeccion, Miga, tarjeta } from "@/components/ui";
 import { usePosicion } from "@/lib/client";
@@ -15,7 +16,19 @@ import { useAdd } from "./add/useAdd";
 export function AnadirCandidatos() {
   const { id } = useParams<{ id: string }>();
   const { posicion, error, recargar } = usePosicion(id);
-  const add = useAdd(id, recargar);
+  const router = useRouter();
+  // Only while this page is open: leaving it before the CV is read shouldn't pull you back.
+  const abierta = useRef(true);
+  useEffect(() => {
+    abierta.current = true;
+    return () => {
+      abierta.current = false;
+    };
+  }, []);
+  const add = useAdd(id, recargar, {
+    alUno: (c) => abierta.current && router.push(`/positions/${id}/candidates/${c.id}?flujo=1`),
+    alVarios: () => router.push(`/positions/${id}`),
+  });
   const { input, abrir } = useElegir(add.subir);
   const soltar = useSoltar(add.subir);
   const [demo, setDemo] = useState(false);

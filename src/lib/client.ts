@@ -21,18 +21,37 @@ export async function api<T>(url: string, init?: RequestInit & { json?: unknown 
   return d as T;
 }
 
+// CVs sent from this browser whose answer hasn't come back yet, per position. Kept outside React so it
+// survives moving from "Add candidates" to the position's list: the list keeps reloading until they're in.
+const enVuelo = new Map<string, number>();
+export function marcarEnVuelo(posId: string, cambio: 1 | -1) {
+  enVuelo.set(posId, Math.max(0, (enVuelo.get(posId) ?? 0) + cambio));
+}
+const hayEnVuelo = (posId: string) => (enVuelo.get(posId) ?? 0) > 0;
+
 /** Polls while something is still being read on the server (requirements of an imported position). */
 function ocupada(p: Posicion) {
   return p.requisitosEstado === "leyendo" || p.candidatos.some((c) => c.estado === "comprobando");
 }
 
+// The last positions this browser saw, so moving between pages shows them at once while they refresh behind
+// (instead of a "Loading…" on every page). Only in the browser: on the server it would be shared by everyone.
+const enNavegador = typeof window !== "undefined";
+let todasVistas: Posicion[] | null = null;
+const vistas = new Map<string, Posicion>();
+function recordar(ps: Posicion[]) {
+  todasVistas = ps;
+  for (const p of ps) vistas.set(p.id, p);
+}
+
 export function usePosiciones() {
-  const [posiciones, setPosiciones] = useState<Posicion[] | null>(null);
+  const [posiciones, setPosiciones] = useState<Posicion[] | null>(() => (enNavegador ? todasVistas : null));
   const [error, setError] = useState<string | null>(null);
   const recargar = useCallback(
     () =>
       api<{ posiciones: Posicion[] }>("/api/positions")
         .then((d) => {
+          if (enNavegador) recordar(d.posiciones);
           setPosiciones(d.posiciones);
           setError(null);
         })
@@ -51,12 +70,16 @@ export function usePosiciones() {
 }
 
 export function usePosicion(id: string) {
-  const [posicion, setPosicion] = useState<Posicion | null>(null);
+  const [posicion, setPosicion] = useState<Posicion | null>(() => {
+    const p = enNavegador ? vistas.get(id) : undefined;
+    return p ? { ...p, candidatos: conGuardados(id, p.candidatos) } : null;
+  });
   const [error, setError] = useState<string | null>(null);
   const recargar = useCallback(
     () =>
       api<{ posicion: Posicion }>(`/api/positions/${id}`)
         .then((d) => {
+          if (enNavegador) vistas.set(id, d.posicion);
           setPosicion({ ...d.posicion, candidatos: conGuardados(id, d.posicion.candidatos) });
           setError(null);
         })
@@ -67,10 +90,10 @@ export function usePosicion(id: string) {
     recargar();
   }, [recargar]);
   useEffect(() => {
-    if (!posicion || !ocupada(posicion)) return;
+    if (!posicion || !(ocupada(posicion) || hayEnVuelo(id))) return;
     const t = setTimeout(recargar, 2500);
     return () => clearTimeout(t);
-  }, [posicion, recargar]);
+  }, [posicion, recargar, id]);
   /** Replaces one candidate locally, without waiting for a reload. */
   const ponerCandidato = useCallback((c: CandidatoPos) => {
     setPosicion((p) => {

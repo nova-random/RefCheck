@@ -4,9 +4,9 @@
 // Left workspace: tabs for Findings & Timeline (default), Annotated CV, and Referees.
 // Right sticky inspector: selected claim evidence ("CV says" vs "We found", sources, guide toggle)
 // plus the live Verification Agent banner and Interview Guide builder.
-import { createContext, useContext, useMemo, useState, type ReactNode } from "react";
+import { createContext, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { DecisionControl } from "@/components/DecisionControl";
-import { btn2, Cajon, Etiqueta, etiquetaSeccion, Marca, Miga as MigaRuta, num, tarjeta, tMeta, type Tono } from "@/components/ui";
+import { btn1, btn2, Cajon, Etiqueta, etiquetaSeccion, Marca, Miga as MigaRuta, num, tarjeta, tMeta, type Tono } from "@/components/ui";
 import { useDecisions } from "@/lib/decisions";
 import { type Check, counts, demo, type Perfil, type Seg, STATUS, type Status, statusOrder } from "./data";
 import { Informe } from "./Informe";
@@ -45,6 +45,13 @@ export interface Miga {
 /** How far the reference check got, for the application's progress in the header. */
 export type Referencias = "none" | "asked" | "replied";
 
+/**
+ * `flujo` draws how the CV was checked, step by step, unfolded under the name (it gets the function that
+ * opens a claim). `enCurso` is the one-line live status that replaces the summary while anything is still
+ * running, referees included; pressing it unfolds the flow (it gets that toggle and whether it's open). Once
+ * it's all done, the summary ends with a link that unfolds the same flow. `abrirEnFlujo`: start unfolded, for a
+ * CV just uploaded, so the check is watched as it happens.
+ */
 export function CandidateProfile({
   perfil = demo,
   migas,
@@ -54,6 +61,9 @@ export function CandidateProfile({
   agentBanner,
   refereesSection,
   refereesLabel,
+  flujo,
+  enCurso,
+  abrirEnFlujo = false,
 }: {
   perfil?: Perfil;
   migas?: Miga[];
@@ -63,10 +73,16 @@ export function CandidateProfile({
   agentBanner?: ReactNode;
   refereesSection?: ReactNode;
   refereesLabel?: string;
+  flujo?: (onSelect: (id: string) => void) => ReactNode;
+  enCurso?: (alternarFlujo: () => void, abierto: boolean) => ReactNode;
+  abrirEnFlujo?: boolean;
 }) {
   return (
     <PerfilCtx.Provider value={perfil}>
       <Profile
+        flujo={flujo}
+        enCurso={enCurso}
+        abrirEnFlujo={abrirEnFlujo && !!flujo}
         migas={migas}
         referencias={referencias}
         posId={posId}
@@ -87,6 +103,9 @@ function Profile({
   agentBanner,
   refereesSection,
   refereesLabel,
+  flujo,
+  enCurso,
+  abrirEnFlujo,
 }: {
   migas?: Miga[];
   referencias: Referencias;
@@ -95,6 +114,9 @@ function Profile({
   agentBanner?: ReactNode;
   refereesSection?: ReactNode;
   refereesLabel?: string;
+  flujo?: (onSelect: (id: string) => void) => ReactNode;
+  enCurso?: (alternarFlujo: () => void, abierto: boolean) => ReactNode;
+  abrirEnFlujo: boolean;
 }) {
   const perfil = usePerfil();
   const { candidate, sections, checkItem, checkOrder, checks, stages, guide: initialGuide, itemLabel } = perfil;
@@ -102,9 +124,27 @@ function Profile({
   const [findingsFilter, setFindingsFilter] = useState<"issues" | "all">("issues");
   const [sel, setSel] = useState<string | null>(null);
   const [mode, setMode] = useState<Mode>("all");
+  const [flujoAbierto, setFlujoAbierto] = useState(abrirEnFlujo);
+  const alternarFlujo = () => setFlujoAbierto((x) => !x);
   const [active, setActive] = useState<string | null>(null);
   const [abiertas, setAbiertas] = useState<string[]>([]);
   const [copied, setCopied] = useState(false);
+  const [guiaAbierta, setGuiaAbierta] = useState(false);
+  const guiaRef = useRef<HTMLDivElement>(null);
+  // The open guide closes with Escape or a press anywhere outside it, except over an open claim, which can add to it.
+  useEffect(() => {
+    if (!guiaAbierta) return;
+    const tecla = (e: KeyboardEvent) => e.key === "Escape" && !sel && setGuiaAbierta(false);
+    const fuera = (e: PointerEvent) => {
+      if (!sel && !guiaRef.current?.contains(e.target as Node)) setGuiaAbierta(false);
+    };
+    window.addEventListener("keydown", tecla);
+    window.addEventListener("pointerdown", fuera);
+    return () => {
+      window.removeEventListener("keydown", tecla);
+      window.removeEventListener("pointerdown", fuera);
+    };
+  }, [guiaAbierta, sel]);
   const guide = useGuide(initialGuide);
   const { getDecision, setDecision } = useDecisions();
   const decision = posId && candId ? getDecision(posId, candId) : null;
@@ -153,6 +193,10 @@ function Profile({
         decision={decision}
         onDecision={posId && candId ? (next) => setDecision(posId, candId, next) : undefined}
         onJumpReferees={refereesSection ? () => abrirSeccion("referees") : undefined}
+        enCurso={enCurso?.(alternarFlujo, flujoAbierto)}
+        onFlujo={flujo ? alternarFlujo : undefined}
+        flujoAbierto={flujoAbierto}
+        flujo={flujo && flujoAbierto ? flujo(select) : null}
       />
 
       <main className="mx-auto grid max-w-[1360px] grid-cols-1 gap-8 px-4 pt-8 sm:px-8 lg:grid-cols-[minmax(0,1fr)_360px] lg:items-start">
@@ -320,7 +364,18 @@ function Profile({
             </ul>
           </section>
 
-          <section aria-label="Interview guide" className={`${tarjeta} flex flex-col gap-3 p-5`}>
+        </aside>
+      </main>
+
+      {/* The interview guide floats in the bottom-right corner: a bubble with how many questions are in it,
+          which opens the guide above itself. */}
+      <div ref={guiaRef} className="fixed right-5 bottom-5 z-30 flex flex-col items-end gap-3 print:hidden">
+        {guiaAbierta && (
+          <section
+            id="guia-entrevista"
+            aria-label="Interview guide"
+            className={`${tarjeta} flex max-h-[min(70vh,560px)] w-[min(420px,calc(100vw-2.5rem))] flex-col gap-3 overflow-y-auto p-5 shadow-pop`}
+          >
             <div className="flex items-center justify-between gap-2">
               <div>
                 <h2 className="text-[19px] font-semibold tracking-[-0.015em] text-ink">Interview guide</h2>
@@ -328,52 +383,71 @@ function Profile({
                   <span className={num}>{inGuide.length}</span> selected · <span className={num}>{restQuestions.length}</span> suggested
                 </p>
               </div>
-              <button type="button" onClick={copyGuide} disabled={inGuide.length === 0} className={`${btn2} min-h-8! px-3! text-[13px]!`}>
-                {copied ? "Copied" : "Copy"}
-              </button>
+              <div className="flex items-center gap-1">
+                <button type="button" onClick={copyGuide} disabled={inGuide.length === 0} className={`${btn2} min-h-8! px-3! text-[13px]!`}>
+                  {copied ? "Copied" : "Copy"}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setGuiaAbierta(false)}
+                  aria-label="Close the interview guide"
+                  className="inline-flex h-9 w-9 items-center justify-center rounded-control text-muted transition-colors duration-[120ms] hover:bg-none-tint hover:text-ink"
+                >
+                  ✕
+                </button>
+              </div>
             </div>
 
-            {inGuide.length === 0 ? (
-              <p className="text-[13px] text-muted">Open a claim and add its question, or pick from the suggestions below.</p>
-            ) : (
-              <ol className="divide-y divide-rule border-y border-rule text-[13px]">
-                {inGuide.map((id, i) => (
-                  <li key={id} className="flex items-start gap-2 py-2">
-                    <span className={`${num} pt-0.5 text-muted`}>{i + 1}.</span>
-                    <button type="button" onClick={() => select(id)} className="flex-1 text-left text-ink hover:underline">
-                      {checks[id].question}
-                    </button>
-                    <button type="button" onClick={() => guide.toggle(id)} aria-label="Remove from guide" className="rounded-full px-1.5 py-0.5 text-muted hover:bg-side hover:text-ink">
-                      ×
-                    </button>
-                  </li>
-                ))}
-              </ol>
-            )}
-
-            {restQuestions.length > 0 && (
-              <details className="text-[13px]">
-                <summary className="cursor-pointer text-accent hover:underline">
-                  Show {restQuestions.length} suggested question{restQuestions.length === 1 ? "" : "s"}
-                </summary>
-                <ul className="mt-2 divide-y divide-rule border-t border-rule">
-                  {restQuestions.map((id) => (
+              {inGuide.length === 0 ? (
+                <p className="text-[13px] text-muted">Open a claim and add its question, or pick from the suggestions below.</p>
+              ) : (
+                <ol className="divide-y divide-rule border-y border-rule text-[13px]">
+                  {inGuide.map((id, i) => (
                     <li key={id} className="flex items-start gap-2 py-2">
-                      <Marca tono={TONO[checks[id].status]} className="mt-1.5 h-2 w-2" />
-                      <button type="button" onClick={() => select(id)} className="flex-1 text-left text-muted hover:text-ink">
+                      <span className={`${num} pt-0.5 text-muted`}>{i + 1}.</span>
+                      <button type="button" onClick={() => select(id)} className="flex-1 text-left text-ink hover:underline">
                         {checks[id].question}
                       </button>
-                      <button type="button" onClick={() => guide.toggle(id)} className="shrink-0 rounded-full px-2.5 py-0.5 text-[12px] font-medium text-ink shadow-btn hover:bg-side">
-                        + Add
+                      <button type="button" onClick={() => guide.toggle(id)} aria-label="Remove from guide" className="rounded-full px-1.5 py-0.5 text-muted hover:bg-side hover:text-ink">
+                        ×
                       </button>
                     </li>
                   ))}
-                </ul>
-              </details>
-            )}
+                </ol>
+              )}
+
+              {restQuestions.length > 0 && (
+                <details className="text-[13px]">
+                  <summary className="cursor-pointer text-accent hover:underline">
+                    Show {restQuestions.length} suggested question{restQuestions.length === 1 ? "" : "s"}
+                  </summary>
+                  <ul className="mt-2 divide-y divide-rule border-t border-rule">
+                    {restQuestions.map((id) => (
+                      <li key={id} className="flex items-start gap-2 py-2">
+                        <Marca tono={TONO[checks[id].status]} className="mt-1.5 h-2 w-2" />
+                        <button type="button" onClick={() => select(id)} className="flex-1 text-left text-muted hover:text-ink">
+                          {checks[id].question}
+                        </button>
+                        <button type="button" onClick={() => guide.toggle(id)} className="shrink-0 rounded-full px-2.5 py-0.5 text-[12px] font-medium text-ink shadow-btn hover:bg-side">
+                          + Add
+                        </button>
+                      </li>
+                    ))}
+                  </ul>
+                </details>
+              )}
           </section>
-        </aside>
-      </main>
+        )}
+        <button
+          type="button"
+          onClick={() => setGuiaAbierta((x) => !x)}
+          aria-expanded={guiaAbierta}
+          aria-controls="guia-entrevista"
+          className={`${btn1} shadow-pop`}
+        >
+          Interview guide <span className={`${num} font-medium`}>{inGuide.length}</span>
+        </button>
+      </div>
 
       {/* One claim, over the page: what the CV says, what we found, how it was checked and what to ask. */}
       {sel && checks[sel] && (
@@ -455,12 +529,23 @@ function AppHeader({
   decision,
   onDecision,
   onJumpReferees,
+  enCurso,
+  onFlujo,
+  flujoAbierto,
+  flujo,
 }: {
   migas?: Miga[];
   referencias: Referencias;
   decision: ReturnType<ReturnType<typeof useDecisions>["getDecision"]>;
   onDecision?: (next: ReturnType<ReturnType<typeof useDecisions>["getDecision"]>) => void;
   onJumpReferees?: () => void;
+  /** While the check runs: one live line in place of the summary. */
+  enCurso?: ReactNode;
+  /** Unfolds or folds how it was checked, from the end of the summary. */
+  onFlujo?: () => void;
+  flujoAbierto?: boolean;
+  /** The flow itself, when unfolded. */
+  flujo?: ReactNode;
 }) {
   const perfil = usePerfil();
   const { job, candidate, revision } = perfil;
@@ -497,6 +582,7 @@ function AppHeader({
           <h1 className="text-[48px] font-semibold leading-[1.07] tracking-[-0.025em] max-lg:text-[40px] max-sm:text-[30px]">
             {candidate.name.replace(/\.$/, "")}. <span className={tono}>{titular}.</span>
           </h1>
+          {enCurso ?? (
           <p className="text-[17px] leading-relaxed text-muted">
             Applied for <span className="text-ink">{job.role}</span>
             {candidate.location && ` from ${candidate.location}`} on {job.appliedOn}. We verified{" "}
@@ -523,7 +609,16 @@ function AppHeader({
             ) : (
               revision && <>Embellishment risk is {revision.riesgo}.</>
             )}
+            {onFlujo && (
+              <>
+                {" "}
+                <button type="button" onClick={onFlujo} aria-expanded={flujoAbierto} className="text-accent hover:underline">
+                  {flujoAbierto ? "Hide checking flow" : "See checking flow"} <span aria-hidden>{flujoAbierto ? "▴" : "▾"}</span>
+                </button>
+              </>
+            )}
           </p>
+          )}
         </div>
         {onDecision && (
           <div className="flex flex-col gap-1.5">
@@ -532,6 +627,7 @@ function AppHeader({
           </div>
         )}
       </div>
+      {flujo}
     </header>
   );
 }

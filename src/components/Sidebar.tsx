@@ -1,13 +1,12 @@
 "use client";
-// The app's main menu, on the left. Each kind of user sees its own part: recruiters their action queue,
+// The app's main menu, on the left. Each kind of user sees its own part: recruiters their home,
 // jobs, candidates and quick CV check; companies the validations they give about former employees.
 // Candidates (/me) and witnesses (/witness) have pages of their own, without the menu.
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { Suspense, useEffect, useMemo, useState, type ReactNode } from "react";
+import { Suspense, useEffect, useState, type ReactNode } from "react";
 import type { Rol } from "@/lib/auth";
 import { usePosiciones } from "@/lib/client";
-import { prioridad } from "@/lib/priority";
 import { LogoMcp } from "./LogoMcp";
 
 interface Entrada {
@@ -103,23 +102,12 @@ function TrabajosDelMenu({ ruta }: { ruta: string }) {
 /** The signed-in user's workspace: product mark, company pill, then its sections. */
 export function Menu({ rol, empresa }: { rol: Rol; empresa?: string }) {
   const ruta = usePathname();
-  const { posiciones } = usePosiciones();
-
-  const pendientesTriage = useMemo(() => {
-    if (!posiciones || rol !== "recruiter") return 0;
-    return posiciones.reduce(
-      (sum, p) =>
-        sum +
-        p.candidatos.filter((c) => c.estado === "pendiente" || c.estado === "error" || prioridad(c, p.requisitos).nivel === "alta").length,
-      0,
-    );
-  }, [posiciones, rol]);
 
   const entradas: Entrada[] =
     rol === "empresa"
       ? [{ href: "/validations", texto: "My validations", activa: (r) => r.startsWith("/validations"), icono: I.validaciones }]
       : [
-          { href: "/", texto: "Home", activa: (r) => r === "/", icono: I.resumen, badge: pendientesTriage },
+          { href: "/", texto: "Home", activa: (r) => r === "/", icono: I.resumen },
           { href: "/positions", texto: "Jobs", activa: (r) => r.startsWith("/positions") || r.startsWith("/import"), icono: I.trabajos },
           { href: "/candidates", texto: "Candidates", activa: (r) => r.startsWith("/candidates"), icono: I.candidatos },
         ];

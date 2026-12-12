@@ -276,3 +276,15 @@ export function AgentPanel({ agente, perfil, sinAgente }: { agente: EstadoAgente
     </section>
   );
 }
+
+/** The claims the agent was given, one per row, each opening to what it did and what it found (flow tab). */
+export function AgentClaims({ agente, perfil, sinAgente }: { agente: EstadoAgente; perfil: Perfil | null; sinAgente: boolean }) {
+  const fase = faseDe(agente, sinAgente);
+  return (
+    <ul className="flex flex-col">
+      {agente.lineas.map((id) => (
+        <Linea key={id} id={id} perfil={perfil} agente={agente} fase={fase} />
+      ))}
+    </ul>
+  );
+}

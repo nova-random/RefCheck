@@ -146,7 +146,8 @@ export function Miga({ pasos }: { pasos: { href?: string; texto: string }[] }) {
 
 export function Cargando({ texto = "Loading…" }: { texto?: string }) {
   return (
-    <p className="flex items-center justify-center gap-2.5 py-20 text-sm text-muted">
+    // It fades in only after a moment: a quick load shows nothing instead of a flash of "Loading…".
+    <p className="fc-tarde flex items-center justify-center gap-2.5 py-20 text-sm text-muted">
       <Spinner />
       {texto}
     </p>

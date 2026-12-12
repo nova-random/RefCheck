@@ -34,6 +34,7 @@ import {
   tTitulo,
   type Tono,
 } from "@/components/ui";
+import { EnCursoFila, faseDe } from "@/components/fc/FlujoVerificacion";
 import { api, usePosicion } from "@/lib/client";
 import { useDecisions } from "@/lib/decisions";
 import { dondePublicada, type CandidatoPos, type Posicion, type Requisito } from "@/lib/positions";
@@ -366,6 +367,9 @@ function FilaTriage({
   const etapas = c.resultado?.etapas ?? [];
   const ok = etapas.filter((e) => e.estado === "confirmada").length;
   const v = c.resultado?.veredicto;
+  // A check still running (the agent, the referees' emails, referees yet to answer): the row says so, so its
+  // verdict reads as provisional rather than finished.
+  const fase = c.estado === "listo" ? faseDe(c) : null;
   return (
     <>
       <tr className={`${filaTabla} cursor-pointer ${selected ? "bg-side" : ""}`} onClick={onSelect}>
@@ -388,9 +392,13 @@ function FilaTriage({
         <td className={`${td} text-right tabular-nums`}>{c.resultado ? c.resultado.puntuacion : <span className="text-muted">–</span>}</td>
         <td className={`${td} whitespace-nowrap tabular-nums text-muted`}>{etapas.length ? `${ok} of ${etapas.length} confirmed` : "–"}</td>
         <td className={`${td} max-w-[18rem] text-muted`}>
-          <span className="line-clamp-1" title={pr.siguiente}>
-            {c.estado === "error" ? <span className="text-risk">{c.error}</span> : pr.siguiente}
-          </span>
+          {fase ? (
+            <EnCursoFila fase={fase} />
+          ) : (
+            <span className="line-clamp-1" title={pr.siguiente}>
+              {c.estado === "error" ? <span className="text-risk">{c.error}</span> : pr.siguiente}
+            </span>
+          )}
         </td>
         <td className={`${td} w-px whitespace-nowrap text-right`} onClick={(e) => e.stopPropagation()}>
           {c.estado === "pendiente" ? (
