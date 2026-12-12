@@ -2,11 +2,10 @@
 // an access token about to expire is refreshed here, so the page and the database see a valid one.
 // Does nothing when accounts aren't configured (local work without Supabase).
 import { NextResponse, type NextRequest } from "next/server";
-import { COOKIE_ACCESO, COOKIE_REFRESCO, cookiesDeSesion, hayCuentas, leerToken, refrescar } from "@/lib/auth";
+import { COOKIE_ACCESO, COOKIE_REFRESCO, COOKIE_ROL, INICIO, cookiesDeSesion, hayCuentas, leerToken, refrescar, rolDe, rutaPermitida } from "@/lib/auth";
 
-// The witness arrives from an e-mail link and the candidate has an account of their own (not built yet):
-// neither is a recruiter, so their pages do not ask for the recruiter session.
-const PUBLICAS = ["/login", "/api/auth/", "/witness/", "/me"];
+// The witness arrives from an e-mail link and has no account.
+const PUBLICAS = ["/login", "/api/auth/", "/witness/"];
 
 export async function proxy(request: NextRequest) {
   if (!hayCuentas) return NextResponse.next();
@@ -35,7 +34,16 @@ export async function proxy(request: NextRequest) {
     if (pathname !== "/") login.searchParams.set("next", pathname + search);
     return NextResponse.redirect(login);
   }
-  if (conSesion && pathname === "/login") return NextResponse.redirect(new URL("/", request.url));
+  // Each kind of user has its own part of the app: anything else sends them to their start page.
+  let salida: NextResponse | null = null;
+  if (conSesion && !pathname.startsWith("/api/") && !pathname.startsWith("/witness/")) {
+    const rol = rolDe(nuevas?.find((c) => c.name === COOKIE_ACCESO)?.value ?? acceso, request.cookies.get(COOKIE_ROL)?.value);
+    if (pathname === "/login" || !rutaPermitida(rol, pathname)) salida = NextResponse.redirect(new URL(INICIO[rol], request.url));
+  }
+  if (salida) {
+    for (const c of nuevas ?? []) salida.cookies.set(c);
+    return salida;
+  }
 
   if (!nuevas) return NextResponse.next();
   // Hand the refreshed token to this request and to the browser.

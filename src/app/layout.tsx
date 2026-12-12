@@ -4,6 +4,7 @@ import Link from "next/link";
 import { Suspense } from "react";
 import { Account } from "@/components/Account";
 import { Pestanas } from "@/components/Header";
+import { hayCuentas, miRol } from "@/lib/auth";
 import "./globals.css";
 
 const geistSans = Geist({
@@ -21,6 +22,11 @@ export const metadata: Metadata = {
   description: "Check your candidates' CVs against the professional network and validate what matters first",
 };
 
+/** The tabs of the signed-in user's part of the app. */
+async function PestanasPorRol() {
+  return <Pestanas rol={hayCuentas ? await miRol() : "recruiter"} />;
+}
+
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang="en" className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}>
@@ -32,7 +38,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
             </Link>
             <nav aria-label="Main" className="order-3 flex w-full gap-1 sm:order-none sm:w-auto sm:flex-1">
               <Suspense>
-                <Pestanas />
+                <PestanasPorRol />
               </Suspense>
             </nav>
             <div className="ml-auto flex items-center gap-2.5 sm:ml-0">

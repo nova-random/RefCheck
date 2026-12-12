@@ -4,6 +4,8 @@ import type { Metadata } from "next";
 import { Suspense } from "react";
 import { areaDelCandidato } from "@/lib/candidate-area";
 import { Fuera } from "@/components/fc/brand";
+import { SignOut } from "@/components/SignOut";
+import { hayCuentas } from "@/lib/auth";
 import { CandidateArea } from "@/components/fc/CandidateArea";
 
 export const metadata: Metadata = { title: "My verified CV · Fast check" };
@@ -11,7 +13,14 @@ export const metadata: Metadata = { title: "My verified CV · Fast check" };
 async function Contenido() {
   const area = await areaDelCandidato();
   return (
-    <Fuera quien={`${area.nombre} · ${area.ciudad}`}>
+    <Fuera
+      quien={
+        <span className="flex items-center gap-1">
+          {area.nombre} · {area.ciudad}
+          {hayCuentas && <SignOut />}
+        </span>
+      }
+    >
       <CandidateArea area={area} />
     </Fuera>
   );

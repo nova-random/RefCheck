@@ -1,18 +1,19 @@
 "use client";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import type { Rol } from "@/lib/auth";
 
 const TABS = [
-  { href: "/", texto: "Positions", activa: (p: string) => p === "/" || p.startsWith("/positions") || p.startsWith("/import") },
-  { href: "/check", texto: "Check a CV", activa: (p: string) => p.startsWith("/check") },
-  { href: "/validations", texto: "My validations", activa: (p: string) => p.startsWith("/validations") },
+  { rol: "recruiter", href: "/", texto: "Positions", activa: (p: string) => p === "/" || p.startsWith("/positions") || p.startsWith("/import") },
+  { rol: "recruiter", href: "/check", texto: "Check a CV", activa: (p: string) => p.startsWith("/check") },
+  { rol: "empresa", href: "/validations", texto: "My validations", activa: (p: string) => p.startsWith("/validations") },
 ];
 
-export function Pestanas() {
+export function Pestanas({ rol = "recruiter" }: { rol?: Rol }) {
   const ruta = usePathname();
   return (
     <>
-      {TABS.map((t) => {
+      {TABS.filter((t) => t.rol === rol).map((t) => {
         const activa = t.activa(ruta);
         return (
           <Link
