@@ -561,6 +561,14 @@ export function perfilDe(
   }
 
   // —— public footprint: things anyone can find ——
+  // —— achievements: shown as the CV states them; not checked here ——
+  const logros = (claims.logros ?? []).map((l) => l.trim()).filter(Boolean);
+  if (logros.length)
+    sections.push({
+      title: "Achievements",
+      items: [{ id: "logros", heading: [{ t: logros[0] }], sub: [], dates: [], bullets: logros.slice(1).map((l) => [{ t: l }]) }],
+    });
+
   if (ant?.publico.length) {
     itemLabel.publico = "Public";
     const bullets = ant.publico.map((p, k) => {
