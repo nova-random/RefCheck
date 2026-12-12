@@ -32,6 +32,7 @@ Cascada de fuentes:
 ### Qué se valida primero (decidido)
 - **Todos los candidatos tienen la misma prioridad.** No se ordena a unos por delante de otros.
 - La oferta (y las notas del reclutador) deciden **qué partes de cada CV** se validan primero: Claude saca de ellas el `enfoque` y los requisitos críticos, y con eso se eligen las afirmaciones clave del CV.
+- **Líneas críticas (decidido el 12 de diciembre):** Claude marca como críticas, con su motivo, las líneas que más importan para el puesto según el contexto del reclutador. El reclutador puede cambiarlo. Hay un tope de 5 por CV, que sube a 8 si el **riesgo de adorno** del CV es alto (ver `flujo_verificacion.md`). Las críticas se verifican sí o sí, pasando por todas las fuentes hasta llegar a los referentes. Las no críticas se buscan con datos y con el agente, pero nunca pasan a referentes.
 
 ### Check 2: ¿la descripción de cada puesto es cierta?
 **Decidido:**
@@ -48,24 +49,25 @@ Cascada de fuentes:
 
 ### Contacto con referentes (decidido)
 **Quién pregunta y a quién**
-- Pregunta la plataforma, en nombre del reclutador, que firma los mensajes. Los mensajes se envían **de forma automática**, sin aprobación previa.
+- Pregunta la plataforma, en nombre del reclutador, que firma los mensajes. **El reclutador aprueba antes de enviar** (cambiado el 12 de diciembre; antes el envío era automático). Hay una aprobación por candidato: ve a quién se escribe, el mensaje y cuántos créditos costará revelar los correos, y puede editarlo, quitar a alguien o aprobarlo todo. Sin aprobación no se revela ni se envía nada.
 - **Nunca se contacta a nadie de la empresa actual del candidato.** Su etapa actual se verifica solo con los datos que haya.
 - El mensaje dice quién pregunta (el reclutador y la empresa A), pero no para qué puesto ni que se está comprobando un CV.
 
 **Qué se pregunta**
-- Como mucho **3 afirmaciones por candidato**, elegidas por el `enfoque` de la oferta entre las que no se han podido confirmar con datos.
+- Solo las **líneas críticas** que no se han resuelto ni con datos ni con el agente (tope de 5 por CV, u 8 si el riesgo de adorno es alto).
 - A cada referente, como mucho **2 preguntas**, y solo sobre la etapa en la que coincidió con el candidato.
 - Las preguntas son **abiertas**. Claude clasifica cada respuesta (confirma, contradice, matiza o no lo sabe) y **cita la frase del referente** para que la vea el reclutador.
 
 **Cuándo una afirmación cuenta como verificada**
 - Se pregunta a los **2 referentes más cercanos** por afirmación.
 - **Verificada:** al menos uno confirma y nadie contradice.
-- **Contradicha:** alguien contradice con detalle. No se descarta al candidato de forma automática: pasa a preguntas para la entrevista.
-- **Sin respuesta en 48 horas** (con un recordatorio a las 24): la afirmación queda «sin fuentes» y pasa a la entrevista.
+- **Mentira:** alguien contradice con detalle. Si solo matiza, la línea queda **dudosa**. No se descarta al candidato de forma automática: pasa a preguntas para la entrevista.
+- **Sin respuesta en 48 horas** (con un recordatorio a las 24): la afirmación queda «no verificado» y pasa a la entrevista.
 
 **Cómo se llega al referente, en este orden**
 1. Si su empresa es cliente, a través de ella.
 2. Si no, se revela su email en Nova Recruiter (`contact_reveal`, cuesta créditos) y el mensaje se envía **desde nuestra plataforma**.
+   - Si Nova no lo da, se prueba con Apollo, que es un conector opcional pendiente para después del MVP. Si tampoco, el agente propone un correo con su nivel de confianza.
 3. Si no hay forma de contactar, la afirmación pasa a la entrevista.
 
 **Coste**
@@ -78,7 +80,7 @@ Cascada de fuentes:
 - Cualquier incentivo para el referente que contesta. Los créditos son para la empresa B.
 
 ### Salida (decidido)
-Un informe por cada afirmación, con tres estados según un umbral de confianza: **verificado / contradicho / sin fuentes**. «Sin fuentes» no es «falso»; protege a quien tiene carrera en el extranjero o como autónomo.
+Un informe por cada afirmación, con **cuatro estados** (cambiado el 12 de diciembre): **verificado / dudoso / mentira / no verificado**. Cada estado lleva siempre su evidencia (fuente y cita o enlace); sin evidencia, la línea es «no verificado». «No verificado» no es «falso»: protege a quien tiene carrera en el extranjero o como autónomo. Las definiciones están en `flujo_verificacion.md`.
 
 ## Piezas de Nova
 - **Nova Recruiter (MCP).** Probado el 12 de diciembre en staging:
@@ -117,9 +119,9 @@ Un informe por cada afirmación, con tres estados según un umbral de confianza:
 - Envío automático de preguntas a referentes, lectura de respuestas abiertas y los tres estados por afirmación.
 
 ## Pendiente de decidir
-- **Demo:** qué se enseña del contacto con referentes. Opciones: todo simulado (Claude hace de los referentes del dataset), un envío real a alguien del equipo que contesta en directo con el resto simulado, o solo el mensaje redactado.
+- **Demo (decidido el 12 de diciembre):** todo real. Los mensajes van a una bandeja de salida y solo se envía de verdad a un compañero, que contesta en directo. El caso estrella es el CV real de un compañero.
 - **Coste de Nova Recruiter:** medir cuántos créditos cuesta revelar un contacto y lanzar una búsqueda, para fijar los topes.
-- **Contacto con Nova:** confirmar que el uso del MCP desde nuestro backend está permitido y cómo se obtiene el token.
+- **Contacto con Nova:** el MCP solo acepta OAuth: la API key devuelve 401 (probado el 12 de diciembre). Decidido: alguien inicia sesión una vez y el token se guarda en un vault de Managed Agents (`mcp_oauth`). Nova ha confirmado que podemos usarlo: nos han dado un MCP y una cuenta para el hackathon.
 
 ## Contexto del hackathon
 - Entrega: domingo 13 de diciembre a las 15:30.
