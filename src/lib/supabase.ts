@@ -44,12 +44,14 @@ interface FilaPosicion {
   candidates: { datos: CandidatoPos }[];
 }
 
-/** Every position with its candidates, in the app's order; null when the database is empty. */
-export async function leerPosiciones(): Promise<Posicion[] | null> {
+/**
+ * Every position with its candidates, in the app's order. An empty database stays empty (no example
+ * positions are added on their own); POST /api/reset loads them on purpose.
+ */
+export async function leerPosiciones(): Promise<Posicion[]> {
   const filas = await rest<FilaPosicion[]>(
     "positions?select=datos,candidates(datos)&order=orden&candidates.order=orden",
   );
-  if (!filas.length) return null;
   return filas.map((f) => ({
     ...f.datos,
     candidatos: f.candidates.map((c) => c.datos),
