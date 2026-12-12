@@ -27,17 +27,17 @@ export interface PerfilVerificado {
 
 const HOY = "2026-12"; // a null end date means "still there"
 
-const periodoTexto = (p: PeriodoRegistro) => `${p.fecha_alta} – ${p.fecha_baja ?? "actualidad"}`;
+const periodoTexto = (p: PeriodoRegistro) => `${p.fecha_alta} – ${p.fecha_baja ?? "present"}`;
 
 const fuenteRegistro = (empresa: string, p: PeriodoRegistro): Source => ({
   kind: "Employment record",
-  name: `${empresa} — registro de RR. HH.`,
+  name: `${empresa} — HR record`,
   detail: `${p.puesto_oficial} (${periodoTexto(p)})`,
 });
 
 const fuenteHistorial = (h: Hallazgo): Source => ({
   kind: "Network overlap",
-  name: "Historial en la red de Nova",
+  name: "Nova network history",
   detail: h.detalle,
 });
 
@@ -93,19 +93,19 @@ export async function evaluarCv(
     const sinDato = (method: string[]): Resultado => ({ status: "unverified", found: null, confidence: 0, method, sources: [] });
     if (a.tipo === "logro") {
       if (registrados.length === 0 || !opciones.juez) {
-        return sinDato(["Buscamos logros registrados por las empresas del candidato.", "No hay ninguno con el que compararlo."]);
+        return sinDato(["Looked for achievements recorded by the candidate's employers.", "There are none to compare it with."]);
       }
       const v = veredictos[a.id];
-      if (!v) return sinDato(["Se comparó con los logros registrados por las empresas.", "El juez no devolvió veredicto para este logro."]);
+      if (!v) return sinDato(["Compared with the achievements recorded by their employers.", "The achievement judge returned no verdict for this one."]);
       const empresasConLogros = [...empleados.values()].filter((x) => (x.empleado.logros_registrados ?? []).length > 0);
       return {
         status: v.status,
         found: v.found,
         confidence: v.confidence,
-        method: ["Se comparó el logro con los logros registrados por las empresas donde trabajó.", "Veredicto del juez de logros."],
+        method: ["Compared the achievement with those recorded by the companies where they worked.", "Verdict from the achievement judge (Claude)."],
         sources: empresasConLogros.map(({ nombre, empleado }) => ({
           kind: "Employment record" as const,
-          name: `${nombre} — registro de RR. HH.`,
+          name: `${nombre} — HR record`,
           detail: empleado.logros_registrados.map((l) => l.descripcion).join(" · "),
         })),
       };
@@ -119,21 +119,21 @@ export async function evaluarCv(
           status: alerta ? "false" : "partial",
           found: h.detalle,
           confidence: alerta ? 85 : 70,
-          method: ["Se comparan los años declarados con la primera etapa del CV y, si hay candidato, con su perfil de Nova."],
-          sources: [{ kind: "Network overlap", name: "Historial en la red de Nova", detail: h.detalle }],
+          method: ["Compared the claimed years with the first CV stage and, when identified, with their Nova profile."],
+          sources: [{ kind: "Network overlap", name: "Nova network history", detail: h.detalle }],
         };
       }
       if (personaId) {
         const reg = personaPorId.get(personaId)?.anos_experiencia_total;
         return {
           status: "verified",
-          found: reg != null ? `Años de experiencia registrados: ${reg}` : null,
+          found: reg != null ? `Years of experience on record: ${reg}` : null,
           confidence: 80,
-          method: ["Se comparan los años declarados con la trayectoria del CV y con el perfil de Nova.", "No hay diferencias relevantes."],
-          sources: [{ kind: "Network overlap", name: "Historial en la red de Nova", detail: reg != null ? `${reg} años registrados` : "Perfil identificado" }],
+          method: ["Compared the claimed years with the CV timeline and their Nova profile.", "No relevant difference."],
+          sources: [{ kind: "Network overlap", name: "Nova network history", detail: reg != null ? `${reg} years on record` : "Profile identified" }],
         };
       }
-      return sinDato(["Sin candidato identificado no hay perfil de Nova con el que comparar los años."]);
+      return sinDato(["Without an identified candidate there is no Nova profile to compare the years with."]);
     }
 
     if (a.tipo === "formacion") {
@@ -147,13 +147,13 @@ export async function evaluarCv(
       if (titulo) {
         return {
           status: "verified",
-          found: `Titulación acreditada: ${titulo}`,
+          found: `Accredited degree: ${titulo}`,
           confidence: 90,
-          method: ["Se buscó la titulación entre las acreditadas en los registros de RR. HH. de sus empresas."],
-          sources: [{ kind: "Employment record", name: "Registros de RR. HH. de sus empresas", detail: titulo }],
+          method: ["Looked for the degree among those accredited in their employers' HR records."],
+          sources: [{ kind: "Employment record", name: "Employers' HR records", detail: titulo }],
         };
       }
-      return sinDato(["Se buscó la titulación entre las acreditadas por sus empresas: no consta."]);
+      return sinDato(["Looked for the degree among those accredited by their employers: not on record."]);
     }
 
     // Stage claims.
@@ -166,9 +166,9 @@ export async function evaluarCv(
       if (periodo) {
         return {
           status: "verified",
-          found: `Registro de RR. HH.: ${periodo.puesto_oficial} (${periodoTexto(periodo)})`,
+          found: `HR record: ${periodo.puesto_oficial} (${periodoTexto(periodo)})`,
           confidence: 95,
-          method: [`Se identificó a la persona y se buscó su ficha en el registro de ${nombreEmp}.`, "Hay un periodo que coincide con las fechas del CV."],
+          method: [`Identified the person and looked up their file in ${nombreEmp}'s HR record.`, "A period matches the CV dates."],
           sources: [fuenteRegistro(nombreEmp, periodo)],
         };
       }
@@ -178,39 +178,39 @@ export async function evaluarCv(
           status: "verified",
           found: conf.detalle,
           confidence: 85,
-          method: ["Se comparó la etapa con el historial del candidato en la red de Nova.", "El historial la confirma."],
+          method: ["Compared the stage with the candidate's history in the Nova network.", "Their history confirms it."],
           sources: [fuenteHistorial(conf)],
         };
       }
       const exacta = !!empresa && normalizar(x.empresa) === normalizar(empresa.nombre);
       if (empresa && exacta && personaId && registroDe(empresa.empresa_id) && !etapas[i].empleado) {
         const nombreReg = empresa.nombre;
-        const found = `No consta en el registro de RR. HH. de ${nombreReg}`;
+        const found = `Not in ${nombreReg}'s HR record`;
         return {
           status: "false",
           found,
           confidence: 90,
-          method: [`Se buscó a la persona en el registro de RR. HH. de ${nombreReg}.`, "La empresa respondió y no figura como empleada."],
-          sources: [{ kind: "Employment record", name: `${nombreReg} — registro de RR. HH.`, detail: found }],
+          method: [`Looked for the person in ${nombreReg}'s HR record.`, "The company answered and they are not listed as an employee."],
+          sources: [{ kind: "Employment record", name: `${nombreReg} — HR record`, detail: found }],
         };
       }
       const ausente = empresa && exacta && personaId ? hallazgo(i, "ETAPA_NO_EN_HISTORIAL") : undefined;
       if (ausente) {
         return {
           status: "false",
-          found: "La etapa no aparece en su historial",
+          found: "This stage is not in their history",
           confidence: 75,
-          method: ["Se comparó la etapa con el historial del candidato en la red de Nova.", "La etapa no aparece."],
+          method: ["Compared the stage with the candidate's history in the Nova network.", "The stage is not there."],
           sources: [fuenteHistorial(ausente)],
         };
       }
       if (empresa) {
         return {
           status: "unverified",
-          found: `La empresa existe: ${empresa.nombre} (${empresa.ciudad})`,
+          found: `The company exists: ${empresa.nombre} (${empresa.ciudad})`,
           confidence: 40,
-          method: ["La empresa consta en el registro de empresas.", "Eso no prueba que el candidato trabajara allí."],
-          sources: [{ kind: "Public registry", name: "Registro de empresas de Nova", detail: `${empresa.nombre}: ${empresa.descripcion}` }],
+          method: ["The company is in the company registry.", "That doesn't prove the candidate worked there."],
+          sources: [{ kind: "Public registry", name: "Nova company registry", detail: `${empresa.nombre}: ${empresa.descripcion}` }],
         };
       }
       const no = hallazgo(i, "EMPRESA_NO_ENCONTRADA");
@@ -219,8 +219,8 @@ export async function evaluarCv(
           status: "false",
           found: no.detalle,
           confidence: 85,
-          method: ["Se buscó la empresa en el registro de empresas y en el historial del candidato.", "No aparece en ninguno."],
-          sources: [{ kind: "Public registry", name: "Registro de empresas de Nova", detail: no.detalle }],
+          method: ["Looked for the company in the company registry and in the candidate's history.", "It is in neither."],
+          sources: [{ kind: "Public registry", name: "Nova company registry", detail: no.detalle }],
         };
       }
       if (no) {
@@ -228,24 +228,24 @@ export async function evaluarCv(
           status: "unverified",
           found: null,
           confidence: 30,
-          method: ["Se buscó la empresa en el registro de empresas: no aparece.", "Sin candidato identificado no se puede afirmar que sea falsa."],
+          method: ["Looked for the company in the company registry: not there.", "Without an identified candidate we can't say it is false."],
           sources: [],
         };
       }
-      return sinDato(["No hay registro de la empresa con el que comparar."]);
+      return sinDato(["No company record to compare with."]);
     }
 
     if (a.tipo === "puesto") {
       if (periodo) {
         const d = rangoPuesto(x.puesto) - rangoPuesto(periodo.puesto_oficial);
-        const found = `Puesto oficial: ${periodo.puesto_oficial} (${periodoTexto(periodo)})`;
+        const found = `Official title: ${periodo.puesto_oficial} (${periodoTexto(periodo)})`;
         const igual = normalizar(x.puesto) === normalizar(periodo.puesto_oficial);
         const [status, confidence]: [Status, number] = igual || d <= 0 ? ["verified", 95] : d === 1 ? ["partial", 75] : ["false", 90];
         return {
           status,
           found,
           confidence,
-          method: [`Se comparó el puesto del CV con el del registro de ${nombreEmp}.`, igual || d <= 0 ? "Coincide o no supera al oficial." : `El CV queda ${d} escalón(es) por encima del oficial.`],
+          method: [`Compared the CV title with ${nombreEmp}'s HR record.`, igual || d <= 0 ? "It matches or is not above the official one." : `The CV is ${d} level(s) above the official title.`],
           sources: [fuenteRegistro(nombreEmp, periodo)],
         };
       }
@@ -256,7 +256,7 @@ export async function evaluarCv(
           status: alerta ? "false" : "partial",
           found: inf.detalle,
           confidence: alerta ? 85 : 70,
-          method: ["Se comparó el puesto con el historial del candidato en la red de Nova.", "El CV lo presenta por encima del registrado."],
+          method: ["Compared the title with the candidate's history in the Nova network.", "The CV puts it above the recorded one."],
           sources: [fuenteHistorial(inf)],
         };
       }
@@ -266,11 +266,11 @@ export async function evaluarCv(
           status: "verified",
           found: conf.detalle,
           confidence: 85,
-          method: ["Se comparó la etapa con el historial del candidato en la red de Nova.", "El historial la confirma."],
+          method: ["Compared the stage with the candidate's history in the Nova network.", "Their history confirms it."],
           sources: [fuenteHistorial(conf)],
         };
       }
-      return sinDato(["No hay registro de la empresa ni historial del candidato con el que comparar el puesto."]);
+      return sinDato(["No company record or candidate history to compare the title with."]);
     }
 
     // fechas
@@ -296,9 +296,9 @@ export async function evaluarCv(
       const [status, confidence]: [Status, number] = d <= 3 ? ["verified", 95] : d <= 9 ? ["partial", 75] : ["false", 90];
       return {
         status,
-        found: `Fechas oficiales: ${periodoTexto(periodo)}`,
+        found: `Official dates: ${periodoTexto(periodo)}`,
         confidence,
-        method: [`Se compararon las fechas del CV con las del registro de ${nombreEmp}.`, `La mayor diferencia es de ${d} meses.`],
+        method: [`Compared the CV dates with ${nombreEmp}'s HR record.`, `The largest gap is ${d} months.`],
         sources: [fuenteRegistro(nombreEmp, periodo)],
       };
     }
@@ -309,7 +309,7 @@ export async function evaluarCv(
         status: alerta ? "false" : "partial",
         found: dist.detalle,
         confidence: alerta ? 85 : 70,
-        method: ["Se compararon las fechas con el historial del candidato en la red de Nova.", "No coinciden."],
+        method: ["Compared the dates with the candidate's history in the Nova network.", "They don't match."],
         sources: [fuenteHistorial(dist)],
       };
     }
@@ -319,11 +319,11 @@ export async function evaluarCv(
         status: "verified",
         found: conf.detalle,
         confidence: 85,
-        method: ["Se compararon las fechas con el historial del candidato en la red de Nova.", "Coinciden."],
+        method: ["Compared the dates with the candidate's history in the Nova network.", "They match."],
         sources: [fuenteHistorial(conf)],
       };
     }
-    return sinDato(["No hay registro de la empresa ni historial del candidato con el que comparar las fechas."]);
+    return sinDato(["No company record or candidate history to compare the dates with."]);
   };
 
   const checks: CheckVerificado[] = afirmaciones.map((a) => {
@@ -332,10 +332,10 @@ export async function evaluarCv(
     if (r.status !== "verified") {
       const cita = (a.tipo === "puesto" || a.tipo === "fechas") && (r.status === "false" || r.status === "partial") && r.found;
       question = cita
-        ? r.found!.startsWith("El CV dice")
-          ? `${r.found} ¿Qué explica la diferencia con tu CV?`
-          : `El registro dice ${r.found}. ¿Qué explica la diferencia con tu CV?`
-        : `¿Puedes contarme más sobre: ${a.label}?`;
+        ? r.found!.startsWith("The CV says")
+          ? `${r.found} What explains the difference?`
+          : `The record says ${r.found}. What explains the difference with your CV?`
+        : `Can you tell me more about: ${a.label}?`;
     }
     return {
       id: a.id,

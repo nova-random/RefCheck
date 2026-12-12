@@ -148,7 +148,7 @@ const SYSTEM_LOGROS = `Comparas los logros que se atribuye un CV con los logros 
 - Mismo hecho con otras palabras cuenta como el mismo logro. Fíjate en cifras, plazos, alcance y en el papel: "lideré" frente a "participé" o "colaboré" es una exageración (partial).
 - Mismo logro y misma dirección, pero con una cifra del CV mayor que la registrada: partial. false solo si el resultado es distinto, la dirección es la contraria, o el registro dice que el logro no ocurrió. Ejemplo: el CV dice "de 8,1 a 9,2 en satisfacción" y el registro "de 8,1 a 8,6": partial.
 - Que un logro no aparezca registrado no lo hace falso: es unverified. Solo es false si un registro dice algo incompatible.
-- Devuelve un veredicto por cada id que recibas. Escribe en español.`;
+- Devuelve un veredicto por cada id que recibas. Escribe el campo found en inglés (la interfaz está en inglés).`;
 
 /** The achievement judge for evaluarCv: one call for all the CV's achievements. */
 export const juzgarLogros: JuezLogros = async (logros, registrados) => {
