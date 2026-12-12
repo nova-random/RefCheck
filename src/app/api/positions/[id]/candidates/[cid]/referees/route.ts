@@ -6,7 +6,7 @@
 // for when this server never saw the candidate (see lib/copy.ts). Returns { candidato, perfil }.
 import { empresa } from "@/lib/company";
 import { enviarPendientes } from "@/lib/correo";
-import { perfilCompleto } from "@/lib/perfil-verificado";
+import { perfilCompleto, recalcularResultado } from "@/lib/perfil-verificado";
 import type { CandidatoPos } from "@/lib/positions";
 import { actualizarEmails, aprobarReferentes, buscarEmails, preguntarReferentes, responderReferente } from "@/lib/referentes-servidor";
 import { ErrorUsuario, respuestaError } from "@/lib/server";
@@ -49,6 +49,9 @@ export async function POST(request: Request, ctx: RouteContext<"/api/positions/[
     // idempotent, so safe after every action.
     c = await enviarPendientes(ponerEnlaces(c, id, baseUrl(new URL(request.url).origin)));
 
+    // Referees' answers move the overall verdict too (list, dashboard, MCP).
+    const perfil = (await recalcularResultado(c, pos, nombreEmpresa)) ?? (await perfilCompleto(c, pos, nombreEmpresa));
+
     // Keep it on the server too (best effort: on Vercel the browser keeps its copy). A candidate only the browser
     // had is added, so the referee's link can find it.
     try {
@@ -60,13 +63,13 @@ export async function POST(request: Request, ctx: RouteContext<"/api/positions/[
           const fusionado = fusionarRespuestas(c, guardado);
           guardado.referentes = fusionado.referentes;
           guardado.emails = c.emails ?? null;
+          guardado.resultado = c.resultado;
         } else if (p && c.referentes?.some((ct) => ct.estado !== "borrador")) p.candidatos.push(c);
       });
     } catch (error) {
       console.error("Couldn't save the reference check:", error);
     }
 
-    const perfil = await perfilCompleto(c, pos, nombreEmpresa);
     return Response.json({ candidato: c, perfil });
   } catch (e) {
     return respuestaError(e);

@@ -8,6 +8,7 @@ import { hayClave, juzgarLogros, revisarCv } from "./claude";
 import { evaluarCv, type CheckVerificado } from "./evaluar";
 import type { CandidatoPos, Posicion } from "./positions";
 import { perfilDe } from "./profile";
+import { combinarResultado, resolverDerivadas } from "./resultado-combinado";
 import {
   aplicarRevision,
   criticasDeterministas,
@@ -81,7 +82,8 @@ export async function perfilCompleto(c: CandidatoPos, pos: Posicion, empresa: st
   if (!base || !base.checkOrder.length || !c.claims) return base;
   // The agent's verdicts first, so the cache stores them for other CVs of the same person.
   const perfil = aplicarAgente(base, c.agente);
-  const conPrevias = await conCache(perfil, c);
+  // Overlaps, gaps and promotions follow from the dates and titles once those are settled.
+  const conPrevias = resolverDerivadas(await conCache(perfil, c), c.claims, c.resultado?.hallazgos ?? []);
   try {
     return aplicarRevision(conPrevias, await revisionDe(c, pos, conPrevias));
   } catch (error) {
@@ -91,15 +93,35 @@ export async function perfilCompleto(c: CandidatoPos, pos: Posicion, empresa: st
 }
 
 /**
- * One shot on upload: as soon as a CV is checked, the verification agent starts on what's left, so the
- * recruiter finds it working (or done) when they open the profile. Never fails the upload.
+ * Stores on `c.resultado` the score and verdict from the full profile (records, agent, referees), so
+ * the list, the dashboard and the MCP see the same thing as the profile. Returns the profile.
  */
-export async function arrancarAgente(c: CandidatoPos, pos: Posicion, empresa: string): Promise<void> {
-  if (!puedeAgente(c) || c.estado !== "listo" || c.agente) return;
+export async function recalcularResultado(c: CandidatoPos, pos: Posicion, empresa: string): Promise<Perfil | null> {
+  if (!c.resultado) return null;
   try {
     const perfil = await perfilCompleto(c, pos, empresa);
-    if (perfil) c.agente = await iniciarAgente(c, pos, perfil);
+    if (perfil) c.resultado = combinarResultado(c.resultado, perfil);
+    return perfil;
   } catch (error) {
-    console.error("Couldn't start the verification agent on upload:", error);
+    console.error("Couldn't recompute the overall verdict; keeping the original one:", error);
+    return null;
   }
+}
+
+/**
+ * One shot on upload: as soon as a CV is checked, the verification agent starts on what's left, so the
+ * recruiter finds it working (or done) when they open the profile. Then the overall verdict is
+ * recomputed from the full profile (with a saved run, that already includes the agent). Never fails the upload.
+ */
+export async function arrancarAgente(c: CandidatoPos, pos: Posicion, empresa: string): Promise<void> {
+  if (c.estado !== "listo") return;
+  if (puedeAgente(c) && !c.agente) {
+    try {
+      const perfil = await perfilCompleto(c, pos, empresa);
+      if (perfil) c.agente = await iniciarAgente(c, pos, perfil);
+    } catch (error) {
+      console.error("Couldn't start the verification agent on upload:", error);
+    }
+  }
+  await recalcularResultado(c, pos, empresa);
 }

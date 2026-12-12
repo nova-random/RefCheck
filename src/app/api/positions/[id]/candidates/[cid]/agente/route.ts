@@ -6,7 +6,7 @@
 // Returns { candidato, perfil }.
 import { empresa } from "@/lib/company";
 import { consultarAgente, iniciarAgente, puedeAgente } from "@/lib/agente";
-import { perfilCompleto } from "@/lib/perfil-verificado";
+import { perfilCompleto, recalcularResultado } from "@/lib/perfil-verificado";
 import type { CandidatoPos } from "@/lib/positions";
 import { ErrorUsuario, respuestaError } from "@/lib/server";
 import { modificar, obtener } from "@/lib/store";
@@ -33,16 +33,22 @@ export async function POST(request: Request, ctx: RouteContext<"/api/positions/[
       c.agente = await consultarAgente(c.agente);
     }
 
+    // The overall verdict follows what the agent found, so the list and the dashboard see it too.
+    const perfil = (await recalcularResultado(c, pos, nombreEmpresa)) ?? (await perfilCompleto(c, pos, nombreEmpresa));
+
     try {
       await modificar((ps) => {
         const x = ps.find((p) => p.id === id)?.candidatos.find((y) => y.id === cid);
-        if (x) x.agente = c.agente;
+        if (x) {
+          x.agente = c.agente;
+          x.resultado = c.resultado;
+        }
       });
     } catch (error) {
       console.error("Couldn't save the agent's state:", error);
     }
 
-    return Response.json({ candidato: c, perfil: await perfilCompleto(c, pos, nombreEmpresa) });
+    return Response.json({ candidato: c, perfil });
   } catch (e) {
     return respuestaError(e);
   }
