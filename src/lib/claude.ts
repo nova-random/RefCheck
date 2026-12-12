@@ -35,8 +35,12 @@ const ClaimsSchema = z.object({
       descripcion: z.string().nullable(),
     }),
   ),
-  formacion: z.array(z.string()),
+  formacion: z.array(z.string()).describe("Títulos académicos y de FP; las certificaciones van aparte"),
   logros: z.array(z.string()).describe("Logros cuantificados o afirmaciones fuertes que convendría comprobar"),
+  idiomas: z
+    .array(z.object({ idioma: z.string(), nivel: z.string().nullable().describe("Tal cual: «nativo», «C1», «avanzado»…; null si no lo dice") }))
+    .describe("Idiomas que declara el CV"),
+  certificaciones: z.array(z.string()).describe("Certificaciones profesionales (PMP, AWS, Scrum, idiomas acreditados…), con su nombre tal cual"),
 });
 
 const SYSTEM_EXTRACCION = `Extraes lo que afirma un CV, sin juzgarlo ni corregirlo.

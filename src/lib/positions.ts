@@ -1,5 +1,5 @@
 // Shapes for open positions and their candidates. Shared by the API routes and the browser store.
-import type { CvClaims, MentiraInyectada, ResultadoCheck } from "./types";
+import type { Antecedentes, CvClaims, MentiraInyectada, ResultadoCheck } from "./types";
 
 /** Something the position asks for that a CV can back (or not) with its job history. */
 export interface Requisito {
@@ -62,6 +62,8 @@ export interface CandidatoPos {
   texto: string | null;
   /** Injected lies of a demo CV, to show what the check catches. */
   mentiras: MentiraInyectada[] | null;
+  /** Education, certifications, languages and public footprint; added by the API when it returns the candidate. */
+  antecedentes?: Antecedentes | null;
   /** Consent to contact the people who can confirm the CV. */
   autorizacion: "no" | "pedida" | "si";
   creado: string;

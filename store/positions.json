@@ -111,7 +111,21 @@
           "formacion": [
             "Grado en Periodismo + formación intensiva en desarrollo de software"
           ],
-          "logros": []
+          "logros": [],
+          "idiomas": [
+            {
+              "idioma": "Español",
+              "nivel": "nativo"
+            },
+            {
+              "idioma": "Inglés",
+              "nivel": "B2"
+            }
+          ],
+          "certificaciones": [
+            "Certified Kubernetes Administrator",
+            "AWS Certified Solutions Architect – Associate"
+          ]
         },
         "resultado": {
           "candidato": {
@@ -424,7 +438,20 @@
           "formacion": [
             "Grado en Ingeniería Informática"
           ],
-          "logros": []
+          "logros": [],
+          "idiomas": [
+            {
+              "idioma": "Español",
+              "nivel": "nativo"
+            },
+            {
+              "idioma": "Inglés",
+              "nivel": "B2"
+            }
+          ],
+          "certificaciones": [
+            "Professional Scrum Master I"
+          ]
         },
         "resultado": {
           "candidato": {
@@ -577,7 +604,18 @@
           "formacion": [
             "Grado en Ingeniería Informática"
           ],
-          "logros": []
+          "logros": [],
+          "idiomas": [
+            {
+              "idioma": "Español",
+              "nivel": "nativo"
+            },
+            {
+              "idioma": "Inglés",
+              "nivel": "B1"
+            }
+          ],
+          "certificaciones": []
         },
         "resultado": {
           "candidato": {
@@ -700,10 +738,21 @@
           "formacion": [
             "Licenciatura en Ciencias de la Computación (homologada)"
           ],
-          "logros": []
+          "logros": [],
+          "idiomas": [
+            {
+              "idioma": "Español",
+              "nivel": "nativo"
+            },
+            {
+              "idioma": "Inglés",
+              "nivel": "C1"
+            }
+          ],
+          "certificaciones": []
         },
         "resultado": null,
-        "texto": "YANELIS O.\nDesarrolladora backend · Madrid\n\nPERFIL\n6 años de experiencia. Estudió informática en Latinoamérica y trabajó unos meses en una empresa pública de software allí. Llegó a Madrid en 2021 y desde entonces es desarrolladora backend en el área de tecnología de una gran cadena de talleres y recambios.\n\nEXPERIENCIA\nDesarrolladora backend — Talleres Lebolo (Madrid)\n12/2021 – actualidad\nCadena de talleres y recambios del automóvil.\n\nDesarrolladora — Dergoto (Extranjero (Latinoamérica))\n07/2020 – 05/2021\nEmpresa pública de software.\n\nFORMACIÓN\nLicenciatura en Ciencias de la Computación (homologada)",
+        "texto": "YANELIS O.\nDesarrolladora backend · Madrid\n\nPERFIL\n6 años de experiencia. Estudió informática en Latinoamérica y trabajó unos meses en una empresa pública de software allí. Llegó a Madrid en 2021 y desde entonces es desarrolladora backend en el área de tecnología de una gran cadena de talleres y recambios.\n\nEXPERIENCIA\nDesarrolladora backend — Talleres Lebolo (Madrid)\n12/2021 – actualidad\nCadena de talleres y recambios del automóvil.\n\nDesarrolladora — Dergoto (Extranjero (Latinoamérica))\n07/2020 – 05/2021\nEmpresa pública de software.\n\nFORMACIÓN\nLicenciatura en Ciencias de la Computación (homologada)\n\nIDIOMAS\nEspañol (nativo), Inglés (C1)",
         "mentiras": null,
         "autorizacion": "no",
         "creado": "2026-12-10T09:00:00.000Z"
@@ -795,7 +844,25 @@
           "formacion": [
             "Grado universitario + máster en análisis de datos aplicado al deporte"
           ],
-          "logros": []
+          "logros": [],
+          "idiomas": [
+            {
+              "idioma": "Español",
+              "nivel": "nativo"
+            },
+            {
+              "idioma": "Valenciano",
+              "nivel": "nativo"
+            },
+            {
+              "idioma": "Inglés",
+              "nivel": "B2"
+            }
+          ],
+          "certificaciones": [
+            "Certified Kubernetes Administrator",
+            "AWS Certified Solutions Architect – Associate"
+          ]
         },
         "resultado": {
           "candidato": {
@@ -965,7 +1032,22 @@
           "formacion": [
             "Grado en Matemáticas"
           ],
-          "logros": []
+          "logros": [],
+          "idiomas": [
+            {
+              "idioma": "Español",
+              "nivel": "nativo"
+            },
+            {
+              "idioma": "Valenciano",
+              "nivel": "B2"
+            },
+            {
+              "idioma": "Inglés",
+              "nivel": "C1"
+            }
+          ],
+          "certificaciones": []
         },
         "resultado": {
           "candidato": {
@@ -1077,7 +1159,26 @@
           "formacion": [
             "Grado en Ingeniería Informática + curso corto de machine learning"
           ],
-          "logros": []
+          "logros": [],
+          "idiomas": [
+            {
+              "idioma": "Español",
+              "nivel": "nativo"
+            },
+            {
+              "idioma": "Valenciano",
+              "nivel": "nativo"
+            },
+            {
+              "idioma": "Inglés",
+              "nivel": "B2"
+            },
+            {
+              "idioma": "Francés",
+              "nivel": "B1"
+            }
+          ],
+          "certificaciones": []
         },
         "resultado": {
           "candidato": {
@@ -1232,7 +1333,24 @@
           "formacion": [
             "Grado en Biotecnología + máster en biología computacional"
           ],
-          "logros": []
+          "logros": [],
+          "idiomas": [
+            {
+              "idioma": "Español",
+              "nivel": "nativo"
+            },
+            {
+              "idioma": "Valenciano",
+              "nivel": "B2"
+            },
+            {
+              "idioma": "Inglés",
+              "nivel": "B2"
+            }
+          ],
+          "certificaciones": [
+            "Certificado en gestión sanitaria"
+          ]
         },
         "resultado": {
           "candidato": {
@@ -1537,7 +1655,18 @@
           "formacion": [
             "Licenciatura en Ciencias + bootcamp de programación + curso de análisis de datos"
           ],
-          "logros": []
+          "logros": [],
+          "idiomas": [
+            {
+              "idioma": "Español",
+              "nivel": "nativo"
+            },
+            {
+              "idioma": "Inglés",
+              "nivel": "C1"
+            }
+          ],
+          "certificaciones": []
         },
         "resultado": {
           "candidato": {
@@ -1844,7 +1973,18 @@
           "formacion": [
             "Grado en Química + doctorado en química en el extranjero + formación intensiva en desarrollo web"
           ],
-          "logros": []
+          "logros": [],
+          "idiomas": [
+            {
+              "idioma": "Español",
+              "nivel": "nativo"
+            },
+            {
+              "idioma": "Inglés",
+              "nivel": "B1"
+            }
+          ],
+          "certificaciones": []
         },
         "resultado": {
           "candidato": {
@@ -2088,7 +2228,28 @@
           "formacion": [
             "Máster en gestión turística + certificaciones de gestión de producto"
           ],
-          "logros": []
+          "logros": [],
+          "idiomas": [
+            {
+              "idioma": "Español",
+              "nivel": "nativo"
+            },
+            {
+              "idioma": "Catalán",
+              "nivel": "B2"
+            },
+            {
+              "idioma": "Inglés",
+              "nivel": "C1"
+            },
+            {
+              "idioma": "Francés",
+              "nivel": "B1"
+            }
+          ],
+          "certificaciones": [
+            "Certificado EFA"
+          ]
         },
         "resultado": {
           "candidato": {
@@ -2297,7 +2458,25 @@
           "formacion": [
             "Grado en Ingeniería Biomédica + máster en diseño e ingeniería en el extranjero"
           ],
-          "logros": []
+          "logros": [],
+          "idiomas": [
+            {
+              "idioma": "Español",
+              "nivel": "nativo"
+            },
+            {
+              "idioma": "Catalán",
+              "nivel": "B2"
+            },
+            {
+              "idioma": "Inglés",
+              "nivel": "C1"
+            }
+          ],
+          "certificaciones": [
+            "Certificado en gestión sanitaria",
+            "Soporte vital avanzado (ERC)"
+          ]
         },
         "resultado": {
           "candidato": {
@@ -2511,7 +2690,22 @@
           "formacion": [
             "Ciclo superior de realización audiovisual + formación en desarrollo web"
           ],
-          "logros": []
+          "logros": [],
+          "idiomas": [
+            {
+              "idioma": "Español",
+              "nivel": "nativo"
+            },
+            {
+              "idioma": "Euskera",
+              "nivel": "B2"
+            },
+            {
+              "idioma": "Inglés",
+              "nivel": "B2"
+            }
+          ],
+          "certificaciones": []
         },
         "resultado": {
           "candidato": {
@@ -2669,7 +2863,24 @@
           "formacion": [
             "Bachillerato + cursos de desarrollo web y testing"
           ],
-          "logros": []
+          "logros": [],
+          "idiomas": [
+            {
+              "idioma": "Español",
+              "nivel": "nativo"
+            },
+            {
+              "idioma": "Euskera",
+              "nivel": "nativo"
+            },
+            {
+              "idioma": "Inglés",
+              "nivel": "B2"
+            }
+          ],
+          "certificaciones": [
+            "Professional Scrum Master I"
+          ]
         },
         "resultado": {
           "candidato": {
@@ -2889,7 +3100,21 @@
           "formacion": [
             "Ingeniería Técnica en Informática"
           ],
-          "logros": []
+          "logros": [],
+          "idiomas": [
+            {
+              "idioma": "Español",
+              "nivel": "nativo"
+            },
+            {
+              "idioma": "Inglés",
+              "nivel": "C1"
+            }
+          ],
+          "certificaciones": [
+            "Professional Scrum Product Owner I",
+            "CFA nivel I"
+          ]
         },
         "resultado": {
           "candidato": {
@@ -3125,7 +3350,18 @@
           "formacion": [
             "Grado en Ciencias + máster en matemáticas aplicadas (en curso)"
           ],
-          "logros": []
+          "logros": [],
+          "idiomas": [
+            {
+              "idioma": "Español",
+              "nivel": "nativo"
+            },
+            {
+              "idioma": "Inglés",
+              "nivel": "C1"
+            }
+          ],
+          "certificaciones": []
         },
         "resultado": {
           "candidato": {

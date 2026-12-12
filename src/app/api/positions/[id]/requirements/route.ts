@@ -5,6 +5,7 @@ import { modificar, obtener } from "@/lib/store";
 import { hayClave, leerOferta } from "@/lib/claude";
 import { nuevoId } from "@/lib/positions";
 import { buscar, documentoDe, ErrorUsuario, respuestaError } from "@/lib/server";
+import { posicionConAntecedentes } from "@/lib/background";
 
 export async function POST(request: Request, ctx: RouteContext<"/api/positions/[id]/requirements">) {
   const { id } = await ctx.params;
@@ -39,7 +40,7 @@ export async function POST(request: Request, ctx: RouteContext<"/api/positions/[
         if (doc && !p.documentos.includes(doc.nombre)) p.documentos.push(doc.nombre);
         return p;
       });
-      return Response.json({ posicion });
+      return Response.json({ posicion: posicionConAntecedentes(posicion) });
     } catch (e) {
       await modificar((ps) => {
         const p = ps.find((x) => x.id === id);

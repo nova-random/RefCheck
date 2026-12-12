@@ -2,6 +2,7 @@
 // `texto` / `fichero` (e.g. a scanned PDF the recruiter now pastes as text).
 import { modificar, obtener } from "@/lib/store";
 import { buscar, comprobar, documentoDe, ErrorUsuario, mensajeError, respuestaError } from "@/lib/server";
+import { conAntecedentes } from "@/lib/background";
 
 export async function POST(request: Request, ctx: RouteContext<"/api/positions/[id]/candidates/[cid]/check">) {
   const { id, cid } = await ctx.params;
@@ -25,7 +26,7 @@ export async function POST(request: Request, ctx: RouteContext<"/api/positions/[
       pos.candidatos[i] = c;
       return c;
     });
-    return Response.json({ candidato: guardado }, { status: guardado.estado === "error" ? 422 : 200 });
+    return Response.json({ candidato: conAntecedentes(guardado) }, { status: guardado.estado === "error" ? 422 : 200 });
   } catch (e) {
     return respuestaError(e);
   }

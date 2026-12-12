@@ -2,6 +2,7 @@
 // DELETE /api/positions/:id/candidates/:cid
 import { modificar } from "@/lib/store";
 import { buscar, ErrorUsuario, respuestaError } from "@/lib/server";
+import { conAntecedentes } from "@/lib/background";
 
 const VALIDAS = ["no", "pedida", "si"] as const;
 
@@ -18,7 +19,7 @@ export async function PATCH(request: Request, ctx: RouteContext<"/api/positions/
       }
       return c;
     });
-    return Response.json({ candidato });
+    return Response.json({ candidato: conAntecedentes(candidato) });
   } catch (e) {
     return respuestaError(e);
   }

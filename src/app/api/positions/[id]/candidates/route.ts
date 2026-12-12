@@ -4,6 +4,7 @@ import { modificar } from "@/lib/store";
 import { construirCv } from "@/lib/demo";
 import { nuevoId, type CandidatoPos } from "@/lib/positions";
 import { buscar, comprobar, documentoDe, ErrorUsuario, mensajeError, respuestaError } from "@/lib/server";
+import { conAntecedentes } from "@/lib/background";
 
 export async function POST(request: Request, ctx: RouteContext<"/api/positions/[id]/candidates">) {
   const { id } = await ctx.params;
@@ -57,7 +58,7 @@ export async function POST(request: Request, ctx: RouteContext<"/api/positions/[
       if (i >= 0) p.candidatos[i] = c;
       return c;
     });
-    return Response.json({ candidato: guardado }, { status: guardado.estado === "error" ? 422 : 200 });
+    return Response.json({ candidato: conAntecedentes(guardado) }, { status: guardado.estado === "error" ? 422 : 200 });
   } catch (e) {
     return respuestaError(e);
   }

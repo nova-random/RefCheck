@@ -1,0 +1,202 @@
+// Education, certifications, languages and public footprint of a candidate, each checked against
+// something other than the CV:
+// - education and languages against the employers' records in data/registros_empresas (degrees on file,
+//   performance reviews), when the person is in the network;
+// - certifications against the issuer's public register, and the public footprint (articles, public
+//   tenders, talks, professional registers) from the person's real job history. These two are simulated:
+//   deterministic, plausible, and marked as such in the UI.
+// Server only: it reads the records from disk.
+import { readdirSync, readFileSync } from "node:fs";
+import path from "node:path";
+import { empresaPorId, historialPorPersona, normalizar, personaPorId } from "./data";
+import type { CandidatoPos, Posicion } from "./positions";
+import type { Antecedentes } from "./types";
+
+// —— employers' records ——
+
+interface Registro {
+  empresa: string;
+  titulos: string[];
+  /** Language weaknesses mentioned in reviews, e.g. "Inglés en reuniones" (2025). */
+  idiomas: { texto: string; anio: number }[];
+}
+
+interface Empleado {
+  persona_id: string | null;
+  titulacion_acreditada?: string[];
+  evaluaciones?: { anio: number; areas_de_mejora?: string[] }[];
+}
+
+let registros: Map<string, Registro[]> | null = null;
+
+function registrosDe(personaId: string): Registro[] {
+  if (!registros) {
+    registros = new Map();
+    const dir = path.join(process.cwd(), "data", "registros_empresas");
+    for (const f of readdirSync(dir).filter((x) => /^E\d+\.json$/.test(x))) {
+      const e = JSON.parse(readFileSync(path.join(dir, f), "utf8")) as { nombre: string; empleados?: Empleado[] };
+      for (const emp of e.empleados ?? []) {
+        if (!emp.persona_id) continue;
+        const idiomas = (emp.evaluaciones ?? []).flatMap((ev) =>
+          (ev.areas_de_mejora ?? []).filter((a) => IDIOMA_EN_TEXTO.test(a)).map((texto) => ({ texto, anio: ev.anio })),
+        );
+        const r: Registro = { empresa: e.nombre, titulos: emp.titulacion_acreditada ?? [], idiomas };
+        registros.set(emp.persona_id, [...(registros.get(emp.persona_id) ?? []), r]);
+      }
+    }
+  }
+  return registros.get(personaId) ?? [];
+}
+
+function h(s: string): number {
+  let x = 2166136261;
+  for (const c of s) x = Math.imul(x ^ c.charCodeAt(0), 16777619) >>> 0;
+  return x;
+}
+
+// —— education ——
+
+/** 0 nothing, 1 vocational, 2 degree, 3 master's, 4 doctorate. */
+function nivelEstudios(t: string): number {
+  const n = normalizar(t);
+  if (/doctor|phd/.test(n)) return 4;
+  if (/master|mba|posgrado/.test(n)) return 3;
+  if (/grado|licenciatura|ingenieria|arquitectura|universitari|diplomatura|carrera/.test(n)) return 2;
+  if (/\bfp\b|ciclo|formacion profesional|tecnico superior|bootcamp/.test(n)) return 1;
+  return 0;
+}
+const NOMBRE_NIVEL = ["", "formación profesional", "grado", "máster", "doctorado"];
+
+function estudios(formacion: string[], regs: Registro[]): Antecedentes["estudios"] {
+  // The CV line with the highest degree; the dataset writes several in one line ("Grado + máster").
+  const partes = formacion.flatMap((f) => f.split(/\s\+\s/)).map((x) => x.trim()).filter(Boolean);
+  if (!partes.length) return null;
+  const titulo = partes.reduce((a, b) => (nivelEstudios(b) > nivelEstudios(a) ? b : a));
+  const declarado = Math.max(...partes.map(nivelEstudios));
+  const conTitulos = regs.filter((r) => r.titulos.length);
+  if (!conTitulos.length || !declarado)
+    return { titulo, estado: "declarado", detalle: "Ninguna empresa donde ha trabajado tiene sus títulos registrados." };
+  const acreditado = Math.max(...conTitulos.flatMap((r) => r.titulos.map(nivelEstudios)));
+  const quien = conTitulos.map((r) => r.empresa).join(" y ");
+  if (acreditado >= declarado) return { titulo, estado: "acreditado", detalle: `${quien} lo tiene acreditado: ${conTitulos[0].titulos.join(", ")}.` };
+  return {
+    titulo,
+    estado: "no_coincide",
+    detalle: `El CV dice ${NOMBRE_NIVEL[declarado]}, pero ${quien} solo tiene acreditado ${NOMBRE_NIVEL[acreditado] || "otra titulación"}: ${conTitulos[0].titulos.join(", ")}.`,
+  };
+}
+
+// —— languages ——
+
+const IDIOMA_EN_TEXTO = /ingl[eé]s|franc[eé]s|alem[aá]n|italiano|portugu[eé]s|catal[aá]n|euskera|gallego/i;
+const ALTO = /c1|c2|avanzad|bilingu|fluido|nativ|profesional/;
+
+function idiomas(lista: { idioma: string; nivel: string | null }[], regs: Registro[]): Antecedentes["idiomas"] {
+  return lista.map((i) => {
+    const alto = i.nivel ? ALTO.test(normalizar(i.nivel)) : false;
+    const nombre = normalizar(i.idioma).slice(0, 5);
+    const pega = regs.flatMap((r) => r.idiomas.filter((x) => normalizar(x.texto).includes(nombre)).map((x) => ({ ...x, empresa: r.empresa })));
+    if (alto && pega.length && normalizar(i.idioma) !== "espanol") {
+      const u = pega.sort((a, b) => b.anio - a.anio)[0];
+      return { ...i, estado: "en_duda", detalle: `Su evaluación de ${u.anio} en ${u.empresa} pone como área de mejora «${u.texto}».` };
+    }
+    return { ...i, estado: "declarado", detalle: null };
+  });
+}
+
+// —— certifications (simulated register lookup) ——
+
+const EMISORES: [RegExp, string][] = [
+  [/aws/i, "AWS Certification (Credly)"],
+  [/kubernetes|cka/i, "Linux Foundation"],
+  [/scrum/i, "Scrum.org"],
+  [/pmp/i, "PMI"],
+  [/cfa/i, "CFA Institute"],
+  [/efa/i, "EFPA España"],
+  [/gwo/i, "GWO (WINDA)"],
+  [/prl/i, "Registro de técnicos de PRL"],
+  [/six sigma/i, "IASSC"],
+  [/breeam/i, "BRE"],
+  [/google/i, "Google"],
+  [/hubspot/i, "HubSpot Academy"],
+  [/shrm/i, "SHRM"],
+  [/cipp/i, "IAPP"],
+  [/adobe/i, "Adobe (Credly)"],
+  [/drones|aesa/i, "AESA"],
+  [/apics|cscp/i, "ASCM"],
+];
+
+function certificaciones(lista: string[], semilla: string, primerAnio: number): Antecedentes["certificaciones"] {
+  return lista.map((nombre) => {
+    const emisor = EMISORES.find(([re]) => re.test(nombre))?.[1] ?? "el emisor";
+    const x = h(`${semilla}:${nombre}`);
+    // Granted after the career started, and at least a year ago.
+    const base = Math.min(Math.max(primerAnio, 2012), 2024);
+    const desde = base + (x % Math.max(1, 2025 - base));
+    const r = x % 10;
+    if (r < 6) return { nombre, emisor, estado: "vigente", detalle: `En el registro de ${emisor}: concedida en ${desde}, vigente.` };
+    if (r < 8)
+      return { nombre, emisor, estado: "caducada", detalle: `En el registro de ${emisor}: concedida en ${desde}, caducó en ${desde + 3} y no se ha renovado.` };
+    return { nombre, emisor, estado: "no_encontrada", detalle: `No aparece en el registro de ${emisor} con su nombre.` };
+  });
+}
+
+// —— public footprint (simulated, from the real job history) ——
+
+const PUBLICO_POR_AREA: [RegExp, Antecedentes["publico"][number]["tipo"][]][] = [
+  [/construcci|energ|industria|sector p[uú]blico|log[ií]stica/i, ["concurso", "articulo"]],
+  [/tecnolog|ciencia|datos/i, ["charla", "articulo"]],
+  [/cultura|medios|dise|marketing/i, ["articulo", "charla"]],
+  [/salud|educaci|derecho/i, ["articulo", "registro"]],
+];
+
+function publico(personaId: string): Antecedentes["publico"] {
+  const etapas = historialPorPersona.get(personaId) ?? [];
+  const p = personaPorId.get(personaId);
+  const out: Antecedentes["publico"] = [];
+  for (const e of etapas) {
+    if (!e.empresa_id || out.length >= 3) continue;
+    const x = h(`${personaId}:${e.orden}:publico`);
+    if (x % 100 >= 45) continue; // most stages leave nothing public
+    const area = `${e.area} ${empresaPorId.get(e.empresa_id)?.area ?? ""} ${p?.area ?? ""}`;
+    const tipos = PUBLICO_POR_AREA.find(([re]) => re.test(area))?.[1] ?? ["articulo"];
+    const tipo = tipos[x % tipos.length];
+    const ini = Number(e.inicio.slice(0, 4));
+    const fin = e.fin ? Number(e.fin.slice(0, 4)) : 2026;
+    const anio = ini + (x % Math.max(1, fin - ini + 1));
+    const t = {
+      concurso: { titulo: `Figura como ${e.puesto.toLowerCase()} en un contrato público adjudicado a ${e.empresa}`, fuente: "Plataforma de Contratación del Sector Público" },
+      articulo: { titulo: `Firma un artículo como ${e.puesto.toLowerCase()} de ${e.empresa}`, fuente: `Blog o prensa de ${e.empresa}` },
+      charla: { titulo: `Da una charla como ${e.puesto.toLowerCase()} de ${e.empresa}`, fuente: "Vídeo del evento" },
+      registro: { titulo: `Colegiado/a desde ${anio}`, fuente: "Registro del colegio profesional" },
+    }[tipo];
+    out.push({ tipo, ...t, anio, empresa: e.empresa });
+  }
+  return out;
+}
+
+// —— all together ——
+
+export function antecedentes(c: CandidatoPos): Antecedentes | null {
+  // Only once the CV has been checked: before that we haven't looked anything up.
+  if (!c.claims || c.estado !== "listo") return null;
+  const anios = c.claims.experiencias.map((e) => Number(e.inicio.slice(0, 4))).filter((n) => n > 1950);
+  const primerAnio = anios.length ? Math.min(...anios) : 2018;
+  const personaId = c.personaId ?? c.resultado?.candidato?.persona_id ?? null;
+  const regs = personaId ? registrosDe(personaId) : [];
+  return {
+    estudios: estudios(c.claims.formacion, regs),
+    certificaciones: certificaciones(c.claims.certificaciones ?? [], personaId ?? c.nombre, primerAnio),
+    idiomas: idiomas(c.claims.idiomas ?? [], regs),
+    publico: personaId ? publico(personaId) : [],
+  };
+}
+
+/** The candidate as the API returns it: with its background computed (not stored). */
+export function conAntecedentes(c: CandidatoPos): CandidatoPos {
+  return { ...c, antecedentes: antecedentes(c) };
+}
+
+export function posicionConAntecedentes(p: Posicion): Posicion {
+  return { ...p, candidatos: p.candidatos.map(conAntecedentes) };
+}

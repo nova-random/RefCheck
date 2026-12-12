@@ -15,6 +15,7 @@ export interface Persona {
   formacion: string;
   trayectoria: string;
   area: string;
+  comunidad_autonoma: string;
 }
 
 export interface Etapa {
