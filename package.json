@@ -7,7 +7,9 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
-    "eval": "tsx scripts/eval.ts red && tsx scripts/eval.ts fuera"
+    "eval": "tsx scripts/eval.ts red && tsx scripts/eval.ts fuera",
+    "check:style": "tsx scripts/check-style.ts",
+    "test:unit": "tsx --test \"scripts/**/*.test.ts\" \"src/**/*.test.ts\""
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^1.20.0",
