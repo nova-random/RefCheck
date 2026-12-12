@@ -78,6 +78,8 @@ export interface Posicion {
   url: string | null;
   descripcion: string;
   requisitos: Requisito[];
+  /** What to validate first in this position's CVs and why, read by Claude from its documents. */
+  enfoque?: string | null;
   requisitosEstado: "listo" | "leyendo" | "sin_leer" | "error";
   /** Names of the documents the requirements were read from. */
   documentos: string[];
@@ -113,6 +115,7 @@ export interface OfertaLeida {
   departamento: string | null;
   ubicacion: string | null;
   resumen: string;
+  enfoque?: string | null;
   requisitos: Omit<Requisito, "id">[];
 }
 

@@ -436,6 +436,13 @@ function Requisitos({ posicion, onCambio }: { posicion: Posicion; onCambio: (p: 
         </div>
       </div>
 
+      {posicion.enfoque && !leyendo && (
+        <p className="rounded-[10px] border-l-4 border-blue-700 bg-blue-50 px-3.5 py-2.5 text-[15px] text-zinc-900">
+          <span className="font-semibold text-blue-900">Prioridad de validación. </span>
+          {posicion.enfoque}
+        </p>
+      )}
+
       {leyendo && (
         <p className="inline-flex items-center gap-2 text-sm text-zinc-600">
           <Spinner /> Claude está leyendo el documento y ajustando los requisitos…

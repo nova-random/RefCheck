@@ -125,6 +125,11 @@ const OfertaSchema = z.object({
   departamento: z.string().nullable(),
   ubicacion: z.string().nullable().describe("Ciudad, o 'Remoto' / 'Híbrido'"),
   resumen: z.string().describe("Una o dos frases sobre el puesto"),
+  enfoque: z
+    .string()
+    .describe(
+      "Para el reclutador, en una frase de 30 palabras como máximo: qué validar primero en los CV de esta posición y por qué. Ej.: 'Valida primero los años reales de backend en Java: es lo que más se infla para encajar en esta oferta y lo más caro si es falso.'",
+    ),
   requisitos: z
     .array(
       z.object({
@@ -143,6 +148,7 @@ const OfertaSchema = z.object({
 
 const SYSTEM_OFERTA = `Lees ofertas de empleo y documentos de una posición (descripción del puesto, scorecard, notas del hiring manager) para decidir qué hay que validar antes en los CV de los candidatos.
 Solo te interesan los requisitos que se pueden comprobar con la trayectoria profesional: experiencia en un tipo de puesto, tecnologías o funciones que aparecen en el nombre de un puesto, sectores o tipos de empresa, años de experiencia. Ignora las habilidades blandas, los idiomas y los beneficios.
+En el enfoque, piensa en lo que un candidato tendería a inflar o adaptar con IA para encajar en esta oferta (años, seniority, la tecnología o el sector clave) y en lo que más le costaría a la empresa si resulta falso. Esa es la prioridad de la validación.
 Si te dan requisitos previos, devuelve la lista completa actualizada: conserva los que siguen valiendo y ajusta o añade según el documento nuevo.
 No inventes nada que el texto no diga. Escribe en español.`;
 

@@ -47,6 +47,7 @@
         "critico": false
       }
     ],
+    "enfoque": "Valida primero los años reales de backend en Java o Kotlin: es lo que más se infla para encajar en esta oferta y lo más caro si es falso.",
     "requisitosEstado": "listo",
     "documentos": [],
     "candidatos": [
@@ -746,6 +747,7 @@
         "critico": false
       }
     ],
+    "enfoque": "Valida primero que haya trabajado de verdad como analista con SQL: el título de «analista» se adapta fácil desde puestos de negocio.",
     "requisitosEstado": "listo",
     "documentos": [],
     "candidatos": [
@@ -1463,6 +1465,7 @@
         "critico": true
       }
     ],
+    "enfoque": "Valida primero la experiencia real en front-end: muchos CV convierten puestos full stack o de diseño en «front-end» para esta oferta.",
     "requisitosEstado": "listo",
     "documentos": [],
     "candidatos": [
@@ -2021,6 +2024,7 @@
         "critico": false
       }
     ],
+    "enfoque": "Valida primero que haya sido product manager y no solo project manager o analista: es el salto de título más habitual.",
     "requisitosEstado": "listo",
     "documentos": [],
     "candidatos": [
@@ -2459,6 +2463,7 @@
         "critico": true
       }
     ],
+    "enfoque": "Valida primero los años automatizando pruebas: suelen inflarse a partir de etapas de QA manual o de desarrollo.",
     "requisitosEstado": "listo",
     "documentos": [],
     "candidatos": [
@@ -2812,6 +2817,7 @@
         "critico": true
       }
     ],
+    "enfoque": "Valida primero la experiencia en operación de plataformas: el puesto se suele estirar desde roles de sistemas o desarrollo.",
     "requisitosEstado": "listo",
     "documentos": [],
     "candidatos": [
@@ -3276,6 +3282,7 @@
         "critico": true
       }
     ],
+    "enfoque": "Valida primero la experiencia en diseño de producto digital, no solo gráfico: es lo que más se adapta para encajar en esta oferta.",
     "requisitosEstado": "listo",
     "documentos": [],
     "candidatos": [],

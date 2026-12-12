@@ -24,6 +24,7 @@ interface Plantilla {
   ubicacion: string;
   descripcion: string;
   requisitos: Requisito[];
+  enfoque: string;
   /** Persona ids; a trailing "!" injects the demo lies, a trailing "?" leaves the CV unchecked. */
   candidatos: string[];
 }
@@ -41,6 +42,7 @@ const PLANTILLAS: Plantilla[] = [
       req("Java o Kotlin", ["java", "kotlin", "spring"], null, true),
       req("Consultora o producto de software", ["consultora", "software", "saas", "startup", "tecnologica"], null, false),
     ],
+    enfoque: "Valida primero los años reales de backend en Java o Kotlin: es lo que más se infla para encajar en esta oferta y lo más caro si es falso.",
     candidatos: ["R004!", "R190", "R006", "R005?"],
   },
   {
@@ -54,6 +56,7 @@ const PLANTILLAS: Plantilla[] = [
       req("1+ año como analista de datos o BI", ["datos", "data", "bi", "analista", "analytics", "business intelligence"], 1, true),
       req("Python o ciencia de datos", ["python", "ciencia de datos", "data scientist", "machine learning"], null, false),
     ],
+    enfoque: "Valida primero que haya trabajado de verdad como analista con SQL: el título de «analista» se adapta fácil desde puestos de negocio.",
     candidatos: ["R010", "R009", "R011", "R075"],
   },
   {
@@ -65,6 +68,7 @@ const PLANTILLAS: Plantilla[] = [
     requisitos: [
       req("3+ años de front-end", ["front end", "frontend", "front", "web", "react", "javascript", "typescript", "angular", "vue"], 3, true),
     ],
+    enfoque: "Valida primero la experiencia real en front-end: muchos CV convierten puestos full stack o de diseño en «front-end» para esta oferta.",
     candidatos: ["R019", "R020"],
   },
   {
@@ -77,6 +81,7 @@ const PLANTILLAS: Plantilla[] = [
       req("3+ años en gestión de producto", ["product manager", "producto", "product owner", "pm"], 3, true),
       req("Producto digital o SaaS", ["saas", "software", "app", "digital", "plataforma", "fintech"], null, false),
     ],
+    enfoque: "Valida primero que haya sido product manager y no solo project manager o analista: es el salto de título más habitual.",
     candidatos: ["R007", "R008"],
   },
   {
@@ -88,6 +93,7 @@ const PLANTILLAS: Plantilla[] = [
     requisitos: [
       req("3+ años en QA o testing", ["qa", "testing", "tester", "test", "pruebas", "calidad", "automation"], 3, true),
     ],
+    enfoque: "Valida primero los años automatizando pruebas: suelen inflarse a partir de etapas de QA manual o de desarrollo.",
     candidatos: ["R024", "R025"],
   },
   {
@@ -99,6 +105,7 @@ const PLANTILLAS: Plantilla[] = [
     requisitos: [
       req("4+ años en infraestructura, SRE o DevOps", ["sre", "devops", "platform", "plataforma", "infraestructura", "sistemas", "cloud"], 4, true),
     ],
+    enfoque: "Valida primero la experiencia en operación de plataformas: el puesto se suele estirar desde roles de sistemas o desarrollo.",
     candidatos: ["R014", "R015"],
   },
   {
@@ -108,6 +115,7 @@ const PLANTILLAS: Plantilla[] = [
     ubicacion: "Madrid",
     descripcion: "Diseño de producto para la app de clientes. 3 años en UX/UI.",
     requisitos: [req("3+ años en diseño UX/UI", ["ux", "ui", "diseno", "disenador", "disenadora", "product designer"], 3, true)],
+    enfoque: "Valida primero la experiencia en diseño de producto digital, no solo gráfico: es lo que más se adapta para encajar en esta oferta.",
     candidatos: [],
   },
 ];
@@ -182,6 +190,7 @@ export function posicionesEjemplo(): Posicion[] {
     url: null,
     descripcion: p.descripcion,
     requisitos: p.requisitos,
+    enfoque: p.enfoque,
     requisitosEstado: "listo",
     documentos: [],
     candidatos: p.candidatos.map(candidato).filter((c): c is CandidatoPos => c !== null),

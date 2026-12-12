@@ -32,6 +32,7 @@ export async function POST(request: Request, ctx: RouteContext<"/api/posiciones/
         const p = buscar(ps, id);
         p.requisitos = leida.requisitos.map((r) => ({ ...r, id: nuevoId() }));
         p.requisitosEstado = "listo";
+        p.enfoque = leida.enfoque;
         if (!p.departamento && leida.departamento) p.departamento = leida.departamento;
         if (!p.ubicacion && leida.ubicacion) p.ubicacion = leida.ubicacion;
         if (!p.descripcion) p.descripcion = leida.resumen;

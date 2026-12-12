@@ -15,6 +15,7 @@ interface Entrada {
   descripcion?: string;
   url?: string | null;
   requisitos?: Omit<Requisito, "id">[];
+  enfoque?: string | null;
   documento?: string | null;
   /** Platforms where this posting is published (import from several). The first one is its source. */
   publicadaEn?: Publicacion[];
@@ -36,6 +37,7 @@ export async function POST(request: Request) {
       url: e.url ?? null,
       descripcion: e.descripcion?.trim() ?? "",
       requisitos: (e.requisitos ?? []).map((r) => ({ ...r, id: nuevoId() })),
+      enfoque: e.enfoque ?? null,
       // Imported postings come with a description: their requirements are read right after.
       requisitosEstado: e.requisitos?.length ? "listo" : e.descripcion?.trim() ? "leyendo" : "sin_leer",
       documentos: e.documento ? [e.documento] : [],
