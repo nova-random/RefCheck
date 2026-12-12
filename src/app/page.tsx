@@ -3,9 +3,9 @@
 import Link from "next/link";
 import { useMemo } from "react";
 import { Aviso, btn1, btn2, Cargando, Chip, Spinner, tarjeta } from "@/components/ui";
-import { api, usePosiciones } from "@/lib/cliente";
-import { dondePublicada, type Posicion } from "@/lib/posiciones";
-import { prioridad } from "@/lib/prioridad";
+import { api, usePosiciones } from "@/lib/client";
+import { dondePublicada, type Posicion } from "@/lib/positions";
+import { prioridad } from "@/lib/priority";
 
 function resumen(p: Posicion) {
   const ps = p.candidatos.map((c) => prioridad(c, p.requisitos));
@@ -36,7 +36,7 @@ export default function Posiciones() {
 
   async function restablecer() {
     if (!confirm("¿Volver a las posiciones de ejemplo? Se pierden las que hayas importado o creado.")) return;
-    await api("/api/restablecer", { method: "POST" });
+    await api("/api/reset", { method: "POST" });
     recargar();
   }
 
@@ -51,10 +51,10 @@ export default function Posiciones() {
           </p>
         </div>
         <div className="flex flex-wrap gap-2.5">
-          <Link href="/importar#mano" className={btn2}>
+          <Link href="/import#mano" className={btn2}>
             Crear a mano
           </Link>
-          <Link href="/importar" className={btn1}>
+          <Link href="/import" className={btn1}>
             <svg aria-hidden width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
               <path d="M8 2v8M5 7l3 3 3-3M3 10v3h10v-3" />
             </svg>
@@ -85,7 +85,7 @@ export default function Posiciones() {
               <p className="max-w-md text-sm text-zinc-500">
                 Trae tus ofertas desde tu ATS o tu página de empleo, o sube la descripción del puesto.
               </p>
-              <Link href="/importar" className={btn1}>
+              <Link href="/import" className={btn1}>
                 Importar posiciones
               </Link>
             </div>
@@ -105,7 +105,7 @@ export default function Posiciones() {
                     {filas.map(({ p, r }) => (
                       <tr key={p.id} className="group hover:bg-stone-50">
                         <th scope="row" className="border-b border-stone-100 px-4 py-3 font-normal group-last:border-0">
-                          <Link href={`/posiciones/${p.id}`} className="flex min-h-11 flex-col justify-center hover:text-blue-800">
+                          <Link href={`/positions/${p.id}`} className="flex min-h-11 flex-col justify-center hover:text-blue-800">
                             <span className="text-[15px] font-semibold">{p.titulo}</span>
                             <span className="text-[13px] text-zinc-500">
                               {[p.departamento, p.ubicacion].filter(Boolean).join(" · ")}
@@ -141,7 +141,7 @@ export default function Posiciones() {
 
               <div className="flex flex-col gap-2.5 md:hidden">
                 {filas.map(({ p, r }) => (
-                  <Link key={p.id} href={`/posiciones/${p.id}`} className={`${tarjeta} flex flex-col gap-2.5 p-4`}>
+                  <Link key={p.id} href={`/positions/${p.id}`} className={`${tarjeta} flex flex-col gap-2.5 p-4`}>
                     <span className="flex justify-between gap-3">
                       <span className="text-base font-semibold">{p.titulo}</span>
                       <span className="whitespace-nowrap text-sm text-zinc-500">
@@ -191,7 +191,7 @@ function Pendiente({ p, r, dentroDeEnlace }: { p: Posicion; r: ReturnType<typeof
   if (!r.total && dentroDeEnlace) return <span className="text-sm font-semibold text-blue-800">Añadir candidatos</span>;
   if (!r.total)
     return (
-      <Link href={`/posiciones/${p.id}/anadir`} className="text-sm font-semibold text-blue-800 hover:text-blue-950">
+      <Link href={`/positions/${p.id}/add`} className="text-sm font-semibold text-blue-800 hover:text-blue-950">
         Añadir candidatos
       </Link>
     );

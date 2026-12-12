@@ -1,0 +1,32 @@
+// POST /api/positions/:id/candidates/:cid/check — checks a pending CV, or re-reads it from new
+// `texto` / `fichero` (e.g. a scanned PDF the recruiter now pastes as text).
+import { modificar, obtener } from "@/lib/store";
+import { buscar, comprobar, documentoDe, ErrorUsuario, mensajeError, respuestaError } from "@/lib/server";
+
+export async function POST(request: Request, ctx: RouteContext<"/api/positions/[id]/candidates/[cid]/check">) {
+  const { id, cid } = await ctx.params;
+  try {
+    const p = await obtener(id);
+    const c = p?.candidatos.find((x) => x.id === cid);
+    if (!c) throw new ErrorUsuario("Ese candidato no existe.", 404);
+    const ct = request.headers.get("content-type") ?? "";
+    const doc = ct.includes("form") ? await documentoDe(await request.formData()) : null;
+    if (doc?.url) throw new ErrorUsuario("Sube el CV en PDF o pega su texto.");
+    try {
+      await comprobar(c, doc ? { texto: doc.texto, pdfBase64: doc.pdfBase64 } : undefined);
+    } catch (e) {
+      c.estado = "error";
+      c.error = mensajeError(e);
+    }
+    const guardado = await modificar((ps) => {
+      const pos = buscar(ps, id);
+      const i = pos.candidatos.findIndex((x) => x.id === cid);
+      if (i < 0) throw new ErrorUsuario("Ese candidato no existe.", 404);
+      pos.candidatos[i] = c;
+      return c;
+    });
+    return Response.json({ candidato: guardado }, { status: guardado.estado === "error" ? 422 : 200 });
+  } catch (e) {
+    return respuestaError(e);
+  }
+}

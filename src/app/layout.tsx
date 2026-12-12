@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import Link from "next/link";
 import { Suspense } from "react";
-import { Pestanas } from "@/components/Cabecera";
+import { Pestanas } from "@/components/Header";
 import "./globals.css";
 
 const geistSans = Geist({

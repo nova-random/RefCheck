@@ -2,7 +2,7 @@
 // primary button, colour only for meaning (red = high risk, amber = review, green = consistent).
 import Link from "next/link";
 import type { ReactNode } from "react";
-import type { Prioridad } from "@/lib/prioridad";
+import type { Prioridad } from "@/lib/priority";
 import type { ResultadoCheck } from "@/lib/types";
 
 export const btn1 =
