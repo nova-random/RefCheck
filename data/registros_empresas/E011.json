@@ -1,0 +1,98 @@
+{
+  "empresa_id": "E011",
+  "nombre": "Banco Ribera",
+  "descripcion": "Banco regional",
+  "area": "Finanzas y seguros",
+  "tamano": "Gran empresa (250+)",
+  "ciudad": "Varias ciudades",
+  "sistema_rrhh": "A3 Equipo",
+  "contacto_rrhh": "personas@bancoribera.example",
+  "nivel_de_respuesta": "solo_fechas_y_puesto",
+  "comparte": [
+    "fechas",
+    "puesto",
+    "responsable"
+  ],
+  "requiere_consentimiento_del_candidato": true,
+  "nota": "Evaluaciones digitales solo desde 2012. Registro ficticio generado a partir del kit del hackathon.",
+  "empleados": [
+    {
+      "empleado_id": "E011-001",
+      "persona_id": "R035",
+      "nombre": "Jon A.",
+      "titulacion_acreditada": null,
+      "periodos": [
+        {
+          "puesto_oficial": "Gestor comercial",
+          "departamento": "Comercial",
+          "centro": "Bilbao",
+          "fecha_alta": "2020-07",
+          "fecha_baja": "2023-03",
+          "tipo_contrato": "Indefinido",
+          "responsable": {
+            "nombre": "Sergio Cano",
+            "persona_id": null
+          },
+          "motivo_baja": "Baja voluntaria (cambio de empresa)",
+          "evidencia": "historial R035#4"
+        }
+      ],
+      "evaluaciones": [],
+      "logros_registrados": [],
+      "feedback_de_companeros": [],
+      "recontratable": null
+    },
+    {
+      "empleado_id": "E011-002",
+      "persona_id": "R173",
+      "nombre": "Jaume R.",
+      "titulacion_acreditada": null,
+      "periodos": [
+        {
+          "puesto_oficial": "Contable",
+          "departamento": "Finanzas",
+          "centro": "Barcelona",
+          "fecha_alta": "1998-01",
+          "fecha_baja": "1999-09",
+          "tipo_contrato": "Indefinido",
+          "responsable": {
+            "nombre": "Guillermo Prats",
+            "persona_id": null
+          },
+          "motivo_baja": "Baja voluntaria",
+          "evidencia": "historial R173#1"
+        }
+      ],
+      "evaluaciones": [],
+      "logros_registrados": [],
+      "feedback_de_companeros": [],
+      "recontratable": null
+    },
+    {
+      "empleado_id": "E011-003",
+      "persona_id": "R192",
+      "nombre": "Nerea B.",
+      "titulacion_acreditada": null,
+      "periodos": [
+        {
+          "puesto_oficial": "Administrativa y atención al cliente (contratos cortos)",
+          "departamento": "Operaciones",
+          "centro": "Teruel",
+          "fecha_alta": "2016-06",
+          "fecha_baja": "2018-03",
+          "tipo_contrato": "Indefinido",
+          "responsable": {
+            "nombre": "Pablo Herrero",
+            "persona_id": null
+          },
+          "motivo_baja": "Baja voluntaria",
+          "evidencia": "historial R192#1"
+        }
+      ],
+      "evaluaciones": [],
+      "logros_registrados": [],
+      "feedback_de_companeros": [],
+      "recontratable": null
+    }
+  ]
+}

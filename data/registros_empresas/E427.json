@@ -1,0 +1,157 @@
+{
+  "empresa_id": "E427",
+  "nombre": "Taltasa",
+  "descripcion": "Empresa de servicios de limpieza y mantenimiento",
+  "area": "Construcción e inmobiliaria",
+  "tamano": "Gran empresa (250+)",
+  "ciudad": "Valencia",
+  "sistema_rrhh": "Workday",
+  "contacto_rrhh": "personas@taltasa.example",
+  "nivel_de_respuesta": "completo",
+  "comparte": [
+    "fechas",
+    "puesto",
+    "responsable",
+    "titulación acreditada",
+    "evaluaciones",
+    "logros registrados",
+    "feedback de compañeros"
+  ],
+  "requiere_consentimiento_del_candidato": true,
+  "nota": "Evaluaciones digitales solo desde 2012. Registro ficticio generado a partir del kit del hackathon.",
+  "empleados": [
+    {
+      "empleado_id": "E427-001",
+      "persona_id": "R157",
+      "nombre": "Pablo R.",
+      "titulacion_acreditada": [
+        "Grado en Relaciones Laborales y Recursos Humanos"
+      ],
+      "periodos": [
+        {
+          "puesto_oficial": "Supervisor y técnico de selección",
+          "departamento": "Personas",
+          "centro": "Valencia",
+          "fecha_alta": "2014-06",
+          "fecha_baja": "2017-09",
+          "tipo_contrato": "Indefinido",
+          "responsable": {
+            "nombre": "Marta Iglesias",
+            "persona_id": null
+          },
+          "motivo_baja": "Reestructuración",
+          "evidencia": "historial R157#1"
+        }
+      ],
+      "evaluaciones": [
+        {
+          "anio": 2014,
+          "valoracion": 3.5,
+          "resultado": "Supera lo esperado",
+          "fortalezas": [
+            "Fiabilidad en los plazos",
+            "Trabajo en equipo"
+          ],
+          "areas_de_mejora": [
+            "Priorizar cuando hay varias urgencias",
+            "Visión de negocio"
+          ],
+          "comentario": "Buen año, por encima de lo esperado. Destaca en fiabilidad en los plazos. A mejorar: priorizar cuando hay varias urgencias.",
+          "evaluador": "Marta Iglesias"
+        },
+        {
+          "anio": 2015,
+          "valoracion": 3.5,
+          "resultado": "Supera lo esperado",
+          "fortalezas": [
+            "Rigor técnico",
+            "Atención al detalle"
+          ],
+          "areas_de_mejora": [
+            "Decir que no a lo que queda fuera de alcance",
+            "Priorizar cuando hay varias urgencias"
+          ],
+          "comentario": "Buen año, por encima de lo esperado. Destaca en rigor técnico. A mejorar: decir que no a lo que queda fuera de alcance.",
+          "evaluador": "Marta Iglesias"
+        },
+        {
+          "anio": 2016,
+          "valoracion": 3.5,
+          "resultado": "Supera lo esperado",
+          "fortalezas": [
+            "Fiabilidad en los plazos",
+            "Capacidad de aprendizaje"
+          ],
+          "areas_de_mejora": [
+            "Delegar más",
+            "Visión de negocio"
+          ],
+          "comentario": "Buen año, por encima de lo esperado. Destaca en fiabilidad en los plazos. A mejorar: delegar más.",
+          "evaluador": "Marta Iglesias"
+        },
+        {
+          "anio": 2017,
+          "valoracion": 3,
+          "resultado": "Cumple lo esperado",
+          "fortalezas": [
+            "Orden y documentación",
+            "Fiabilidad en los plazos"
+          ],
+          "areas_de_mejora": [
+            "Planificación a medio plazo",
+            "Dar feedback a su equipo"
+          ],
+          "comentario": "Cumple con lo que se espera del puesto. Destaca en orden y documentación. A mejorar: planificación a medio plazo.",
+          "evaluador": "Marta Iglesias"
+        }
+      ],
+      "logros_registrados": [],
+      "feedback_de_companeros": [],
+      "recontratable": "Sí"
+    },
+    {
+      "empleado_id": "E427-002",
+      "persona_id": "R177",
+      "nombre": "Agustina R.",
+      "titulacion_acreditada": [
+        "Licenciatura en Administración de Empresas",
+        "cursos de estrategia sostenible"
+      ],
+      "periodos": [
+        {
+          "puesto_oficial": "Coordinadora de equipo",
+          "departamento": "Construcción e inmobiliaria",
+          "centro": "Valencia",
+          "fecha_alta": "2026-03",
+          "fecha_baja": null,
+          "tipo_contrato": "Indefinido",
+          "responsable": {
+            "nombre": "Andrés Pascual",
+            "persona_id": null
+          },
+          "motivo_baja": null,
+          "evidencia": "historial R177#6"
+        }
+      ],
+      "evaluaciones": [
+        {
+          "anio": 2026,
+          "valoracion": 4.5,
+          "resultado": "Excepcional",
+          "fortalezas": [
+            "Fiabilidad en los plazos",
+            "Rigor técnico"
+          ],
+          "areas_de_mejora": [
+            "Inglés en reuniones"
+          ],
+          "comentario": "Año excelente, referente en el equipo. Destaca en fiabilidad en los plazos. A mejorar: inglés en reuniones.",
+          "evaluador": "Andrés Pascual"
+        }
+      ],
+      "logros_registrados": [],
+      "feedback_de_companeros": [],
+      "recontratable": "Sí"
+    }
+  ]
+}

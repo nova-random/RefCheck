@@ -1,0 +1,443 @@
+[
+  {
+    "empresa_id": "E001",
+    "nombre": "Nubeca",
+    "area": "Tecnología",
+    "nivel_de_respuesta": "completo",
+    "empleados": 7,
+    "evaluaciones": 12,
+    "en_demo": true
+  },
+  {
+    "empresa_id": "E002",
+    "nombre": "Indarta",
+    "area": "Tecnología",
+    "nivel_de_respuesta": "completo",
+    "empleados": 9,
+    "evaluaciones": 20,
+    "en_demo": false
+  },
+  {
+    "empresa_id": "E003",
+    "nombre": "Teselia",
+    "area": "Tecnología",
+    "nivel_de_respuesta": "completo",
+    "empleados": 2,
+    "evaluaciones": 10,
+    "en_demo": false
+  },
+  {
+    "empresa_id": "E004",
+    "nombre": "Vortel",
+    "area": "Tecnología",
+    "nivel_de_respuesta": "completo",
+    "empleados": 4,
+    "evaluaciones": 15,
+    "en_demo": false
+  },
+  {
+    "empresa_id": "E005",
+    "nombre": "Kubbo",
+    "area": "Tecnología",
+    "nivel_de_respuesta": "completo",
+    "empleados": 4,
+    "evaluaciones": 15,
+    "en_demo": false
+  },
+  {
+    "empresa_id": "E008",
+    "nombre": "Lumio",
+    "area": "Tecnología",
+    "nivel_de_respuesta": "completo",
+    "empleados": 1,
+    "evaluaciones": 3,
+    "en_demo": true
+  },
+  {
+    "empresa_id": "E009",
+    "nombre": "Banco Alcor",
+    "area": "Finanzas y seguros",
+    "nivel_de_respuesta": "completo",
+    "empleados": 3,
+    "evaluaciones": 8,
+    "en_demo": false
+  },
+  {
+    "empresa_id": "E010",
+    "nombre": "Banco Meridia",
+    "area": "Finanzas y seguros",
+    "nivel_de_respuesta": "solo_fechas_y_puesto",
+    "empleados": 5,
+    "evaluaciones": 0,
+    "en_demo": false
+  },
+  {
+    "empresa_id": "E011",
+    "nombre": "Banco Ribera",
+    "area": "Finanzas y seguros",
+    "nivel_de_respuesta": "solo_fechas_y_puesto",
+    "empleados": 3,
+    "evaluaciones": 0,
+    "en_demo": false
+  },
+  {
+    "empresa_id": "E012",
+    "nombre": "Amparia Seguros",
+    "area": "Finanzas y seguros",
+    "nivel_de_respuesta": "completo",
+    "empleados": 4,
+    "evaluaciones": 10,
+    "en_demo": false
+  },
+  {
+    "empresa_id": "E013",
+    "nombre": "Vantel",
+    "area": "Finanzas y seguros",
+    "nivel_de_respuesta": "completo",
+    "empleados": 2,
+    "evaluaciones": 6,
+    "en_demo": false
+  },
+  {
+    "empresa_id": "E014",
+    "nombre": "Norvia",
+    "area": "Finanzas y seguros",
+    "nivel_de_respuesta": "completo",
+    "empleados": 4,
+    "evaluaciones": 14,
+    "en_demo": false
+  },
+  {
+    "empresa_id": "E015",
+    "nombre": "Quadra",
+    "area": "Finanzas y seguros",
+    "nivel_de_respuesta": "solo_fechas_y_puesto",
+    "empleados": 2,
+    "evaluaciones": 0,
+    "en_demo": false
+  },
+  {
+    "empresa_id": "E019",
+    "nombre": "Farmavía",
+    "area": "Salud",
+    "nivel_de_respuesta": "completo",
+    "empleados": 2,
+    "evaluaciones": 0,
+    "en_demo": false
+  },
+  {
+    "empresa_id": "E021",
+    "nombre": "Grupo Sanare",
+    "area": "Salud",
+    "nivel_de_respuesta": "completo",
+    "empleados": 4,
+    "evaluaciones": 6,
+    "en_demo": false
+  },
+  {
+    "empresa_id": "E022",
+    "nombre": "Enercia",
+    "area": "Industria y energía",
+    "nivel_de_respuesta": "completo",
+    "empleados": 3,
+    "evaluaciones": 6,
+    "en_demo": false
+  },
+  {
+    "empresa_id": "E023",
+    "nombre": "Solenta",
+    "area": "Industria y energía",
+    "nivel_de_respuesta": "completo",
+    "empleados": 2,
+    "evaluaciones": 8,
+    "en_demo": false
+  },
+  {
+    "empresa_id": "E024",
+    "nombre": "Motoria",
+    "area": "Industria y energía",
+    "nivel_de_respuesta": "completo",
+    "empleados": 6,
+    "evaluaciones": 41,
+    "en_demo": true
+  },
+  {
+    "empresa_id": "E026",
+    "nombre": "Aerovant",
+    "area": "Industria y energía",
+    "nivel_de_respuesta": "completo",
+    "empleados": 2,
+    "evaluaciones": 24,
+    "en_demo": false
+  },
+  {
+    "empresa_id": "E028",
+    "nombre": "Astimar",
+    "area": "Industria y energía",
+    "nivel_de_respuesta": "completo",
+    "empleados": 2,
+    "evaluaciones": 7,
+    "en_demo": false
+  },
+  {
+    "empresa_id": "E029",
+    "nombre": "Grupo Tornal",
+    "area": "Industria y energía",
+    "nivel_de_respuesta": "completo",
+    "empleados": 5,
+    "evaluaciones": 28,
+    "en_demo": true
+  },
+  {
+    "empresa_id": "E030",
+    "nombre": "Cimenta Global",
+    "area": "Construcción e inmobiliaria",
+    "nivel_de_respuesta": "completo",
+    "empleados": 6,
+    "evaluaciones": 33,
+    "en_demo": true
+  },
+  {
+    "empresa_id": "E031",
+    "nombre": "Trazalia Ingeniería",
+    "area": "Construcción e inmobiliaria",
+    "nivel_de_respuesta": "completo",
+    "empleados": 4,
+    "evaluaciones": 14,
+    "en_demo": false
+  },
+  {
+    "empresa_id": "E032",
+    "nombre": "Viventa",
+    "area": "Construcción e inmobiliaria",
+    "nivel_de_respuesta": "solo_fechas_y_puesto",
+    "empleados": 2,
+    "evaluaciones": 0,
+    "en_demo": false
+  },
+  {
+    "empresa_id": "E033",
+    "nombre": "Grupo Telar",
+    "area": "Retail y moda",
+    "nivel_de_respuesta": "solo_fechas_y_puesto",
+    "empleados": 7,
+    "evaluaciones": 0,
+    "en_demo": false
+  },
+  {
+    "empresa_id": "E034",
+    "nombre": "Mercanta",
+    "area": "Retail y moda",
+    "nivel_de_respuesta": "solo_fechas_y_puesto",
+    "empleados": 2,
+    "evaluaciones": 0,
+    "en_demo": false
+  },
+  {
+    "empresa_id": "E035",
+    "nombre": "Domenia",
+    "area": "Retail y moda",
+    "nivel_de_respuesta": "completo",
+    "empleados": 2,
+    "evaluaciones": 6,
+    "en_demo": false
+  },
+  {
+    "empresa_id": "E036",
+    "nombre": "Marenta Hoteles",
+    "area": "Hostelería, turismo y ocio",
+    "nivel_de_respuesta": "completo",
+    "empleados": 8,
+    "evaluaciones": 27,
+    "en_demo": true
+  },
+  {
+    "empresa_id": "E037",
+    "nombre": "Grupo Fogón",
+    "area": "Hostelería, turismo y ocio",
+    "nivel_de_respuesta": "solo_fechas_y_puesto",
+    "empleados": 2,
+    "evaluaciones": 0,
+    "en_demo": false
+  },
+  {
+    "empresa_id": "E040",
+    "nombre": "Logiva",
+    "area": "Logística",
+    "nivel_de_respuesta": "completo",
+    "empleados": 6,
+    "evaluaciones": 16,
+    "en_demo": false
+  },
+  {
+    "empresa_id": "E043",
+    "nombre": "Meridiano",
+    "area": "Cultura, medios y diseño",
+    "nivel_de_respuesta": "completo",
+    "empleados": 2,
+    "evaluaciones": 2,
+    "en_demo": false
+  },
+  {
+    "empresa_id": "E049",
+    "nombre": "Grupo Nutralia",
+    "area": "Agroalimentación",
+    "nivel_de_respuesta": "completo",
+    "empleados": 3,
+    "evaluaciones": 5,
+    "en_demo": false
+  },
+  {
+    "empresa_id": "E070",
+    "nombre": "Administración autonómica · Valencia",
+    "area": "Sector público y tercer sector",
+    "nivel_de_respuesta": "completo",
+    "empleados": 2,
+    "evaluaciones": 1,
+    "en_demo": false
+  },
+  {
+    "empresa_id": "E086",
+    "nombre": "Agencia Quolloris",
+    "area": "Marketing y RR. HH.",
+    "nivel_de_respuesta": "completo",
+    "empleados": 2,
+    "evaluaciones": 6,
+    "en_demo": true
+  },
+  {
+    "empresa_id": "E097",
+    "nombre": "Universidad pública · Madrid",
+    "area": "Educación",
+    "nivel_de_respuesta": "completo",
+    "empleados": 3,
+    "evaluaciones": 1,
+    "en_demo": false
+  },
+  {
+    "empresa_id": "E107",
+    "nombre": "Bransera",
+    "area": "Tecnología",
+    "nivel_de_respuesta": "completo",
+    "empleados": 3,
+    "evaluaciones": 6,
+    "en_demo": false
+  },
+  {
+    "empresa_id": "E125",
+    "nombre": "Mornenia",
+    "area": "Finanzas y seguros",
+    "nivel_de_respuesta": "completo",
+    "empleados": 2,
+    "evaluaciones": 4,
+    "en_demo": false
+  },
+  {
+    "empresa_id": "E127",
+    "nombre": "Instituto o colegio público · Extranjero (Reino Unido)",
+    "area": "Educación",
+    "nivel_de_respuesta": "completo",
+    "empleados": 2,
+    "evaluaciones": 2,
+    "en_demo": false
+  },
+  {
+    "empresa_id": "E169",
+    "nombre": "Hospital público · Madrid",
+    "area": "Salud",
+    "nivel_de_respuesta": "completo",
+    "empleados": 3,
+    "evaluaciones": 26,
+    "en_demo": false
+  },
+  {
+    "empresa_id": "E171",
+    "nombre": "Hospital público · Valencia",
+    "area": "Salud",
+    "nivel_de_respuesta": "solo_fechas_y_puesto",
+    "empleados": 2,
+    "evaluaciones": 0,
+    "en_demo": false
+  },
+  {
+    "empresa_id": "E176",
+    "nombre": "Farmacia Croncera",
+    "area": "Salud",
+    "nivel_de_respuesta": "completo",
+    "empleados": 2,
+    "evaluaciones": 4,
+    "en_demo": false
+  },
+  {
+    "empresa_id": "E184",
+    "nombre": "Universidad pública · Granada",
+    "area": "Educación",
+    "nivel_de_respuesta": "solo_fechas_y_puesto",
+    "empleados": 3,
+    "evaluaciones": 0,
+    "en_demo": false
+  },
+  {
+    "empresa_id": "E186",
+    "nombre": "Centro de investigación público · Granada",
+    "area": "Ciencia e investigación",
+    "nivel_de_respuesta": "completo",
+    "empleados": 2,
+    "evaluaciones": 7,
+    "en_demo": false
+  },
+  {
+    "empresa_id": "E213",
+    "nombre": "Administración autonómica · Valladolid",
+    "area": "Sector público y tercer sector",
+    "nivel_de_respuesta": "solo_fechas_y_puesto",
+    "empleados": 2,
+    "evaluaciones": 0,
+    "en_demo": false
+  },
+  {
+    "empresa_id": "E222",
+    "nombre": "Administración General del Estado · Madrid",
+    "area": "Sector público y tercer sector",
+    "nivel_de_respuesta": "completo",
+    "empleados": 2,
+    "evaluaciones": 6,
+    "en_demo": false
+  },
+  {
+    "empresa_id": "E287",
+    "nombre": "Restaurante Ganmasol",
+    "area": "Hostelería, turismo y ocio",
+    "nivel_de_respuesta": "completo",
+    "empleados": 2,
+    "evaluaciones": 2,
+    "en_demo": false
+  },
+  {
+    "empresa_id": "E288",
+    "nombre": "Grorlaro",
+    "area": "Hostelería, turismo y ocio",
+    "nivel_de_respuesta": "completo",
+    "empleados": 2,
+    "evaluaciones": 11,
+    "en_demo": false
+  },
+  {
+    "empresa_id": "E305",
+    "nombre": "Hotel Pinfalia",
+    "area": "Hostelería, turismo y ocio",
+    "nivel_de_respuesta": "completo",
+    "empleados": 1,
+    "evaluaciones": 2,
+    "en_demo": true
+  },
+  {
+    "empresa_id": "E427",
+    "nombre": "Taltasa",
+    "area": "Construcción e inmobiliaria",
+    "nivel_de_respuesta": "completo",
+    "empleados": 2,
+    "evaluaciones": 5,
+    "en_demo": false
+  }
+]

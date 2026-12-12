@@ -1,0 +1,202 @@
+{
+  "empresa_id": "E033",
+  "nombre": "Grupo Telar",
+  "descripcion": "Gran grupo de moda",
+  "area": "Retail y moda",
+  "tamano": "Gran empresa (250+)",
+  "ciudad": "Varias ciudades",
+  "sistema_rrhh": "Workday",
+  "contacto_rrhh": "personas@grupotelar.example",
+  "nivel_de_respuesta": "solo_fechas_y_puesto",
+  "comparte": [
+    "fechas",
+    "puesto",
+    "responsable"
+  ],
+  "requiere_consentimiento_del_candidato": true,
+  "nota": "Evaluaciones digitales solo desde 2012. Registro ficticio generado a partir del kit del hackathon.",
+  "empleados": [
+    {
+      "empleado_id": "E033-001",
+      "persona_id": "R089",
+      "nombre": "Hugo N.",
+      "titulacion_acreditada": null,
+      "periodos": [
+        {
+          "puesto_oficial": "Dependiente",
+          "departamento": "Retail y moda",
+          "centro": "Sevilla",
+          "fecha_alta": "2025-07",
+          "fecha_baja": "2026-08",
+          "tipo_contrato": "Indefinido",
+          "responsable": {
+            "nombre": "Begoña R.",
+            "persona_id": "R196"
+          },
+          "motivo_baja": "Baja voluntaria",
+          "evidencia": "historial R089#3"
+        }
+      ],
+      "evaluaciones": [],
+      "logros_registrados": [],
+      "feedback_de_companeros": [],
+      "recontratable": null
+    },
+    {
+      "empleado_id": "E033-002",
+      "persona_id": "R111",
+      "nombre": "Noa B.",
+      "titulacion_acreditada": null,
+      "periodos": [
+        {
+          "puesto_oficial": "Patronista",
+          "departamento": "Retail y moda",
+          "centro": "A Coruña",
+          "fecha_alta": "2023-10",
+          "fecha_baja": null,
+          "tipo_contrato": "Indefinido",
+          "responsable": {
+            "nombre": "Begoña R.",
+            "persona_id": "R196"
+          },
+          "motivo_baja": null,
+          "evidencia": "historial R111#4"
+        }
+      ],
+      "evaluaciones": [],
+      "logros_registrados": [],
+      "feedback_de_companeros": [],
+      "recontratable": null
+    },
+    {
+      "empleado_id": "E033-003",
+      "persona_id": "R112",
+      "nombre": "Brais O.",
+      "titulacion_acreditada": null,
+      "periodos": [
+        {
+          "puesto_oficial": "Diseñador senior (línea infantil)",
+          "departamento": "Retail y moda",
+          "centro": "A Coruña",
+          "fecha_alta": "2015-09",
+          "fecha_baja": null,
+          "tipo_contrato": "Indefinido",
+          "responsable": {
+            "nombre": "Begoña R.",
+            "persona_id": "R196"
+          },
+          "motivo_baja": null,
+          "evidencia": "historial R112#3"
+        }
+      ],
+      "evaluaciones": [],
+      "logros_registrados": [],
+      "feedback_de_companeros": [],
+      "recontratable": null
+    },
+    {
+      "empleado_id": "E033-004",
+      "persona_id": "R115",
+      "nombre": "Jonathan R.",
+      "titulacion_acreditada": null,
+      "periodos": [
+        {
+          "puesto_oficial": "Dependiente en prácticas",
+          "departamento": "Retail y moda",
+          "centro": "Madrid",
+          "fecha_alta": "2016-03",
+          "fecha_baja": "2016-06",
+          "tipo_contrato": "Prácticas",
+          "responsable": {
+            "nombre": "Alberto Sanz",
+            "persona_id": null
+          },
+          "motivo_baja": "Fin de contrato",
+          "evidencia": "historial R115#1"
+        }
+      ],
+      "evaluaciones": [],
+      "logros_registrados": [],
+      "feedback_de_companeros": [],
+      "recontratable": null
+    },
+    {
+      "empleado_id": "E033-005",
+      "persona_id": "R143",
+      "nombre": "Iván N.",
+      "titulacion_acreditada": null,
+      "periodos": [
+        {
+          "puesto_oficial": "Dependiente a tiempo parcial",
+          "departamento": "Retail y moda",
+          "centro": "Málaga",
+          "fecha_alta": "2015-06",
+          "fecha_baja": "2016-08",
+          "tipo_contrato": "Indefinido",
+          "responsable": {
+            "nombre": "Íñigo Arrieta",
+            "persona_id": null
+          },
+          "motivo_baja": "Baja voluntaria",
+          "evidencia": "historial R143#1"
+        }
+      ],
+      "evaluaciones": [],
+      "logros_registrados": [],
+      "feedback_de_companeros": [],
+      "recontratable": null
+    },
+    {
+      "empleado_id": "E033-006",
+      "persona_id": "R188",
+      "nombre": "Adrián C.",
+      "titulacion_acreditada": null,
+      "periodos": [
+        {
+          "puesto_oficial": "Dependiente (verano)",
+          "departamento": "Retail y moda",
+          "centro": "Granada",
+          "fecha_alta": "2024-07",
+          "fecha_baja": "2024-09",
+          "tipo_contrato": "Indefinido",
+          "responsable": {
+            "nombre": "Begoña R.",
+            "persona_id": "R196"
+          },
+          "motivo_baja": "Baja voluntaria",
+          "evidencia": "historial R188#2"
+        }
+      ],
+      "evaluaciones": [],
+      "logros_registrados": [],
+      "feedback_de_companeros": [],
+      "recontratable": null
+    },
+    {
+      "empleado_id": "E033-007",
+      "persona_id": "R196",
+      "nombre": "Begoña R.",
+      "titulacion_acreditada": null,
+      "periodos": [
+        {
+          "puesto_oficial": "Responsable de compras de línea",
+          "departamento": "Retail y moda",
+          "centro": "Madrid",
+          "fecha_alta": "2021-09",
+          "fecha_baja": "2026-09",
+          "tipo_contrato": "Indefinido",
+          "responsable": {
+            "nombre": "Rocío Maldonado",
+            "persona_id": null
+          },
+          "motivo_baja": "Baja voluntaria (cambio de empresa)",
+          "evidencia": "historial R196#4"
+        }
+      ],
+      "evaluaciones": [],
+      "logros_registrados": [],
+      "feedback_de_companeros": [],
+      "recontratable": null
+    }
+  ]
+}

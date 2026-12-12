@@ -1,0 +1,143 @@
+{
+  "empresa_id": "E125",
+  "nombre": "Mornenia",
+  "descripcion": "Firma de auditoría mediana",
+  "area": "Finanzas y seguros",
+  "tamano": "Pyme (50-250)",
+  "ciudad": "Barcelona",
+  "sistema_rrhh": "Personio",
+  "contacto_rrhh": "personas@mornenia.example",
+  "nivel_de_respuesta": "completo",
+  "comparte": [
+    "fechas",
+    "puesto",
+    "responsable",
+    "titulación acreditada",
+    "evaluaciones",
+    "logros registrados",
+    "feedback de compañeros"
+  ],
+  "requiere_consentimiento_del_candidato": true,
+  "nota": "Evaluaciones digitales solo desde 2012. Registro ficticio generado a partir del kit del hackathon.",
+  "empleados": [
+    {
+      "empleado_id": "E125-001",
+      "persona_id": "R032",
+      "nombre": "Laia F.",
+      "titulacion_acreditada": [
+        "Grado en ADE",
+        "máster en diseño"
+      ],
+      "periodos": [
+        {
+          "puesto_oficial": "Auditora senior",
+          "departamento": "Finanzas",
+          "centro": "Barcelona",
+          "fecha_alta": "2025-09",
+          "fecha_baja": null,
+          "tipo_contrato": "Indefinido",
+          "responsable": {
+            "nombre": "Sergio Cano",
+            "persona_id": null
+          },
+          "motivo_baja": null,
+          "evidencia": "historial R032#5"
+        }
+      ],
+      "evaluaciones": [
+        {
+          "anio": 2025,
+          "valoracion": 4,
+          "resultado": "Supera lo esperado",
+          "fortalezas": [
+            "Trabajo en equipo",
+            "Formación de compañeros nuevos"
+          ],
+          "areas_de_mejora": [
+            "Visión de negocio",
+            "Avisar antes de los retrasos"
+          ],
+          "comentario": "Buen año, por encima de lo esperado. Destaca en trabajo en equipo. A mejorar: visión de negocio.",
+          "evaluador": "Sergio Cano"
+        },
+        {
+          "anio": 2026,
+          "valoracion": 4,
+          "resultado": "Supera lo esperado",
+          "fortalezas": [
+            "Orden y documentación",
+            "Autonomía"
+          ],
+          "areas_de_mejora": [
+            "Decir que no a lo que queda fuera de alcance",
+            "Presentar resultados a dirección"
+          ],
+          "comentario": "Buen año, por encima de lo esperado. Destaca en orden y documentación. A mejorar: decir que no a lo que queda fuera de alcance.",
+          "evaluador": "Sergio Cano"
+        }
+      ],
+      "logros_registrados": [],
+      "feedback_de_companeros": [],
+      "recontratable": "Sí"
+    },
+    {
+      "empleado_id": "E125-002",
+      "persona_id": "R033",
+      "nombre": "Marc B.",
+      "titulacion_acreditada": [
+        "Doble grado en ADE y Derecho"
+      ],
+      "periodos": [
+        {
+          "puesto_oficial": "Auditor",
+          "departamento": "Finanzas",
+          "centro": "Barcelona",
+          "fecha_alta": "2019-01",
+          "fecha_baja": "2020-12",
+          "tipo_contrato": "Indefinido",
+          "responsable": {
+            "nombre": "Andrés Pascual",
+            "persona_id": null
+          },
+          "motivo_baja": "Baja voluntaria",
+          "evidencia": "historial R033#2"
+        }
+      ],
+      "evaluaciones": [
+        {
+          "anio": 2019,
+          "valoracion": 3.5,
+          "resultado": "Supera lo esperado",
+          "fortalezas": [
+            "Iniciativa",
+            "Rigor técnico"
+          ],
+          "areas_de_mejora": [
+            "Priorizar cuando hay varias urgencias",
+            "Presentar resultados a dirección"
+          ],
+          "comentario": "Buen año, por encima de lo esperado. Destaca en iniciativa. A mejorar: priorizar cuando hay varias urgencias.",
+          "evaluador": "Andrés Pascual"
+        },
+        {
+          "anio": 2020,
+          "valoracion": 4,
+          "resultado": "Supera lo esperado",
+          "fortalezas": [
+            "Fiabilidad en los plazos",
+            "Calma bajo presión"
+          ],
+          "areas_de_mejora": [
+            "Documentar el trabajo",
+            "Delegar más"
+          ],
+          "comentario": "Buen año, por encima de lo esperado. Destaca en fiabilidad en los plazos. A mejorar: documentar el trabajo.",
+          "evaluador": "Andrés Pascual"
+        }
+      ],
+      "logros_registrados": [],
+      "feedback_de_companeros": [],
+      "recontratable": "Sí"
+    }
+  ]
+}

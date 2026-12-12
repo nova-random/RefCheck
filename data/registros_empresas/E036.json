@@ -1,0 +1,818 @@
+{
+  "empresa_id": "E036",
+  "nombre": "Marenta Hoteles",
+  "descripcion": "Cadena hotelera",
+  "area": "Hostelería, turismo y ocio",
+  "tamano": "Gran empresa (250+)",
+  "ciudad": "Varias ciudades",
+  "sistema_rrhh": "A3 Equipo",
+  "contacto_rrhh": "personas@marentahoteles.example",
+  "nivel_de_respuesta": "completo",
+  "comparte": [
+    "fechas",
+    "puesto",
+    "responsable",
+    "titulación acreditada",
+    "evaluaciones",
+    "logros registrados",
+    "feedback de compañeros"
+  ],
+  "requiere_consentimiento_del_candidato": true,
+  "nota": "Evaluaciones digitales solo desde 2012. Registro ficticio generado a partir del kit del hackathon.",
+  "empleados": [
+    {
+      "empleado_id": "E036-001",
+      "persona_id": "R038",
+      "nombre": "Rubén H.",
+      "titulacion_acreditada": [
+        "Grado en Arquitectura",
+        "máster en real estate"
+      ],
+      "periodos": [
+        {
+          "puesto_oficial": "Coordinador de eventos (mientras estudiaba)",
+          "departamento": "Hostelería, turismo y ocio",
+          "centro": "Madrid",
+          "fecha_alta": "2018-01",
+          "fecha_baja": "2019-12",
+          "tipo_contrato": "Indefinido",
+          "responsable": {
+            "nombre": "Andrés Pascual",
+            "persona_id": null
+          },
+          "motivo_baja": "Baja voluntaria (cambio de empresa)",
+          "evidencia": "historial R038#1"
+        }
+      ],
+      "evaluaciones": [
+        {
+          "anio": 2018,
+          "valoracion": 3.5,
+          "resultado": "Supera lo esperado",
+          "fortalezas": [
+            "Fiabilidad en los plazos",
+            "Rigor técnico"
+          ],
+          "areas_de_mejora": [
+            "Documentar el trabajo",
+            "Avisar antes de los retrasos"
+          ],
+          "comentario": "Buen año, por encima de lo esperado. Destaca en fiabilidad en los plazos. A mejorar: documentar el trabajo.",
+          "evaluador": "Andrés Pascual"
+        },
+        {
+          "anio": 2019,
+          "valoracion": 3.5,
+          "resultado": "Supera lo esperado",
+          "fortalezas": [
+            "Fiabilidad en los plazos",
+            "Rigor técnico"
+          ],
+          "areas_de_mejora": [
+            "Dar feedback a su equipo",
+            "Delegar más"
+          ],
+          "comentario": "Buen año, por encima de lo esperado. Destaca en fiabilidad en los plazos. A mejorar: dar feedback a su equipo.",
+          "evaluador": "Andrés Pascual"
+        }
+      ],
+      "logros_registrados": [],
+      "feedback_de_companeros": [
+        {
+          "de_persona_id": "R106",
+          "de_nombre": "Íñigo S.",
+          "coincidencia": "2018-01 – 2018-08",
+          "relacion": "Sin relación registrada",
+          "volveria_a_trabajar": "Sin opinión",
+          "texto": "Coincidimos en Marenta Hoteles, en equipos distintos. Confirmo que estaba allí en esas fechas; de su trabajo no puedo opinar con detalle."
+        },
+        {
+          "de_persona_id": "R107",
+          "de_nombre": "Daniela C.",
+          "coincidencia": "2018-01 – 2019-12",
+          "relacion": "Sin relación registrada",
+          "volveria_a_trabajar": "Sin opinión",
+          "texto": "Coincidimos en Marenta Hoteles, en equipos distintos. Confirmo que estaba allí en esas fechas; de su trabajo no puedo opinar con detalle."
+        }
+      ],
+      "recontratable": "Sí"
+    },
+    {
+      "empleado_id": "E036-002",
+      "persona_id": "R097",
+      "nombre": "Claudia G.",
+      "titulacion_acreditada": [
+        "Bachillerato",
+        "cursos de programación de videojuegos"
+      ],
+      "periodos": [
+        {
+          "puesto_oficial": "Recepcionista",
+          "departamento": "Operaciones",
+          "centro": "Madrid",
+          "fecha_alta": "2021-04",
+          "fecha_baja": "2025-10",
+          "tipo_contrato": "Indefinido",
+          "responsable": {
+            "nombre": "Raúl Bermejo",
+            "persona_id": null
+          },
+          "motivo_baja": "Baja voluntaria (cambio de empresa)",
+          "evidencia": "historial R097#2"
+        }
+      ],
+      "evaluaciones": [
+        {
+          "anio": 2021,
+          "valoracion": 2.5,
+          "resultado": "Cumple lo esperado",
+          "fortalezas": [
+            "Trato con el cliente",
+            "Comunicación con otras áreas"
+          ],
+          "areas_de_mejora": [
+            "Planificación a medio plazo",
+            "Presentar resultados a dirección"
+          ],
+          "comentario": "Cumple con lo que se espera del puesto. Destaca en trato con el cliente. A mejorar: planificación a medio plazo.",
+          "evaluador": "Raúl Bermejo"
+        },
+        {
+          "anio": 2022,
+          "valoracion": 3.5,
+          "resultado": "Supera lo esperado",
+          "fortalezas": [
+            "Fiabilidad en los plazos",
+            "Atención al detalle"
+          ],
+          "areas_de_mejora": [
+            "Dar feedback a su equipo",
+            "Priorizar cuando hay varias urgencias"
+          ],
+          "comentario": "Buen año, por encima de lo esperado. Destaca en fiabilidad en los plazos. A mejorar: dar feedback a su equipo.",
+          "evaluador": "Raúl Bermejo"
+        },
+        {
+          "anio": 2023,
+          "valoracion": 3,
+          "resultado": "Cumple lo esperado",
+          "fortalezas": [
+            "Trabajo en equipo",
+            "Fiabilidad en los plazos"
+          ],
+          "areas_de_mejora": [
+            "Inglés en reuniones",
+            "Delegar más"
+          ],
+          "comentario": "Cumple con lo que se espera del puesto. Destaca en trabajo en equipo. A mejorar: inglés en reuniones.",
+          "evaluador": "Raúl Bermejo"
+        },
+        {
+          "anio": 2024,
+          "valoracion": 3.5,
+          "resultado": "Supera lo esperado",
+          "fortalezas": [
+            "Calma bajo presión",
+            "Trato con el cliente"
+          ],
+          "areas_de_mejora": [
+            "Documentar el trabajo",
+            "Inglés en reuniones"
+          ],
+          "comentario": "Buen año, por encima de lo esperado. Destaca en calma bajo presión. A mejorar: documentar el trabajo.",
+          "evaluador": "Raúl Bermejo"
+        },
+        {
+          "anio": 2025,
+          "valoracion": 3,
+          "resultado": "Cumple lo esperado",
+          "fortalezas": [
+            "Calma bajo presión",
+            "Trato con el cliente"
+          ],
+          "areas_de_mejora": [
+            "Documentar el trabajo",
+            "Delegar más"
+          ],
+          "comentario": "Cumple con lo que se espera del puesto. Destaca en calma bajo presión. A mejorar: documentar el trabajo.",
+          "evaluador": "Raúl Bermejo"
+        }
+      ],
+      "logros_registrados": [],
+      "feedback_de_companeros": [
+        {
+          "de_persona_id": "R107",
+          "de_nombre": "Daniela C.",
+          "coincidencia": "2021-04 – 2024-09",
+          "relacion": "Sin relación registrada",
+          "volveria_a_trabajar": "Sin opinión",
+          "texto": "Coincidimos en Marenta Hoteles, en equipos distintos. Confirmo que estaba allí en esas fechas; de su trabajo no puedo opinar con detalle."
+        },
+        {
+          "de_persona_id": "R109",
+          "de_nombre": "Néstor V.",
+          "coincidencia": "2021-04 – 2022-10",
+          "relacion": "Sin relación registrada",
+          "volveria_a_trabajar": "Sin opinión",
+          "texto": "Coincidimos en Marenta Hoteles, en equipos distintos. Confirmo que estaba allí en esas fechas; de su trabajo no puedo opinar con detalle."
+        },
+        {
+          "de_persona_id": "R186",
+          "de_nombre": "Agustina S.",
+          "coincidencia": "2024-02 – 2024-07",
+          "relacion": "Sin relación registrada",
+          "volveria_a_trabajar": "Sin opinión",
+          "texto": "Coincidimos en Marenta Hoteles, en equipos distintos. Confirmo que estaba allí en esas fechas; de su trabajo no puedo opinar con detalle."
+        }
+      ],
+      "recontratable": "Sí"
+    },
+    {
+      "empleado_id": "E036-003",
+      "persona_id": "R106",
+      "nombre": "Íñigo S.",
+      "titulacion_acreditada": [
+        "Grado en Administración de Empresas",
+        "máster en dirección hotelera"
+      ],
+      "periodos": [
+        {
+          "puesto_oficial": "Analista de revenue",
+          "departamento": "Hostelería, turismo y ocio",
+          "centro": "Madrid",
+          "fecha_alta": "2016-07",
+          "fecha_baja": "2018-08",
+          "tipo_contrato": "Indefinido",
+          "responsable": {
+            "nombre": "Rubén H.",
+            "persona_id": "R038"
+          },
+          "motivo_baja": "Baja voluntaria",
+          "evidencia": "historial R106#1"
+        }
+      ],
+      "evaluaciones": [
+        {
+          "anio": 2016,
+          "valoracion": 3,
+          "resultado": "Cumple lo esperado",
+          "fortalezas": [
+            "Rigor técnico",
+            "Capacidad de aprendizaje"
+          ],
+          "areas_de_mejora": [
+            "Dar feedback a su equipo",
+            "Delegar más"
+          ],
+          "comentario": "Cumple con lo que se espera del puesto. Destaca en rigor técnico. A mejorar: dar feedback a su equipo.",
+          "evaluador": "Rubén H."
+        },
+        {
+          "anio": 2017,
+          "valoracion": 3.5,
+          "resultado": "Supera lo esperado",
+          "fortalezas": [
+            "Atención al detalle",
+            "Calma bajo presión"
+          ],
+          "areas_de_mejora": [
+            "Dar feedback a su equipo",
+            "Delegar más"
+          ],
+          "comentario": "Buen año, por encima de lo esperado. Destaca en atención al detalle. A mejorar: dar feedback a su equipo.",
+          "evaluador": "Rubén H."
+        },
+        {
+          "anio": 2018,
+          "valoracion": 3,
+          "resultado": "Cumple lo esperado",
+          "fortalezas": [
+            "Formación de compañeros nuevos",
+            "Trato con el cliente"
+          ],
+          "areas_de_mejora": [
+            "Presentar resultados a dirección",
+            "Planificación a medio plazo"
+          ],
+          "comentario": "Cumple con lo que se espera del puesto. Destaca en formación de compañeros nuevos. A mejorar: presentar resultados a dirección.",
+          "evaluador": "Rubén H."
+        }
+      ],
+      "logros_registrados": [],
+      "feedback_de_companeros": [
+        {
+          "de_persona_id": "R107",
+          "de_nombre": "Daniela C.",
+          "coincidencia": "2016-07 – 2017-12",
+          "relacion": "Excompañeros/as (débil)",
+          "volveria_a_trabajar": "Sin opinión",
+          "texto": "Coincidimos en Marenta Hoteles, en equipos distintos. Confirmo que estaba allí en esas fechas; de su trabajo no puedo opinar con detalle."
+        },
+        {
+          "de_persona_id": "R038",
+          "de_nombre": "Rubén H.",
+          "coincidencia": "2018-01 – 2018-08",
+          "relacion": "Sin relación registrada",
+          "volveria_a_trabajar": "Sin opinión",
+          "texto": "Coincidimos en Marenta Hoteles, en equipos distintos. Confirmo que estaba allí en esas fechas; de su trabajo no puedo opinar con detalle."
+        }
+      ],
+      "recontratable": "Sí"
+    },
+    {
+      "empleado_id": "E036-004",
+      "persona_id": "R107",
+      "nombre": "Daniela C.",
+      "titulacion_acreditada": [
+        "Técnico superior en Turismo (cursado en Latinoamérica)"
+      ],
+      "periodos": [
+        {
+          "puesto_oficial": "Atención al cliente",
+          "departamento": "Operaciones",
+          "centro": "Palma",
+          "fecha_alta": "2014-05",
+          "fecha_baja": "2017-12",
+          "tipo_contrato": "Indefinido",
+          "responsable": {
+            "nombre": "Lucía Ferrer",
+            "persona_id": null
+          },
+          "motivo_baja": "Cambio de puesto o nueva contratación en la empresa",
+          "evidencia": "historial R107#1"
+        },
+        {
+          "puesto_oficial": "Jefa de recepción",
+          "departamento": "Operaciones",
+          "centro": "Palma",
+          "fecha_alta": "2018-01",
+          "fecha_baja": "2020-12",
+          "tipo_contrato": "Indefinido",
+          "responsable": {
+            "nombre": "Rubén H.",
+            "persona_id": "R038"
+          },
+          "motivo_baja": "Cambio de puesto o nueva contratación en la empresa",
+          "evidencia": "historial R107#2"
+        },
+        {
+          "puesto_oficial": "Subdirectora de hotel",
+          "departamento": "Tecnología",
+          "centro": "Palma",
+          "fecha_alta": "2021-01",
+          "fecha_baja": "2024-09",
+          "tipo_contrato": "Indefinido",
+          "responsable": {
+            "nombre": "Sergio Cano",
+            "persona_id": null
+          },
+          "motivo_baja": "Baja voluntaria",
+          "evidencia": "historial R107#3"
+        }
+      ],
+      "evaluaciones": [
+        {
+          "anio": 2014,
+          "valoracion": 3.5,
+          "resultado": "Supera lo esperado",
+          "fortalezas": [
+            "Atención al detalle",
+            "Rigor técnico"
+          ],
+          "areas_de_mejora": [
+            "Documentar el trabajo",
+            "Visión de negocio"
+          ],
+          "comentario": "Buen año, por encima de lo esperado. Destaca en atención al detalle. A mejorar: documentar el trabajo.",
+          "evaluador": "Lucía Ferrer"
+        },
+        {
+          "anio": 2015,
+          "valoracion": 3,
+          "resultado": "Cumple lo esperado",
+          "fortalezas": [
+            "Formación de compañeros nuevos",
+            "Atención al detalle"
+          ],
+          "areas_de_mejora": [
+            "Avisar antes de los retrasos",
+            "Priorizar cuando hay varias urgencias"
+          ],
+          "comentario": "Cumple con lo que se espera del puesto. Destaca en formación de compañeros nuevos. A mejorar: avisar antes de los retrasos.",
+          "evaluador": "Lucía Ferrer"
+        },
+        {
+          "anio": 2016,
+          "valoracion": 3,
+          "resultado": "Cumple lo esperado",
+          "fortalezas": [
+            "Calma bajo presión",
+            "Formación de compañeros nuevos"
+          ],
+          "areas_de_mejora": [
+            "Avisar antes de los retrasos",
+            "Visión de negocio"
+          ],
+          "comentario": "Cumple con lo que se espera del puesto. Destaca en calma bajo presión. A mejorar: avisar antes de los retrasos.",
+          "evaluador": "Lucía Ferrer"
+        },
+        {
+          "anio": 2017,
+          "valoracion": 3.5,
+          "resultado": "Supera lo esperado",
+          "fortalezas": [
+            "Trato con el cliente",
+            "Orden y documentación"
+          ],
+          "areas_de_mejora": [
+            "Dar feedback a su equipo",
+            "Visión de negocio"
+          ],
+          "comentario": "Muy buena con el huésped. Resuelve incidencias sin escalar.",
+          "evaluador": "Lucía Ferrer"
+        },
+        {
+          "anio": 2018,
+          "valoracion": 3.5,
+          "resultado": "Supera lo esperado",
+          "fortalezas": [
+            "Comunicación con otras áreas",
+            "Rigor técnico"
+          ],
+          "areas_de_mejora": [
+            "Avisar antes de los retrasos",
+            "Documentar el trabajo"
+          ],
+          "comentario": "Buen año, por encima de lo esperado. Destaca en comunicación con otras áreas. A mejorar: avisar antes de los retrasos.",
+          "evaluador": "Rubén H."
+        },
+        {
+          "anio": 2019,
+          "valoracion": 3.5,
+          "resultado": "Supera lo esperado",
+          "fortalezas": [
+            "Calma bajo presión",
+            "Autonomía"
+          ],
+          "areas_de_mejora": [
+            "Avisar antes de los retrasos",
+            "Planificación a medio plazo"
+          ],
+          "comentario": "Buen año, por encima de lo esperado. Destaca en calma bajo presión. A mejorar: avisar antes de los retrasos.",
+          "evaluador": "Rubén H."
+        },
+        {
+          "anio": 2020,
+          "valoracion": 3,
+          "resultado": "Cumple lo esperado",
+          "fortalezas": [
+            "Comunicación con otras áreas",
+            "Capacidad de aprendizaje"
+          ],
+          "areas_de_mejora": [
+            "Priorizar cuando hay varias urgencias",
+            "Visión de negocio"
+          ],
+          "comentario": "Lleva bien al equipo de recepción. Cierres sin descuadres.",
+          "evaluador": "Rubén H."
+        },
+        {
+          "anio": 2021,
+          "valoracion": 3.5,
+          "resultado": "Supera lo esperado",
+          "fortalezas": [
+            "Autonomía",
+            "Capacidad de aprendizaje"
+          ],
+          "areas_de_mejora": [
+            "Delegar más",
+            "Avisar antes de los retrasos"
+          ],
+          "comentario": "Buen año, por encima de lo esperado. Destaca en autonomía. A mejorar: delegar más.",
+          "evaluador": "Sergio Cano"
+        },
+        {
+          "anio": 2022,
+          "valoracion": 3.5,
+          "resultado": "Supera lo esperado",
+          "fortalezas": [
+            "Trabajo en equipo",
+            "Calma bajo presión"
+          ],
+          "areas_de_mejora": [
+            "Avisar antes de los retrasos",
+            "Presentar resultados a dirección"
+          ],
+          "comentario": "Buen año, por encima de lo esperado. Destaca en trabajo en equipo. A mejorar: avisar antes de los retrasos.",
+          "evaluador": "Sergio Cano"
+        },
+        {
+          "anio": 2023,
+          "valoracion": 3.5,
+          "resultado": "Supera lo esperado",
+          "fortalezas": [
+            "Iniciativa",
+            "Trabajo en equipo"
+          ],
+          "areas_de_mejora": [
+            "Avisar antes de los retrasos",
+            "Planificación a medio plazo"
+          ],
+          "comentario": "Buen año, por encima de lo esperado. Destaca en iniciativa. A mejorar: avisar antes de los retrasos.",
+          "evaluador": "Sergio Cano"
+        },
+        {
+          "anio": 2024,
+          "valoracion": 3,
+          "resultado": "Cumple lo esperado",
+          "fortalezas": [
+            "Comunicación con otras áreas",
+            "Capacidad de aprendizaje"
+          ],
+          "areas_de_mejora": [
+            "Visión de negocio",
+            "Priorizar cuando hay varias urgencias"
+          ],
+          "comentario": "Apoyo sólido a la dirección. La satisfacción del hotel subió de 8,1 a 8,6 en su etapa, resultado de todo el equipo. Lista para dirigir un hotel pequeño.",
+          "evaluador": "Sergio Cano"
+        }
+      ],
+      "logros_registrados": [
+        {
+          "anio": 2024,
+          "descripcion": "El hotel subió de 8,1 a 8,6 en satisfacción de clientes durante su etapa",
+          "papel": "Participante en un trabajo de equipo"
+        }
+      ],
+      "feedback_de_companeros": [
+        {
+          "de_persona_id": "R097",
+          "de_nombre": "Claudia G.",
+          "coincidencia": "2021-04 – 2024-09",
+          "relacion": "Sin relación registrada",
+          "volveria_a_trabajar": "Sí",
+          "texto": "Trabajé con ella cuando era subdirectora. Exigente y justa. El dato de satisfacción lo conseguimos entre todos, no fue cosa de una sola persona."
+        },
+        {
+          "de_persona_id": "R106",
+          "de_nombre": "Íñigo S.",
+          "coincidencia": "2016-07 – 2017-12",
+          "relacion": "Excompañeros/as (débil)",
+          "volveria_a_trabajar": "Sin opinión",
+          "texto": "Coincidimos en Marenta Hoteles, en equipos distintos. Confirmo que estaba allí en esas fechas; de su trabajo no puedo opinar con detalle."
+        },
+        {
+          "de_persona_id": "R038",
+          "de_nombre": "Rubén H.",
+          "coincidencia": "2018-01 – 2019-12",
+          "relacion": "Sin relación registrada",
+          "volveria_a_trabajar": "Sin opinión",
+          "texto": "Coincidimos en Marenta Hoteles, en equipos distintos. Confirmo que estaba allí en esas fechas; de su trabajo no puedo opinar con detalle."
+        }
+      ],
+      "recontratable": "Sí"
+    },
+    {
+      "empleado_id": "E036-005",
+      "persona_id": "R108",
+      "nombre": "Ingrid W.",
+      "titulacion_acreditada": [
+        "Formación profesional en turismo (Alemania)"
+      ],
+      "periodos": [
+        {
+          "puesto_oficial": "Recepcionista",
+          "departamento": "Operaciones",
+          "centro": "Las Palmas de Gran Canaria",
+          "fecha_alta": "2011-02",
+          "fecha_baja": "2014-09",
+          "tipo_contrato": "Indefinido",
+          "responsable": {
+            "nombre": "Teresa Lorenzo",
+            "persona_id": null
+          },
+          "motivo_baja": "Baja voluntaria (cambio de empresa)",
+          "evidencia": "historial R108#4"
+        }
+      ],
+      "evaluaciones": [
+        {
+          "anio": 2012,
+          "valoracion": 3.5,
+          "resultado": "Supera lo esperado",
+          "fortalezas": [
+            "Calma bajo presión",
+            "Rigor técnico"
+          ],
+          "areas_de_mejora": [
+            "Delegar más",
+            "Presentar resultados a dirección"
+          ],
+          "comentario": "Buen año, por encima de lo esperado. Destaca en calma bajo presión. A mejorar: delegar más.",
+          "evaluador": "Teresa Lorenzo"
+        },
+        {
+          "anio": 2013,
+          "valoracion": 4,
+          "resultado": "Supera lo esperado",
+          "fortalezas": [
+            "Trato con el cliente",
+            "Atención al detalle"
+          ],
+          "areas_de_mejora": [
+            "Decir que no a lo que queda fuera de alcance",
+            "Delegar más"
+          ],
+          "comentario": "Buen año, por encima de lo esperado. Destaca en trato con el cliente. A mejorar: decir que no a lo que queda fuera de alcance.",
+          "evaluador": "Teresa Lorenzo"
+        },
+        {
+          "anio": 2014,
+          "valoracion": 3.5,
+          "resultado": "Supera lo esperado",
+          "fortalezas": [
+            "Calma bajo presión",
+            "Formación de compañeros nuevos"
+          ],
+          "areas_de_mejora": [
+            "Avisar antes de los retrasos",
+            "Delegar más"
+          ],
+          "comentario": "Buen año, por encima de lo esperado. Destaca en calma bajo presión. A mejorar: avisar antes de los retrasos.",
+          "evaluador": "Teresa Lorenzo"
+        }
+      ],
+      "logros_registrados": [],
+      "feedback_de_companeros": [],
+      "recontratable": "Sí"
+    },
+    {
+      "empleado_id": "E036-006",
+      "persona_id": "R109",
+      "nombre": "Néstor V.",
+      "titulacion_acreditada": [
+        "Grado en Ciencias del Deporte",
+        "máster de profesorado"
+      ],
+      "periodos": [
+        {
+          "puesto_oficial": "Camarero de temporada",
+          "departamento": "Hostelería, turismo y ocio",
+          "centro": "Málaga",
+          "fecha_alta": "2021-04",
+          "fecha_baja": "2022-10",
+          "tipo_contrato": "Indefinido",
+          "responsable": {
+            "nombre": "Sergio Cano",
+            "persona_id": null
+          },
+          "motivo_baja": "Baja voluntaria",
+          "evidencia": "historial R109#3"
+        }
+      ],
+      "evaluaciones": [
+        {
+          "anio": 2021,
+          "valoracion": 3.5,
+          "resultado": "Supera lo esperado",
+          "fortalezas": [
+            "Formación de compañeros nuevos",
+            "Capacidad de aprendizaje"
+          ],
+          "areas_de_mejora": [
+            "Presentar resultados a dirección",
+            "Visión de negocio"
+          ],
+          "comentario": "Buen año, por encima de lo esperado. Destaca en formación de compañeros nuevos. A mejorar: presentar resultados a dirección.",
+          "evaluador": "Sergio Cano"
+        },
+        {
+          "anio": 2022,
+          "valoracion": 3,
+          "resultado": "Cumple lo esperado",
+          "fortalezas": [
+            "Autonomía",
+            "Formación de compañeros nuevos"
+          ],
+          "areas_de_mejora": [
+            "Avisar antes de los retrasos",
+            "Dar feedback a su equipo"
+          ],
+          "comentario": "Cumple con lo que se espera del puesto. Destaca en autonomía. A mejorar: avisar antes de los retrasos.",
+          "evaluador": "Sergio Cano"
+        }
+      ],
+      "logros_registrados": [],
+      "feedback_de_companeros": [
+        {
+          "de_persona_id": "R097",
+          "de_nombre": "Claudia G.",
+          "coincidencia": "2021-04 – 2022-10",
+          "relacion": "Sin relación registrada",
+          "volveria_a_trabajar": "Sin opinión",
+          "texto": "Coincidimos en Marenta Hoteles, en equipos distintos. Confirmo que estaba allí en esas fechas; de su trabajo no puedo opinar con detalle."
+        },
+        {
+          "de_persona_id": "R107",
+          "de_nombre": "Daniela C.",
+          "coincidencia": "2021-04 – 2022-10",
+          "relacion": "Sin relación registrada",
+          "volveria_a_trabajar": "Sin opinión",
+          "texto": "Coincidimos en Marenta Hoteles, en equipos distintos. Confirmo que estaba allí en esas fechas; de su trabajo no puedo opinar con detalle."
+        }
+      ],
+      "recontratable": "Sí"
+    },
+    {
+      "empleado_id": "E036-007",
+      "persona_id": "R119",
+      "nombre": "Mercè R.",
+      "titulacion_acreditada": [
+        "Diplomatura en Turismo",
+        "curso de dirección de marketing (en curso)"
+      ],
+      "periodos": [
+        {
+          "puesto_oficial": "Secretaria de dirección",
+          "departamento": "Hostelería, turismo y ocio",
+          "centro": "Barcelona",
+          "fecha_alta": "2004-07",
+          "fecha_baja": "2007-02",
+          "tipo_contrato": "Indefinido",
+          "responsable": {
+            "nombre": "Pablo Herrero",
+            "persona_id": null
+          },
+          "motivo_baja": "Baja voluntaria (cambio de empresa)",
+          "evidencia": "historial R119#2"
+        }
+      ],
+      "evaluaciones": [],
+      "logros_registrados": [],
+      "feedback_de_companeros": [],
+      "recontratable": null
+    },
+    {
+      "empleado_id": "E036-008",
+      "persona_id": "R186",
+      "nombre": "Agustina S.",
+      "titulacion_acreditada": [
+        "Grado en Traducción e Interpretación",
+        "máster en Recursos Humanos"
+      ],
+      "periodos": [
+        {
+          "puesto_oficial": "Becaria de recursos humanos (selección)",
+          "departamento": "Personas",
+          "centro": "Santa Cruz de Tenerife",
+          "fecha_alta": "2024-02",
+          "fecha_baja": "2024-07",
+          "tipo_contrato": "Prácticas",
+          "responsable": {
+            "nombre": "Guillermo Prats",
+            "persona_id": null
+          },
+          "motivo_baja": "Fin de contrato",
+          "evidencia": "historial R186#4"
+        }
+      ],
+      "evaluaciones": [
+        {
+          "anio": 2024,
+          "valoracion": 3.5,
+          "resultado": "Supera lo esperado",
+          "fortalezas": [
+            "Atención al detalle",
+            "Iniciativa"
+          ],
+          "areas_de_mejora": [
+            "Avisar antes de los retrasos",
+            "Planificación a medio plazo"
+          ],
+          "comentario": "Buen año, por encima de lo esperado. Destaca en atención al detalle. A mejorar: avisar antes de los retrasos.",
+          "evaluador": "Guillermo Prats"
+        }
+      ],
+      "logros_registrados": [],
+      "feedback_de_companeros": [
+        {
+          "de_persona_id": "R097",
+          "de_nombre": "Claudia G.",
+          "coincidencia": "2024-02 – 2024-07",
+          "relacion": "Sin relación registrada",
+          "volveria_a_trabajar": "Sin opinión",
+          "texto": "Coincidimos en Marenta Hoteles, en equipos distintos. Confirmo que estaba allí en esas fechas; de su trabajo no puedo opinar con detalle."
+        },
+        {
+          "de_persona_id": "R107",
+          "de_nombre": "Daniela C.",
+          "coincidencia": "2024-02 – 2024-07",
+          "relacion": "Sin relación registrada",
+          "volveria_a_trabajar": "Sin opinión",
+          "texto": "Coincidimos en Marenta Hoteles, en equipos distintos. Confirmo que estaba allí en esas fechas; de su trabajo no puedo opinar con detalle."
+        }
+      ],
+      "recontratable": "Sí"
+    }
+  ]
+}

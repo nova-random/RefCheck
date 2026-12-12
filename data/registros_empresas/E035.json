@@ -1,0 +1,171 @@
+{
+  "empresa_id": "E035",
+  "nombre": "Domenia",
+  "descripcion": "Cadena de tiendas de hogar y bricolaje",
+  "area": "Retail y moda",
+  "tamano": "Gran empresa (250+)",
+  "ciudad": "Varias ciudades",
+  "sistema_rrhh": "Meta4",
+  "contacto_rrhh": "personas@domenia.example",
+  "nivel_de_respuesta": "completo",
+  "comparte": [
+    "fechas",
+    "puesto",
+    "responsable",
+    "titulación acreditada",
+    "evaluaciones",
+    "logros registrados",
+    "feedback de compañeros"
+  ],
+  "requiere_consentimiento_del_candidato": true,
+  "nota": "Evaluaciones digitales solo desde 2012. Registro ficticio generado a partir del kit del hackathon.",
+  "empleados": [
+    {
+      "empleado_id": "E035-001",
+      "persona_id": "R144",
+      "nombre": "Valeria S.",
+      "titulacion_acreditada": [
+        "Título de arquitectura técnica (Sudamérica, homologado)",
+        "especialización en acústica"
+      ],
+      "periodos": [
+        {
+          "puesto_oficial": "Coordinadora de reformas",
+          "departamento": "Retail y moda",
+          "centro": "Málaga",
+          "fecha_alta": "2020-10",
+          "fecha_baja": "2023-09",
+          "tipo_contrato": "Indefinido",
+          "responsable": {
+            "nombre": "Raúl Bermejo",
+            "persona_id": null
+          },
+          "motivo_baja": "Baja voluntaria",
+          "evidencia": "historial R144#3"
+        }
+      ],
+      "evaluaciones": [
+        {
+          "anio": 2021,
+          "valoracion": 4.5,
+          "resultado": "Excepcional",
+          "fortalezas": [
+            "Comunicación con otras áreas",
+            "Atención al detalle"
+          ],
+          "areas_de_mejora": [
+            "Dar feedback a su equipo"
+          ],
+          "comentario": "Año excelente, referente en el equipo. Destaca en comunicación con otras áreas. A mejorar: dar feedback a su equipo.",
+          "evaluador": "Raúl Bermejo"
+        },
+        {
+          "anio": 2022,
+          "valoracion": 4,
+          "resultado": "Supera lo esperado",
+          "fortalezas": [
+            "Autonomía",
+            "Calma bajo presión"
+          ],
+          "areas_de_mejora": [
+            "Visión de negocio",
+            "Dar feedback a su equipo"
+          ],
+          "comentario": "Buen año, por encima de lo esperado. Destaca en autonomía. A mejorar: visión de negocio.",
+          "evaluador": "Raúl Bermejo"
+        },
+        {
+          "anio": 2023,
+          "valoracion": 4.5,
+          "resultado": "Excepcional",
+          "fortalezas": [
+            "Rigor técnico",
+            "Iniciativa"
+          ],
+          "areas_de_mejora": [
+            "Presentar resultados a dirección"
+          ],
+          "comentario": "Año excelente, referente en el equipo. Destaca en rigor técnico. A mejorar: presentar resultados a dirección.",
+          "evaluador": "Raúl Bermejo"
+        }
+      ],
+      "logros_registrados": [],
+      "feedback_de_companeros": [],
+      "recontratable": "Sí"
+    },
+    {
+      "empleado_id": "E035-002",
+      "persona_id": "R193",
+      "nombre": "Inmaculada M.",
+      "titulacion_acreditada": [
+        "FP de grado superior en Marketing y Publicidad"
+      ],
+      "periodos": [
+        {
+          "puesto_oficial": "Vendedora",
+          "departamento": "Retail y moda",
+          "centro": "Cáceres",
+          "fecha_alta": "2015-07",
+          "fecha_baja": "2017-12",
+          "tipo_contrato": "Indefinido",
+          "responsable": {
+            "nombre": "Javier Molina",
+            "persona_id": null
+          },
+          "motivo_baja": "Baja voluntaria (cambio de empresa)",
+          "evidencia": "historial R193#2"
+        }
+      ],
+      "evaluaciones": [
+        {
+          "anio": 2015,
+          "valoracion": 3,
+          "resultado": "Cumple lo esperado",
+          "fortalezas": [
+            "Formación de compañeros nuevos",
+            "Iniciativa"
+          ],
+          "areas_de_mejora": [
+            "Avisar antes de los retrasos",
+            "Documentar el trabajo"
+          ],
+          "comentario": "Cumple con lo que se espera del puesto. Destaca en formación de compañeros nuevos. A mejorar: avisar antes de los retrasos.",
+          "evaluador": "Javier Molina"
+        },
+        {
+          "anio": 2016,
+          "valoracion": 3,
+          "resultado": "Cumple lo esperado",
+          "fortalezas": [
+            "Iniciativa",
+            "Trato con el cliente"
+          ],
+          "areas_de_mejora": [
+            "Delegar más",
+            "Documentar el trabajo"
+          ],
+          "comentario": "Cumple con lo que se espera del puesto. Destaca en iniciativa. A mejorar: delegar más.",
+          "evaluador": "Javier Molina"
+        },
+        {
+          "anio": 2017,
+          "valoracion": 3,
+          "resultado": "Cumple lo esperado",
+          "fortalezas": [
+            "Formación de compañeros nuevos",
+            "Fiabilidad en los plazos"
+          ],
+          "areas_de_mejora": [
+            "Dar feedback a su equipo",
+            "Inglés en reuniones"
+          ],
+          "comentario": "Cumple con lo que se espera del puesto. Destaca en formación de compañeros nuevos. A mejorar: dar feedback a su equipo.",
+          "evaluador": "Javier Molina"
+        }
+      ],
+      "logros_registrados": [],
+      "feedback_de_companeros": [],
+      "recontratable": "Sí"
+    }
+  ]
+}

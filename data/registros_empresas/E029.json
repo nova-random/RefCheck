@@ -1,0 +1,683 @@
+{
+  "empresa_id": "E029",
+  "nombre": "Grupo Tornal",
+  "descripcion": "Fabricante de bienes de equipo y maquinaria",
+  "area": "Industria y energía",
+  "tamano": "Gran empresa (250+)",
+  "ciudad": "Varias ciudades",
+  "sistema_rrhh": "SAP SuccessFactors",
+  "contacto_rrhh": "personas@grupotornal.example",
+  "nivel_de_respuesta": "completo",
+  "comparte": [
+    "fechas",
+    "puesto",
+    "responsable",
+    "titulación acreditada",
+    "evaluaciones",
+    "logros registrados",
+    "feedback de compañeros"
+  ],
+  "requiere_consentimiento_del_candidato": true,
+  "nota": "Evaluaciones digitales solo desde 2012. Registro ficticio generado a partir del kit del hackathon.",
+  "empleados": [
+    {
+      "empleado_id": "E029-001",
+      "persona_id": "R040",
+      "nombre": "Vicente S.",
+      "titulacion_acreditada": [
+        "Licenciatura en ADE",
+        "programa ejecutivo de dirección"
+      ],
+      "periodos": [
+        {
+          "puesto_oficial": "Responsable de control financiero",
+          "departamento": "Finanzas",
+          "centro": "Valencia",
+          "fecha_alta": "2016-10",
+          "fecha_baja": "2024-07",
+          "tipo_contrato": "Indefinido",
+          "responsable": {
+            "nombre": "Iñaki A.",
+            "persona_id": "R163"
+          },
+          "motivo_baja": "Baja voluntaria",
+          "evidencia": "historial R040#4"
+        }
+      ],
+      "evaluaciones": [
+        {
+          "anio": 2017,
+          "valoracion": 4,
+          "resultado": "Supera lo esperado",
+          "fortalezas": [
+            "Calma bajo presión",
+            "Trato con el cliente"
+          ],
+          "areas_de_mejora": [
+            "Dar feedback a su equipo",
+            "Documentar el trabajo"
+          ],
+          "comentario": "Buen año, por encima de lo esperado. Destaca en calma bajo presión. A mejorar: dar feedback a su equipo.",
+          "evaluador": "Iñaki A."
+        },
+        {
+          "anio": 2018,
+          "valoracion": 3.5,
+          "resultado": "Supera lo esperado",
+          "fortalezas": [
+            "Rigor técnico",
+            "Trabajo en equipo"
+          ],
+          "areas_de_mejora": [
+            "Dar feedback a su equipo",
+            "Inglés en reuniones"
+          ],
+          "comentario": "Buen año, por encima de lo esperado. Destaca en rigor técnico. A mejorar: dar feedback a su equipo.",
+          "evaluador": "Iñaki A."
+        },
+        {
+          "anio": 2019,
+          "valoracion": 3.5,
+          "resultado": "Supera lo esperado",
+          "fortalezas": [
+            "Formación de compañeros nuevos",
+            "Capacidad de aprendizaje"
+          ],
+          "areas_de_mejora": [
+            "Visión de negocio",
+            "Decir que no a lo que queda fuera de alcance"
+          ],
+          "comentario": "Buen año, por encima de lo esperado. Destaca en formación de compañeros nuevos. A mejorar: visión de negocio.",
+          "evaluador": "Iñaki A."
+        },
+        {
+          "anio": 2020,
+          "valoracion": 3.5,
+          "resultado": "Supera lo esperado",
+          "fortalezas": [
+            "Comunicación con otras áreas",
+            "Formación de compañeros nuevos"
+          ],
+          "areas_de_mejora": [
+            "Visión de negocio",
+            "Planificación a medio plazo"
+          ],
+          "comentario": "Buen año, por encima de lo esperado. Destaca en comunicación con otras áreas. A mejorar: visión de negocio.",
+          "evaluador": "Iñaki A."
+        },
+        {
+          "anio": 2021,
+          "valoracion": 3.5,
+          "resultado": "Supera lo esperado",
+          "fortalezas": [
+            "Rigor técnico",
+            "Fiabilidad en los plazos"
+          ],
+          "areas_de_mejora": [
+            "Planificación a medio plazo",
+            "Visión de negocio"
+          ],
+          "comentario": "Buen año, por encima de lo esperado. Destaca en rigor técnico. A mejorar: planificación a medio plazo.",
+          "evaluador": "Iñaki A."
+        },
+        {
+          "anio": 2022,
+          "valoracion": 3.5,
+          "resultado": "Supera lo esperado",
+          "fortalezas": [
+            "Orden y documentación",
+            "Calma bajo presión"
+          ],
+          "areas_de_mejora": [
+            "Priorizar cuando hay varias urgencias",
+            "Avisar antes de los retrasos"
+          ],
+          "comentario": "Buen año, por encima de lo esperado. Destaca en orden y documentación. A mejorar: priorizar cuando hay varias urgencias.",
+          "evaluador": "Iñaki A."
+        },
+        {
+          "anio": 2023,
+          "valoracion": 3.5,
+          "resultado": "Supera lo esperado",
+          "fortalezas": [
+            "Trato con el cliente",
+            "Orden y documentación"
+          ],
+          "areas_de_mejora": [
+            "Visión de negocio",
+            "Decir que no a lo que queda fuera de alcance"
+          ],
+          "comentario": "Buen año, por encima de lo esperado. Destaca en trato con el cliente. A mejorar: visión de negocio.",
+          "evaluador": "Iñaki A."
+        },
+        {
+          "anio": 2024,
+          "valoracion": 4,
+          "resultado": "Supera lo esperado",
+          "fortalezas": [
+            "Fiabilidad en los plazos",
+            "Formación de compañeros nuevos"
+          ],
+          "areas_de_mejora": [
+            "Planificación a medio plazo",
+            "Documentar el trabajo"
+          ],
+          "comentario": "Buen año, por encima de lo esperado. Destaca en fiabilidad en los plazos. A mejorar: planificación a medio plazo.",
+          "evaluador": "Iñaki A."
+        }
+      ],
+      "logros_registrados": [],
+      "feedback_de_companeros": [
+        {
+          "de_persona_id": "R163",
+          "de_nombre": "Iñaki A.",
+          "coincidencia": "2016-10 – 2024-07",
+          "relacion": "Excompañeros/as (débil)",
+          "volveria_a_trabajar": "Sin opinión",
+          "texto": "Coincidimos en Grupo Tornal, en equipos distintos. Confirmo que estaba allí en esas fechas; de su trabajo no puedo opinar con detalle."
+        },
+        {
+          "de_persona_id": "R185",
+          "de_nombre": "Sergio A.",
+          "coincidencia": "2018-10 – 2019-12",
+          "relacion": "Excompañeros/as (débil)",
+          "volveria_a_trabajar": "Sin opinión",
+          "texto": "Coincidimos en Grupo Tornal, en equipos distintos. Confirmo que estaba allí en esas fechas; de su trabajo no puedo opinar con detalle."
+        }
+      ],
+      "recontratable": "Sí"
+    },
+    {
+      "empleado_id": "E029-002",
+      "persona_id": "R149",
+      "nombre": "Leire Z.",
+      "titulacion_acreditada": [
+        "Ingeniería Industrial (diseño mecánico)"
+      ],
+      "periodos": [
+        {
+          "puesto_oficial": "Becaria de ingeniería mecánica",
+          "departamento": "Proyectos e ingeniería",
+          "centro": "Bilbao",
+          "fecha_alta": "2014-02",
+          "fecha_baja": "2014-12",
+          "tipo_contrato": "Prácticas",
+          "responsable": {
+            "nombre": "Iñaki A.",
+            "persona_id": "R163"
+          },
+          "motivo_baja": "Cambio de puesto o nueva contratación en la empresa",
+          "evidencia": "historial R149#1"
+        },
+        {
+          "puesto_oficial": "Ingeniera de diseño mecánico",
+          "departamento": "Proyectos e ingeniería",
+          "centro": "Latinoamérica",
+          "fecha_alta": "2015-01",
+          "fecha_baja": "2015-12",
+          "tipo_contrato": "Indefinido",
+          "responsable": {
+            "nombre": "Iñaki A.",
+            "persona_id": "R163"
+          },
+          "motivo_baja": "Baja voluntaria (cambio de empresa)",
+          "evidencia": "historial R149#2"
+        }
+      ],
+      "evaluaciones": [
+        {
+          "anio": 2014,
+          "valoracion": 3.5,
+          "resultado": "Supera lo esperado",
+          "fortalezas": [
+            "Orden y documentación",
+            "Trato con el cliente"
+          ],
+          "areas_de_mejora": [
+            "Visión de negocio",
+            "Dar feedback a su equipo"
+          ],
+          "comentario": "Buen año, por encima de lo esperado. Destaca en orden y documentación. A mejorar: visión de negocio.",
+          "evaluador": "Iñaki A."
+        },
+        {
+          "anio": 2015,
+          "valoracion": 3.5,
+          "resultado": "Supera lo esperado",
+          "fortalezas": [
+            "Calma bajo presión",
+            "Iniciativa"
+          ],
+          "areas_de_mejora": [
+            "Visión de negocio",
+            "Dar feedback a su equipo"
+          ],
+          "comentario": "Buen año, por encima de lo esperado. Destaca en calma bajo presión. A mejorar: visión de negocio.",
+          "evaluador": "Iñaki A."
+        }
+      ],
+      "logros_registrados": [],
+      "feedback_de_companeros": [
+        {
+          "de_persona_id": "R163",
+          "de_nombre": "Iñaki A.",
+          "coincidencia": "2015-01 – 2015-12",
+          "relacion": "Sin relación registrada",
+          "volveria_a_trabajar": "Sin opinión",
+          "texto": "Coincidimos en Grupo Tornal, en equipos distintos. Confirmo que estaba allí en esas fechas; de su trabajo no puedo opinar con detalle."
+        }
+      ],
+      "recontratable": "Sí"
+    },
+    {
+      "empleado_id": "E029-003",
+      "persona_id": "R163",
+      "nombre": "Iñaki A.",
+      "titulacion_acreditada": [
+        "Licenciatura en Ciencias Empresariales"
+      ],
+      "periodos": [
+        {
+          "puesto_oficial": "Area export manager",
+          "departamento": "Comercial",
+          "centro": "Bilbao",
+          "fecha_alta": "2006-07",
+          "fecha_baja": null,
+          "tipo_contrato": "Indefinido",
+          "responsable": {
+            "nombre": "Elena Quintana",
+            "persona_id": null
+          },
+          "motivo_baja": null,
+          "evidencia": "historial R163#5"
+        }
+      ],
+      "evaluaciones": [
+        {
+          "anio": 2012,
+          "valoracion": 3.5,
+          "resultado": "Supera lo esperado",
+          "fortalezas": [
+            "Autonomía",
+            "Comunicación con otras áreas"
+          ],
+          "areas_de_mejora": [
+            "Avisar antes de los retrasos",
+            "Delegar más"
+          ],
+          "comentario": "Buen año, por encima de lo esperado. Destaca en autonomía. A mejorar: avisar antes de los retrasos.",
+          "evaluador": "Elena Quintana"
+        },
+        {
+          "anio": 2013,
+          "valoracion": 3.5,
+          "resultado": "Supera lo esperado",
+          "fortalezas": [
+            "Autonomía",
+            "Capacidad de aprendizaje"
+          ],
+          "areas_de_mejora": [
+            "Priorizar cuando hay varias urgencias",
+            "Inglés en reuniones"
+          ],
+          "comentario": "Buen año, por encima de lo esperado. Destaca en autonomía. A mejorar: priorizar cuando hay varias urgencias.",
+          "evaluador": "Elena Quintana"
+        },
+        {
+          "anio": 2014,
+          "valoracion": 3,
+          "resultado": "Cumple lo esperado",
+          "fortalezas": [
+            "Iniciativa",
+            "Formación de compañeros nuevos"
+          ],
+          "areas_de_mejora": [
+            "Decir que no a lo que queda fuera de alcance",
+            "Dar feedback a su equipo"
+          ],
+          "comentario": "Cumple con lo que se espera del puesto. Destaca en iniciativa. A mejorar: decir que no a lo que queda fuera de alcance.",
+          "evaluador": "Elena Quintana"
+        },
+        {
+          "anio": 2015,
+          "valoracion": 3,
+          "resultado": "Cumple lo esperado",
+          "fortalezas": [
+            "Trabajo en equipo",
+            "Fiabilidad en los plazos"
+          ],
+          "areas_de_mejora": [
+            "Inglés en reuniones",
+            "Decir que no a lo que queda fuera de alcance"
+          ],
+          "comentario": "Cumple con lo que se espera del puesto. Destaca en trabajo en equipo. A mejorar: inglés en reuniones.",
+          "evaluador": "Elena Quintana"
+        },
+        {
+          "anio": 2016,
+          "valoracion": 3.5,
+          "resultado": "Supera lo esperado",
+          "fortalezas": [
+            "Atención al detalle",
+            "Formación de compañeros nuevos"
+          ],
+          "areas_de_mejora": [
+            "Decir que no a lo que queda fuera de alcance",
+            "Delegar más"
+          ],
+          "comentario": "Buen año, por encima de lo esperado. Destaca en atención al detalle. A mejorar: decir que no a lo que queda fuera de alcance.",
+          "evaluador": "Elena Quintana"
+        },
+        {
+          "anio": 2017,
+          "valoracion": 3.5,
+          "resultado": "Supera lo esperado",
+          "fortalezas": [
+            "Autonomía",
+            "Atención al detalle"
+          ],
+          "areas_de_mejora": [
+            "Planificación a medio plazo",
+            "Avisar antes de los retrasos"
+          ],
+          "comentario": "Buen año, por encima de lo esperado. Destaca en autonomía. A mejorar: planificación a medio plazo.",
+          "evaluador": "Elena Quintana"
+        },
+        {
+          "anio": 2018,
+          "valoracion": 3.5,
+          "resultado": "Supera lo esperado",
+          "fortalezas": [
+            "Orden y documentación",
+            "Comunicación con otras áreas"
+          ],
+          "areas_de_mejora": [
+            "Decir que no a lo que queda fuera de alcance",
+            "Planificación a medio plazo"
+          ],
+          "comentario": "Buen año, por encima de lo esperado. Destaca en orden y documentación. A mejorar: decir que no a lo que queda fuera de alcance.",
+          "evaluador": "Elena Quintana"
+        },
+        {
+          "anio": 2019,
+          "valoracion": 4,
+          "resultado": "Supera lo esperado",
+          "fortalezas": [
+            "Trabajo en equipo",
+            "Atención al detalle"
+          ],
+          "areas_de_mejora": [
+            "Delegar más",
+            "Visión de negocio"
+          ],
+          "comentario": "Buen año, por encima de lo esperado. Destaca en trabajo en equipo. A mejorar: delegar más.",
+          "evaluador": "Elena Quintana"
+        },
+        {
+          "anio": 2020,
+          "valoracion": 3.5,
+          "resultado": "Supera lo esperado",
+          "fortalezas": [
+            "Calma bajo presión",
+            "Trato con el cliente"
+          ],
+          "areas_de_mejora": [
+            "Presentar resultados a dirección",
+            "Dar feedback a su equipo"
+          ],
+          "comentario": "Buen año, por encima de lo esperado. Destaca en calma bajo presión. A mejorar: presentar resultados a dirección.",
+          "evaluador": "Elena Quintana"
+        },
+        {
+          "anio": 2021,
+          "valoracion": 3,
+          "resultado": "Cumple lo esperado",
+          "fortalezas": [
+            "Orden y documentación",
+            "Formación de compañeros nuevos"
+          ],
+          "areas_de_mejora": [
+            "Presentar resultados a dirección",
+            "Decir que no a lo que queda fuera de alcance"
+          ],
+          "comentario": "Cumple con lo que se espera del puesto. Destaca en orden y documentación. A mejorar: presentar resultados a dirección.",
+          "evaluador": "Elena Quintana"
+        },
+        {
+          "anio": 2022,
+          "valoracion": 3,
+          "resultado": "Cumple lo esperado",
+          "fortalezas": [
+            "Calma bajo presión",
+            "Iniciativa"
+          ],
+          "areas_de_mejora": [
+            "Presentar resultados a dirección",
+            "Priorizar cuando hay varias urgencias"
+          ],
+          "comentario": "Cumple con lo que se espera del puesto. Destaca en calma bajo presión. A mejorar: presentar resultados a dirección.",
+          "evaluador": "Elena Quintana"
+        },
+        {
+          "anio": 2023,
+          "valoracion": 3,
+          "resultado": "Cumple lo esperado",
+          "fortalezas": [
+            "Autonomía",
+            "Orden y documentación"
+          ],
+          "areas_de_mejora": [
+            "Avisar antes de los retrasos",
+            "Priorizar cuando hay varias urgencias"
+          ],
+          "comentario": "Cumple con lo que se espera del puesto. Destaca en autonomía. A mejorar: avisar antes de los retrasos.",
+          "evaluador": "Elena Quintana"
+        },
+        {
+          "anio": 2024,
+          "valoracion": 3.5,
+          "resultado": "Supera lo esperado",
+          "fortalezas": [
+            "Calma bajo presión",
+            "Trabajo en equipo"
+          ],
+          "areas_de_mejora": [
+            "Documentar el trabajo",
+            "Decir que no a lo que queda fuera de alcance"
+          ],
+          "comentario": "Buen año, por encima de lo esperado. Destaca en calma bajo presión. A mejorar: documentar el trabajo.",
+          "evaluador": "Elena Quintana"
+        },
+        {
+          "anio": 2025,
+          "valoracion": 3,
+          "resultado": "Cumple lo esperado",
+          "fortalezas": [
+            "Iniciativa",
+            "Fiabilidad en los plazos"
+          ],
+          "areas_de_mejora": [
+            "Visión de negocio",
+            "Presentar resultados a dirección"
+          ],
+          "comentario": "Cumple con lo que se espera del puesto. Destaca en iniciativa. A mejorar: visión de negocio.",
+          "evaluador": "Elena Quintana"
+        },
+        {
+          "anio": 2026,
+          "valoracion": 3.5,
+          "resultado": "Supera lo esperado",
+          "fortalezas": [
+            "Calma bajo presión",
+            "Capacidad de aprendizaje"
+          ],
+          "areas_de_mejora": [
+            "Visión de negocio",
+            "Planificación a medio plazo"
+          ],
+          "comentario": "Buen año, por encima de lo esperado. Destaca en calma bajo presión. A mejorar: visión de negocio.",
+          "evaluador": "Elena Quintana"
+        }
+      ],
+      "logros_registrados": [],
+      "feedback_de_companeros": [
+        {
+          "de_persona_id": "R040",
+          "de_nombre": "Vicente S.",
+          "coincidencia": "2016-10 – 2024-07",
+          "relacion": "Excompañeros/as (débil)",
+          "volveria_a_trabajar": "Sin opinión",
+          "texto": "Coincidimos en Grupo Tornal, en equipos distintos. Confirmo que estaba allí en esas fechas; de su trabajo no puedo opinar con detalle."
+        },
+        {
+          "de_persona_id": "R149",
+          "de_nombre": "Leire Z.",
+          "coincidencia": "2015-01 – 2015-12",
+          "relacion": "Sin relación registrada",
+          "volveria_a_trabajar": "Sin opinión",
+          "texto": "Coincidimos en Grupo Tornal, en equipos distintos. Confirmo que estaba allí en esas fechas; de su trabajo no puedo opinar con detalle."
+        },
+        {
+          "de_persona_id": "R185",
+          "de_nombre": "Sergio A.",
+          "coincidencia": "2018-10 – 2019-12",
+          "relacion": "Sin relación registrada",
+          "volveria_a_trabajar": "Sin opinión",
+          "texto": "Coincidimos en Grupo Tornal, en equipos distintos. Confirmo que estaba allí en esas fechas; de su trabajo no puedo opinar con detalle."
+        }
+      ],
+      "recontratable": "Sí"
+    },
+    {
+      "empleado_id": "E029-004",
+      "persona_id": "R185",
+      "nombre": "Sergio A.",
+      "titulacion_acreditada": [
+        "Grado en ADE",
+        "máster en desarrollo profesional"
+      ],
+      "periodos": [
+        {
+          "puesto_oficial": "Contable",
+          "departamento": "Finanzas",
+          "centro": "Madrid",
+          "fecha_alta": "2018-10",
+          "fecha_baja": "2019-12",
+          "tipo_contrato": "Indefinido",
+          "responsable": {
+            "nombre": "Vicente S.",
+            "persona_id": "R040"
+          },
+          "motivo_baja": "Baja voluntaria",
+          "evidencia": "historial R185#2"
+        }
+      ],
+      "evaluaciones": [
+        {
+          "anio": 2019,
+          "valoracion": 4,
+          "resultado": "Supera lo esperado",
+          "fortalezas": [
+            "Trabajo en equipo",
+            "Atención al detalle"
+          ],
+          "areas_de_mejora": [
+            "Priorizar cuando hay varias urgencias",
+            "Planificación a medio plazo"
+          ],
+          "comentario": "Buen año, por encima de lo esperado. Destaca en trabajo en equipo. A mejorar: priorizar cuando hay varias urgencias.",
+          "evaluador": "Vicente S."
+        }
+      ],
+      "logros_registrados": [],
+      "feedback_de_companeros": [
+        {
+          "de_persona_id": "R040",
+          "de_nombre": "Vicente S.",
+          "coincidencia": "2018-10 – 2019-12",
+          "relacion": "Excompañeros/as (débil)",
+          "volveria_a_trabajar": "Sin opinión",
+          "texto": "Coincidimos en Grupo Tornal, en equipos distintos. Confirmo que estaba allí en esas fechas; de su trabajo no puedo opinar con detalle."
+        },
+        {
+          "de_persona_id": "R163",
+          "de_nombre": "Iñaki A.",
+          "coincidencia": "2018-10 – 2019-12",
+          "relacion": "Sin relación registrada",
+          "volveria_a_trabajar": "Sin opinión",
+          "texto": "Coincidimos en Grupo Tornal, en equipos distintos. Confirmo que estaba allí en esas fechas; de su trabajo no puedo opinar con detalle."
+        }
+      ],
+      "recontratable": "Sí"
+    },
+    {
+      "empleado_id": "E029-005",
+      "persona_id": "R198",
+      "nombre": "Beatriz V.",
+      "titulacion_acreditada": [
+        "Grado en Relaciones Laborales",
+        "máster en desarrollo profesional"
+      ],
+      "periodos": [
+        {
+          "puesto_oficial": "Técnica de selección",
+          "departamento": "Personas",
+          "centro": "Madrid",
+          "fecha_alta": "2011-09",
+          "fecha_baja": "2014-03",
+          "tipo_contrato": "Indefinido",
+          "responsable": {
+            "nombre": "Iñaki A.",
+            "persona_id": "R163"
+          },
+          "motivo_baja": "Baja voluntaria",
+          "evidencia": "historial R198#1"
+        }
+      ],
+      "evaluaciones": [
+        {
+          "anio": 2012,
+          "valoracion": 4,
+          "resultado": "Supera lo esperado",
+          "fortalezas": [
+            "Calma bajo presión",
+            "Capacidad de aprendizaje"
+          ],
+          "areas_de_mejora": [
+            "Dar feedback a su equipo",
+            "Priorizar cuando hay varias urgencias"
+          ],
+          "comentario": "Buen año, por encima de lo esperado. Destaca en calma bajo presión. A mejorar: dar feedback a su equipo.",
+          "evaluador": "Iñaki A."
+        },
+        {
+          "anio": 2013,
+          "valoracion": 3.5,
+          "resultado": "Supera lo esperado",
+          "fortalezas": [
+            "Autonomía",
+            "Comunicación con otras áreas"
+          ],
+          "areas_de_mejora": [
+            "Inglés en reuniones",
+            "Visión de negocio"
+          ],
+          "comentario": "Selección técnica correcta. Se incorporó en septiembre de 2011.",
+          "evaluador": "Iñaki A."
+        }
+      ],
+      "logros_registrados": [],
+      "feedback_de_companeros": [
+        {
+          "de_persona_id": "R163",
+          "de_nombre": "Iñaki A.",
+          "coincidencia": "2011-09 – 2014-03",
+          "relacion": "Sin relación registrada",
+          "volveria_a_trabajar": "Sin opinión",
+          "texto": "Coincidimos en Grupo Tornal, en equipos distintos. Confirmo que estaba allí en esas fechas; de su trabajo no puedo opinar con detalle."
+        }
+      ],
+      "recontratable": "Sí"
+    }
+  ]
+}

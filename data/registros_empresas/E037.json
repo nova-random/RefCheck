@@ -1,0 +1,72 @@
+{
+  "empresa_id": "E037",
+  "nombre": "Grupo Fogón",
+  "descripcion": "Grupo de restauración",
+  "area": "Hostelería, turismo y ocio",
+  "tamano": "Gran empresa (250+)",
+  "ciudad": "Varias ciudades",
+  "sistema_rrhh": "Factorial",
+  "contacto_rrhh": "personas@grupofogon.example",
+  "nivel_de_respuesta": "solo_fechas_y_puesto",
+  "comparte": [
+    "fechas",
+    "puesto",
+    "responsable"
+  ],
+  "requiere_consentimiento_del_candidato": true,
+  "nota": "Evaluaciones digitales solo desde 2012. Registro ficticio generado a partir del kit del hackathon.",
+  "empleados": [
+    {
+      "empleado_id": "E037-001",
+      "persona_id": "R025",
+      "nombre": "Asier B.",
+      "titulacion_acreditada": null,
+      "periodos": [
+        {
+          "puesto_oficial": "Empleado de comida rápida (media jornada)",
+          "departamento": "Hostelería, turismo y ocio",
+          "centro": "Bilbao",
+          "fecha_alta": "2014-09",
+          "fecha_baja": "2023-03",
+          "tipo_contrato": "Indefinido",
+          "responsable": {
+            "nombre": "Raúl Bermejo",
+            "persona_id": null
+          },
+          "motivo_baja": "Baja voluntaria",
+          "evidencia": "historial R025#2"
+        }
+      ],
+      "evaluaciones": [],
+      "logros_registrados": [],
+      "feedback_de_companeros": [],
+      "recontratable": null
+    },
+    {
+      "empleado_id": "E037-002",
+      "persona_id": "R120",
+      "nombre": "Elena V.",
+      "titulacion_acreditada": null,
+      "periodos": [
+        {
+          "puesto_oficial": "Jefa de sala",
+          "departamento": "Operaciones",
+          "centro": "Sevilla",
+          "fecha_alta": "2025-03",
+          "fecha_baja": "2025-10",
+          "tipo_contrato": "Indefinido",
+          "responsable": {
+            "nombre": "Carmen Ortega",
+            "persona_id": null
+          },
+          "motivo_baja": "Baja voluntaria (cambio de empresa)",
+          "evidencia": "historial R120#3"
+        }
+      ],
+      "evaluaciones": [],
+      "logros_registrados": [],
+      "feedback_de_companeros": [],
+      "recontratable": null
+    }
+  ]
+}

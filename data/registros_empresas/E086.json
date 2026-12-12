@@ -1,0 +1,172 @@
+{
+  "empresa_id": "E086",
+  "nombre": "Agencia Quolloris",
+  "descripcion": "Agencia de marketing",
+  "area": "Marketing y RR. HH.",
+  "tamano": "Pyme (50-250)",
+  "ciudad": "Extranjero (Reino Unido)",
+  "sistema_rrhh": "SAP SuccessFactors",
+  "contacto_rrhh": "personas@agenciaquolloris.example",
+  "nivel_de_respuesta": "completo",
+  "comparte": [
+    "fechas",
+    "puesto",
+    "responsable",
+    "titulación acreditada",
+    "evaluaciones",
+    "logros registrados",
+    "feedback de compañeros"
+  ],
+  "requiere_consentimiento_del_candidato": true,
+  "nota": "Evaluaciones digitales solo desde 2012. Registro ficticio generado a partir del kit del hackathon.",
+  "empleados": [
+    {
+      "empleado_id": "E086-001",
+      "persona_id": "R016",
+      "nombre": "Graham H.",
+      "titulacion_acreditada": [
+        "Grado en medios y comunicación (Reino Unido)"
+      ],
+      "periodos": [
+        {
+          "puesto_oficial": "Ejecutivo de marketing",
+          "departamento": "Marketing y comunicación",
+          "centro": "Reino Unido",
+          "fecha_alta": "1999-09",
+          "fecha_baja": "2001-12",
+          "tipo_contrato": "Indefinido",
+          "responsable": {
+            "nombre": "Lucía Ferrer",
+            "persona_id": null
+          },
+          "motivo_baja": "Baja voluntaria (cambio de empresa)",
+          "evidencia": "historial R016#1"
+        }
+      ],
+      "evaluaciones": [],
+      "logros_registrados": [],
+      "feedback_de_companeros": [],
+      "recontratable": null
+    },
+    {
+      "empleado_id": "E086-002",
+      "persona_id": "R087",
+      "nombre": "Óscar L.",
+      "titulacion_acreditada": [
+        "Estudios de diseño industrial",
+        "máster en multimedia"
+      ],
+      "periodos": [
+        {
+          "puesto_oficial": "Diseñador gráfico y web",
+          "departamento": "Marketing y RR. HH.",
+          "centro": "Reino Unido",
+          "fecha_alta": "2018-09",
+          "fecha_baja": "2023-08",
+          "tipo_contrato": "Indefinido",
+          "responsable": {
+            "nombre": "Guillermo Prats",
+            "persona_id": null
+          },
+          "motivo_baja": "Baja voluntaria",
+          "evidencia": "historial R087#3"
+        }
+      ],
+      "evaluaciones": [
+        {
+          "anio": 2018,
+          "valoracion": 3.5,
+          "resultado": "Supera lo esperado",
+          "fortalezas": [
+            "Iniciativa",
+            "Trabajo en equipo"
+          ],
+          "areas_de_mejora": [
+            "Documentar el trabajo",
+            "Inglés en reuniones"
+          ],
+          "comentario": "Buen año, por encima de lo esperado. Destaca en iniciativa. A mejorar: documentar el trabajo.",
+          "evaluador": "Guillermo Prats"
+        },
+        {
+          "anio": 2019,
+          "valoracion": 3,
+          "resultado": "Cumple lo esperado",
+          "fortalezas": [
+            "Rigor técnico",
+            "Orden y documentación"
+          ],
+          "areas_de_mejora": [
+            "Priorizar cuando hay varias urgencias",
+            "Inglés en reuniones"
+          ],
+          "comentario": "Cumple con lo que se espera del puesto. Destaca en rigor técnico. A mejorar: priorizar cuando hay varias urgencias.",
+          "evaluador": "Guillermo Prats"
+        },
+        {
+          "anio": 2020,
+          "valoracion": 3.5,
+          "resultado": "Supera lo esperado",
+          "fortalezas": [
+            "Atención al detalle",
+            "Rigor técnico"
+          ],
+          "areas_de_mejora": [
+            "Dar feedback a su equipo",
+            "Presentar resultados a dirección"
+          ],
+          "comentario": "Buen año, por encima de lo esperado. Destaca en atención al detalle. A mejorar: dar feedback a su equipo.",
+          "evaluador": "Guillermo Prats"
+        },
+        {
+          "anio": 2021,
+          "valoracion": 3.5,
+          "resultado": "Supera lo esperado",
+          "fortalezas": [
+            "Atención al detalle",
+            "Comunicación con otras áreas"
+          ],
+          "areas_de_mejora": [
+            "Priorizar cuando hay varias urgencias",
+            "Inglés en reuniones"
+          ],
+          "comentario": "Buen año, por encima de lo esperado. Destaca en atención al detalle. A mejorar: priorizar cuando hay varias urgencias.",
+          "evaluador": "Guillermo Prats"
+        },
+        {
+          "anio": 2022,
+          "valoracion": 3.5,
+          "resultado": "Supera lo esperado",
+          "fortalezas": [
+            "Comunicación con otras áreas",
+            "Trato con el cliente"
+          ],
+          "areas_de_mejora": [
+            "Priorizar cuando hay varias urgencias",
+            "Presentar resultados a dirección"
+          ],
+          "comentario": "Buen año, por encima de lo esperado. Destaca en comunicación con otras áreas. A mejorar: priorizar cuando hay varias urgencias.",
+          "evaluador": "Guillermo Prats"
+        },
+        {
+          "anio": 2023,
+          "valoracion": 3,
+          "resultado": "Cumple lo esperado",
+          "fortalezas": [
+            "Orden y documentación",
+            "Atención al detalle"
+          ],
+          "areas_de_mejora": [
+            "Inglés en reuniones",
+            "Dar feedback a su equipo"
+          ],
+          "comentario": "Cumple con lo que se espera del puesto. Destaca en orden y documentación. A mejorar: inglés en reuniones.",
+          "evaluador": "Guillermo Prats"
+        }
+      ],
+      "logros_registrados": [],
+      "feedback_de_companeros": [],
+      "recontratable": "Sí"
+    }
+  ]
+}

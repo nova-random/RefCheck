@@ -1,0 +1,72 @@
+{
+  "empresa_id": "E015",
+  "nombre": "Quadra",
+  "descripcion": "Firma de auditoría y consultoría (Big Four)",
+  "area": "Finanzas y seguros",
+  "tamano": "Gran empresa (250+)",
+  "ciudad": "Varias ciudades",
+  "sistema_rrhh": "SAP SuccessFactors",
+  "contacto_rrhh": "personas@quadra.example",
+  "nivel_de_respuesta": "solo_fechas_y_puesto",
+  "comparte": [
+    "fechas",
+    "puesto",
+    "responsable"
+  ],
+  "requiere_consentimiento_del_candidato": true,
+  "nota": "Evaluaciones digitales solo desde 2012. Registro ficticio generado a partir del kit del hackathon.",
+  "empleados": [
+    {
+      "empleado_id": "E015-001",
+      "persona_id": "R015",
+      "nombre": "Elisa H.",
+      "titulacion_acreditada": null,
+      "periodos": [
+        {
+          "puesto_oficial": "Desarrolladora",
+          "departamento": "Tecnología",
+          "centro": "Zaragoza",
+          "fecha_alta": "2015-07",
+          "fecha_baja": "2018-03",
+          "tipo_contrato": "Indefinido",
+          "responsable": {
+            "nombre": "Teresa Lorenzo",
+            "persona_id": null
+          },
+          "motivo_baja": "Baja voluntaria (cambio de empresa)",
+          "evidencia": "historial R015#2"
+        }
+      ],
+      "evaluaciones": [],
+      "logros_registrados": [],
+      "feedback_de_companeros": [],
+      "recontratable": null
+    },
+    {
+      "empleado_id": "E015-002",
+      "persona_id": "R029",
+      "nombre": "Claudia R.",
+      "titulacion_acreditada": null,
+      "periodos": [
+        {
+          "puesto_oficial": "Abogada asociada senior de derecho público y regulatorio",
+          "departamento": "Finanzas y seguros",
+          "centro": "Madrid",
+          "fecha_alta": "2026-07",
+          "fecha_baja": null,
+          "tipo_contrato": "Indefinido",
+          "responsable": {
+            "nombre": "Javier Molina",
+            "persona_id": null
+          },
+          "motivo_baja": null,
+          "evidencia": "historial R029#4"
+        }
+      ],
+      "evaluaciones": [],
+      "logros_registrados": [],
+      "feedback_de_companeros": [],
+      "recontratable": null
+    }
+  ]
+}

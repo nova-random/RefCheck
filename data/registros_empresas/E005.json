@@ -1,0 +1,403 @@
+{
+  "empresa_id": "E005",
+  "nombre": "Kubbo",
+  "descripcion": "Gran tecnológica multinacional (oficinas en España)",
+  "area": "Tecnología",
+  "tamano": "Gran empresa (250+)",
+  "ciudad": "Varias ciudades",
+  "sistema_rrhh": "A3 Equipo",
+  "contacto_rrhh": "personas@kubbo.example",
+  "nivel_de_respuesta": "completo",
+  "comparte": [
+    "fechas",
+    "puesto",
+    "responsable",
+    "titulación acreditada",
+    "evaluaciones",
+    "logros registrados",
+    "feedback de compañeros"
+  ],
+  "requiere_consentimiento_del_candidato": true,
+  "nota": "Evaluaciones digitales solo desde 2012. Registro ficticio generado a partir del kit del hackathon.",
+  "empleados": [
+    {
+      "empleado_id": "E005-001",
+      "persona_id": "R023",
+      "nombre": "Mateo H.",
+      "titulacion_acreditada": [
+        "Ingeniería Informática",
+        "programa ejecutivo en IA"
+      ],
+      "periodos": [
+        {
+          "puesto_oficial": "Engineering manager",
+          "departamento": "Tecnología",
+          "centro": "Madrid",
+          "fecha_alta": "2018-07",
+          "fecha_baja": "2021-12",
+          "tipo_contrato": "Indefinido",
+          "responsable": {
+            "nombre": "Elena Quintana",
+            "persona_id": null
+          },
+          "motivo_baja": "Baja voluntaria (cambio de empresa)",
+          "evidencia": "historial R023#4"
+        }
+      ],
+      "evaluaciones": [
+        {
+          "anio": 2018,
+          "valoracion": 3.5,
+          "resultado": "Supera lo esperado",
+          "fortalezas": [
+            "Capacidad de aprendizaje",
+            "Atención al detalle"
+          ],
+          "areas_de_mejora": [
+            "Dar feedback a su equipo",
+            "Inglés en reuniones"
+          ],
+          "comentario": "Buen año, por encima de lo esperado. Destaca en capacidad de aprendizaje. A mejorar: dar feedback a su equipo.",
+          "evaluador": "Elena Quintana"
+        },
+        {
+          "anio": 2019,
+          "valoracion": 4,
+          "resultado": "Supera lo esperado",
+          "fortalezas": [
+            "Fiabilidad en los plazos",
+            "Orden y documentación"
+          ],
+          "areas_de_mejora": [
+            "Decir que no a lo que queda fuera de alcance",
+            "Avisar antes de los retrasos"
+          ],
+          "comentario": "Buen año, por encima de lo esperado. Destaca en fiabilidad en los plazos. A mejorar: decir que no a lo que queda fuera de alcance.",
+          "evaluador": "Elena Quintana"
+        },
+        {
+          "anio": 2020,
+          "valoracion": 4,
+          "resultado": "Supera lo esperado",
+          "fortalezas": [
+            "Formación de compañeros nuevos",
+            "Fiabilidad en los plazos"
+          ],
+          "areas_de_mejora": [
+            "Delegar más",
+            "Planificación a medio plazo"
+          ],
+          "comentario": "Buen año, por encima de lo esperado. Destaca en formación de compañeros nuevos. A mejorar: delegar más.",
+          "evaluador": "Elena Quintana"
+        },
+        {
+          "anio": 2021,
+          "valoracion": 3.5,
+          "resultado": "Supera lo esperado",
+          "fortalezas": [
+            "Trabajo en equipo",
+            "Calma bajo presión"
+          ],
+          "areas_de_mejora": [
+            "Priorizar cuando hay varias urgencias",
+            "Inglés en reuniones"
+          ],
+          "comentario": "Buen año, por encima de lo esperado. Destaca en trabajo en equipo. A mejorar: priorizar cuando hay varias urgencias.",
+          "evaluador": "Elena Quintana"
+        }
+      ],
+      "logros_registrados": [],
+      "feedback_de_companeros": [
+        {
+          "de_persona_id": "R183",
+          "de_nombre": "Camille D.",
+          "coincidencia": "2019-09 – 2021-12",
+          "relacion": "Sin relación registrada",
+          "volveria_a_trabajar": "Sin opinión",
+          "texto": "Coincidimos en Kubbo, en equipos distintos. Confirmo que estaba allí en esas fechas; de su trabajo no puedo opinar con detalle."
+        }
+      ],
+      "recontratable": "Sí"
+    },
+    {
+      "empleado_id": "E005-002",
+      "persona_id": "R169",
+      "nombre": "Jordi R.",
+      "titulacion_acreditada": [
+        "FP de Electricidad",
+        "certificaciones técnicas"
+      ],
+      "periodos": [
+        {
+          "puesto_oficial": "Consultor técnico",
+          "departamento": "Tecnología",
+          "centro": "Barcelona",
+          "fecha_alta": "2004-01",
+          "fecha_baja": "2012-06",
+          "tipo_contrato": "Indefinido",
+          "responsable": {
+            "nombre": "Lucía Ferrer",
+            "persona_id": null
+          },
+          "motivo_baja": "Reestructuración",
+          "evidencia": "historial R169#2"
+        }
+      ],
+      "evaluaciones": [
+        {
+          "anio": 2012,
+          "valoracion": 3.5,
+          "resultado": "Supera lo esperado",
+          "fortalezas": [
+            "Capacidad de aprendizaje",
+            "Trabajo en equipo"
+          ],
+          "areas_de_mejora": [
+            "Priorizar cuando hay varias urgencias",
+            "Planificación a medio plazo"
+          ],
+          "comentario": "Buen año, por encima de lo esperado. Destaca en capacidad de aprendizaje. A mejorar: priorizar cuando hay varias urgencias.",
+          "evaluador": "Lucía Ferrer"
+        }
+      ],
+      "logros_registrados": [],
+      "feedback_de_companeros": [],
+      "recontratable": "Sí"
+    },
+    {
+      "empleado_id": "E005-003",
+      "persona_id": "R183",
+      "nombre": "Camille D.",
+      "titulacion_acreditada": [
+        "Máster en Marketing",
+        "máster executive en tecnología y gestión"
+      ],
+      "periodos": [
+        {
+          "puesto_oficial": "Gestora de cuentas de startups",
+          "departamento": "Comercial",
+          "centro": "Francia",
+          "fecha_alta": "2019-09",
+          "fecha_baja": "2024-12",
+          "tipo_contrato": "Indefinido",
+          "responsable": {
+            "nombre": "Mateo H.",
+            "persona_id": "R023"
+          },
+          "motivo_baja": "Reestructuración",
+          "evidencia": "historial R183#4"
+        }
+      ],
+      "evaluaciones": [
+        {
+          "anio": 2019,
+          "valoracion": 4,
+          "resultado": "Supera lo esperado",
+          "fortalezas": [
+            "Fiabilidad en los plazos",
+            "Calma bajo presión"
+          ],
+          "areas_de_mejora": [
+            "Inglés en reuniones",
+            "Visión de negocio"
+          ],
+          "comentario": "Buen año, por encima de lo esperado. Destaca en fiabilidad en los plazos. A mejorar: inglés en reuniones.",
+          "evaluador": "Mateo H."
+        },
+        {
+          "anio": 2020,
+          "valoracion": 3.5,
+          "resultado": "Supera lo esperado",
+          "fortalezas": [
+            "Calma bajo presión",
+            "Orden y documentación"
+          ],
+          "areas_de_mejora": [
+            "Inglés en reuniones",
+            "Priorizar cuando hay varias urgencias"
+          ],
+          "comentario": "Buen año, por encima de lo esperado. Destaca en calma bajo presión. A mejorar: inglés en reuniones.",
+          "evaluador": "Mateo H."
+        },
+        {
+          "anio": 2021,
+          "valoracion": 3.5,
+          "resultado": "Supera lo esperado",
+          "fortalezas": [
+            "Comunicación con otras áreas",
+            "Calma bajo presión"
+          ],
+          "areas_de_mejora": [
+            "Decir que no a lo que queda fuera de alcance",
+            "Delegar más"
+          ],
+          "comentario": "Buen año, por encima de lo esperado. Destaca en comunicación con otras áreas. A mejorar: decir que no a lo que queda fuera de alcance.",
+          "evaluador": "Mateo H."
+        },
+        {
+          "anio": 2022,
+          "valoracion": 4,
+          "resultado": "Supera lo esperado",
+          "fortalezas": [
+            "Atención al detalle",
+            "Rigor técnico"
+          ],
+          "areas_de_mejora": [
+            "Presentar resultados a dirección",
+            "Priorizar cuando hay varias urgencias"
+          ],
+          "comentario": "Buen año, por encima de lo esperado. Destaca en atención al detalle. A mejorar: presentar resultados a dirección.",
+          "evaluador": "Mateo H."
+        },
+        {
+          "anio": 2023,
+          "valoracion": 4,
+          "resultado": "Supera lo esperado",
+          "fortalezas": [
+            "Trato con el cliente",
+            "Autonomía"
+          ],
+          "areas_de_mejora": [
+            "Visión de negocio",
+            "Documentar el trabajo"
+          ],
+          "comentario": "Buen año, por encima de lo esperado. Destaca en trato con el cliente. A mejorar: visión de negocio.",
+          "evaluador": "Mateo H."
+        },
+        {
+          "anio": 2024,
+          "valoracion": 4,
+          "resultado": "Supera lo esperado",
+          "fortalezas": [
+            "Formación de compañeros nuevos",
+            "Calma bajo presión"
+          ],
+          "areas_de_mejora": [
+            "Decir que no a lo que queda fuera de alcance",
+            "Presentar resultados a dirección"
+          ],
+          "comentario": "Buen año, por encima de lo esperado. Destaca en formación de compañeros nuevos. A mejorar: decir que no a lo que queda fuera de alcance.",
+          "evaluador": "Mateo H."
+        }
+      ],
+      "logros_registrados": [],
+      "feedback_de_companeros": [
+        {
+          "de_persona_id": "R023",
+          "de_nombre": "Mateo H.",
+          "coincidencia": "2019-09 – 2021-12",
+          "relacion": "Sin relación registrada",
+          "volveria_a_trabajar": "Sin opinión",
+          "texto": "Coincidimos en Kubbo, en equipos distintos. Confirmo que estaba allí en esas fechas; de su trabajo no puedo opinar con detalle."
+        },
+        {
+          "de_persona_id": "R187",
+          "de_nombre": "Andrés C.",
+          "coincidencia": "2022-10 – 2024-12",
+          "relacion": "Sin relación registrada",
+          "volveria_a_trabajar": "Sin opinión",
+          "texto": "Coincidimos en Kubbo, en equipos distintos. Confirmo que estaba allí en esas fechas; de su trabajo no puedo opinar con detalle."
+        }
+      ],
+      "recontratable": "Sí"
+    },
+    {
+      "empleado_id": "E005-004",
+      "persona_id": "R187",
+      "nombre": "Andrés C.",
+      "titulacion_acreditada": [
+        "Autodidacta, sin título universitario; cursos y certificaciones técnicas"
+      ],
+      "periodos": [
+        {
+          "puesto_oficial": "Ingeniero sénior de seguridad en remoto",
+          "departamento": "Proyectos e ingeniería",
+          "centro": "Santa Cruz de Tenerife",
+          "fecha_alta": "2022-10",
+          "fecha_baja": null,
+          "tipo_contrato": "Indefinido",
+          "responsable": {
+            "nombre": "Teresa Lorenzo",
+            "persona_id": null
+          },
+          "motivo_baja": null,
+          "evidencia": "historial R187#3"
+        }
+      ],
+      "evaluaciones": [
+        {
+          "anio": 2023,
+          "valoracion": 3.5,
+          "resultado": "Supera lo esperado",
+          "fortalezas": [
+            "Rigor técnico",
+            "Atención al detalle"
+          ],
+          "areas_de_mejora": [
+            "Delegar más",
+            "Presentar resultados a dirección"
+          ],
+          "comentario": "Buen año, por encima de lo esperado. Destaca en rigor técnico. A mejorar: delegar más.",
+          "evaluador": "Teresa Lorenzo"
+        },
+        {
+          "anio": 2024,
+          "valoracion": 3,
+          "resultado": "Cumple lo esperado",
+          "fortalezas": [
+            "Fiabilidad en los plazos",
+            "Calma bajo presión"
+          ],
+          "areas_de_mejora": [
+            "Visión de negocio",
+            "Inglés en reuniones"
+          ],
+          "comentario": "Cumple con lo que se espera del puesto. Destaca en fiabilidad en los plazos. A mejorar: visión de negocio.",
+          "evaluador": "Teresa Lorenzo"
+        },
+        {
+          "anio": 2025,
+          "valoracion": 3,
+          "resultado": "Cumple lo esperado",
+          "fortalezas": [
+            "Capacidad de aprendizaje",
+            "Atención al detalle"
+          ],
+          "areas_de_mejora": [
+            "Priorizar cuando hay varias urgencias",
+            "Presentar resultados a dirección"
+          ],
+          "comentario": "Cumple con lo que se espera del puesto. Destaca en capacidad de aprendizaje. A mejorar: priorizar cuando hay varias urgencias.",
+          "evaluador": "Teresa Lorenzo"
+        },
+        {
+          "anio": 2026,
+          "valoracion": 3,
+          "resultado": "Cumple lo esperado",
+          "fortalezas": [
+            "Trabajo en equipo",
+            "Orden y documentación"
+          ],
+          "areas_de_mejora": [
+            "Priorizar cuando hay varias urgencias",
+            "Visión de negocio"
+          ],
+          "comentario": "Cumple con lo que se espera del puesto. Destaca en trabajo en equipo. A mejorar: priorizar cuando hay varias urgencias.",
+          "evaluador": "Teresa Lorenzo"
+        }
+      ],
+      "logros_registrados": [],
+      "feedback_de_companeros": [
+        {
+          "de_persona_id": "R183",
+          "de_nombre": "Camille D.",
+          "coincidencia": "2022-10 – 2024-12",
+          "relacion": "Sin relación registrada",
+          "volveria_a_trabajar": "Sin opinión",
+          "texto": "Coincidimos en Kubbo, en equipos distintos. Confirmo que estaba allí en esas fechas; de su trabajo no puedo opinar con detalle."
+        }
+      ],
+      "recontratable": "Sí"
+    }
+  ]
+}

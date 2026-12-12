@@ -1,0 +1,98 @@
+{
+  "empresa_id": "E008",
+  "nombre": "Lumio",
+  "descripcion": "Empresa de software empresarial (SaaS B2B)",
+  "area": "Tecnología",
+  "tamano": "Pyme (50-250)",
+  "ciudad": "Varias ciudades",
+  "sistema_rrhh": "Meta4",
+  "contacto_rrhh": "personas@lumio.example",
+  "nivel_de_respuesta": "completo",
+  "comparte": [
+    "fechas",
+    "puesto",
+    "responsable",
+    "titulación acreditada",
+    "evaluaciones",
+    "logros registrados",
+    "feedback de compañeros"
+  ],
+  "requiere_consentimiento_del_candidato": true,
+  "nota": "Evaluaciones digitales solo desde 2012. Registro ficticio generado a partir del kit del hackathon.",
+  "empleados": [
+    {
+      "empleado_id": "E008-001",
+      "persona_id": "R198",
+      "nombre": "Beatriz V.",
+      "titulacion_acreditada": [
+        "Grado en Relaciones Laborales",
+        "máster en desarrollo profesional"
+      ],
+      "periodos": [
+        {
+          "puesto_oficial": "Responsable de RRHH de la oficina de Madrid",
+          "departamento": "Personas",
+          "centro": "Madrid",
+          "fecha_alta": "2017-01",
+          "fecha_baja": "2019-12",
+          "tipo_contrato": "Indefinido",
+          "responsable": {
+            "nombre": "Teresa Lorenzo",
+            "persona_id": null
+          },
+          "motivo_baja": "Baja voluntaria",
+          "evidencia": "historial R198#3"
+        }
+      ],
+      "evaluaciones": [
+        {
+          "anio": 2017,
+          "valoracion": 4.5,
+          "resultado": "Excepcional",
+          "fortalezas": [
+            "Autonomía",
+            "Trabajo en equipo"
+          ],
+          "areas_de_mejora": [
+            "Decir que no a lo que queda fuera de alcance"
+          ],
+          "comentario": "Año excelente, referente en el equipo. Destaca en autonomía. A mejorar: decir que no a lo que queda fuera de alcance.",
+          "evaluador": "Teresa Lorenzo"
+        },
+        {
+          "anio": 2018,
+          "valoracion": 4,
+          "resultado": "Supera lo esperado",
+          "fortalezas": [
+            "Orden y documentación",
+            "Rigor técnico"
+          ],
+          "areas_de_mejora": [
+            "Decir que no a lo que queda fuera de alcance",
+            "Planificación a medio plazo"
+          ],
+          "comentario": "Buen año, por encima de lo esperado. Destaca en orden y documentación. A mejorar: decir que no a lo que queda fuera de alcance.",
+          "evaluador": "Teresa Lorenzo"
+        },
+        {
+          "anio": 2019,
+          "valoracion": 4,
+          "resultado": "Supera lo esperado",
+          "fortalezas": [
+            "Autonomía",
+            "Trato con el cliente"
+          ],
+          "areas_de_mejora": [
+            "Priorizar cuando hay varias urgencias",
+            "Avisar antes de los retrasos"
+          ],
+          "comentario": "Lleva sola los recursos humanos de la oficina. Cumple.",
+          "evaluador": "Teresa Lorenzo"
+        }
+      ],
+      "logros_registrados": [],
+      "feedback_de_companeros": [],
+      "recontratable": "Sí"
+    }
+  ]
+}

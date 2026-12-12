@@ -1,0 +1,112 @@
+{
+  "empresa_id": "E043",
+  "nombre": "Meridiano",
+  "descripcion": "Agencia de publicidad multinacional",
+  "area": "Cultura, medios y diseño",
+  "tamano": "Gran empresa (250+)",
+  "ciudad": "Varias ciudades",
+  "sistema_rrhh": "SAP SuccessFactors",
+  "contacto_rrhh": "personas@meridiano.example",
+  "nivel_de_respuesta": "completo",
+  "comparte": [
+    "fechas",
+    "puesto",
+    "responsable",
+    "titulación acreditada",
+    "evaluaciones",
+    "logros registrados",
+    "feedback de compañeros"
+  ],
+  "requiere_consentimiento_del_candidato": true,
+  "nota": "Evaluaciones digitales solo desde 2012. Registro ficticio generado a partir del kit del hackathon.",
+  "empleados": [
+    {
+      "empleado_id": "E043-001",
+      "persona_id": "R114",
+      "nombre": "Silvia N.",
+      "titulacion_acreditada": [
+        "Licenciatura en Publicidad y Relaciones Públicas"
+      ],
+      "periodos": [
+        {
+          "puesto_oficial": "Planificadora de medios",
+          "departamento": "Cultura, medios y diseño",
+          "centro": "Madrid",
+          "fecha_alta": "2008-09",
+          "fecha_baja": "2011-12",
+          "tipo_contrato": "Indefinido",
+          "responsable": {
+            "nombre": "Rocío Maldonado",
+            "persona_id": null
+          },
+          "motivo_baja": "Baja voluntaria",
+          "evidencia": "historial R114#1"
+        }
+      ],
+      "evaluaciones": [],
+      "logros_registrados": [],
+      "feedback_de_companeros": [],
+      "recontratable": null
+    },
+    {
+      "empleado_id": "E043-002",
+      "persona_id": "R168",
+      "nombre": "Ona F.",
+      "titulacion_acreditada": [
+        "Grado en Publicidad",
+        "certificado en comercio electrónico"
+      ],
+      "periodos": [
+        {
+          "puesto_oficial": "Ejecutiva de cuentas",
+          "departamento": "Comercial",
+          "centro": "Barcelona",
+          "fecha_alta": "2014-06",
+          "fecha_baja": "2015-09",
+          "tipo_contrato": "Indefinido",
+          "responsable": {
+            "nombre": "Sergio Cano",
+            "persona_id": null
+          },
+          "motivo_baja": "Reestructuración",
+          "evidencia": "historial R168#1"
+        }
+      ],
+      "evaluaciones": [
+        {
+          "anio": 2014,
+          "valoracion": 3.5,
+          "resultado": "Supera lo esperado",
+          "fortalezas": [
+            "Comunicación con otras áreas",
+            "Trabajo en equipo"
+          ],
+          "areas_de_mejora": [
+            "Visión de negocio",
+            "Planificación a medio plazo"
+          ],
+          "comentario": "Buen año, por encima de lo esperado. Destaca en comunicación con otras áreas. A mejorar: visión de negocio.",
+          "evaluador": "Sergio Cano"
+        },
+        {
+          "anio": 2015,
+          "valoracion": 4,
+          "resultado": "Supera lo esperado",
+          "fortalezas": [
+            "Orden y documentación",
+            "Iniciativa"
+          ],
+          "areas_de_mejora": [
+            "Planificación a medio plazo",
+            "Inglés en reuniones"
+          ],
+          "comentario": "Buen año, por encima de lo esperado. Destaca en orden y documentación. A mejorar: planificación a medio plazo.",
+          "evaluador": "Sergio Cano"
+        }
+      ],
+      "logros_registrados": [],
+      "feedback_de_companeros": [],
+      "recontratable": "Sí"
+    }
+  ]
+}

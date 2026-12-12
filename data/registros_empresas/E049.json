@@ -1,0 +1,188 @@
+{
+  "empresa_id": "E049",
+  "nombre": "Grupo Nutralia",
+  "descripcion": "Multinacional de alimentación y bebidas",
+  "area": "Agroalimentación",
+  "tamano": "Gran empresa (250+)",
+  "ciudad": "Varias ciudades",
+  "sistema_rrhh": "Meta4",
+  "contacto_rrhh": "personas@gruponutralia.example",
+  "nivel_de_respuesta": "completo",
+  "comparte": [
+    "fechas",
+    "puesto",
+    "responsable",
+    "titulación acreditada",
+    "evaluaciones",
+    "logros registrados",
+    "feedback de compañeros"
+  ],
+  "requiere_consentimiento_del_candidato": true,
+  "nota": "Evaluaciones digitales solo desde 2012. Registro ficticio generado a partir del kit del hackathon.",
+  "empleados": [
+    {
+      "empleado_id": "E049-001",
+      "persona_id": "R011",
+      "nombre": "Toni E.",
+      "titulacion_acreditada": [
+        "Grado en Ingeniería Informática",
+        "curso corto de machine learning"
+      ],
+      "periodos": [
+        {
+          "puesto_oficial": "Programa de talento joven (área comercial)",
+          "departamento": "Personas",
+          "centro": "Valencia",
+          "fecha_alta": "2024-01",
+          "fecha_baja": "2026-01",
+          "tipo_contrato": "Indefinido",
+          "responsable": {
+            "nombre": "Pablo Herrero",
+            "persona_id": null
+          },
+          "motivo_baja": "Baja voluntaria (cambio de empresa)",
+          "evidencia": "historial R011#1"
+        }
+      ],
+      "evaluaciones": [
+        {
+          "anio": 2024,
+          "valoracion": 4,
+          "resultado": "Supera lo esperado",
+          "fortalezas": [
+            "Atención al detalle",
+            "Trato con el cliente"
+          ],
+          "areas_de_mejora": [
+            "Delegar más",
+            "Visión de negocio"
+          ],
+          "comentario": "Buen año, por encima de lo esperado. Destaca en atención al detalle. A mejorar: delegar más.",
+          "evaluador": "Pablo Herrero"
+        },
+        {
+          "anio": 2025,
+          "valoracion": 4,
+          "resultado": "Supera lo esperado",
+          "fortalezas": [
+            "Trato con el cliente",
+            "Rigor técnico"
+          ],
+          "areas_de_mejora": [
+            "Priorizar cuando hay varias urgencias",
+            "Dar feedback a su equipo"
+          ],
+          "comentario": "Buen año, por encima de lo esperado. Destaca en trato con el cliente. A mejorar: priorizar cuando hay varias urgencias.",
+          "evaluador": "Pablo Herrero"
+        }
+      ],
+      "logros_registrados": [],
+      "feedback_de_companeros": [],
+      "recontratable": "Sí"
+    },
+    {
+      "empleado_id": "E049-002",
+      "persona_id": "R071",
+      "nombre": "Yolanda S.",
+      "titulacion_acreditada": [
+        "Ingeniería Química",
+        "diploma de estudios avanzados"
+      ],
+      "periodos": [
+        {
+          "puesto_oficial": "Técnica de procesos",
+          "departamento": "Producción",
+          "centro": "Valladolid",
+          "fecha_alta": "2010-10",
+          "fecha_baja": "2013-06",
+          "tipo_contrato": "Indefinido",
+          "responsable": {
+            "nombre": "Nuria Vidal",
+            "persona_id": null
+          },
+          "motivo_baja": "Baja voluntaria (cambio de empresa)",
+          "evidencia": "historial R071#2"
+        }
+      ],
+      "evaluaciones": [
+        {
+          "anio": 2012,
+          "valoracion": 4,
+          "resultado": "Supera lo esperado",
+          "fortalezas": [
+            "Capacidad de aprendizaje",
+            "Autonomía"
+          ],
+          "areas_de_mejora": [
+            "Dar feedback a su equipo",
+            "Priorizar cuando hay varias urgencias"
+          ],
+          "comentario": "Buen año, por encima de lo esperado. Destaca en capacidad de aprendizaje. A mejorar: dar feedback a su equipo.",
+          "evaluador": "Nuria Vidal"
+        },
+        {
+          "anio": 2013,
+          "valoracion": 4,
+          "resultado": "Supera lo esperado",
+          "fortalezas": [
+            "Orden y documentación",
+            "Fiabilidad en los plazos"
+          ],
+          "areas_de_mejora": [
+            "Avisar antes de los retrasos",
+            "Inglés en reuniones"
+          ],
+          "comentario": "Buen año, por encima de lo esperado. Destaca en orden y documentación. A mejorar: avisar antes de los retrasos.",
+          "evaluador": "Nuria Vidal"
+        }
+      ],
+      "logros_registrados": [],
+      "feedback_de_companeros": [],
+      "recontratable": "Sí"
+    },
+    {
+      "empleado_id": "E049-003",
+      "persona_id": "R150",
+      "nombre": "Nerea O.",
+      "titulacion_acreditada": [
+        "Grado en Ingeniería en Diseño Industrial"
+      ],
+      "periodos": [
+        {
+          "puesto_oficial": "Becaria de sostenibilidad (huella de carbono)",
+          "departamento": "Agroalimentación",
+          "centro": "Bilbao",
+          "fecha_alta": "2022-03",
+          "fecha_baja": "2022-08",
+          "tipo_contrato": "Prácticas",
+          "responsable": {
+            "nombre": "Javier Molina",
+            "persona_id": null
+          },
+          "motivo_baja": "Fin de contrato",
+          "evidencia": "historial R150#1"
+        }
+      ],
+      "evaluaciones": [
+        {
+          "anio": 2022,
+          "valoracion": 3.5,
+          "resultado": "Supera lo esperado",
+          "fortalezas": [
+            "Iniciativa",
+            "Orden y documentación"
+          ],
+          "areas_de_mejora": [
+            "Inglés en reuniones",
+            "Planificación a medio plazo"
+          ],
+          "comentario": "Buen año, por encima de lo esperado. Destaca en iniciativa. A mejorar: inglés en reuniones.",
+          "evaluador": "Javier Molina"
+        }
+      ],
+      "logros_registrados": [],
+      "feedback_de_companeros": [],
+      "recontratable": "Sí"
+    }
+  ]
+}

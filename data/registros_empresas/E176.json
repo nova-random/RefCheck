@@ -1,0 +1,143 @@
+{
+  "empresa_id": "E176",
+  "nombre": "Farmacia Croncera",
+  "descripcion": "Oficina de farmacia",
+  "area": "Salud",
+  "tamano": "Pequeña empresa o startup (<50)",
+  "ciudad": "Barcelona",
+  "sistema_rrhh": "Workday",
+  "contacto_rrhh": "personas@farmaciacroncera.example",
+  "nivel_de_respuesta": "completo",
+  "comparte": [
+    "fechas",
+    "puesto",
+    "responsable",
+    "titulación acreditada",
+    "evaluaciones",
+    "logros registrados",
+    "feedback de compañeros"
+  ],
+  "requiere_consentimiento_del_candidato": true,
+  "nota": "Evaluaciones digitales solo desde 2012. Registro ficticio generado a partir del kit del hackathon.",
+  "empleados": [
+    {
+      "empleado_id": "E176-001",
+      "persona_id": "R057",
+      "nombre": "Montse R.",
+      "titulacion_acreditada": [
+        "Licenciatura en Farmacia",
+        "máster en investigación clínica"
+      ],
+      "periodos": [
+        {
+          "puesto_oficial": "Farmacéutica adjunta",
+          "departamento": "Salud",
+          "centro": "Barcelona",
+          "fecha_alta": "1996-06",
+          "fecha_baja": "2001-03",
+          "tipo_contrato": "Indefinido",
+          "responsable": {
+            "nombre": "Carmen Ortega",
+            "persona_id": null
+          },
+          "motivo_baja": "Baja voluntaria (cambio de empresa)",
+          "evidencia": "historial R057#1"
+        }
+      ],
+      "evaluaciones": [],
+      "logros_registrados": [],
+      "feedback_de_companeros": [],
+      "recontratable": null
+    },
+    {
+      "empleado_id": "E176-002",
+      "persona_id": "R058",
+      "nombre": "Valeria T.",
+      "titulacion_acreditada": [
+        "Grado en Farmacia",
+        "doctorado en biotecnología"
+      ],
+      "periodos": [
+        {
+          "puesto_oficial": "Farmacéutica adjunta",
+          "departamento": "Salud",
+          "centro": "Barcelona",
+          "fecha_alta": "2017-07",
+          "fecha_baja": "2020-09",
+          "tipo_contrato": "Indefinido",
+          "responsable": {
+            "nombre": "Raúl Bermejo",
+            "persona_id": null
+          },
+          "motivo_baja": "Baja voluntaria",
+          "evidencia": "historial R058#1"
+        }
+      ],
+      "evaluaciones": [
+        {
+          "anio": 2017,
+          "valoracion": 2.5,
+          "resultado": "Cumple lo esperado",
+          "fortalezas": [
+            "Comunicación con otras áreas",
+            "Rigor técnico"
+          ],
+          "areas_de_mejora": [
+            "Visión de negocio",
+            "Planificación a medio plazo"
+          ],
+          "comentario": "Cumple con lo que se espera del puesto. Destaca en comunicación con otras áreas. A mejorar: visión de negocio.",
+          "evaluador": "Raúl Bermejo"
+        },
+        {
+          "anio": 2018,
+          "valoracion": 2.5,
+          "resultado": "Cumple lo esperado",
+          "fortalezas": [
+            "Orden y documentación",
+            "Calma bajo presión"
+          ],
+          "areas_de_mejora": [
+            "Dar feedback a su equipo",
+            "Priorizar cuando hay varias urgencias"
+          ],
+          "comentario": "Cumple con lo que se espera del puesto. Destaca en orden y documentación. A mejorar: dar feedback a su equipo.",
+          "evaluador": "Raúl Bermejo"
+        },
+        {
+          "anio": 2019,
+          "valoracion": 3,
+          "resultado": "Cumple lo esperado",
+          "fortalezas": [
+            "Orden y documentación",
+            "Trabajo en equipo"
+          ],
+          "areas_de_mejora": [
+            "Delegar más",
+            "Presentar resultados a dirección"
+          ],
+          "comentario": "Cumple con lo que se espera del puesto. Destaca en orden y documentación. A mejorar: delegar más.",
+          "evaluador": "Raúl Bermejo"
+        },
+        {
+          "anio": 2020,
+          "valoracion": 2.5,
+          "resultado": "Cumple lo esperado",
+          "fortalezas": [
+            "Capacidad de aprendizaje",
+            "Comunicación con otras áreas"
+          ],
+          "areas_de_mejora": [
+            "Visión de negocio",
+            "Delegar más"
+          ],
+          "comentario": "Cumple con lo que se espera del puesto. Destaca en capacidad de aprendizaje. A mejorar: visión de negocio.",
+          "evaluador": "Raúl Bermejo"
+        }
+      ],
+      "logros_registrados": [],
+      "feedback_de_companeros": [],
+      "recontratable": "Con reservas"
+    }
+  ]
+}

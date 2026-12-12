@@ -1,0 +1,262 @@
+{
+  "empresa_id": "E009",
+  "nombre": "Banco Alcor",
+  "descripcion": "Gran banco español",
+  "area": "Finanzas y seguros",
+  "tamano": "Gran empresa (250+)",
+  "ciudad": "Varias ciudades",
+  "sistema_rrhh": "Factorial",
+  "contacto_rrhh": "personas@bancoalcor.example",
+  "nivel_de_respuesta": "completo",
+  "comparte": [
+    "fechas",
+    "puesto",
+    "responsable",
+    "titulación acreditada",
+    "evaluaciones",
+    "logros registrados",
+    "feedback de compañeros"
+  ],
+  "requiere_consentimiento_del_candidato": true,
+  "nota": "Evaluaciones digitales solo desde 2012. Registro ficticio generado a partir del kit del hackathon.",
+  "empleados": [
+    {
+      "empleado_id": "E009-001",
+      "persona_id": "R037",
+      "nombre": "Carla V.",
+      "titulacion_acreditada": [
+        "Grado en ADE"
+      ],
+      "periodos": [
+        {
+          "puesto_oficial": "Analista de banca de inversión",
+          "departamento": "Finanzas y seguros",
+          "centro": "Madrid",
+          "fecha_alta": "2021-01",
+          "fecha_baja": "2024-10",
+          "tipo_contrato": "Indefinido",
+          "responsable": {
+            "nombre": "Marta Iglesias",
+            "persona_id": null
+          },
+          "motivo_baja": "Baja voluntaria",
+          "evidencia": "historial R037#2"
+        }
+      ],
+      "evaluaciones": [
+        {
+          "anio": 2021,
+          "valoracion": 3,
+          "resultado": "Cumple lo esperado",
+          "fortalezas": [
+            "Autonomía",
+            "Trabajo en equipo"
+          ],
+          "areas_de_mejora": [
+            "Delegar más",
+            "Priorizar cuando hay varias urgencias"
+          ],
+          "comentario": "Cumple con lo que se espera del puesto. Destaca en autonomía. A mejorar: delegar más.",
+          "evaluador": "Marta Iglesias"
+        },
+        {
+          "anio": 2022,
+          "valoracion": 3.5,
+          "resultado": "Supera lo esperado",
+          "fortalezas": [
+            "Orden y documentación",
+            "Calma bajo presión"
+          ],
+          "areas_de_mejora": [
+            "Presentar resultados a dirección",
+            "Decir que no a lo que queda fuera de alcance"
+          ],
+          "comentario": "Buen año, por encima de lo esperado. Destaca en orden y documentación. A mejorar: presentar resultados a dirección.",
+          "evaluador": "Marta Iglesias"
+        },
+        {
+          "anio": 2023,
+          "valoracion": 3.5,
+          "resultado": "Supera lo esperado",
+          "fortalezas": [
+            "Calma bajo presión",
+            "Orden y documentación"
+          ],
+          "areas_de_mejora": [
+            "Inglés en reuniones",
+            "Avisar antes de los retrasos"
+          ],
+          "comentario": "Buen año, por encima de lo esperado. Destaca en calma bajo presión. A mejorar: inglés en reuniones.",
+          "evaluador": "Marta Iglesias"
+        },
+        {
+          "anio": 2024,
+          "valoracion": 3,
+          "resultado": "Cumple lo esperado",
+          "fortalezas": [
+            "Orden y documentación",
+            "Calma bajo presión"
+          ],
+          "areas_de_mejora": [
+            "Planificación a medio plazo",
+            "Decir que no a lo que queda fuera de alcance"
+          ],
+          "comentario": "Cumple con lo que se espera del puesto. Destaca en orden y documentación. A mejorar: planificación a medio plazo.",
+          "evaluador": "Marta Iglesias"
+        }
+      ],
+      "logros_registrados": [],
+      "feedback_de_companeros": [],
+      "recontratable": "Sí"
+    },
+    {
+      "empleado_id": "E009-002",
+      "persona_id": "R110",
+      "nombre": "Carmen D.",
+      "titulacion_acreditada": [
+        "Licenciatura en ADE (especialidad en marketing)"
+      ],
+      "periodos": [
+        {
+          "puesto_oficial": "Gestora comercial (contrato temporal)",
+          "departamento": "Comercial",
+          "centro": "Madrid",
+          "fecha_alta": "2019-03",
+          "fecha_baja": "2019-09",
+          "tipo_contrato": "Temporal",
+          "responsable": {
+            "nombre": "Carmen Ortega",
+            "persona_id": null
+          },
+          "motivo_baja": "Fin de contrato",
+          "evidencia": "historial R110#3"
+        }
+      ],
+      "evaluaciones": [
+        {
+          "anio": 2019,
+          "valoracion": 3.5,
+          "resultado": "Supera lo esperado",
+          "fortalezas": [
+            "Trato con el cliente",
+            "Fiabilidad en los plazos"
+          ],
+          "areas_de_mejora": [
+            "Inglés en reuniones",
+            "Delegar más"
+          ],
+          "comentario": "Buen año, por encima de lo esperado. Destaca en trato con el cliente. A mejorar: inglés en reuniones.",
+          "evaluador": "Carmen Ortega"
+        }
+      ],
+      "logros_registrados": [],
+      "feedback_de_companeros": [
+        {
+          "de_persona_id": "R151",
+          "de_nombre": "Álvaro M.",
+          "coincidencia": "2019-03 – 2019-09",
+          "relacion": "Sin relación registrada",
+          "volveria_a_trabajar": "Sin opinión",
+          "texto": "Coincidimos en Banco Alcor, en equipos distintos. Confirmo que estaba allí en esas fechas; de su trabajo no puedo opinar con detalle."
+        }
+      ],
+      "recontratable": "Sí"
+    },
+    {
+      "empleado_id": "E009-003",
+      "persona_id": "R151",
+      "nombre": "Álvaro M.",
+      "titulacion_acreditada": [
+        "Bachillerato de Ciencias",
+        "cursos de ventas B2B"
+      ],
+      "periodos": [
+        {
+          "puesto_oficial": "Analista de cumplimiento normativo (KYC)",
+          "departamento": "Finanzas y seguros",
+          "centro": "Madrid",
+          "fecha_alta": "2017-05",
+          "fecha_baja": "2019-02",
+          "tipo_contrato": "Indefinido",
+          "responsable": {
+            "nombre": "Sergio Cano",
+            "persona_id": null
+          },
+          "motivo_baja": "Cambio de puesto o nueva contratación en la empresa",
+          "evidencia": "historial R151#1"
+        },
+        {
+          "puesto_oficial": "Analista de cumplimiento normativo (KYC)",
+          "departamento": "Finanzas y seguros",
+          "centro": "Reino Unido",
+          "fecha_alta": "2019-03",
+          "fecha_baja": "2020-02",
+          "tipo_contrato": "Indefinido",
+          "responsable": {
+            "nombre": "Teresa Lorenzo",
+            "persona_id": null
+          },
+          "motivo_baja": "Reestructuración",
+          "evidencia": "historial R151#2"
+        }
+      ],
+      "evaluaciones": [
+        {
+          "anio": 2017,
+          "valoracion": 4,
+          "resultado": "Supera lo esperado",
+          "fortalezas": [
+            "Comunicación con otras áreas",
+            "Fiabilidad en los plazos"
+          ],
+          "areas_de_mejora": [
+            "Avisar antes de los retrasos",
+            "Dar feedback a su equipo"
+          ],
+          "comentario": "Buen año, por encima de lo esperado. Destaca en comunicación con otras áreas. A mejorar: avisar antes de los retrasos.",
+          "evaluador": "Sergio Cano"
+        },
+        {
+          "anio": 2018,
+          "valoracion": 4.5,
+          "resultado": "Excepcional",
+          "fortalezas": [
+            "Trabajo en equipo",
+            "Formación de compañeros nuevos"
+          ],
+          "areas_de_mejora": [
+            "Dar feedback a su equipo"
+          ],
+          "comentario": "Año excelente, referente en el equipo. Destaca en trabajo en equipo. A mejorar: dar feedback a su equipo.",
+          "evaluador": "Sergio Cano"
+        },
+        {
+          "anio": 2019,
+          "valoracion": 4.5,
+          "resultado": "Excepcional",
+          "fortalezas": [
+            "Comunicación con otras áreas",
+            "Autonomía"
+          ],
+          "areas_de_mejora": [
+            "Presentar resultados a dirección"
+          ],
+          "comentario": "Año excelente, referente en el equipo. Destaca en comunicación con otras áreas. A mejorar: presentar resultados a dirección.",
+          "evaluador": "Teresa Lorenzo"
+        }
+      ],
+      "logros_registrados": [],
+      "feedback_de_companeros": [
+        {
+          "de_persona_id": "R110",
+          "de_nombre": "Carmen D.",
+          "coincidencia": "2019-03 – 2019-09",
+          "relacion": "Sin relación registrada",
+          "volveria_a_trabajar": "Sin opinión",
+          "texto": "Coincidimos en Banco Alcor, en equipos distintos. Confirmo que estaba allí en esas fechas; de su trabajo no puedo opinar con detalle."
+        }
+      ],
+      "recontratable": "Sí"
+    }
+  ]
+}

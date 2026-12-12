@@ -1,0 +1,178 @@
+{
+  "empresa_id": "E010",
+  "nombre": "Banco Meridia",
+  "descripcion": "Gran banco español",
+  "area": "Finanzas y seguros",
+  "tamano": "Gran empresa (250+)",
+  "ciudad": "Varias ciudades",
+  "sistema_rrhh": "Personio",
+  "contacto_rrhh": "personas@bancomeridia.example",
+  "nivel_de_respuesta": "solo_fechas_y_puesto",
+  "comparte": [
+    "fechas",
+    "puesto",
+    "responsable"
+  ],
+  "requiere_consentimiento_del_candidato": true,
+  "nota": "Evaluaciones digitales solo desde 2012. Registro ficticio generado a partir del kit del hackathon.",
+  "empleados": [
+    {
+      "empleado_id": "E010-001",
+      "persona_id": "R019",
+      "nombre": "Begoña L.",
+      "titulacion_acreditada": null,
+      "periodos": [
+        {
+          "puesto_oficial": "Desarrolladora front-end",
+          "departamento": "Tecnología",
+          "centro": "Madrid",
+          "fecha_alta": "2025-12",
+          "fecha_baja": null,
+          "tipo_contrato": "Indefinido",
+          "responsable": {
+            "nombre": "Pablo Herrero",
+            "persona_id": null
+          },
+          "motivo_baja": null,
+          "evidencia": "historial R019#6"
+        }
+      ],
+      "evaluaciones": [],
+      "logros_registrados": [],
+      "feedback_de_companeros": [],
+      "recontratable": null
+    },
+    {
+      "empleado_id": "E010-002",
+      "persona_id": "R034",
+      "nombre": "Inma L.",
+      "titulacion_acreditada": null,
+      "periodos": [
+        {
+          "puesto_oficial": "Gestora comercial",
+          "departamento": "Comercial",
+          "centro": "Sevilla",
+          "fecha_alta": "2005-10",
+          "fecha_baja": "2014-12",
+          "tipo_contrato": "Indefinido",
+          "responsable": {
+            "nombre": "Javier Molina",
+            "persona_id": null
+          },
+          "motivo_baja": "Cambio de puesto o nueva contratación en la empresa",
+          "evidencia": "historial R034#3"
+        },
+        {
+          "puesto_oficial": "Gestora comercial y después de banca personal",
+          "departamento": "Comercial",
+          "centro": "Bilbao",
+          "fecha_alta": "2015-01",
+          "fecha_baja": null,
+          "tipo_contrato": "Indefinido",
+          "responsable": {
+            "nombre": "Sergio Cano",
+            "persona_id": null
+          },
+          "motivo_baja": null,
+          "evidencia": "historial R034#4"
+        }
+      ],
+      "evaluaciones": [],
+      "logros_registrados": [],
+      "feedback_de_companeros": [],
+      "recontratable": null
+    },
+    {
+      "empleado_id": "E010-003",
+      "persona_id": "R035",
+      "nombre": "Jon A.",
+      "titulacion_acreditada": null,
+      "periodos": [
+        {
+          "puesto_oficial": "Gestor comercial",
+          "departamento": "Comercial",
+          "centro": "Bilbao",
+          "fecha_alta": "2023-04",
+          "fecha_baja": "2025-08",
+          "tipo_contrato": "Indefinido",
+          "responsable": {
+            "nombre": "Alberto Sanz",
+            "persona_id": null
+          },
+          "motivo_baja": "Cambio de puesto o nueva contratación en la empresa",
+          "evidencia": "historial R035#5"
+        },
+        {
+          "puesto_oficial": "Gestor de banca personal",
+          "departamento": "Finanzas y seguros",
+          "centro": "Bilbao",
+          "fecha_alta": "2025-09",
+          "fecha_baja": null,
+          "tipo_contrato": "Indefinido",
+          "responsable": {
+            "nombre": "Rocío Maldonado",
+            "persona_id": null
+          },
+          "motivo_baja": null,
+          "evidencia": "historial R035#6"
+        }
+      ],
+      "evaluaciones": [],
+      "logros_registrados": [],
+      "feedback_de_companeros": [],
+      "recontratable": null
+    },
+    {
+      "empleado_id": "E010-004",
+      "persona_id": "R171",
+      "nombre": "Pilar C.",
+      "titulacion_acreditada": null,
+      "periodos": [
+        {
+          "puesto_oficial": "Comercial de factoring",
+          "departamento": "Comercial",
+          "centro": "Madrid",
+          "fecha_alta": "1994-09",
+          "fecha_baja": "2002-06",
+          "tipo_contrato": "Indefinido",
+          "responsable": {
+            "nombre": "Nuria Vidal",
+            "persona_id": null
+          },
+          "motivo_baja": "Reestructuración",
+          "evidencia": "historial R171#1"
+        }
+      ],
+      "evaluaciones": [],
+      "logros_registrados": [],
+      "feedback_de_companeros": [],
+      "recontratable": null
+    },
+    {
+      "empleado_id": "E010-005",
+      "persona_id": "R179",
+      "nombre": "Tomás L.",
+      "titulacion_acreditada": null,
+      "periodos": [
+        {
+          "puesto_oficial": "Técnico del área financiera de la obra social",
+          "departamento": "Finanzas",
+          "centro": "Madrid",
+          "fecha_alta": "1999-09",
+          "fecha_baja": "2003-06",
+          "tipo_contrato": "Indefinido",
+          "responsable": {
+            "nombre": "Alberto Sanz",
+            "persona_id": null
+          },
+          "motivo_baja": "Baja voluntaria",
+          "evidencia": "historial R179#1"
+        }
+      ],
+      "evaluaciones": [],
+      "logros_registrados": [],
+      "feedback_de_companeros": [],
+      "recontratable": null
+    }
+  ]
+}

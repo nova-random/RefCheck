@@ -1,0 +1,113 @@
+{
+  "empresa_id": "E127",
+  "nombre": "Instituto o colegio público · Extranjero (Reino Unido)",
+  "descripcion": "Instituto o colegio público",
+  "area": "Educación",
+  "tamano": "Sector público",
+  "ciudad": "Extranjero (Reino Unido)",
+  "sistema_rrhh": "Meta4",
+  "contacto_rrhh": "personas@institutoocolegiopublicoextranjeroreinounido.example",
+  "nivel_de_respuesta": "completo",
+  "comparte": [
+    "fechas",
+    "puesto",
+    "responsable",
+    "titulación acreditada",
+    "evaluaciones",
+    "logros registrados",
+    "feedback de compañeros"
+  ],
+  "requiere_consentimiento_del_candidato": true,
+  "nota": "Evaluaciones digitales solo desde 2012. Registro ficticio generado a partir del kit del hackathon.",
+  "empleados": [
+    {
+      "empleado_id": "E127-001",
+      "persona_id": "R034",
+      "nombre": "Inma L.",
+      "titulacion_acreditada": [
+        "Licenciatura en Filología Inglesa",
+        "CAP"
+      ],
+      "periodos": [
+        {
+          "puesto_oficial": "Auxiliar de conversación",
+          "departamento": "Educación",
+          "centro": "Reino Unido",
+          "fecha_alta": "2004-09",
+          "fecha_baja": "2005-06",
+          "tipo_contrato": "Indefinido",
+          "responsable": {
+            "nombre": "Rocío Maldonado",
+            "persona_id": null
+          },
+          "motivo_baja": "Baja voluntaria",
+          "evidencia": "historial R034#2"
+        }
+      ],
+      "evaluaciones": [],
+      "logros_registrados": [],
+      "feedback_de_companeros": [],
+      "recontratable": null
+    },
+    {
+      "empleado_id": "E127-002",
+      "persona_id": "R181",
+      "nombre": "Hannah B.",
+      "titulacion_acreditada": [
+        "Grado en Periodismo",
+        "certificado de profesorado"
+      ],
+      "periodos": [
+        {
+          "puesto_oficial": "Profesora de inglés",
+          "departamento": "Educación",
+          "centro": "Reino Unido",
+          "fecha_alta": "2020-09",
+          "fecha_baja": "2021-07",
+          "tipo_contrato": "Indefinido",
+          "responsable": {
+            "nombre": "Elena Quintana",
+            "persona_id": null
+          },
+          "motivo_baja": "Baja voluntaria (cambio de empresa)",
+          "evidencia": "historial R181#2"
+        }
+      ],
+      "evaluaciones": [
+        {
+          "anio": 2020,
+          "valoracion": 3.5,
+          "resultado": "Supera lo esperado",
+          "fortalezas": [
+            "Trabajo en equipo",
+            "Autonomía"
+          ],
+          "areas_de_mejora": [
+            "Visión de negocio",
+            "Delegar más"
+          ],
+          "comentario": "Buen año, por encima de lo esperado. Destaca en trabajo en equipo. A mejorar: visión de negocio.",
+          "evaluador": "Elena Quintana"
+        },
+        {
+          "anio": 2021,
+          "valoracion": 3.5,
+          "resultado": "Supera lo esperado",
+          "fortalezas": [
+            "Capacidad de aprendizaje",
+            "Comunicación con otras áreas"
+          ],
+          "areas_de_mejora": [
+            "Dar feedback a su equipo",
+            "Planificación a medio plazo"
+          ],
+          "comentario": "Buen año, por encima de lo esperado. Destaca en capacidad de aprendizaje. A mejorar: dar feedback a su equipo.",
+          "evaluador": "Elena Quintana"
+        }
+      ],
+      "logros_registrados": [],
+      "feedback_de_companeros": [],
+      "recontratable": "Sí"
+    }
+  ]
+}

@@ -1,0 +1,98 @@
+{
+  "empresa_id": "E184",
+  "nombre": "Universidad pública · Granada",
+  "descripcion": "Universidad pública",
+  "area": "Educación",
+  "tamano": "Sector público",
+  "ciudad": "Granada",
+  "sistema_rrhh": "Workday",
+  "contacto_rrhh": "personas@universidadpublicagranada.example",
+  "nivel_de_respuesta": "solo_fechas_y_puesto",
+  "comparte": [
+    "fechas",
+    "puesto",
+    "responsable"
+  ],
+  "requiere_consentimiento_del_candidato": true,
+  "nota": "Evaluaciones digitales solo desde 2012. Registro ficticio generado a partir del kit del hackathon.",
+  "empleados": [
+    {
+      "empleado_id": "E184-001",
+      "persona_id": "R059",
+      "nombre": "Samira E.",
+      "titulacion_acreditada": null,
+      "periodos": [
+        {
+          "puesto_oficial": "Investigadora predoctoral en bioquímica",
+          "departamento": "Tecnología",
+          "centro": "Granada",
+          "fecha_alta": "2022-10",
+          "fecha_baja": "2025-10",
+          "tipo_contrato": "Indefinido",
+          "responsable": {
+            "nombre": "Marta Iglesias",
+            "persona_id": null
+          },
+          "motivo_baja": "Baja voluntaria (cambio de empresa)",
+          "evidencia": "historial R059#3"
+        }
+      ],
+      "evaluaciones": [],
+      "logros_registrados": [],
+      "feedback_de_companeros": [],
+      "recontratable": null
+    },
+    {
+      "empleado_id": "E184-002",
+      "persona_id": "R188",
+      "nombre": "Adrián C.",
+      "titulacion_acreditada": null,
+      "periodos": [
+        {
+          "puesto_oficial": "Becario de archivo (media jornada)",
+          "departamento": "Educación",
+          "centro": "Granada",
+          "fecha_alta": "2026-01",
+          "fecha_baja": null,
+          "tipo_contrato": "Prácticas",
+          "responsable": {
+            "nombre": "Lucía Ferrer",
+            "persona_id": null
+          },
+          "motivo_baja": null,
+          "evidencia": "historial R188#4"
+        }
+      ],
+      "evaluaciones": [],
+      "logros_registrados": [],
+      "feedback_de_companeros": [],
+      "recontratable": null
+    },
+    {
+      "empleado_id": "E184-003",
+      "persona_id": "R189",
+      "nombre": "Irene V.",
+      "titulacion_acreditada": null,
+      "periodos": [
+        {
+          "puesto_oficial": "Alumna en prácticas en el departamento de bioquímica",
+          "departamento": "Educación",
+          "centro": "Granada",
+          "fecha_alta": "2023-02",
+          "fecha_baja": "2023-06",
+          "tipo_contrato": "Prácticas",
+          "responsable": {
+            "nombre": "Sergio Cano",
+            "persona_id": null
+          },
+          "motivo_baja": "Fin de contrato",
+          "evidencia": "historial R189#1"
+        }
+      ],
+      "evaluaciones": [],
+      "logros_registrados": [],
+      "feedback_de_companeros": [],
+      "recontratable": null
+    }
+  ]
+}

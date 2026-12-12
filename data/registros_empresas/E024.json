@@ -1,0 +1,1029 @@
+{
+  "empresa_id": "E024",
+  "nombre": "Motoria",
+  "descripcion": "Fabricante de automoción y componentes",
+  "area": "Industria y energía",
+  "tamano": "Gran empresa (250+)",
+  "ciudad": "Varias ciudades",
+  "sistema_rrhh": "Personio",
+  "contacto_rrhh": "personas@motoria.example",
+  "nivel_de_respuesta": "completo",
+  "comparte": [
+    "fechas",
+    "puesto",
+    "responsable",
+    "titulación acreditada",
+    "evaluaciones",
+    "logros registrados",
+    "feedback de compañeros"
+  ],
+  "requiere_consentimiento_del_candidato": true,
+  "nota": "Evaluaciones digitales solo desde 2012. Registro ficticio generado a partir del kit del hackathon.",
+  "empleados": [
+    {
+      "empleado_id": "E024-001",
+      "persona_id": "R126",
+      "nombre": "Claudia P.",
+      "titulacion_acreditada": [
+        "Ingeniería técnica industrial (electricidad)",
+        "curso de prevención de riesgos laborales"
+      ],
+      "periodos": [
+        {
+          "puesto_oficial": "Ingeniera de procesos",
+          "departamento": "Producción",
+          "centro": "Vigo",
+          "fecha_alta": "2016-11",
+          "fecha_baja": null,
+          "tipo_contrato": "Indefinido",
+          "responsable": {
+            "nombre": "Camille D.",
+            "persona_id": "R183"
+          },
+          "motivo_baja": null,
+          "evidencia": "historial R126#1"
+        }
+      ],
+      "evaluaciones": [
+        {
+          "anio": 2017,
+          "valoracion": 4,
+          "resultado": "Supera lo esperado",
+          "fortalezas": [
+            "Formación de compañeros nuevos",
+            "Trabajo en equipo"
+          ],
+          "areas_de_mejora": [
+            "Documentar el trabajo",
+            "Inglés en reuniones"
+          ],
+          "comentario": "Buen año, por encima de lo esperado. Destaca en formación de compañeros nuevos. A mejorar: documentar el trabajo.",
+          "evaluador": "Camille D."
+        },
+        {
+          "anio": 2018,
+          "valoracion": 4,
+          "resultado": "Supera lo esperado",
+          "fortalezas": [
+            "Comunicación con otras áreas",
+            "Autonomía"
+          ],
+          "areas_de_mejora": [
+            "Dar feedback a su equipo",
+            "Priorizar cuando hay varias urgencias"
+          ],
+          "comentario": "Buen año, por encima de lo esperado. Destaca en comunicación con otras áreas. A mejorar: dar feedback a su equipo.",
+          "evaluador": "Camille D."
+        },
+        {
+          "anio": 2019,
+          "valoracion": 4,
+          "resultado": "Supera lo esperado",
+          "fortalezas": [
+            "Autonomía",
+            "Rigor técnico"
+          ],
+          "areas_de_mejora": [
+            "Decir que no a lo que queda fuera de alcance",
+            "Presentar resultados a dirección"
+          ],
+          "comentario": "Buen año, por encima de lo esperado. Destaca en autonomía. A mejorar: decir que no a lo que queda fuera de alcance.",
+          "evaluador": "Camille D."
+        },
+        {
+          "anio": 2020,
+          "valoracion": 4,
+          "resultado": "Supera lo esperado",
+          "fortalezas": [
+            "Trato con el cliente",
+            "Atención al detalle"
+          ],
+          "areas_de_mejora": [
+            "Planificación a medio plazo",
+            "Decir que no a lo que queda fuera de alcance"
+          ],
+          "comentario": "Buen año, por encima de lo esperado. Destaca en trato con el cliente. A mejorar: planificación a medio plazo.",
+          "evaluador": "Camille D."
+        },
+        {
+          "anio": 2021,
+          "valoracion": 4.5,
+          "resultado": "Excepcional",
+          "fortalezas": [
+            "Comunicación con otras áreas",
+            "Fiabilidad en los plazos"
+          ],
+          "areas_de_mejora": [
+            "Priorizar cuando hay varias urgencias"
+          ],
+          "comentario": "Año excelente, referente en el equipo. Destaca en comunicación con otras áreas. A mejorar: priorizar cuando hay varias urgencias.",
+          "evaluador": "Camille D."
+        },
+        {
+          "anio": 2022,
+          "valoracion": 4,
+          "resultado": "Supera lo esperado",
+          "fortalezas": [
+            "Iniciativa",
+            "Orden y documentación"
+          ],
+          "areas_de_mejora": [
+            "Presentar resultados a dirección",
+            "Visión de negocio"
+          ],
+          "comentario": "Buen año, por encima de lo esperado. Destaca en iniciativa. A mejorar: presentar resultados a dirección.",
+          "evaluador": "Camille D."
+        },
+        {
+          "anio": 2023,
+          "valoracion": 3.5,
+          "resultado": "Supera lo esperado",
+          "fortalezas": [
+            "Iniciativa",
+            "Comunicación con otras áreas"
+          ],
+          "areas_de_mejora": [
+            "Dar feedback a su equipo",
+            "Delegar más"
+          ],
+          "comentario": "Buen año, por encima de lo esperado. Destaca en iniciativa. A mejorar: dar feedback a su equipo.",
+          "evaluador": "Camille D."
+        },
+        {
+          "anio": 2024,
+          "valoracion": 4,
+          "resultado": "Supera lo esperado",
+          "fortalezas": [
+            "Trato con el cliente",
+            "Calma bajo presión"
+          ],
+          "areas_de_mejora": [
+            "Decir que no a lo que queda fuera de alcance",
+            "Delegar más"
+          ],
+          "comentario": "Buen año, por encima de lo esperado. Destaca en trato con el cliente. A mejorar: decir que no a lo que queda fuera de alcance.",
+          "evaluador": "Camille D."
+        },
+        {
+          "anio": 2025,
+          "valoracion": 4.5,
+          "resultado": "Excepcional",
+          "fortalezas": [
+            "Calma bajo presión",
+            "Autonomía"
+          ],
+          "areas_de_mejora": [
+            "Priorizar cuando hay varias urgencias"
+          ],
+          "comentario": "Año excelente, referente en el equipo. Destaca en calma bajo presión. A mejorar: priorizar cuando hay varias urgencias.",
+          "evaluador": "Camille D."
+        },
+        {
+          "anio": 2026,
+          "valoracion": 4,
+          "resultado": "Supera lo esperado",
+          "fortalezas": [
+            "Rigor técnico",
+            "Trato con el cliente"
+          ],
+          "areas_de_mejora": [
+            "Avisar antes de los retrasos",
+            "Inglés en reuniones"
+          ],
+          "comentario": "Buen año, por encima de lo esperado. Destaca en rigor técnico. A mejorar: avisar antes de los retrasos.",
+          "evaluador": "Camille D."
+        }
+      ],
+      "logros_registrados": [
+        {
+          "anio": 2026,
+          "descripcion": "Participó en el proyecto que redujo el rechazo de una línea de soldadura del 3,1 % al 2,2 %",
+          "papel": "Participante en un trabajo de equipo"
+        }
+      ],
+      "feedback_de_companeros": [
+        {
+          "de_persona_id": "R198",
+          "de_nombre": "Beatriz V.",
+          "coincidencia": "2026-04 – 2026-10",
+          "relacion": "Recruiter y candidato/a (débil)",
+          "volveria_a_trabajar": "Sin opinión",
+          "texto": "Coincidimos en Motoria, en equipos distintos. Confirmo que estaba allí en esas fechas; de su trabajo no puedo opinar con detalle."
+        },
+        {
+          "de_persona_id": "R127",
+          "de_nombre": "Xosé Manuel R.",
+          "coincidencia": "2016-11 – actualidad",
+          "relacion": "Sin relación registrada",
+          "volveria_a_trabajar": "Sin opinión",
+          "texto": "Coincidimos en Motoria, en equipos distintos. Confirmo que estaba allí en esas fechas; de su trabajo no puedo opinar con detalle."
+        },
+        {
+          "de_persona_id": "R136",
+          "de_nombre": "Ainhoa L.",
+          "coincidencia": "2022-06 – 2024-10",
+          "relacion": "Sin relación registrada",
+          "volveria_a_trabajar": "Sin opinión",
+          "texto": "Coincidimos en Motoria, en equipos distintos. Confirmo que estaba allí en esas fechas; de su trabajo no puedo opinar con detalle."
+        }
+      ],
+      "recontratable": "Sí"
+    },
+    {
+      "empleado_id": "E024-002",
+      "persona_id": "R127",
+      "nombre": "Xosé Manuel R.",
+      "titulacion_acreditada": [
+        "Ingeniería técnica industrial (mecánica)"
+      ],
+      "periodos": [
+        {
+          "puesto_oficial": "Ingeniero de procesos de fundición",
+          "departamento": "Producción",
+          "centro": "Vigo",
+          "fecha_alta": "1996-09",
+          "fecha_baja": null,
+          "tipo_contrato": "Indefinido",
+          "responsable": {
+            "nombre": "Joaquín E.",
+            "persona_id": "R194"
+          },
+          "motivo_baja": null,
+          "evidencia": "historial R127#1"
+        }
+      ],
+      "evaluaciones": [
+        {
+          "anio": 2012,
+          "valoracion": 3.5,
+          "resultado": "Supera lo esperado",
+          "fortalezas": [
+            "Formación de compañeros nuevos",
+            "Capacidad de aprendizaje"
+          ],
+          "areas_de_mejora": [
+            "Planificación a medio plazo",
+            "Visión de negocio"
+          ],
+          "comentario": "Buen año, por encima de lo esperado. Destaca en formación de compañeros nuevos. A mejorar: planificación a medio plazo.",
+          "evaluador": "Joaquín E."
+        },
+        {
+          "anio": 2013,
+          "valoracion": 4,
+          "resultado": "Supera lo esperado",
+          "fortalezas": [
+            "Autonomía",
+            "Comunicación con otras áreas"
+          ],
+          "areas_de_mejora": [
+            "Decir que no a lo que queda fuera de alcance",
+            "Avisar antes de los retrasos"
+          ],
+          "comentario": "Buen año, por encima de lo esperado. Destaca en autonomía. A mejorar: decir que no a lo que queda fuera de alcance.",
+          "evaluador": "Joaquín E."
+        },
+        {
+          "anio": 2014,
+          "valoracion": 4,
+          "resultado": "Supera lo esperado",
+          "fortalezas": [
+            "Iniciativa",
+            "Formación de compañeros nuevos"
+          ],
+          "areas_de_mejora": [
+            "Decir que no a lo que queda fuera de alcance",
+            "Delegar más"
+          ],
+          "comentario": "Buen año, por encima de lo esperado. Destaca en iniciativa. A mejorar: decir que no a lo que queda fuera de alcance.",
+          "evaluador": "Joaquín E."
+        },
+        {
+          "anio": 2015,
+          "valoracion": 3.5,
+          "resultado": "Supera lo esperado",
+          "fortalezas": [
+            "Calma bajo presión",
+            "Trabajo en equipo"
+          ],
+          "areas_de_mejora": [
+            "Decir que no a lo que queda fuera de alcance",
+            "Presentar resultados a dirección"
+          ],
+          "comentario": "Buen año, por encima de lo esperado. Destaca en calma bajo presión. A mejorar: decir que no a lo que queda fuera de alcance.",
+          "evaluador": "Joaquín E."
+        },
+        {
+          "anio": 2016,
+          "valoracion": 3.5,
+          "resultado": "Supera lo esperado",
+          "fortalezas": [
+            "Atención al detalle",
+            "Fiabilidad en los plazos"
+          ],
+          "areas_de_mejora": [
+            "Inglés en reuniones",
+            "Presentar resultados a dirección"
+          ],
+          "comentario": "Buen año, por encima de lo esperado. Destaca en atención al detalle. A mejorar: inglés en reuniones.",
+          "evaluador": "Joaquín E."
+        },
+        {
+          "anio": 2017,
+          "valoracion": 4,
+          "resultado": "Supera lo esperado",
+          "fortalezas": [
+            "Capacidad de aprendizaje",
+            "Comunicación con otras áreas"
+          ],
+          "areas_de_mejora": [
+            "Avisar antes de los retrasos",
+            "Inglés en reuniones"
+          ],
+          "comentario": "Buen año, por encima de lo esperado. Destaca en capacidad de aprendizaje. A mejorar: avisar antes de los retrasos.",
+          "evaluador": "Joaquín E."
+        },
+        {
+          "anio": 2018,
+          "valoracion": 3.5,
+          "resultado": "Supera lo esperado",
+          "fortalezas": [
+            "Orden y documentación",
+            "Fiabilidad en los plazos"
+          ],
+          "areas_de_mejora": [
+            "Priorizar cuando hay varias urgencias",
+            "Delegar más"
+          ],
+          "comentario": "Buen año, por encima de lo esperado. Destaca en orden y documentación. A mejorar: priorizar cuando hay varias urgencias.",
+          "evaluador": "Joaquín E."
+        },
+        {
+          "anio": 2019,
+          "valoracion": 4,
+          "resultado": "Supera lo esperado",
+          "fortalezas": [
+            "Trabajo en equipo",
+            "Capacidad de aprendizaje"
+          ],
+          "areas_de_mejora": [
+            "Inglés en reuniones",
+            "Presentar resultados a dirección"
+          ],
+          "comentario": "Buen año, por encima de lo esperado. Destaca en trabajo en equipo. A mejorar: inglés en reuniones.",
+          "evaluador": "Joaquín E."
+        },
+        {
+          "anio": 2020,
+          "valoracion": 4,
+          "resultado": "Supera lo esperado",
+          "fortalezas": [
+            "Atención al detalle",
+            "Trabajo en equipo"
+          ],
+          "areas_de_mejora": [
+            "Dar feedback a su equipo",
+            "Decir que no a lo que queda fuera de alcance"
+          ],
+          "comentario": "Buen año, por encima de lo esperado. Destaca en atención al detalle. A mejorar: dar feedback a su equipo.",
+          "evaluador": "Joaquín E."
+        },
+        {
+          "anio": 2021,
+          "valoracion": 3.5,
+          "resultado": "Supera lo esperado",
+          "fortalezas": [
+            "Rigor técnico",
+            "Iniciativa"
+          ],
+          "areas_de_mejora": [
+            "Visión de negocio",
+            "Avisar antes de los retrasos"
+          ],
+          "comentario": "Buen año, por encima de lo esperado. Destaca en rigor técnico. A mejorar: visión de negocio.",
+          "evaluador": "Joaquín E."
+        },
+        {
+          "anio": 2022,
+          "valoracion": 4,
+          "resultado": "Supera lo esperado",
+          "fortalezas": [
+            "Calma bajo presión",
+            "Trato con el cliente"
+          ],
+          "areas_de_mejora": [
+            "Dar feedback a su equipo",
+            "Avisar antes de los retrasos"
+          ],
+          "comentario": "Buen año, por encima de lo esperado. Destaca en calma bajo presión. A mejorar: dar feedback a su equipo.",
+          "evaluador": "Joaquín E."
+        },
+        {
+          "anio": 2023,
+          "valoracion": 3.5,
+          "resultado": "Supera lo esperado",
+          "fortalezas": [
+            "Calma bajo presión",
+            "Atención al detalle"
+          ],
+          "areas_de_mejora": [
+            "Planificación a medio plazo",
+            "Inglés en reuniones"
+          ],
+          "comentario": "Buen año, por encima de lo esperado. Destaca en calma bajo presión. A mejorar: planificación a medio plazo.",
+          "evaluador": "Joaquín E."
+        },
+        {
+          "anio": 2024,
+          "valoracion": 3.5,
+          "resultado": "Supera lo esperado",
+          "fortalezas": [
+            "Trato con el cliente",
+            "Autonomía"
+          ],
+          "areas_de_mejora": [
+            "Delegar más",
+            "Dar feedback a su equipo"
+          ],
+          "comentario": "Buen año, por encima de lo esperado. Destaca en trato con el cliente. A mejorar: delegar más.",
+          "evaluador": "Joaquín E."
+        },
+        {
+          "anio": 2025,
+          "valoracion": 4,
+          "resultado": "Supera lo esperado",
+          "fortalezas": [
+            "Autonomía",
+            "Rigor técnico"
+          ],
+          "areas_de_mejora": [
+            "Visión de negocio",
+            "Presentar resultados a dirección"
+          ],
+          "comentario": "Buen año, por encima de lo esperado. Destaca en autonomía. A mejorar: visión de negocio.",
+          "evaluador": "Joaquín E."
+        },
+        {
+          "anio": 2026,
+          "valoracion": 3.5,
+          "resultado": "Supera lo esperado",
+          "fortalezas": [
+            "Atención al detalle",
+            "Orden y documentación"
+          ],
+          "areas_de_mejora": [
+            "Delegar más",
+            "Priorizar cuando hay varias urgencias"
+          ],
+          "comentario": "Buen año, por encima de lo esperado. Destaca en atención al detalle. A mejorar: delegar más.",
+          "evaluador": "Joaquín E."
+        }
+      ],
+      "logros_registrados": [
+        {
+          "anio": 2026,
+          "descripcion": "Participó en el arranque de más de 30 referencias nuevas",
+          "papel": "Participante en un trabajo de equipo"
+        }
+      ],
+      "feedback_de_companeros": [
+        {
+          "de_persona_id": "R194",
+          "de_nombre": "Joaquín E.",
+          "coincidencia": "2001-07 – 2016-03",
+          "relacion": "Excompañeros/as (débil)",
+          "volveria_a_trabajar": "Sin opinión",
+          "texto": "Coincidimos en Motoria, en equipos distintos. Confirmo que estaba allí en esas fechas; de su trabajo no puedo opinar con detalle."
+        },
+        {
+          "de_persona_id": "R198",
+          "de_nombre": "Beatriz V.",
+          "coincidencia": "2026-04 – 2026-10",
+          "relacion": "Excompañeros/as (débil)",
+          "volveria_a_trabajar": "Sin opinión",
+          "texto": "Coincidimos en Motoria, en equipos distintos. Confirmo que estaba allí en esas fechas; de su trabajo no puedo opinar con detalle."
+        },
+        {
+          "de_persona_id": "R126",
+          "de_nombre": "Claudia P.",
+          "coincidencia": "2016-11 – actualidad",
+          "relacion": "Sin relación registrada",
+          "volveria_a_trabajar": "Sin opinión",
+          "texto": "Coincidimos en Motoria, en equipos distintos. Confirmo que estaba allí en esas fechas; de su trabajo no puedo opinar con detalle."
+        }
+      ],
+      "recontratable": "Sí"
+    },
+    {
+      "empleado_id": "E024-003",
+      "persona_id": "R136",
+      "nombre": "Ainhoa L.",
+      "titulacion_acreditada": [
+        "FP de grado superior en diseño y amueblamiento",
+        "curso de delineación"
+      ],
+      "periodos": [
+        {
+          "puesto_oficial": "Operaria de montaje (contratos temporales)",
+          "departamento": "Producción",
+          "centro": "Pamplona",
+          "fecha_alta": "2017-09",
+          "fecha_baja": "2018-12",
+          "tipo_contrato": "Temporal",
+          "responsable": {
+            "nombre": "Camille D.",
+            "persona_id": "R183"
+          },
+          "motivo_baja": "Cambio de puesto o nueva contratación en la empresa",
+          "evidencia": "historial R136#1"
+        },
+        {
+          "puesto_oficial": "Operaria de montaje (contratos temporales)",
+          "departamento": "Producción",
+          "centro": "Pamplona",
+          "fecha_alta": "2020-07",
+          "fecha_baja": "2021-05",
+          "tipo_contrato": "Temporal",
+          "responsable": {
+            "nombre": "Guillermo Prats",
+            "persona_id": null
+          },
+          "motivo_baja": "Cambio de puesto o nueva contratación en la empresa",
+          "evidencia": "historial R136#3"
+        },
+        {
+          "puesto_oficial": "Operaria de montaje (contratos temporales)",
+          "departamento": "Producción",
+          "centro": "Pamplona",
+          "fecha_alta": "2022-06",
+          "fecha_baja": "2024-10",
+          "tipo_contrato": "Temporal",
+          "responsable": {
+            "nombre": "Andrés Pascual",
+            "persona_id": null
+          },
+          "motivo_baja": "Cambio de puesto o nueva contratación en la empresa",
+          "evidencia": "historial R136#5"
+        },
+        {
+          "puesto_oficial": "Operaria de producción en cadena de montaje",
+          "departamento": "Producción",
+          "centro": "Pamplona",
+          "fecha_alta": "2024-11",
+          "fecha_baja": null,
+          "tipo_contrato": "Indefinido",
+          "responsable": {
+            "nombre": "Montse Roca",
+            "persona_id": null
+          },
+          "motivo_baja": null,
+          "evidencia": "historial R136#6"
+        }
+      ],
+      "evaluaciones": [
+        {
+          "anio": 2017,
+          "valoracion": 4,
+          "resultado": "Supera lo esperado",
+          "fortalezas": [
+            "Calma bajo presión",
+            "Fiabilidad en los plazos"
+          ],
+          "areas_de_mejora": [
+            "Priorizar cuando hay varias urgencias",
+            "Visión de negocio"
+          ],
+          "comentario": "Buen año, por encima de lo esperado. Destaca en calma bajo presión. A mejorar: priorizar cuando hay varias urgencias.",
+          "evaluador": "Camille D."
+        },
+        {
+          "anio": 2018,
+          "valoracion": 4.5,
+          "resultado": "Excepcional",
+          "fortalezas": [
+            "Fiabilidad en los plazos",
+            "Capacidad de aprendizaje"
+          ],
+          "areas_de_mejora": [
+            "Avisar antes de los retrasos"
+          ],
+          "comentario": "Año excelente, referente en el equipo. Destaca en fiabilidad en los plazos. A mejorar: avisar antes de los retrasos.",
+          "evaluador": "Camille D."
+        },
+        {
+          "anio": 2020,
+          "valoracion": 3.5,
+          "resultado": "Supera lo esperado",
+          "fortalezas": [
+            "Atención al detalle",
+            "Rigor técnico"
+          ],
+          "areas_de_mejora": [
+            "Avisar antes de los retrasos",
+            "Delegar más"
+          ],
+          "comentario": "Buen año, por encima de lo esperado. Destaca en atención al detalle. A mejorar: avisar antes de los retrasos.",
+          "evaluador": "Guillermo Prats"
+        },
+        {
+          "anio": 2021,
+          "valoracion": 4,
+          "resultado": "Supera lo esperado",
+          "fortalezas": [
+            "Calma bajo presión",
+            "Trabajo en equipo"
+          ],
+          "areas_de_mejora": [
+            "Decir que no a lo que queda fuera de alcance",
+            "Inglés en reuniones"
+          ],
+          "comentario": "Buen año, por encima de lo esperado. Destaca en calma bajo presión. A mejorar: decir que no a lo que queda fuera de alcance.",
+          "evaluador": "Guillermo Prats"
+        },
+        {
+          "anio": 2022,
+          "valoracion": 4.5,
+          "resultado": "Excepcional",
+          "fortalezas": [
+            "Comunicación con otras áreas",
+            "Atención al detalle"
+          ],
+          "areas_de_mejora": [
+            "Priorizar cuando hay varias urgencias"
+          ],
+          "comentario": "Año excelente, referente en el equipo. Destaca en comunicación con otras áreas. A mejorar: priorizar cuando hay varias urgencias.",
+          "evaluador": "Andrés Pascual"
+        },
+        {
+          "anio": 2023,
+          "valoracion": 4,
+          "resultado": "Supera lo esperado",
+          "fortalezas": [
+            "Atención al detalle",
+            "Orden y documentación"
+          ],
+          "areas_de_mejora": [
+            "Planificación a medio plazo",
+            "Priorizar cuando hay varias urgencias"
+          ],
+          "comentario": "Buen año, por encima de lo esperado. Destaca en atención al detalle. A mejorar: planificación a medio plazo.",
+          "evaluador": "Andrés Pascual"
+        },
+        {
+          "anio": 2024,
+          "valoracion": 4,
+          "resultado": "Supera lo esperado",
+          "fortalezas": [
+            "Autonomía",
+            "Capacidad de aprendizaje"
+          ],
+          "areas_de_mejora": [
+            "Delegar más",
+            "Inglés en reuniones"
+          ],
+          "comentario": "Buen año, por encima de lo esperado. Destaca en autonomía. A mejorar: delegar más.",
+          "evaluador": "Andrés Pascual"
+        },
+        {
+          "anio": 2025,
+          "valoracion": 4,
+          "resultado": "Supera lo esperado",
+          "fortalezas": [
+            "Trabajo en equipo",
+            "Trato con el cliente"
+          ],
+          "areas_de_mejora": [
+            "Inglés en reuniones",
+            "Documentar el trabajo"
+          ],
+          "comentario": "Buen año, por encima de lo esperado. Destaca en trabajo en equipo. A mejorar: inglés en reuniones.",
+          "evaluador": "Montse Roca"
+        },
+        {
+          "anio": 2026,
+          "valoracion": 4,
+          "resultado": "Supera lo esperado",
+          "fortalezas": [
+            "Autonomía",
+            "Fiabilidad en los plazos"
+          ],
+          "areas_de_mejora": [
+            "Priorizar cuando hay varias urgencias",
+            "Planificación a medio plazo"
+          ],
+          "comentario": "Buen año, por encima de lo esperado. Destaca en autonomía. A mejorar: priorizar cuando hay varias urgencias.",
+          "evaluador": "Montse Roca"
+        }
+      ],
+      "logros_registrados": [],
+      "feedback_de_companeros": [
+        {
+          "de_persona_id": "R183",
+          "de_nombre": "Camille D.",
+          "coincidencia": "2018-03 – 2018-12",
+          "relacion": "Excompañeros/as (débil)",
+          "volveria_a_trabajar": "Sin opinión",
+          "texto": "Coincidimos en Motoria, en equipos distintos. Confirmo que estaba allí en esas fechas; de su trabajo no puedo opinar con detalle."
+        },
+        {
+          "de_persona_id": "R198",
+          "de_nombre": "Beatriz V.",
+          "coincidencia": "2026-04 – 2026-10",
+          "relacion": "Excompañeros/as (débil)",
+          "volveria_a_trabajar": "Sin opinión",
+          "texto": "Coincidimos en Motoria, en equipos distintos. Confirmo que estaba allí en esas fechas; de su trabajo no puedo opinar con detalle."
+        },
+        {
+          "de_persona_id": "R126",
+          "de_nombre": "Claudia P.",
+          "coincidencia": "2022-06 – 2024-10",
+          "relacion": "Sin relación registrada",
+          "volveria_a_trabajar": "Sin opinión",
+          "texto": "Coincidimos en Motoria, en equipos distintos. Confirmo que estaba allí en esas fechas; de su trabajo no puedo opinar con detalle."
+        }
+      ],
+      "recontratable": "Sí"
+    },
+    {
+      "empleado_id": "E024-004",
+      "persona_id": "R183",
+      "nombre": "Camille D.",
+      "titulacion_acreditada": [
+        "Máster en Marketing",
+        "máster executive en tecnología y gestión"
+      ],
+      "periodos": [
+        {
+          "puesto_oficial": "Responsable de marketing de producto",
+          "departamento": "Tecnología",
+          "centro": "Madrid",
+          "fecha_alta": "2018-03",
+          "fecha_baja": "2019-06",
+          "tipo_contrato": "Indefinido",
+          "responsable": {
+            "nombre": "Rocío Maldonado",
+            "persona_id": null
+          },
+          "motivo_baja": "Baja voluntaria",
+          "evidencia": "historial R183#3"
+        }
+      ],
+      "evaluaciones": [
+        {
+          "anio": 2018,
+          "valoracion": 3.5,
+          "resultado": "Supera lo esperado",
+          "fortalezas": [
+            "Atención al detalle",
+            "Formación de compañeros nuevos"
+          ],
+          "areas_de_mejora": [
+            "Inglés en reuniones",
+            "Documentar el trabajo"
+          ],
+          "comentario": "Buen año, por encima de lo esperado. Destaca en atención al detalle. A mejorar: inglés en reuniones.",
+          "evaluador": "Rocío Maldonado"
+        },
+        {
+          "anio": 2019,
+          "valoracion": 4,
+          "resultado": "Supera lo esperado",
+          "fortalezas": [
+            "Fiabilidad en los plazos",
+            "Formación de compañeros nuevos"
+          ],
+          "areas_de_mejora": [
+            "Documentar el trabajo",
+            "Planificación a medio plazo"
+          ],
+          "comentario": "Buen año, por encima de lo esperado. Destaca en fiabilidad en los plazos. A mejorar: documentar el trabajo.",
+          "evaluador": "Rocío Maldonado"
+        }
+      ],
+      "logros_registrados": [],
+      "feedback_de_companeros": [
+        {
+          "de_persona_id": "R136",
+          "de_nombre": "Ainhoa L.",
+          "coincidencia": "2018-03 – 2018-12",
+          "relacion": "Excompañeros/as (débil)",
+          "volveria_a_trabajar": "Sin opinión",
+          "texto": "Coincidimos en Motoria, en equipos distintos. Confirmo que estaba allí en esas fechas; de su trabajo no puedo opinar con detalle."
+        },
+        {
+          "de_persona_id": "R126",
+          "de_nombre": "Claudia P.",
+          "coincidencia": "2018-03 – 2019-06",
+          "relacion": "Sin relación registrada",
+          "volveria_a_trabajar": "Sin opinión",
+          "texto": "Coincidimos en Motoria, en equipos distintos. Confirmo que estaba allí en esas fechas; de su trabajo no puedo opinar con detalle."
+        },
+        {
+          "de_persona_id": "R127",
+          "de_nombre": "Xosé Manuel R.",
+          "coincidencia": "2018-03 – 2019-06",
+          "relacion": "Sin relación registrada",
+          "volveria_a_trabajar": "Sin opinión",
+          "texto": "Coincidimos en Motoria, en equipos distintos. Confirmo que estaba allí en esas fechas; de su trabajo no puedo opinar con detalle."
+        }
+      ],
+      "recontratable": "Sí"
+    },
+    {
+      "empleado_id": "E024-005",
+      "persona_id": "R194",
+      "nombre": "Joaquín E.",
+      "titulacion_acreditada": [
+        "FP de segundo grado en calderería"
+      ],
+      "periodos": [
+        {
+          "puesto_oficial": "Peón y oficial de calderería",
+          "departamento": "Industria y energía",
+          "centro": "Zaragoza",
+          "fecha_alta": "1986-09",
+          "fecha_baja": "1999-05",
+          "tipo_contrato": "Indefinido",
+          "responsable": {
+            "nombre": "Raúl Bermejo",
+            "persona_id": null
+          },
+          "motivo_baja": "Cambio de puesto o nueva contratación en la empresa",
+          "evidencia": "historial R194#1"
+        },
+        {
+          "puesto_oficial": "Técnico de desarrollo de producto",
+          "departamento": "Tecnología",
+          "centro": "Francia",
+          "fecha_alta": "1999-06",
+          "fecha_baja": "2001-06",
+          "tipo_contrato": "Indefinido",
+          "responsable": {
+            "nombre": "Elena Quintana",
+            "persona_id": null
+          },
+          "motivo_baja": "Cambio de puesto o nueva contratación en la empresa",
+          "evidencia": "historial R194#2"
+        },
+        {
+          "puesto_oficial": "Jefe de sección de desarrollo de producto",
+          "departamento": "Tecnología",
+          "centro": "Zaragoza",
+          "fecha_alta": "2001-07",
+          "fecha_baja": "2016-03",
+          "tipo_contrato": "Indefinido",
+          "responsable": {
+            "nombre": "Guillermo Prats",
+            "persona_id": null
+          },
+          "motivo_baja": "Baja voluntaria",
+          "evidencia": "historial R194#3"
+        }
+      ],
+      "evaluaciones": [
+        {
+          "anio": 2012,
+          "valoracion": 3.5,
+          "resultado": "Supera lo esperado",
+          "fortalezas": [
+            "Trabajo en equipo",
+            "Orden y documentación"
+          ],
+          "areas_de_mejora": [
+            "Inglés en reuniones",
+            "Avisar antes de los retrasos"
+          ],
+          "comentario": "Buen año, por encima de lo esperado. Destaca en trabajo en equipo. A mejorar: inglés en reuniones.",
+          "evaluador": "Guillermo Prats"
+        },
+        {
+          "anio": 2013,
+          "valoracion": 3.5,
+          "resultado": "Supera lo esperado",
+          "fortalezas": [
+            "Fiabilidad en los plazos",
+            "Formación de compañeros nuevos"
+          ],
+          "areas_de_mejora": [
+            "Inglés en reuniones",
+            "Planificación a medio plazo"
+          ],
+          "comentario": "Buen año, por encima de lo esperado. Destaca en fiabilidad en los plazos. A mejorar: inglés en reuniones.",
+          "evaluador": "Guillermo Prats"
+        },
+        {
+          "anio": 2014,
+          "valoracion": 3,
+          "resultado": "Cumple lo esperado",
+          "fortalezas": [
+            "Orden y documentación",
+            "Trato con el cliente"
+          ],
+          "areas_de_mejora": [
+            "Priorizar cuando hay varias urgencias",
+            "Visión de negocio"
+          ],
+          "comentario": "Cumple con lo que se espera del puesto. Destaca en orden y documentación. A mejorar: priorizar cuando hay varias urgencias.",
+          "evaluador": "Guillermo Prats"
+        },
+        {
+          "anio": 2015,
+          "valoracion": 3,
+          "resultado": "Cumple lo esperado",
+          "fortalezas": [
+            "Trabajo en equipo",
+            "Atención al detalle"
+          ],
+          "areas_de_mejora": [
+            "Inglés en reuniones",
+            "Delegar más"
+          ],
+          "comentario": "Cumple con lo que se espera del puesto. Destaca en trabajo en equipo. A mejorar: inglés en reuniones.",
+          "evaluador": "Guillermo Prats"
+        }
+      ],
+      "logros_registrados": [],
+      "feedback_de_companeros": [
+        {
+          "de_persona_id": "R127",
+          "de_nombre": "Xosé Manuel R.",
+          "coincidencia": "2001-07 – 2016-03",
+          "relacion": "Excompañeros/as (débil)",
+          "volveria_a_trabajar": "Sin opinión",
+          "texto": "Coincidimos en Motoria, en equipos distintos. Confirmo que estaba allí en esas fechas; de su trabajo no puedo opinar con detalle."
+        }
+      ],
+      "recontratable": "Sí"
+    },
+    {
+      "empleado_id": "E024-006",
+      "persona_id": "R198",
+      "nombre": "Beatriz V.",
+      "titulacion_acreditada": [
+        "Grado en Relaciones Laborales",
+        "máster en desarrollo profesional"
+      ],
+      "periodos": [
+        {
+          "puesto_oficial": "HR business partner",
+          "departamento": "Personas",
+          "centro": "Madrid",
+          "fecha_alta": "2026-04",
+          "fecha_baja": "2026-10",
+          "tipo_contrato": "Indefinido",
+          "responsable": {
+            "nombre": "Guillermo Prats",
+            "persona_id": null
+          },
+          "motivo_baja": "Baja voluntaria",
+          "evidencia": "historial R198#5"
+        }
+      ],
+      "evaluaciones": [
+        {
+          "anio": 2026,
+          "valoracion": 4,
+          "resultado": "Supera lo esperado",
+          "fortalezas": [
+            "Rigor técnico",
+            "Trato con el cliente"
+          ],
+          "areas_de_mejora": [
+            "Dar feedback a su equipo",
+            "Presentar resultados a dirección"
+          ],
+          "comentario": "Seis meses como HR business partner de planta. Baja voluntaria para trabajar por su cuenta. No ocupó ningún puesto directivo.",
+          "evaluador": "Guillermo Prats"
+        }
+      ],
+      "logros_registrados": [],
+      "feedback_de_companeros": [
+        {
+          "de_persona_id": "R126",
+          "de_nombre": "Claudia P.",
+          "coincidencia": "2026-04 – 2026-10",
+          "relacion": "Recruiter y candidato/a (débil)",
+          "volveria_a_trabajar": "Sí",
+          "texto": "Coincidimos unos meses en Motoria. Era la HR business partner de planta; directora no fue."
+        },
+        {
+          "de_persona_id": "R127",
+          "de_nombre": "Xosé Manuel R.",
+          "coincidencia": "2026-04 – 2026-10",
+          "relacion": "Excompañeros/as (débil)",
+          "volveria_a_trabajar": "Sin opinión",
+          "texto": "Coincidimos en Motoria, en equipos distintos. Confirmo que estaba allí en esas fechas; de su trabajo no puedo opinar con detalle."
+        },
+        {
+          "de_persona_id": "R136",
+          "de_nombre": "Ainhoa L.",
+          "coincidencia": "2026-04 – 2026-10",
+          "relacion": "Excompañeros/as (débil)",
+          "volveria_a_trabajar": "Sin opinión",
+          "texto": "Coincidimos en Motoria, en equipos distintos. Confirmo que estaba allí en esas fechas; de su trabajo no puedo opinar con detalle."
+        }
+      ],
+      "recontratable": "Sí"
+    }
+  ]
+}
