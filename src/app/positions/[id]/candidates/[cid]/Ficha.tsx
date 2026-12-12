@@ -175,85 +175,93 @@ export function Ficha({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [automatico, pendiente, candidato.referentes]);
 
-  return (
-    <>
-      <AgentPanel agente={agente} perfil={perfil} sinAgente={sinAgente} />
-      <CandidateProfile
-        perfil={perfil}
-        migas={migas}
-        referencias={contactos.some((ct) => ct.estado === "respondido") ? "replied" : contactos.some((ct) => ct.estado !== "borrador") ? "asked" : "none"}
-      />
-      <section className="mx-auto w-full max-w-4xl px-4 pb-16 sm:px-7" aria-labelledby="referees">
-        <div className={`${tarjeta} flex flex-col gap-4 p-5`}>
-          <div className="flex flex-wrap items-start justify-between gap-3">
-            <div className="flex max-w-2xl flex-col gap-1">
-              <h2 id="referees" className="text-lg font-semibold text-ink">
-                Reference check
-              </h2>
-              <p className="text-sm text-muted">
-                People who worked with them, invited to a short conversation with our assistant about what the records couldn&apos;t
-                confirm. Nobody at {actual ? <strong>{actual}</strong> : "their current company"} is ever contacted,
-                and the invitation never says which company or role is hiring.
-              </p>
-            </div>
-            {/* Only when there is someone to ask about something, and it isn't going out on its own. */}
-            {!nadaQuePreguntar && !preguntados && (!automatico || (!!error && !ocupado)) && (
-              <button
-                type="button"
-                className={btn1}
-                disabled={!!ocupado || pendiente}
-                title={pendiente ? "Wait for the agent: it is also finding ex-colleagues in Nova." : undefined}
-                onClick={() => enviar({ accion: "preguntar" })}
-              >
-                {ocupado === "preguntar" && <Spinner />}
-                {contactos.length ? "Ask again" : "Ask referees"}
-              </button>
-            )}
-          </div>
+  const repliedCount = contactos.filter((ct) => ct.estado === "respondido").length;
+  const askedCount = contactos.filter((ct) => ct.estado !== "borrador").length;
+  const refereesLabel =
+    repliedCount > 0 ? `${repliedCount} replied` : askedCount > 0 ? `${askedCount} waiting` : contactos.length > 0 ? `${contactos.length}` : undefined;
 
-          {error && <Aviso>{error}</Aviso>}
-
-          {buscandoEmails && (
-            <p className="flex items-center gap-2 text-sm text-muted">
-              <Spinner /> Looking up the referees&apos; email addresses in Nova…
-            </p>
-          )}
-
-          {automatico && !error && (
-            <p className="flex items-center gap-2 text-sm text-muted">
-              {(pendiente || ocupado === "preguntar") && <Spinner />}
-              {pendiente
-                ? "Some critical claims are still open: if the agent can't confirm them, we'll ask referees as soon as it finishes."
-                : "Asking referees about the critical claims we couldn't verify…"}
-            </p>
-          )}
-
-          {nadaQuePreguntar && (
-            <p className="text-sm text-muted">
-              Nothing to ask: every open claim is either confirmed by data, at the current company, or at a stage with nobody who
-              overlapped. They go to the interview questions.
-            </p>
-          )}
-
-          {contactos.length > 0 && (
-            <ul className="flex flex-col">
-              {contactos.map((ct) => (
-                <Referente
-                  key={ct.id}
-                  ct={ct}
-                  ocupado={ocupado === ct.id}
-                  bloqueado={!!ocupado}
-                  buscandoEmail={buscandoEmails}
-                  onReintentar={() => enviar({ accion: "reintentar", contactoId: ct.id })}
-                  onEmail={(direccion) => enviar({ accion: "email", contactoId: ct.id, direccion })}
-                  onLlamar={() => enviar({ accion: "llamar", contactoId: ct.id })}
-                />
-              ))}
-            </ul>
-          )}
+  const refereesPanel = (
+    <section aria-labelledby="referees" className={`${tarjeta} flex flex-col gap-4 p-5`}>
+      <div className="flex flex-wrap items-start justify-between gap-3">
+        <div className="flex max-w-2xl flex-col gap-1">
+          <h2 id="referees" className="text-lg font-semibold text-ink">
+            Reference check
+          </h2>
+          <p className="text-sm text-muted">
+            People who worked with them, invited to a short conversation with our assistant about what the records couldn&apos;t
+            confirm. Nobody at {actual ? <strong>{actual}</strong> : "their current company"} is ever contacted,
+            and the invitation never says which company or role is hiring.
+          </p>
         </div>
-      </section>
-    </>
+        {/* Only when there is someone to ask about something, and it isn't going out on its own. */}
+        {!nadaQuePreguntar && !preguntados && (!automatico || (!!error && !ocupado)) && (
+          <button
+            type="button"
+            className={btn1}
+            disabled={!!ocupado || pendiente}
+            title={pendiente ? "Wait for the agent: it is also finding ex-colleagues in Nova." : undefined}
+            onClick={() => enviar({ accion: "preguntar" })}
+          >
+            {ocupado === "preguntar" && <Spinner />}
+            {contactos.length ? "Ask again" : "Ask referees"}
+          </button>
+        )}
+      </div>
+
+      {error && <Aviso>{error}</Aviso>}
+
+      {buscandoEmails && (
+        <p className="flex items-center gap-2 text-sm text-muted">
+          <Spinner /> Looking up the referees&apos; email addresses in Nova…
+        </p>
+      )}
+
+      {automatico && !error && (
+        <p className="flex items-center gap-2 text-sm text-muted">
+          {(pendiente || ocupado === "preguntar") && <Spinner />}
+          {pendiente
+            ? "Some critical claims are still open: if the agent can't confirm them, we'll ask referees as soon as it finishes."
+            : "Asking referees about the critical claims we couldn't verify…"}
+        </p>
+      )}
+
+      {nadaQuePreguntar && (
+        <p className="text-sm text-muted">
+          Nothing to ask: every open claim is either confirmed by data, at the current company, or at a stage with nobody who
+          overlapped. They go to the interview questions.
+        </p>
+      )}
+
+      {contactos.length > 0 && (
+        <ul className="flex flex-col">
+          {contactos.map((ct) => (
+            <Referente
+              key={ct.id}
+              ct={ct}
+              ocupado={ocupado === ct.id}
+              bloqueado={!!ocupado}
+              buscandoEmail={buscandoEmails}
+              onReintentar={() => enviar({ accion: "reintentar", contactoId: ct.id })}
+              onEmail={(direccion) => enviar({ accion: "email", contactoId: ct.id, direccion })}
+                  onLlamar={() => enviar({ accion: "llamar", contactoId: ct.id })}
+            />
+          ))}
+        </ul>
+      )}
+    </section>
+  );
+
+  return (
+    <CandidateProfile
+      perfil={perfil}
+      migas={migas}
+      posId={posId}
+      candId={candidato.id}
+      referencias={repliedCount > 0 ? "replied" : askedCount > 0 ? "asked" : "none"}
+      agentBanner={<AgentPanel agente={agente} perfil={perfil} sinAgente={sinAgente} />}
+      refereesSection={refereesPanel}
+      refereesLabel={refereesLabel}
+    />
   );
 }
 

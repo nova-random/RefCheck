@@ -136,7 +136,7 @@ export function FromAts({
         {c.nombre}
         {!c.usada && <span className="sr-only"> (not used by your company)</span>}
       </span>
-      {c.conectado && <span aria-label="connected" className="h-[9px] w-[9px] rounded-[1px] bg-ok" />}
+      {c.conectado && <span aria-label="connected" className="h-[9px] w-[9px] rounded-full bg-ok" />}
     </button>
   );
   // Compact layout: chips that wrap onto new lines, never a sideways scroll. The platforms the company
@@ -238,12 +238,12 @@ export function FromAts({
           )}
           <details className="text-[13px]">
             <summary className="inline-flex min-h-11 cursor-pointer items-center font-semibold text-accent">See the API call</summary>
-            <p className="mb-1.5 break-all font-mono text-xs text-ink">
+            <p className="mb-1.5 break-all font-code text-xs text-ink">
               {b.peticion.metodo} {b.peticion.url}
               <br />
               <span className="text-muted">Auth: {b.peticion.auth}</span>
             </p>
-            <pre className="max-h-72 overflow-auto rounded-panel bg-paper p-3 font-mono text-[11px] leading-relaxed text-ink">
+            <pre className="max-h-72 overflow-auto rounded-panel bg-paper p-3 font-code text-[11px] leading-relaxed text-ink">
               {JSON.stringify(b.bruto, null, 2)}
             </pre>
           </details>

@@ -343,7 +343,7 @@ function Ofertas({ ofertas, solicitadas, solicitar }: { ofertas: Oferta[]; solic
                         {op.texto}
                       </span>
                     </div>
-                    <div className="mt-2 h-2 overflow-hidden rounded-[1px] bg-rule" role="img" aria-label={`${o.verificacion}% of what this job asks for is verified on your CV`}>
+                    <div className="mt-2 h-2 overflow-hidden rounded-full bg-rule" role="img" aria-label={`${o.verificacion}% of what this job asks for is verified on your CV`}>
                       <div className="h-full bg-ink" style={{ width: `${o.verificacion}%` }} />
                     </div>
                     <p className="mt-1.5 text-[13px] leading-snug text-muted">of what this job asks for is verified on your CV</p>

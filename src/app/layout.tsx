@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Figtree } from "next/font/google";
+import { Geist, Geist_Mono } from "next/font/google";
 import { connection } from "next/server";
 import { Suspense } from "react";
 import { Account } from "@/components/Account";
@@ -7,11 +7,11 @@ import { AppShell, Menu, MenuExtras } from "@/components/Sidebar";
 import { DEMO, hayCuentas, miRol, quienSoy } from "@/lib/auth";
 import "./globals.css";
 
-// Figtree: a round, friendly face; figures use its tabular numerals.
-const figtree = Figtree({ variable: "--font-figtree", subsets: ["latin"] });
+const ui = Geist({ variable: "--font-ui", subsets: ["latin"] });
+const uiMono = Geist_Mono({ variable: "--font-ui-mono", subsets: ["latin"] });
 
 export const metadata: Metadata = {
-  title: "Fast check",
+  title: "RefCheck",
   description: "Check your candidates' CVs against the professional network and validate what matters first",
 };
 
@@ -30,7 +30,7 @@ async function ExtrasPorRol() {
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="en" className={`${figtree.variable} h-full antialiased`}>
+    <html lang="en" className={`${ui.variable} ${uiMono.variable} h-full antialiased`}>
       <body className="flex min-h-full flex-col bg-paper text-ink">
         <AppShell
           menu={

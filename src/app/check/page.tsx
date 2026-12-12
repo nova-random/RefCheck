@@ -102,7 +102,7 @@ export default function ComprobarCv() {
   return (
     <div className="min-h-full text-ink">
       <div className="mx-auto max-w-6xl px-6 pt-8">
-        <h1 className="text-3xl font-bold tracking-[-0.02em]">Check a CV</h1>
+        <h1 className="text-[40px] max-sm:text-[30px] font-semibold tracking-[-0.022em] leading-[1.08]">Check a CV</h1>
         <p className="mt-1.5 text-[15px] text-muted">Check a single CV against the network in seconds, and see who to ask.</p>
       </div>
 
@@ -144,7 +144,7 @@ export default function ComprobarCv() {
               value={texto}
               onChange={(e) => setTexto(e.target.value)}
               placeholder="Paste the CV text here, or upload a PDF."
-              className="h-80 resize-y rounded-control border border-control-border p-3 font-mono text-xs leading-relaxed"
+              className="h-80 resize-y rounded-control border border-control-border p-3 text-[13.5px] leading-relaxed"
             />
             <div className="flex flex-wrap items-center justify-between gap-3">
               <input
@@ -156,7 +156,7 @@ export default function ComprobarCv() {
               <button
                 onClick={comprobar}
                 disabled={cargando || (!texto.trim() && !fichero)}
-                className="rounded-control bg-ink px-4 py-2 text-sm font-medium text-white hover:bg-accent-hover disabled:opacity-40"
+                className="rounded-control bg-ink px-4 py-2 text-sm font-medium text-paper hover:bg-accent-hover disabled:opacity-40"
               >
                 {cargando ? "Checking…" : "Check"}
               </button>

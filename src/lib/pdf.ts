@@ -156,7 +156,7 @@ export class Lienzo {
       return obj(`<< /Type /Page /Parent ${raizPaginas} 0 R /MediaBox [0 0 ${ANCHO} ${ALTO}] /Resources ${recursos} /Contents ${flujo} 0 R >>`);
     });
     objetos[raizPaginas - 1] = `<< /Type /Pages /Kids [${ids.map((i) => `${i} 0 R`).join(" ")}] /Count ${ids.length} >>`;
-    const info = obj(`<< /Title (${escapar(winAnsi(titulo))}) /Producer (Fast check) >>`);
+    const info = obj(`<< /Title (${escapar(winAnsi(titulo))}) /Producer (RefCheck) >>`);
     const catalogo = obj(`<< /Type /Catalog /Pages ${raizPaginas} 0 R >>`);
 
     let pdf = "%PDF-1.4\n%\xe2\xe3\xcf\xd3\n";

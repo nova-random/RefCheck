@@ -49,7 +49,7 @@ export function metadatosRecurso(origen: string) {
     authorization_servers: [origen],
     bearer_methods_supported: ["header"],
     scopes_supported: ["fastcheck"],
-    resource_name: "Fast check",
+    resource_name: "RefCheck",
   };
 }
 

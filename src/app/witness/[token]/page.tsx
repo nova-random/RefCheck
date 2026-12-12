@@ -8,7 +8,7 @@ import { WitnessVoice } from "@/components/fc/WitnessVoice";
 import { hayVoz } from "@/lib/elevenlabs";
 import { conversacionTestigo } from "@/lib/testigo";
 
-export const metadata: Metadata = { title: "A question about a former colleague · Fast check" };
+export const metadata: Metadata = { title: "A question about a former colleague · RefCheck" };
 
 async function Contenido({ params }: { params: Promise<{ token: string }> }) {
   const { token } = await params;
@@ -26,7 +26,7 @@ async function Contenido({ params }: { params: Promise<{ token: string }> }) {
   // With the ElevenLabs agent configured it is a call, on a screen of its own; otherwise the scripted text conversation.
   if (hayVoz)
     return (
-      <div className="fixed inset-0 z-50 flex flex-col overflow-y-auto bg-ink">
+      <div className="fixed inset-0 z-50 flex flex-col overflow-y-auto bg-paper">
         <WitnessVoice conversacion={c} token={token} />
       </div>
     );

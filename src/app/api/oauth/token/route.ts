@@ -1,5 +1,5 @@
 // POST /api/oauth/token — the assistant trades the one-time code (plus its PKCE verifier) for an access
-// token. The token is a Fast check key named after the assistant, listed and revocable in "Connect AI".
+// token. The token is a RefCheck key named after the assistant, listed and revocable in "Connect AI".
 import { canjearCodigo, CORS, ErrorOAuth } from "@/lib/oauth";
 
 async function campos(request: Request): Promise<Record<string, string>> {

@@ -1,197 +1,198 @@
 "use client";
-// Overview: where the recruiter lands after signing in. Three figures, how much of what the CVs say holds
-// up, each job's applicants by verdict, and what needs someone now. Deliberately short: the detail lives
-// inside each job.
+// Home, in two blocks. "Today": how many candidates need the recruiter, who they are and why, beside the
+// running totals. "Jobs": one widget per job with how its applicants split by verdict.
 import Link from "next/link";
-import { useMemo } from "react";
-import { COLOR, FilasApiladas, Leyenda } from "@/components/charts";
-import { Aviso, btn1, Cargando } from "@/components/ui";
-import { usePosiciones } from "@/lib/client";
-import { alertas, cifras, filasCandidatos, lineas, veredictosPorTrabajo, type Alerta } from "@/lib/dashboard";
+import { useMemo, useState } from "react";
+import { DecisionBadge } from "@/components/DecisionControl";
+import { Aviso, BarraVeredictos, btn1, btn2, Cargando, ChipVeredicto, Estado, filaTabla, pagina, Spinner, tabla, tarjeta, td, th, tSeccion } from "@/components/ui";
+import { api, usePosiciones } from "@/lib/client";
+import { filasCandidatos, veredictosPorTrabajo, type FilaCandidato } from "@/lib/dashboard";
+import { useDecisions } from "@/lib/decisions";
 
-const pct = (v: number, t: number) => (t ? Math.round((v / t) * 100) : 0);
+const ORDEN_NIVEL = { alta: 0, sin_comprobar: 1, media: 2, baja: 3 } as const;
+const clave = (f: FilaCandidato) => `${f.p.id}:${f.c.id}`;
+const perfil = (f: FilaCandidato) => `/positions/${f.p.id}/candidates/${f.c.id}`;
+const plural = (n: number, uno: string, varios = `${uno}s`) => `${n} ${n === 1 ? uno : varios}`;
+const mayuscula = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 
-const PARTES_VEREDICTO = [
-  { texto: "Consistent", color: COLOR.bien },
-  { texto: "Review", color: COLOR.aviso },
-  { texto: "High risk", color: COLOR.grave },
-  { texto: "Not checked", color: COLOR.vacio },
-];
+export default function Inicio() {
+  const { posiciones, error, recargar } = usePosiciones();
+  const { getDecision } = useDecisions();
+  const [comprobando, setComprobando] = useState<string | null>(null);
+  const [fallo, setFallo] = useState<string | null>(null);
 
-export default function Overview() {
-  const { posiciones, error } = usePosiciones();
   const d = useMemo(() => {
     if (!posiciones) return null;
-    const filas = filasCandidatos(posiciones);
-    const l = lineas(filas);
+    const todas = filasCandidatos(posiciones).sort(
+      (a, b) => ORDEN_NIVEL[a.prioridad.nivel] - ORDEN_NIVEL[b.prioridad.nivel] || b.prioridad.puntos - a.prioridad.puntos,
+    );
     return {
-      cifras: cifras(posiciones, filas),
-      alertas: alertas(posiciones, filas),
-      lineas: l,
-      totalLineas: l.confirmada + l.corroborable + l.no_verificable + l.contradicha,
-      veredictos: veredictosPorTrabajo(posiciones),
+      todas,
+      atencion: todas.filter((f) => f.prioridad.nivel !== "baja"),
+      listos: todas.filter((f) => f.prioridad.nivel === "baja").length,
+      comprobados: todas.filter((f) => f.c.estado === "listo" && f.c.resultado).length,
+      riesgo: todas.filter((f) => f.c.resultado?.veredicto === "Alto riesgo").length,
+      trabajos: veredictosPorTrabajo(posiciones),
     };
   }, [posiciones]);
 
-  return (
-    <main className="mx-auto flex w-full max-w-5xl flex-col gap-10 px-6 pb-20 pt-10">
-      <header className="flex flex-wrap items-end justify-between gap-4">
-        <div className="flex min-w-72 flex-1 flex-col gap-1.5">
-          <h1 className="text-[34px] font-bold leading-tight tracking-[-0.03em]">Overview</h1>
-          <p className="text-[16px] text-muted">
-            {d && d.cifras.candidatos
-              ? `You are hiring for ${d.cifras.trabajos} ${d.cifras.trabajos === 1 ? "job" : "jobs"}, with ${d.cifras.candidatos} ${d.cifras.candidatos === 1 ? "applicant" : "applicants"} in all.`
-              : "How your hiring is going, and what needs you."}
-          </p>
-        </div>
-        <Link href="/positions" className={btn1}>
-          Go to my jobs
-        </Link>
-      </header>
+  async function comprobar(f: FilaCandidato) {
+    setComprobando(clave(f));
+    setFallo(null);
+    try {
+      await api(`/api/positions/${f.p.id}/candidates/${f.c.id}/check`, { method: "POST", body: new FormData() });
+      await recargar();
+    } catch (e) {
+      setFallo((e as Error).message);
+    } finally {
+      setComprobando(null);
+    }
+  }
 
+  return (
+    <main className={`${pagina} gap-10`}>
       {error && <Aviso>{error}</Aviso>}
+      {fallo && <Aviso>{fallo}</Aviso>}
       {!posiciones && !error && <Cargando />}
 
-      {posiciones && d && posiciones.length === 0 && (
-        <section className="flex flex-col items-start gap-3 rounded-panel bg-surface p-8 shadow-soft">
-          <h2 className="text-lg font-semibold">Start with your jobs</h2>
-          <p className="max-w-lg text-sm text-muted">
-            Bring in the jobs you are hiring for. Add applicants and every line of their CVs gets checked before the interview.
+      {d && posiciones?.length === 0 && (
+        <section className={`${tarjeta} flex flex-col items-start gap-3 p-8`}>
+          <h1 className={tSeccion}>Start with your open jobs</h1>
+          <p className="max-w-lg text-sm leading-relaxed text-muted">
+            Import your postings or paste a job description. Add the applicants and every claim in their CV is checked for you.
           </p>
           <Link href="/import" className={btn1}>
-            Import jobs
+            Add job
           </Link>
         </section>
       )}
 
-      {posiciones && d && posiciones.length > 0 && (
-        <>
-          <section aria-label="Key figures" className="grid grid-cols-1 gap-8 border-y border-rule py-8 sm:grid-cols-3">
-            <Cifra titulo="CVs checked" valor={d.cifras.comprobados} de={d.cifras.candidatos} />
-            <Cifra titulo="CV lines verified" valor={d.lineas.confirmada} de={d.totalLineas} />
-            <Cifra titulo="Applicants to look at first" valor={d.cifras.validarPrimero} nota={d.cifras.altoRiesgo ? `${d.cifras.altoRiesgo} high risk` : "None at high risk"} />
-          </section>
-
-          <div className="grid grid-cols-1 gap-10 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
-            <section aria-labelledby="t-lineas" className="flex flex-col gap-5">
-              <Titulo id="t-lineas" titulo="What the CVs say" nota="Every job a CV lists, against the network's records" />
-              <div className="flex items-center gap-6">
-                <Anillo valor={d.lineas.confirmada} de={d.totalLineas} />
-                <ul className="flex flex-1 flex-col gap-2.5 text-sm">
-                  <Linea color={COLOR.bien} texto="Confirmed" valor={d.lineas.confirmada} />
-                  <Linea color={COLOR.azulMedio} texto="Someone can confirm" valor={d.lineas.corroborable} />
-                  <Linea color={COLOR.vacio} texto="Couldn't verify" valor={d.lineas.no_verificable} />
-                  <Linea color={COLOR.grave} texto="Contradicted" valor={d.lineas.contradicha} />
-                </ul>
-              </div>
-            </section>
-
-            <section aria-labelledby="t-trabajos" className="flex flex-col gap-5">
-              <Titulo id="t-trabajos" titulo="Applicants by job" nota="What the check said about each one. Open a job to see them." />
-              <FilasApiladas
-                unidad={["applicant", "applicants"]}
-                partes={PARTES_VEREDICTO}
-                filas={d.veredictos.map(({ p, n }) => ({
-                  id: p.id,
-                  texto: p.titulo,
-                  href: `/positions/${p.id}`,
-                  valores: [n.Consistente, n.Revisar, n["Alto riesgo"], n.sin],
-                }))}
-              />
-              <Leyenda partes={PARTES_VEREDICTO} />
-            </section>
+      {d && d.todas.length > 0 && (
+        <section aria-labelledby="t-hoy" className="flex flex-col gap-5">
+          <h1 id="t-hoy" className="max-w-4xl text-[48px] font-semibold leading-[1.07] tracking-[-0.025em] max-lg:text-[40px] max-sm:text-[30px]">
+            {d.atencion.length ? `${plural(d.atencion.length, "candidate")} ${d.atencion.length === 1 ? "needs" : "need"} a look.` : "Nothing needs you today."}{" "}
+            <span className="text-muted">
+              {d.listos ? `${d.listos} ${d.listos === 1 ? "is" : "are"} clear to interview.` : `${d.comprobados} of ${d.todas.length} CVs checked.`}
+            </span>
+          </h1>
+          <p className="flex flex-wrap gap-x-6 gap-y-1 text-[17px]">
+            {d.riesgo > 0 && <Cifra href="/candidates?status=high-risk">{d.riesgo} high risk</Cifra>}
+            <Cifra href="/candidates?status=ready">{d.listos} clear to interview</Cifra>
+            <Cifra href="/candidates">
+              {d.comprobados} of {d.todas.length} CVs checked
+            </Cifra>
+          </p>
+          <div className="mt-8 flex min-w-0 flex-col gap-4">
+              <h2 className={tSeccion}>Waiting on you.</h2>
+              {d.atencion.length === 0 ? (
+                <p className="text-[15px] text-muted">Nothing is waiting on you. Every checked CV holds up.</p>
+              ) : (
+                <div className={`${tarjeta} overflow-x-auto px-6 py-1`}>
+                  <table className={tabla}>
+                    <thead>
+                      <tr>
+                        <th scope="col" className={th}>Candidate</th>
+                        <th scope="col" className={th}>Why</th>
+                        <th scope="col" className={th}>Job</th>
+                        <th scope="col" className={`${th} text-right`}>
+                          <span className="sr-only">Action</span>
+                        </th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {d.atencion.map((f) => {
+                        const sin = f.prioridad.nivel === "sin_comprobar";
+                        return (
+                          <tr key={clave(f)} className={filaTabla}>
+                            <th scope="row" className={`${td} whitespace-nowrap font-normal`}>
+                              <span className="flex items-center gap-2">
+                                {/* The whole row opens the candidate; the link's ::after covers it. */}
+                                <Link href={sin ? `/positions/${f.p.id}` : perfil(f)} className="font-semibold text-ink after:absolute after:inset-0">
+                                  {f.c.nombre}
+                                </Link>
+                                <ChipVeredicto veredicto={f.c.resultado?.veredicto ?? null} />
+                                <DecisionBadge decision={getDecision(f.p.id, f.c.id)} />
+                              </span>
+                            </th>
+                            <td className={`${td} max-w-[22rem] text-muted`}>
+                              <span className="line-clamp-1" title={sin ? undefined : f.prioridad.titular}>
+                                {sin ? (f.c.estado === "error" ? (f.c.error ?? "The CV couldn't be read") : "CV received, not checked yet") : mayuscula(f.prioridad.titular)}
+                              </span>
+                            </td>
+                            <td className={`${td} whitespace-nowrap text-muted`}>{f.p.titulo}</td>
+                            <td className={`${td} text-right`}>
+                              {sin && f.c.estado !== "error" ? (
+                                <button type="button" onClick={() => comprobar(f)} disabled={comprobando === clave(f)} className={`${btn2} relative z-10`}>
+                                  {comprobando === clave(f) && <Spinner />}
+                                  {comprobando === clave(f) ? "Checking" : "Check CV"}
+                                </button>
+                              ) : (
+                                <span aria-hidden className="text-muted group-hover:text-ink">
+                                  →
+                                </span>
+                              )}
+                            </td>
+                          </tr>
+                        );
+                      })}
+                    </tbody>
+                  </table>
+                </div>
+              )}
           </div>
+        </section>
+      )}
 
-          <section aria-labelledby="t-avisos" className="flex flex-col gap-4">
-            <Titulo id="t-avisos" titulo="Needs you" nota={d.alertas.length ? undefined : "Nothing is waiting for you right now."} />
-            {d.alertas.length > 0 && (
-              <ul className="overflow-hidden rounded-panel bg-surface shadow-soft">
-                {d.alertas.slice(0, 5).map((a) => (
-                  <FilaAlerta key={a.id} a={a} />
-                ))}
-              </ul>
-            )}
-          </section>
-        </>
+      {d && d.trabajos.length > 0 && (
+        <section aria-labelledby="t-resumen" className="flex flex-col gap-4">
+          <div className="flex items-center justify-between gap-3">
+            <h2 id="t-resumen" className={tSeccion}>
+              Your jobs.
+            </h2>
+            <Link href="/positions" className={btn2}>
+              All jobs
+            </Link>
+          </div>
+          <ul className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
+            {d.trabajos.map(({ p, n }) => {
+              const total = p.candidatos.length;
+              return (
+                <li key={p.id} className={`${tarjeta} group relative flex flex-col gap-4 p-6 transition-shadow duration-200 hover:shadow-[0_8px_30px_-12px_rgb(0_0_0/0.18)]`}>
+                  <div className="flex items-start justify-between gap-3">
+                    <div className="flex min-w-0 flex-col">
+                      <Link href={`/positions/${p.id}`} className="truncate text-[19px] font-semibold tracking-[-0.015em] after:absolute after:inset-0">
+                        {p.titulo}
+                      </Link>
+                      <span className="truncate text-[14px] text-muted">{[p.departamento, p.ubicacion].filter(Boolean).join(" · ")}</span>
+                    </div>
+                    <span aria-hidden className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-side text-[15px] text-ink/70 group-hover:bg-ink group-hover:text-surface">›</span>
+                  </div>
+                  <p className="text-[32px] font-semibold leading-none tracking-[-0.02em] tabular-nums">
+                    {total} <span className="text-[14px] font-normal tracking-normal text-muted">{total === 1 ? "applicant" : "applicants"}</span>
+                  </p>
+                  <BarraVeredictos ok={n.Consistente} revisar={n.Revisar} riesgo={n["Alto riesgo"]} sin={n.sin} />
+                  <div className="flex min-h-5 flex-wrap gap-x-4 gap-y-1">
+                    {n["Alto riesgo"] > 0 && <Estado tono="riesgo">{n["Alto riesgo"]} high risk</Estado>}
+                    {n.Revisar > 0 && <Estado tono="revisar">{n.Revisar} to review</Estado>}
+                    {n.sin > 0 && <Estado tono="ninguno">{n.sin} not checked</Estado>}
+                    {total > 0 && !n["Alto riesgo"] && !n.Revisar && !n.sin && <Estado tono="ok">{plural(total, "CV")} consistent</Estado>}
+                    {total === 0 && <span className="text-[13px] text-muted">No applicants yet</span>}
+                  </div>
+                </li>
+              );
+            })}
+          </ul>
+        </section>
       )}
     </main>
   );
 }
 
-function Titulo({ id, titulo, nota }: { id: string; titulo: string; nota?: string }) {
+/** A figure said as a link to the list behind it, the way a product page says "Learn more ›". */
+function Cifra({ href, children }: { href: string; children: React.ReactNode }) {
   return (
-    <div className="flex flex-col gap-1">
-      <h2 id={id} className="text-xl font-bold tracking-[-0.015em]">
-        {titulo}
-      </h2>
-      {nota && <p className="text-sm text-muted">{nota}</p>}
-    </div>
-  );
-}
-
-function Cifra({ titulo, valor, de, nota }: { titulo: string; valor: number; de?: number; nota?: string }) {
-  return (
-    <div className="flex flex-col gap-1">
-      <p className="text-sm text-muted">{titulo}</p>
-      <p className="text-[52px] font-bold leading-none tracking-[-0.04em] tabular-nums">
-        {valor}
-        {de !== undefined && <span className="ml-1.5 text-xl font-medium tracking-normal text-muted">of {de}</span>}
-      </p>
-      <p className="text-sm text-muted">{nota ?? (de !== undefined ? `${pct(valor, de)}%` : "")}</p>
-    </div>
-  );
-}
-
-/** A ring: the share of CV lines the network confirms. */
-function Anillo({ valor, de }: { valor: number; de: number }) {
-  const r = 52;
-  const c = 2 * Math.PI * r;
-  const p = de ? valor / de : 0;
-  return (
-    <svg width="136" height="136" viewBox="0 0 136 136" role="img" aria-label={`${pct(valor, de)}% of CV lines confirmed`} className="shrink-0">
-      <circle cx="68" cy="68" r={r} fill="none" stroke="var(--color-rule)" strokeWidth="12" />
-      <circle
-        cx="68"
-        cy="68"
-        r={r}
-        fill="none"
-        stroke="var(--color-ok)"
-        strokeWidth="12"
-        strokeLinecap="round"
-        strokeDasharray={`${c * p} ${c}`}
-        transform="rotate(-90 68 68)"
-      />
-      <text x="68" y="66" textAnchor="middle" dominantBaseline="middle" className="fill-ink text-[28px] font-bold" style={{ letterSpacing: "-0.03em" }}>
-        {pct(valor, de)}%
-      </text>
-      <text x="68" y="88" textAnchor="middle" className="fill-muted text-[11px]">
-        confirmed
-      </text>
-    </svg>
-  );
-}
-
-function Linea({ color, texto, valor }: { color: string; texto: string; valor: number }) {
-  return (
-    <li className="flex items-center gap-2.5">
-      <span aria-hidden className="h-2.5 w-2.5 rounded-full" style={{ background: color }} />
-      <span className="flex-1 text-muted">{texto}</span>
-      <span className="font-semibold tabular-nums">{valor}</span>
-    </li>
-  );
-}
-
-function FilaAlerta({ a }: { a: Alerta }) {
-  return (
-    <li className="border-t border-rule first:border-0">
-      <Link href={a.href} className="group flex items-center gap-4 px-5 py-4 hover:bg-none-tint">
-        <span aria-hidden className={`h-2.5 w-2.5 shrink-0 rounded-full ${a.tono === "rojo" ? "bg-risk" : a.tono === "ambar" ? "bg-review" : "bg-control-border"}`} />
-        <span className="flex min-w-0 flex-1 flex-col">
-          <span className="text-[15px] font-semibold">{a.titulo}</span>
-          <span className="truncate text-[13px] text-muted">{a.detalle}</span>
-        </span>
-        <span className="shrink-0 text-sm font-semibold text-ink group-hover:underline">{a.accion}</span>
-      </Link>
-    </li>
+    <Link href={href} className="text-accent hover:underline">
+      {children} <span aria-hidden>›</span>
+    </Link>
   );
 }

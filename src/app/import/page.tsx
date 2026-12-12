@@ -56,7 +56,7 @@ export default function Importar() {
     <main className="mx-auto flex w-full max-w-6xl flex-col gap-5 px-6 pb-14 pt-5">
       <div className="flex flex-col gap-2.5">
         <Miga pasos={[{ href: "/positions", texto: "My jobs" }, { texto: "Import" }]} />
-        <h1 className="text-3xl font-bold tracking-[-0.02em]">Import jobs</h1>
+        <h1 className="text-[40px] max-sm:text-[30px] font-semibold tracking-[-0.022em] leading-[1.08]">Import jobs</h1>
         <p className="text-[15px] text-muted">
           Bring in your postings as they are published. Claude reads each one and works out what to validate first in the CVs.
         </p>
@@ -179,8 +179,8 @@ function DesdePlataforma() {
   return (
     <section aria-labelledby="plat" className={`${tarjeta} flex flex-col gap-4 p-5`}>
       <div className="flex flex-col gap-1">
-        <h2 id="plat" className="text-[17px] font-bold">
-          1. Bring them from a platform
+        <h2 id="plat" className="text-[17px] font-semibold">
+          Bring them from a platform
         </h2>
         <p className="text-[13px] text-muted">
           {!empresa
@@ -249,7 +249,7 @@ function DesdePlataforma() {
         <div className="flex flex-col">
           <div className="flex flex-col gap-1.5 pb-2">
             <div className="flex flex-wrap items-center justify-between gap-3">
-              <h2 className="text-[17px] font-bold">2. Choose which to bring in</h2>
+              <h2 className="text-[17px] font-semibold"> Choose which to bring in</h2>
               <span className="text-[13px] text-muted">
                 {total > ofertas.length ? `The first ${ofertas.length} of ${total}` : `${ofertas.length} distinct postings`}
               </span>
@@ -379,7 +379,7 @@ function DesdeOferta() {
 
   return (
     <section aria-labelledby="pegar" className={`${tarjeta} flex flex-col gap-3 p-5`}>
-      <h2 id="pegar" className="text-[17px] font-bold">
+      <h2 id="pegar" className="text-[17px] font-semibold">
         Just one posting?
       </h2>
       <p className="text-sm text-ink">
@@ -485,7 +485,7 @@ function AMano() {
   const [error, setError] = useState<string | null>(null);
   return (
     <section id="mano" aria-labelledby="mano-h" className={`${tarjeta} flex scroll-mt-6 flex-col gap-3 bg-paper p-5`}>
-      <h2 id="mano-h" className="text-[17px] font-bold">
+      <h2 id="mano-h" className="text-[17px] font-semibold">
         Not published yet?
       </h2>
       <p className="text-sm text-ink">Type the role and, if you like, what you are looking for in your own words. Claude works out what to validate first.</p>

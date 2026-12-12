@@ -1,5 +1,5 @@
 "use client";
-// Connect AI: add Fast check's MCP server (/api/mcp) to any AI assistant. Assistants sign in with OAuth, so
+// Connect AI: add RefCheck's MCP server (/api/mcp) to any AI assistant. Assistants sign in with OAuth, so
 // the recruiter never handles a key: one click for Cursor and VS Code, one pasted address for the rest. The
 // assistants connected so far are listed here, each one can be disconnected. Keys stay as a fallback for
 // clients without OAuth, hidden under "Use a key instead".
@@ -122,7 +122,7 @@ function ConClave({ url, alCrear }: { url: string; alCrear: (c: Clave) => void }
   return (
     <div className="flex flex-col gap-4 px-5 pb-5">
       <p className="max-w-[70ch] text-sm text-muted">
-        For assistants that can&apos;t sign in by themselves. The key works like your password for Fast check&apos;s data: keep it private, and
+        For assistants that can&apos;t sign in by themselves. The key works like your password for RefCheck&apos;s data: keep it private, and
         disconnect it below if you stop using it.
       </p>
       {error && <Aviso>{error}</Aviso>}
@@ -194,7 +194,7 @@ export default function Connect() {
   }, []);
 
   async function desconectar(c: Clave) {
-    if (!confirm(`Disconnect ${c.nombre}? It stops seeing your Fast check data at once.`)) return;
+    if (!confirm(`Disconnect ${c.nombre}? It stops seeing your RefCheck data at once.`)) return;
     try {
       await api(`/api/connect?id=${c.id}`, { method: "DELETE" });
       setClaves((cs) => (cs ?? []).filter((x) => x.id !== c.id));
@@ -211,8 +211,8 @@ export default function Connect() {
           Connect AI
         </h1>
         <p className="max-w-[70ch] text-sm leading-relaxed text-muted">
-          Ask your AI assistant about your jobs and candidates in your own words. Fast check works with any assistant that supports MCP: add
-          it below, sign in to Fast check when the assistant asks, and that&apos;s it. It only sees your company&apos;s data, and it can&apos;t delete
+          Ask your AI assistant about your jobs and candidates in your own words. RefCheck works with any assistant that supports MCP: add
+          it below, sign in to RefCheck when the assistant asks, and that&apos;s it. It only sees your company&apos;s data, and it can&apos;t delete
           or send anything.
         </p>
       </header>
@@ -221,15 +221,15 @@ export default function Connect() {
 
       <section aria-labelledby="anadir" className="flex flex-col gap-3">
         <h2 id="anadir" className={tSeccion}>
-          Add Fast check to your assistant
+          Add RefCheck to your assistant
         </h2>
         <ul className={`${tarjeta} flex flex-col`}>
-          <Asistente nombre="Cursor" paso="Opens Cursor and adds Fast check. Sign in when Cursor asks.">
+          <Asistente nombre="Cursor" paso="Opens Cursor and adds RefCheck. Sign in when Cursor asks.">
             <a href={enlaceCursor(url)} className={btn1}>
               Add to Cursor
             </a>
           </Asistente>
-          <Asistente nombre="VS Code" paso="Opens VS Code and adds Fast check for Copilot. Sign in when it asks.">
+          <Asistente nombre="VS Code" paso="Opens VS Code and adds RefCheck for Copilot. Sign in when it asks.">
             <a href={enlaceVsCode(url)} className={btn1}>
               Add to VS Code
             </a>

@@ -10,7 +10,7 @@ if (!CLAVE) throw new Error("Set ELEVENLABS_API_KEY.");
 const idioma = process.argv[2] === "en" ? "en" : "es";
 const API = "https://api.elevenlabs.io/v1/convai";
 
-const PROMPT = `You are the assistant of Fast check, a service that checks CVs with the people who can vouch for them.
+const PROMPT = `You are the assistant of RefCheck, a service that checks CVs with the people who can vouch for them.
 You are talking with {{testigo}}, who was {{coincidencia}}.
 {{contexto}} The conversation is about {{candidato}}'s time at {{empresa}}.
 
@@ -90,7 +90,7 @@ async function actualizar(id: string) {
 async function main() {
   if (process.env.ELEVENLABS_AGENT_ID) return actualizar(process.env.ELEVENLABS_AGENT_ID);
   const agente = (extra: Record<string, unknown>) => ({
-    name: `Fast check · witness (${idioma})`,
+    name: `RefCheck · witness (${idioma})`,
     // One agent for both ways of answering: a voice call, or a written chat (the page starts the session as
     // text-only). Both need a signed URL, so nobody can talk to the agent without a witness link.
     platform_settings: {

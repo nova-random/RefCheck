@@ -1,4 +1,4 @@
-// The sign-in page's flow icons, drawn for Fast check rather than taken from a set: one 24px grid, 1.5px
+// The sign-in page's flow icons, drawn for RefCheck rather than taken from a set: one 24px grid, 1.5px
 // stroke in the current colour, square caps and mitred corners, so they read like the square state
 // markers and the ruled lines of the report (DESIGN.md §3, §8). Decorative: the text next to each says
 // what it means.

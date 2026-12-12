@@ -1,4 +1,4 @@
-// /api/mcp — the Fast check MCP server (Streamable HTTP, stateless: one server per request).
+// /api/mcp — the RefCheck MCP server (Streamable HTTP, stateless: one server per request).
 // Authorization: Bearer fc_… — a personal key made in "Connect AI" (/connect). The request runs with
 // a session of the key's owner, so RLS shows it only that person's company. See lib/mcp-server.ts.
 import { WebStandardStreamableHTTPServerTransport } from "@modelcontextprotocol/sdk/server/webStandardStreamableHttp.js";
@@ -18,23 +18,23 @@ const rechazo = (request: Request, status: number, mensaje: string) =>
       headers: {
         ...CORS,
         ...(status === 401
-          ? { "WWW-Authenticate": `Bearer realm="Fast check", resource_metadata="${new URL(request.url).origin}/.well-known/oauth-protected-resource"` }
+          ? { "WWW-Authenticate": `Bearer realm="RefCheck", resource_metadata="${new URL(request.url).origin}/.well-known/oauth-protected-resource"` }
           : {}),
       },
     },
   );
 
 async function manejar(request: Request) {
-  if (!hayCuentas) return rechazo(request, 503, "This Fast check has no accounts configured.");
+  if (!hayCuentas) return rechazo(request, 503, "This RefCheck has no accounts configured.");
   const clave = request.headers.get("authorization")?.match(/^Bearer\s+(\S+)$/i)?.[1];
-  if (!clave) return rechazo(request, 401, "Sign in to Fast check to connect (OAuth), or send a key from Connect AI as 'Authorization: Bearer fc_…'.");
+  if (!clave) return rechazo(request, 401, "Sign in to RefCheck to connect (OAuth), or send a key from Connect AI as 'Authorization: Bearer fc_…'.");
   let token: string | null;
   try {
     token = await sesionDeClave(clave);
   } catch {
     return rechazo(request, 502, "Couldn't open a session for this key. Try again in a moment.");
   }
-  if (!token) return rechazo(request, 401, "That key isn't valid or was revoked. Create a new one in Fast check → Connect AI.");
+  if (!token) return rechazo(request, 401, "That key isn't valid or was revoked. Create a new one in RefCheck → Connect AI.");
 
   const origen = new URL(request.url).origin;
   return conToken(token, async () => {

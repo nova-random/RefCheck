@@ -23,7 +23,7 @@ export function Marca({ estado, size = 22 }: { estado: Estado; size?: number }) 
   const lado = Math.max(9, Math.round(size * 0.42));
   return (
     <span aria-hidden className="inline-flex shrink-0 items-center justify-center" style={{ width: size, height: size }}>
-      <span className="block rounded-[1px]" style={{ width: lado, height: lado, background: ESTADO[estado].boli }} />
+      <span className="block rounded-full" style={{ width: lado, height: lado, background: ESTADO[estado].boli }} />
     </span>
   );
 }
@@ -55,7 +55,7 @@ export function Fuera({ quien, children }: { quien?: ReactNode; children: ReactN
     <div className="fixed inset-0 z-50 flex flex-col overflow-y-auto bg-paper text-ink">
       <header className="border-b border-rule bg-surface">
         <div className="mx-auto flex min-h-15 w-full max-w-5xl items-center gap-3 px-4 sm:px-7">
-          <span className="text-[17px] font-bold tracking-[-0.01em]">Fast check</span>
+          <span className="text-[17px] font-semibold tracking-[-0.01em]">RefCheck</span>
           <span className="ml-auto text-[13px] text-muted">{quien}</span>
         </div>
       </header>

@@ -242,7 +242,7 @@ export function AgentPanel({ agente, perfil, sinAgente }: { agente: EstadoAgente
   );
 
   return (
-    <section className="mx-auto mt-4 w-full max-w-6xl px-6" aria-labelledby="agent-panel">
+    <section className="w-full" aria-labelledby="agent-panel">
       <div className={`${tarjeta} flex flex-col gap-3 ${terminado ? "px-4 py-3" : "p-4"}`}>
         <div className="flex flex-wrap items-center justify-between gap-3">
           <h2 id="agent-panel" className="flex min-w-0 items-center gap-2 text-sm font-semibold text-ink" role="status">

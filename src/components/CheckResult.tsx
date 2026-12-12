@@ -61,7 +61,7 @@ export function Resultado({
   return (
     <>
       <section aria-label="Verdict">
-        <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-3 border-b-2 border-ink pb-[18px]">
+        <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-3 border-b border-rule pb-[18px]">
           <div className="min-w-0">
             <p className={tMeta}>
               {claims.nombre} · {r.extraccion === "claude" ? "CV read by Claude" : "Example CV read without AI"}

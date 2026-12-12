@@ -4,7 +4,7 @@
 // role, and signing in lands on that role's start page.
 // The page covers the app header on purpose (fixed, full viewport) so it can have its own look without
 // touching the shared layout. It is the front door of the live demo, split in two from 1024px: sign-in on
-// the left third, and on the right two thirds what Fast check is, in two sentences and the flow scene
+// the left third, and on the right two thirds what RefCheck is, in two sentences and the flow scene
 // (Escena). The logos of what it runs on and where CVs come from sit still in the footer (DESIGN.md §7, §11).
 import { olvidar } from "@/lib/copy";
 import { useEffect, useRef, useState, type FocusEvent, type FormEvent } from "react";
@@ -19,7 +19,7 @@ const campo =
 const enlace =
   "inline-flex min-h-11 items-center font-semibold text-accent underline decoration-accent/40 underline-offset-4 hover:decoration-accent disabled:cursor-not-allowed disabled:opacity-40";
 
-// The footer's logos: what Fast check runs on, and where its postings and CVs come from.
+// The footer's logos: what RefCheck runs on, and where its postings and CVs come from.
 const LOGOS = [
   {
     titulo: "Runs on",
@@ -137,11 +137,11 @@ export default function Login() {
 
   return (
     <div className="fixed inset-0 z-50 overflow-y-auto bg-paper text-ink lg:flex lg:flex-col">
-      <header className="sticky top-0 z-10 border-b border-rule bg-surface">
+      <header className="pointer-events-none z-10 lg:absolute lg:left-0 lg:top-0">
         <div className="flex h-[60px] items-center justify-between px-4 sm:px-7">
-          <p className="flex items-center gap-2.5 text-[17px] font-bold tracking-[-0.02em]">
+          <p className="flex items-center gap-2.5 text-[17px] font-semibold tracking-[-0.02em]">
             <Sello />
-            Fast check
+            RefCheck
           </p>
         </div>
       </header>
@@ -209,7 +209,7 @@ export default function Login() {
             </form>
 
             <p className="mt-5 text-[14px] text-muted">
-              {registro ? "Already have an account? " : "New to Fast check? "}
+              {registro ? "Already have an account? " : "New to RefCheck? "}
               <button
                 type="button"
                 disabled={entrando}
@@ -225,46 +225,45 @@ export default function Login() {
           </div>
         </section>
 
-        <section ref={derecha} aria-labelledby="que-es" className="border-t border-rule bg-surface px-4 py-12 sm:px-7 lg:col-span-2 lg:flex lg:min-h-0 lg:flex-col lg:justify-center lg:overflow-hidden lg:border-l lg:border-t-0 lg:px-10 lg:py-5 xl:px-14">
+        <section ref={derecha} aria-labelledby="que-es" className="bg-surface px-4 py-12 sm:px-7 lg:col-span-2 lg:flex lg:min-h-0 lg:flex-col lg:justify-center lg:overflow-hidden lg:border-t-0 lg:px-10 lg:py-5 xl:px-14">
           {/* On a wide screen the whole page fits the window: this block shrinks to the height that is left. */}
           <div ref={contenido} style={{ zoom: escala }}>
           <div className="max-w-[720px]">
-            <h1 id="que-es" className="text-[30px] font-bold leading-[1.08] tracking-[-0.03em] sm:text-[40px]" style={{ textWrap: "balance" }}>
+            <h1 id="que-es" className="text-[30px] font-semibold leading-[1.08] tracking-[-0.025em] sm:text-[40px]" style={{ textWrap: "balance" }}>
               Know which CV lines hold up, and who can confirm the rest.
             </h1>
             <p className="mt-4 text-[16px] leading-relaxed text-muted sm:text-[17px]" style={{ textWrap: "pretty" }}>
-              Fast check reads every CV line by line and checks each claim against employer records, the web and people who worked with the candidate. You get one report
+              RefCheck reads every CV line by line and checks each claim against employer records, the web and people who worked with the candidate. You get one report
               per candidate, with a source for every line.
             </p>
           </div>
           <div className="mt-7">
-            <p className="mb-3 text-[13px] text-muted">Sample run · fictional position and candidates</p>
             <Escena parado={escribiendo} quieto={quieto} oculta={oculta} />
+            {/* One quiet line of the tools it connects with, drifting past, the way a product page shows who it works with. */}
+            <div className="mt-7 flex flex-col gap-3 sm:flex-row sm:items-center sm:gap-7">
+              <p className="shrink-0 text-[14px] font-semibold leading-snug text-ink sm:max-w-[190px]">Works with the tools you already hire with</p>
+              <div className="fc-cinta-marco min-w-0 flex-1 overflow-hidden">
+                <ul className="fc-cinta flex w-max items-center gap-12">
+                  {[0, 1].flatMap((vuelta) =>
+                    LOGOS.flatMap((g) => g.logos).map((l) => (
+                      <li
+                        key={`${vuelta}-${l.id}`}
+                        aria-hidden={vuelta === 1}
+                        className="flex shrink-0 items-center gap-2.5 text-[17px] font-semibold tracking-[-0.01em] text-ink opacity-55 grayscale transition duration-200 hover:opacity-100 hover:grayscale-0"
+                      >
+                        <PlatformLogo id={l.id} nombre={l.nombre} tam={22} />
+                        {l.nombre}
+                      </li>
+                    )),
+                  )}
+                </ul>
+              </div>
+            </div>
           </div>
           </div>
         </section>
       </main>
 
-      <footer className="border-t border-rule bg-surface px-4 py-6 sm:px-7 lg:flex lg:shrink-0 lg:items-center lg:justify-between lg:gap-10 lg:px-10 lg:py-3">
-        <div className="flex flex-col gap-4 lg:flex-row lg:items-start lg:gap-12">
-          {LOGOS.map((g) => (
-            <div key={g.titulo}>
-              <p className="text-[12px] text-muted">{g.titulo}</p>
-              <ul className="mt-2 flex flex-wrap gap-x-5 gap-y-2 lg:mt-1">
-                {g.logos.map((l) => (
-                  <li key={l.id} className="flex items-center gap-2 text-[13px] font-medium text-ink">
-                    <PlatformLogo id={l.id} nombre={l.nombre} tam={18} />
-                    {l.nombre}
-                  </li>
-                ))}
-              </ul>
-            </div>
-          ))}
-        </div>
-        <p className="mt-5 border-t border-rule pt-4 text-[13px] leading-relaxed text-muted lg:mt-0 lg:max-w-[340px] lg:border-0 lg:pt-0 lg:text-right">
-          Every finding cites its source. Employers and witnesses are only contacted with the candidate’s consent.
-        </p>
-      </footer>
     </div>
   );
 }

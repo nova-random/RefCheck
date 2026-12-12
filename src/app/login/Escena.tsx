@@ -166,11 +166,11 @@ const CANDIDATOS: Candidato[] = [
   },
 ];
 
-// One CV, in 300 ms steps: it leaves the queue (0), flies right (1-3), opens (4), each line is read,
+// One CV, in 170 ms steps: it leaves the queue (0), flies right (1-3), opens (4), each line is read,
 // checked and settled (three steps each, from 5). With a witness: you are put in touch (17), the call or
 // message goes out (18), the answer arrives (21) and settles the line (23). Then the verdict shows, holds
 // and the page closes.
-const TICK = 300;
+const TICK = 170;
 const ABRE = 4;
 const CONECTA = 17;
 const CONTACTA = 18;
@@ -178,7 +178,8 @@ const RESPONDE = 21;
 const RESUELVE = 23;
 function tiempos(c: Candidato) {
   const veredicto = c.testigo ? 24 : 17;
-  return { veredicto, cierra: veredicto + 5, pasos: veredicto + 7 };
+  // The verdict stays long enough to be read before the page closes.
+  return { veredicto, cierra: veredicto + 10, pasos: veredicto + 12 };
 }
 type Fase = "espera" | "leyendo" | "comprobando" | "hecha";
 function faseDe(i: number, t: number): Fase {
@@ -189,7 +190,7 @@ function faseDe(i: number, t: number): Fase {
   return "espera";
 }
 
-const mov = "transition-[opacity,transform,background-color] duration-300 ease-out motion-reduce:transition-none";
+const mov = "transition-[opacity,transform,background-color] duration-200 ease-out motion-reduce:transition-none";
 type Ruta = { x0: number; y0: number; x1: number; y1: number };
 
 export function Escena({ parado, quieto, oculta }: { parado: boolean; quieto: boolean; oculta: boolean }) {
@@ -257,14 +258,14 @@ export function Escena({ parado, quieto, oculta }: { parado: boolean; quieto: bo
   else if (w && t >= CONECTA) estado = `Line ${w.linea + 1} needs a witness`;
 
   return (
-    <div ref={escena} aria-hidden className="relative grid gap-6 md:grid-cols-[minmax(220px,260px)_minmax(0,1fr)] md:items-center md:gap-10">
+    <div ref={escena} aria-hidden className="relative grid gap-5 rounded-[28px] bg-paper p-5 shadow-[inset_0_2px_6px_rgb(0_0_0/0.07),inset_0_0_0_1px_rgb(0_0_0/0.04)] sm:p-7 md:grid-cols-[minmax(220px,260px)_minmax(0,1fr)] md:items-center md:gap-7">
       {/* The job posting, with its applications queued under it. */}
-      <div className="rounded-panel border border-rule bg-surface p-5">
+      <div className="rounded-panel bg-surface shadow-[0_1px_2px_rgb(0_0_0/0.05),0_12px_32px_-16px_rgb(0_0_0/0.22)] p-5">
         <div className="flex items-center gap-2">
           <IconoAnuncio />
           <p className="text-[12px] text-muted">Job posting</p>
         </div>
-        <p className="mt-2 text-[19px] font-bold leading-tight tracking-[-0.015em]">Senior backend engineer</p>
+        <p className="mt-2 text-[19px] font-semibold leading-tight tracking-[-0.015em]">Senior backend engineer</p>
         <p className="text-[13px] text-muted">Madrid · hybrid · Go and PostgreSQL</p>
         <p className="mt-4 border-t border-rule pt-3 text-[12px] text-muted">Applications</p>
         <ul className="mt-1">
@@ -292,11 +293,11 @@ export function Escena({ parado, quieto, oculta }: { parado: boolean; quieto: bo
       {/* Where each CV is opened and scanned. */}
       <div className="min-w-0 space-y-3">
         <div ref={destino} className="relative">
-          <div className="absolute inset-0 flex items-center justify-center rounded-panel border border-dashed border-control-border">
+          <div className="absolute inset-0 flex items-center justify-center rounded-panel border border-dashed border-control-border/80">
             <p className="text-[13px] text-muted">Next CV</p>
           </div>
           <div
-            className={`relative origin-left rounded-panel border border-ink bg-surface p-5 transition-[opacity,transform] duration-300 ease-out motion-reduce:transition-none ${
+            className={`relative origin-left rounded-panel bg-surface shadow-[0_1px_2px_rgb(0_0_0/0.05),0_12px_32px_-16px_rgb(0_0_0/0.22)] p-5 transition-[opacity,transform] duration-200 ease-out motion-reduce:transition-none ${
               abierta ? "scale-100 opacity-100" : "scale-[0.92] opacity-0"
             }`}
           >
@@ -310,9 +311,9 @@ export function Escena({ parado, quieto, oculta }: { parado: boolean; quieto: bo
                 {estado}
               </p>
             </div>
-            <div className="mt-3 flex items-end justify-between gap-3 border-b-2 border-ink pb-2">
+            <div className="mt-3 flex items-end justify-between gap-3 border-b border-rule pb-2">
               <div className="min-w-0">
-                <p className="text-[18px] font-bold leading-tight tracking-[-0.01em]">{c.nombre}</p>
+                <p className="text-[18px] font-semibold leading-tight tracking-[-0.01em]">{c.nombre}</p>
                 <p className="truncate text-[12px] text-muted">{c.puesto}</p>
               </div>
               <span className={`${mov} ${t >= VEREDICTO ? "opacity-100" : "opacity-0"}`}>
@@ -359,12 +360,12 @@ export function Escena({ parado, quieto, oculta }: { parado: boolean; quieto: bo
 
         {/* A line nothing settles: you are put in touch with someone who worked with the candidate. */}
         <div className="relative min-h-[188px]">
-          <div className="absolute inset-0 flex items-center justify-center rounded-panel border border-dashed border-control-border px-6">
+          <div className="absolute inset-0 flex items-center justify-center rounded-panel border border-dashed border-control-border/80 px-6">
             <p className="text-center text-[13px] leading-relaxed text-muted">When no record settles a line, you are put in touch with someone who worked with the candidate.</p>
           </div>
           {w && (
             <div
-              className={`relative rounded-panel border border-ink bg-surface p-4 transition-[opacity,transform] duration-300 ease-out motion-reduce:transition-none ${
+              className={`relative rounded-panel bg-surface shadow-[0_1px_2px_rgb(0_0_0/0.05),0_12px_32px_-16px_rgb(0_0_0/0.22)] p-4 transition-[opacity,transform] duration-200 ease-out motion-reduce:transition-none ${
                 conTestigo && t < CIERRA ? "translate-y-0 opacity-100" : "translate-y-2 opacity-0"
               }`}
             >
@@ -416,11 +417,11 @@ export function Escena({ parado, quieto, oculta }: { parado: boolean; quieto: bo
       {/* The CV on its way from the queue to the page. */}
       {ruta && !quieto && (
         <span
-          className="pointer-events-none absolute left-0 top-0 flex h-12 w-10 items-center justify-center rounded-control border border-control-border bg-surface shadow-[0_1px_2px_rgba(17,19,22,0.08)]"
+          className="pointer-events-none absolute left-0 top-0 flex h-12 w-10 items-center justify-center rounded-control bg-surface shadow-[0_6px_18px_-6px_rgb(0_0_0/0.35)]"
           style={{
             transform: volando ? `translate(${ruta.x1}px, ${ruta.y1}px)` : `translate(${ruta.x0 - 10}px, ${ruta.y0 - 14}px) rotate(-6deg)`,
             opacity: t < ABRE ? 1 : 0,
-            transition: t === 0 ? "none" : "transform 900ms cubic-bezier(0.45, 0, 0.55, 1), opacity 300ms ease-out",
+            transition: t === 0 ? "none" : "transform 480ms cubic-bezier(0.3, 0, 0.2, 1), opacity 180ms ease-out",
           }}
         >
           <IconoPdf className="h-6 w-6" />

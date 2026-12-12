@@ -43,7 +43,7 @@ function turno(paso: Paso, c: Conversacion, r: Recogido): Turno {
     return {
       paso,
       dice: [
-        `Hello ${c.testigo.split(" ")[0]}. I am the assistant of Fast check.`,
+        `Hello ${c.testigo.split(" ")[0]}. I am the assistant of RefCheck.`,
         `${c.consentimiento ? `${c.candidato} is applying for a job and has agreed to this check. ` : ""}You were at ${c.empresa} at the same time as ${nombre}, so I would like to ask you ${cuantas(qs.length)} about that time. It takes about two minutes, and your answers go to the hiring team that asked.`,
       ],
       opciones: ["Go ahead", "I would rather not"],
@@ -56,7 +56,7 @@ function turno(paso: Paso, c: Conversacion, r: Recogido): Turno {
       return {
         paso,
         dice: [
-          `Hello ${c.testigo.split(" ")[0]}. I am the assistant of Fast check, which checks CVs with the people who can vouch for them.`,
+          `Hello ${c.testigo.split(" ")[0]}. I am the assistant of RefCheck, which checks CVs with the people who can vouch for them.`,
           `${c.candidato} is applying for a job and has agreed to this check. You were at ${c.empresa} at the same time, so I would like to ask you three short questions about one line of the CV. It takes about two minutes, and your answers go to the company that is hiring.`,
         ],
         opciones: ["Go ahead", "I would rather not"],
@@ -217,7 +217,7 @@ export function WitnessChat({ conversacion: c, token }: { conversacion: Conversa
             <p
               key={i}
               className={`max-w-[85%] whitespace-pre-wrap rounded-panel px-4 py-2.5 text-[15px] leading-relaxed ${
-                m.de === "agente" ? "self-start rounded-bl-md bg-none-tint" : "self-end rounded-br-md bg-accent text-white"
+                m.de === "agente" ? "self-start rounded-bl-md bg-none-tint" : "self-end rounded-br-md bg-accent text-paper"
               }`}
             >
               {m.texto}

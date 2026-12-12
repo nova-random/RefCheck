@@ -61,7 +61,7 @@ async function pedir(url: string, como: "json" | "texto" = "json"): Promise<unkn
   let r: Response;
   try {
     r = await fetch(url, {
-      headers: { accept: como === "json" ? "application/json" : "application/xml,text/xml,*/*", "user-agent": "FastCheck/0.1" },
+      headers: { accept: como === "json" ? "application/json" : "application/xml,text/xml,*/*", "user-agent": "RefCheck/0.1" },
       signal: AbortSignal.timeout(12000),
       cache: "no-store",
     });

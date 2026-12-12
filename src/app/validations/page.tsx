@@ -9,7 +9,7 @@ import { panelDe, type Resultado } from "@/lib/validations";
 import { ESTADO, Marca } from "@/components/fc/brand";
 import { Cargando } from "@/components/ui";
 
-export const metadata: Metadata = { title: "My validations · Fast check" };
+export const metadata: Metadata = { title: "My validations · RefCheck" };
 
 const NOMBRE: Record<Resultado, string> = { verificada: "Confirmed", matizada: "Corrected", desmentida: "Refuted", pendiente: "Waiting for a person" };
 const ORDEN: Resultado[] = ["verificada", "matizada", "desmentida", "pendiente"];
@@ -81,7 +81,7 @@ async function Contenido() {
             </span>{" "}
             lines received about your former employees
           </p>
-          <div className="mt-4 flex h-3 overflow-hidden rounded-[2px]" role="img" aria-label={ORDEN.map((r) => `${NOMBRE[r]} ${p.porResultado[r]}`).join(", ")}>
+          <div className="mt-4 flex h-3 overflow-hidden rounded-full" role="img" aria-label={ORDEN.map((r) => `${NOMBRE[r]} ${p.porResultado[r]}`).join(", ")}>
             {ORDEN.filter((r) => p.porResultado[r]).map((r) => (
               <span key={r} className="border-r-2 border-white last:border-r-0" style={{ width: `${(p.porResultado[r] / recibidas) * 100}%`, background: ESTADO[r].boli }} />
             ))}

@@ -8,7 +8,7 @@ import { SignOut } from "@/components/SignOut";
 import { hayCuentas } from "@/lib/auth";
 import { CandidateArea } from "@/components/fc/CandidateArea";
 
-export const metadata: Metadata = { title: "My verified CV · Fast check" };
+export const metadata: Metadata = { title: "My verified CV · RefCheck" };
 
 async function Contenido() {
   const area = await areaDelCandidato();

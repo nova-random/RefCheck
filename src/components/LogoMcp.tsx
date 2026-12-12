@@ -1,5 +1,5 @@
 // The Model Context Protocol mark (the three strokes of the logo at modelcontextprotocol.io), drawn in the
-// current text colour. Used where Fast check offers its MCP server.
+// current text colour. Used where RefCheck offers its MCP server.
 export function LogoMcp({ size = 18, grosor = 12, className }: { size?: number; grosor?: number; className?: string }) {
   const trazo = { stroke: "currentColor", strokeWidth: grosor, strokeLinecap: "round" } as const;
   return (

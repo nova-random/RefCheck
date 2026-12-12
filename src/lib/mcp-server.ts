@@ -1,4 +1,4 @@
-// The Fast check MCP server: what a recruiter can ask any AI assistant that speaks MCP about their own jobs and
+// The RefCheck MCP server: what a recruiter can ask any AI assistant that speaks MCP about their own jobs and
 // candidates. It reads the company's data, checks a CV without saving it (check_cv), adds a CV to a job
 // (add_candidate), and creates or imports jobs (create_job, import_jobs). Each write goes through the same
 // route handler as the app, so nothing behaves differently. Nothing can be deleted or sent from here.
@@ -59,18 +59,18 @@ async function filasOrdenadas() {
 
 export function crearServidor({ origen }: { origen: string }) {
   const server = new McpServer(
-    { name: "fast-check", title: "Fast check", version: "1.0.0" },
+    { name: "fast-check", title: "RefCheck", version: "1.0.0" },
     {
       instructions:
         [
-          "Fast check verifies candidates' CVs line by line against a professional network: which jobs the records confirm, which they contradict, and who could confirm the rest.",
+          "RefCheck verifies candidates' CVs line by line against a professional network: which jobs the records confirm, which they contradict, and who could confirm the rest.",
           "",
           "Questions about hiring: start with get_overview or list_candidates; use get_candidate for one person's detail.",
           "How validation is going for every candidate of a job: get_job_status (in chats that support it, it also draws the status as a view).",
           "How a candidate's validation is going (what the records say, what the verification agent found, which referees were emailed, whether the email went out, and what each one answered): get_candidate.",
           "When the user wants the report as a document or a PDF to share: get_report_pdf.",
           "",
-          "When the user gives you CVs to evaluate (files or pasted text), add them to a job so they stay in Fast check:",
+          "When the user gives you CVs to evaluate (files or pasted text), add them to a job so they stay in RefCheck:",
           "1. Call list_jobs and, for each CV, propose the job that fits it best (title and requirements), with a one-line reason. If none fits, say so.",
           "2. Wait for the user to confirm the job (or pick another) before adding anything. One confirmation can cover several CVs.",
           "3. Call add_candidate once per CV with that job_id. Pass the CV as text when you can read it; pass the PDF as base64 only if you have the file but can't read it.",
@@ -78,7 +78,7 @@ export function crearServidor({ origen }: { origen: string }) {
           "Use check_cv instead only if the user doesn't want the CV saved.",
           "",
           "When no job fits, or the user wants to add jobs:",
-          "- From a posting (its text, or a link to it): create_job with posting. Fast check reads the title, place and the requirements to validate.",
+          "- From a posting (its text, or a link to it): create_job with posting. RefCheck reads the title, place and the requirements to validate.",
           "- From just a role (\"a senior Java developer in Madrid\"): create_job with title and, if given, notes on what they look for.",
           "- From the company's ATS (Greenhouse, Lever, Ashby, Personio, Workable, SmartRecruiters, Recruitee) or InfoJobs: import_jobs with the platform and account, first without posting_ids to list what's published; show the list, ask which ones to bring in, then call it again with those posting_ids.",
           "Confirm with the user before creating or importing. Then carry on: propose the new job for the CVs and add them.",
@@ -221,7 +221,7 @@ export function crearServidor({ origen }: { origen: string }) {
           [
             informeTexto(informeCandidato(f)),
             "",
-            `Open in Fast check: ${enlace(`/positions/${f.p.id}/candidates/${f.c.id}`)}`,
+            `Open in RefCheck: ${enlace(`/positions/${f.p.id}/candidates/${f.c.id}`)}`,
             `Report as PDF: ${enlace(rutaPdf(f))}`,
           ].join("\n"),
         ),
@@ -245,7 +245,7 @@ export function crearServidor({ origen }: { origen: string }) {
       const p = posiciones.find((x) => x.id === job_id);
       if (!p) return error("No job with that id. Call list_jobs to get it.");
       const fs = filas.filter((f) => f.p.id === p.id);
-      if (!fs.length) return texto(`${p.titulo} has no candidates yet. Add them in Fast check: ${enlace(`/positions/${p.id}`)}`);
+      if (!fs.length) return texto(`${p.titulo} has no candidates yet. Add them in RefCheck: ${enlace(`/positions/${p.id}`)}`);
       const e = estadoPuesto(fs, enlace);
       const n = e.cifras.porNivel;
       return {
@@ -276,7 +276,7 @@ export function crearServidor({ origen }: { origen: string }) {
     {
       title: "Verification report (PDF)",
       description:
-        "One candidate's verification report as a PDF file, to save or share: the same document the candidate page exports (summary of verified, doubtful, unverified and false claims, the embellishment risk, each claim with what the CV says, what was found and the evidence, and the interview guide). Also returns a link that downloads it from Fast check when signed in.",
+        "One candidate's verification report as a PDF file, to save or share: the same document the candidate page exports (summary of verified, doubtful, unverified and false claims, the embellishment risk, each claim with what the CV says, what was found and the evidence, and the interview guide). Also returns a link that downloads it from RefCheck when signed in.",
       inputSchema: {
         job_id: z.string().describe("job_id from list_candidates or list_jobs."),
         candidate_id: z.string().describe("candidate_id from list_candidates."),
@@ -292,7 +292,7 @@ export function crearServidor({ origen }: { origen: string }) {
       const { pdf, nombre } = informe;
       return {
         content: [
-          { type: "text" as const, text: `${nombre} (${Math.ceil(pdf.length / 1024)} KB).\nDownload it from Fast check: ${enlace(rutaPdf(f))}` },
+          { type: "text" as const, text: `${nombre} (${Math.ceil(pdf.length / 1024)} KB).\nDownload it from RefCheck: ${enlace(rutaPdf(f))}` },
           {
             type: "resource" as const,
             resource: { uri: enlace(rutaPdf(f)), mimeType: "application/pdf", blob: Buffer.from(pdf).toString("base64") },
@@ -376,7 +376,7 @@ export function crearServidor({ origen }: { origen: string }) {
       const ficha = enlace(`/positions/${job_id}/candidates/${c.id}`);
       if (d.duplicado)
         return texto(
-          `${c.nombre} is already in ${p.titulo} (candidate_id ${c.id}), so this CV wasn't added again. Use get_candidate for their check. Open in Fast check: ${ficha}`,
+          `${c.nombre} is already in ${p.titulo} (candidate_id ${c.id}), so this CV wasn't added again. Use get_candidate for their check. Open in RefCheck: ${ficha}`,
         );
       if (c.estado === "error") return error(`Added ${c.nombre} to ${p.titulo}, but the check failed: ${c.error}. Open it to retry: ${ficha}`);
 
@@ -400,7 +400,7 @@ export function crearServidor({ origen }: { origen: string }) {
           ...f.prioridad.coberturas.map((x) => `- ${x.requisito.critico ? "[must] " : ""}${x.requisito.texto}: ${COBERTURA[x.estado]} — ${frase(x.motivo)}`),
         );
       if (r) partes.push("", "Who could confirm:", ...referentesTexto(r.referentes, 3));
-      partes.push("", `Open in Fast check: ${ficha}`);
+      partes.push("", `Open in RefCheck: ${ficha}`);
       return texto(partes.join("\n"));
     },
   );
@@ -435,7 +435,7 @@ export function crearServidor({ origen }: { origen: string }) {
     {
       title: "Create a job",
       description:
-        "Creates a job in Fast check, as in the app's Import page. Give posting (the posting's text, or a link to it) and Fast check reads the title, place and the requirements CVs are scored against. Or give just title (plus notes on what they look for) and the requirements are worked out from that. Confirm with the user first. Returns the job_id for add_candidate.",
+        "Creates a job in RefCheck, as in the app's Import page. Give posting (the posting's text, or a link to it) and RefCheck reads the title, place and the requirements CVs are scored against. Or give just title (plus notes on what they look for) and the requirements are worked out from that. Confirm with the user first. Returns the job_id for add_candidate.",
       inputSchema: {
         posting: z.string().optional().describe("The job posting: its full text, or a link to it."),
         title: z.string().optional().describe("The role, when there is no posting (e.g. 'Senior Java developer'). Overrides the title read from a posting."),
@@ -488,7 +488,7 @@ export function crearServidor({ origen }: { origen: string }) {
     {
       title: "Import jobs from the company's ATS or InfoJobs",
       description:
-        "Brings the company's published postings into Fast check. First call without posting_ids: lists what's published (nothing is saved). Show it to the user, ask which ones to import, then call again with those posting_ids: each becomes a job and its requirements are read (up to 10 per call).",
+        "Brings the company's published postings into RefCheck. First call without posting_ids: lists what's published (nothing is saved). Show it to the user, ask which ones to import, then call again with those posting_ids: each becomes a job and its requirements are read (up to 10 per call).",
       inputSchema: {
         platform: z.enum([...PLATAFORMAS, "infojobs"]).describe("Where the postings are published."),
         account: z.string().min(2).describe("The company's account on it: the slug or the careers page link (e.g. 'derporis' or 'derporis.jobs.personio.de')."),
@@ -517,7 +517,7 @@ export function crearServidor({ origen }: { origen: string }) {
           [
             `${q ? `${vistas.length} of ${ofertas.length}` : (imp.d.total ?? ofertas.length)} open postings on ${platform} for "${account}"${q ? ` matching "${query}"` : ""}${ofertas.some((o) => o.publicadaEn.some((x) => x.simulado)) ? " (simulated for the demo)" : ""}:`,
             ...vistas.slice(0, 40).map(
-              (o) => `- ${o.titulo}${o.ubicacion ? ` · ${o.ubicacion}` : ""} (posting_id ${o.externalId})${ya.has(normal(o.titulo)) ? " · already a job in Fast check" : ""}`,
+              (o) => `- ${o.titulo}${o.ubicacion ? ` · ${o.ubicacion}` : ""} (posting_id ${o.externalId})${ya.has(normal(o.titulo)) ? " · already a job in RefCheck" : ""}`,
             ),
             ...(vistas.length > 40 ? [`…and ${vistas.length - 40} more. Narrow it with query.`] : []),
             "",

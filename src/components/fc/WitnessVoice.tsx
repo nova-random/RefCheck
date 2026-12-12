@@ -168,7 +168,7 @@ function Llamada({ c, token }: { c: Conversacion; token: string }) {
   const escucha = hablando && !soloTexto && !conv.isSpeaking;
 
   return (
-    <main className="relative flex w-full flex-1 flex-col items-center overflow-hidden bg-ink px-5 py-8 text-white">
+    <main className="relative flex w-full flex-1 flex-col items-center overflow-hidden bg-paper px-5 py-8 text-ink">
       <style>{`
         @keyframes fc-onda{0%{transform:scale(1);opacity:.55}100%{transform:scale(1.9);opacity:0}}
         @keyframes fc-late{0%,100%{transform:scale(1)}50%{transform:scale(1.06)}}
@@ -181,7 +181,7 @@ function Llamada({ c, token }: { c: Conversacion; token: string }) {
       <div aria-hidden className="pointer-events-none absolute left-1/2 top-[-20%] h-[70vh] w-[70vh] -translate-x-1/2 rounded-full opacity-40 blur-3xl" style={{ background: "radial-gradient(circle, var(--color-accent) 0%, transparent 65%)" }} />
 
       <div className="relative flex w-full max-w-[560px] flex-1 flex-col items-center">
-        <p className="text-[13px] font-medium text-white/60" aria-live="polite">
+        <p className="text-[13px] font-medium text-ink/60" aria-live="polite">
           {fase === "antes" ? "Incoming call" : fase === "abriendo" ? "Connecting…" : fase === "fin" ? "Call ended" : soloTexto ? "Chat · connected" : reloj}
         </p>
 
@@ -189,11 +189,11 @@ function Llamada({ c, token }: { c: Conversacion; token: string }) {
         <div className="relative mt-8 flex h-40 w-40 items-center justify-center">
           {(fase === "antes" || fase === "abriendo" || habla) && (
             <>
-              <span aria-hidden className="fc-onda absolute inset-0 rounded-full bg-white/20" />
-              <span aria-hidden className="fc-onda absolute inset-0 rounded-full bg-white/20" style={{ animationDelay: "1.1s" }} />
+              <span aria-hidden className="fc-onda absolute inset-0 rounded-full bg-ink/20" />
+              <span aria-hidden className="fc-onda absolute inset-0 rounded-full bg-ink/20" style={{ animationDelay: "1.1s" }} />
             </>
           )}
-          <span className={`relative flex h-32 w-32 items-center justify-center rounded-full bg-white shadow-[0_20px_60px_-10px_rgb(0_0_0/0.6)] ${habla ? "fc-late" : ""}`}>
+          <span className={`relative flex h-32 w-32 items-center justify-center rounded-full bg-ink shadow-[0_20px_60px_-10px_rgb(0_0_0/0.6)] ${habla ? "fc-late" : ""}`}>
             {fase === "fin" ? (
               <svg aria-hidden width="56" height="56" viewBox="0 0 24 24" fill="none" stroke="var(--color-ok)" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round">
                 <path d="M5 12.5l4.5 4.5L19 7.5" />
@@ -204,10 +204,10 @@ function Llamada({ c, token }: { c: Conversacion; token: string }) {
           </span>
         </div>
 
-        <h1 className="mt-7 text-center text-[26px] font-bold leading-tight tracking-[-0.02em]">
-          {fase === "fin" ? `Thank you, ${c.testigo.split(" ")[0]}` : "Fast check assistant"}
+        <h1 className="mt-7 text-center text-[26px] font-semibold leading-tight tracking-[-0.02em]">
+          {fase === "fin" ? `Thank you, ${c.testigo.split(" ")[0]}` : "RefCheck assistant"}
         </h1>
-        <p className="mt-1.5 text-center text-[15px] text-white/70">
+        <p className="mt-1.5 text-center text-[15px] text-ink/70">
           {fase === "fin"
             ? envio === "enviando"
               ? "Sending your answers to the hiring team…"
@@ -220,7 +220,7 @@ function Llamada({ c, token }: { c: Conversacion; token: string }) {
         {/* Before the call */}
         {(fase === "antes" || fase === "abriendo") && (
           <div className="mt-8 flex w-full flex-col items-center gap-6">
-            <p className="max-w-[44ch] text-center text-[16px] leading-relaxed text-white/85">
+            <p className="max-w-[44ch] text-center text-[16px] leading-relaxed text-ink/85">
               {c.respondida
                 ? "You already sent your answers. Thank you for taking the time!"
                 : `Hi ${c.testigo.split(" ")[0]}. ${c.consentimiento ? `${nombre} agreed that we ask you. ` : ""}A few short questions about what you remember, two or three minutes. You can hang up whenever you like.`}
@@ -237,7 +237,7 @@ function Llamada({ c, token }: { c: Conversacion; token: string }) {
                     <span className="text-[14px] font-semibold">{fase === "abriendo" ? "Connecting…" : "Answer the call"}</span>
                   </button>
                   <button type="button" disabled={fase === "abriendo"} onClick={() => void empezar(true)} className="group flex flex-col items-center gap-2.5 disabled:opacity-60">
-                    <span className="flex h-[76px] w-[76px] items-center justify-center rounded-full bg-white/12 ring-1 ring-white/25 transition-transform group-hover:scale-105 group-active:scale-95">
+                    <span className="flex h-[76px] w-[76px] items-center justify-center rounded-full bg-ink/12 ring-1 ring-ink/25 transition-transform group-hover:scale-105 group-active:scale-95">
                       <svg aria-hidden width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
                         <path d="M4 5.5h16v10.5H9.5L5.5 19.5V16H4z" />
                         <path d="M8 9.5h8M8 12.5h5" />
@@ -246,26 +246,26 @@ function Llamada({ c, token }: { c: Conversacion; token: string }) {
                     <span className="text-[14px] font-semibold">Write instead</span>
                   </button>
                 </div>
-                <label className="flex items-center gap-2.5 text-[14px] text-white/75">
+                <label className="flex items-center gap-2.5 text-[14px] text-ink/75">
                   Language of the call
                   <select
                     value={idioma}
                     onChange={(e) => setIdioma(e.target.value as Idioma)}
                     disabled={fase === "abriendo"}
-                    className="min-h-10 rounded-full bg-white/12 px-3.5 text-[14px] font-semibold text-white ring-1 ring-white/25"
+                    className="min-h-10 rounded-full bg-ink/12 px-3.5 text-[14px] font-semibold text-ink ring-1 ring-ink/25"
                   >
                     {IDIOMAS.map((i) => (
-                      <option key={i.id} value={i.id} className="text-ink">
+                      <option key={i.id} value={i.id} className="text-paper">
                         {i.nombre}
                       </option>
                     ))}
                   </select>
                 </label>
-                <p className="text-center text-[13px] text-white/55">Your browser will ask for the microphone. Nothing is recorded before you answer.</p>
+                <p className="text-center text-[13px] text-ink/55">Your browser will ask for the microphone. Nothing is recorded before you answer.</p>
               </>
             )}
             {error && (
-              <p role="alert" className="rounded-control bg-white/10 px-4 py-2.5 text-center text-[14px] font-medium text-[#FFB4A8]">
+              <p role="alert" className="rounded-control bg-ink/10 px-4 py-2.5 text-center text-[14px] font-medium text-[#FFB4A8]">
                 {error}
               </p>
             )}
@@ -275,10 +275,10 @@ function Llamada({ c, token }: { c: Conversacion; token: string }) {
         {/* During a voice call: who is talking, and the assistant's last words as a caption. */}
         {hablando && !soloTexto && (
           <div className="mt-6 flex w-full flex-col items-center gap-4" aria-live="polite">
-            <p className="flex items-center gap-2.5 text-[14px] font-semibold text-white/85">
+            <p className="flex items-center gap-2.5 text-[14px] font-semibold text-ink/85">
               <span aria-hidden className="flex h-5 items-center gap-[3px]">
                 {[0, 1, 2, 3, 4].map((k) => (
-                  <span key={k} className={`w-[3px] rounded-full ${escucha ? "fc-barra bg-[#4ADE80]" : "bg-white/40"}`} style={{ height: 18, animationDelay: `${k * 0.12}s`, transform: escucha ? undefined : "scaleY(.25)" }} />
+                  <span key={k} className={`w-[3px] rounded-full ${escucha ? "fc-barra bg-[#4ADE80]" : "bg-ink/40"}`} style={{ height: 18, animationDelay: `${k * 0.12}s`, transform: escucha ? undefined : "scaleY(.25)" }} />
                 ))}
               </span>
               {conv.isMuted ? "You are muted" : habla ? "The assistant is speaking" : "Listening to you"}
@@ -288,20 +288,20 @@ function Llamada({ c, token }: { c: Conversacion; token: string }) {
                 {ultimaDelAgente}
               </p>
             )}
-            {!verTexto && !ultimaDelAgente && <p className="text-[15px] text-white/60">Connecting you with the assistant…</p>}
+            {!verTexto && !ultimaDelAgente && <p className="text-[15px] text-ink/60">Connecting you with the assistant…</p>}
           </div>
         )}
 
         {/* The conversation in writing: always in chat mode, on request during a call, and after it ends. */}
         {(hablando || fase === "fin") && (escribir || fase === "fin") && (
-          <div className="mt-6 flex min-h-0 w-full flex-1 flex-col overflow-hidden rounded-panel bg-white/8 ring-1 ring-white/15">
+          <div className="mt-6 flex min-h-0 w-full flex-1 flex-col overflow-hidden rounded-panel bg-ink/8 ring-1 ring-ink/15">
             <div className="flex max-h-[38vh] min-h-[120px] flex-1 flex-col gap-2.5 overflow-y-auto px-4 py-4" aria-live="polite">
-              {mensajes.length === 0 && <p className="text-[14.5px] text-white/60">Connecting you with the assistant…</p>}
+              {mensajes.length === 0 && <p className="text-[14.5px] text-ink/60">Connecting you with the assistant…</p>}
               {mensajes.map((m, i) => (
                 <p
                   key={i}
                   className={`max-w-[85%] whitespace-pre-wrap rounded-panel px-4 py-2.5 text-[15px] leading-relaxed ${
-                    m.de === "agente" ? "self-start rounded-bl-md bg-white/12" : "self-end rounded-br-md bg-white text-ink"
+                    m.de === "agente" ? "self-start rounded-bl-md bg-ink/12" : "self-end rounded-br-md bg-ink text-paper"
                   }`}
                 >
                   {m.texto}
@@ -333,9 +333,9 @@ function Llamada({ c, token }: { c: Conversacion; token: string }) {
                   }}
                   placeholder="Write your answer"
                   autoComplete="off"
-                  className="min-h-11 min-w-0 flex-1 rounded-full bg-white px-4 text-[15px] text-ink placeholder:text-muted"
+                  className="min-h-11 min-w-0 flex-1 rounded-full bg-ink px-4 text-[15px] text-paper placeholder:text-muted"
                 />
-                <button type="submit" disabled={!texto.trim()} className="min-h-11 rounded-full bg-white px-5 text-[14px] font-semibold text-ink disabled:opacity-50">
+                <button type="submit" disabled={!texto.trim()} className="min-h-11 rounded-full bg-ink px-5 text-[14px] font-semibold text-paper disabled:opacity-50">
                   Send
                 </button>
               </form>
@@ -370,12 +370,12 @@ function Llamada({ c, token }: { c: Conversacion; token: string }) {
         )}
 
         {fase === "fin" && envio !== "enviado" && envio !== "enviando" && (
-          <button type="button" onClick={() => void empezar(soloTexto)} className="mt-6 min-h-11 rounded-full bg-white/12 px-5 text-[14px] font-semibold ring-1 ring-white/25 hover:bg-white/20">
+          <button type="button" onClick={() => void empezar(soloTexto)} className="mt-6 min-h-11 rounded-full bg-ink/12 px-5 text-[14px] font-semibold ring-1 ring-ink/25 hover:bg-ink/20">
             Start again
           </button>
         )}
 
-        <p className="mt-auto max-w-[52ch] pt-8 text-center text-[12.5px] leading-relaxed text-white/50">
+        <p className="mt-auto max-w-[52ch] pt-8 text-center text-[12.5px] leading-relaxed text-ink/50">
           You were {c.coincidencia.replace(" as you", ` as ${nombre}`)}. Your answers go only to the hiring team that asked.
         </p>
       </div>
@@ -386,7 +386,7 @@ function Llamada({ c, token }: { c: Conversacion; token: string }) {
 function Control({ texto, activo, onClick, children }: { texto: string; activo?: boolean; onClick: () => void; children: ReactNode }) {
   return (
     <button type="button" aria-pressed={activo} onClick={onClick} className="group flex flex-col items-center gap-2">
-      <span className={`flex h-16 w-16 items-center justify-center rounded-full ring-1 ring-white/25 transition-transform group-hover:scale-105 group-active:scale-95 ${activo ? "bg-white text-ink" : "bg-white/12 text-white"}`}>
+      <span className={`flex h-16 w-16 items-center justify-center rounded-full ring-1 ring-ink/25 transition-transform group-hover:scale-105 group-active:scale-95 ${activo ? "bg-ink text-paper" : "bg-ink/12 text-ink"}`}>
         <svg aria-hidden width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
           {children}
         </svg>

@@ -131,7 +131,7 @@ const JS = String.raw`
     var lista = h("div", { class: "lista" });
     d.candidatos.forEach(function (x) {
       var l = x.lineas, r = x.referencias;
-      lista.appendChild(h("button", { class: "fila", type: "button", title: "Open " + x.nombre + " in Fast check", clic: function () { abrir(x.enlace); } },
+      lista.appendChild(h("button", { class: "fila", type: "button", title: "Open " + x.nombre + " in RefCheck", clic: function () { abrir(x.enlace); } },
         h("div", { class: "l1" },
           h("div", null, h("span", { class: "nombre", texto: x.nombre }), x.titular ? h("span", { class: "titular", texto: " · " + x.titular }) : null),
           chip(x.prioridad)),
@@ -190,7 +190,7 @@ const JS = String.raw`
     }));
     if (!d.referentes.length) partes.push(h("h2", { texto: "Reference check" }), h("p", { class: "vacio", texto: "Nobody asked yet." }));
     partes.push(h("div", { class: "acciones" },
-      h("button", { class: "boton", type: "button", clic: function () { abrir(x.enlace); } }, "Open in Fast check"),
+      h("button", { class: "boton", type: "button", clic: function () { abrir(x.enlace); } }, "Open in RefCheck"),
       h("button", { class: "boton", type: "button", clic: function () { abrir(x.pdf); } }, "PDF report"),
       h("button", { class: "boton", type: "button", clic: function () { preguntar("Show the status of every candidate for " + d.puesto.titulo + " (job_id " + d.puesto.id + ")."); } }, "Whole job")));
     return h("div", null, ...partes);
@@ -232,7 +232,7 @@ const JS = String.raw`
   }
   pedir("ui/initialize", {
     appCapabilities: { availableDisplayModes: ["inline"] },
-    appInfo: { name: "Fast check", version: "1.0.0" },
+    appInfo: { name: "RefCheck", version: "1.0.0" },
     protocolVersion: "2026-01-26",
   }).then(function (r) {
     tema(r && r.hostContext);
@@ -247,7 +247,7 @@ export const VISTA_HTML = `<!DOCTYPE html>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Fast check</title>
+<title>RefCheck</title>
 <style>${CSS}</style>
 </head>
 <body>

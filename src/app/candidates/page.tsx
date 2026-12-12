@@ -4,15 +4,18 @@
 import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { Suspense, useMemo } from "react";
-import { Aviso, Cargando, ChipPrioridad, ChipVeredicto, campo, tarjeta } from "@/components/ui";
+import { DecisionBadge } from "@/components/DecisionControl";
+import { Aviso, btn1, btn2, Cargando, ChipVeredicto, campo, filaTabla, FiltroChip, pagina, Pestanas, tabla, tarjeta, td, th, tTitulo } from "@/components/ui";
 import { usePosiciones } from "@/lib/client";
 import { cuando, filasCandidatos, type FilaCandidato } from "@/lib/dashboard";
+import { useDecisions } from "@/lib/decisions";
 
 const ESTADOS: { id: string; texto: string; cumple: (f: FilaCandidato) => boolean }[] = [
-  { id: "", texto: "Any status", cumple: () => true },
+  { id: "", texto: "All", cumple: () => true },
+  { id: "review", texto: "Needs review", cumple: (f) => f.prioridad.nivel !== "baja" },
   { id: "first", texto: "Validate first", cumple: (f) => f.prioridad.nivel === "alta" },
   { id: "validate", texto: "To validate", cumple: (f) => f.prioridad.nivel === "media" },
-  { id: "ready", texto: "Ready", cumple: (f) => f.prioridad.nivel === "baja" },
+  { id: "ready", texto: "Clear", cumple: (f) => f.prioridad.nivel === "baja" },
   { id: "unchecked", texto: "Not checked", cumple: (f) => f.prioridad.nivel === "sin_comprobar" },
   { id: "high-risk", texto: "High risk", cumple: (f) => f.c.resultado?.veredicto === "Alto riesgo" },
   { id: "pending-lines", texto: "With CV lines pending", cumple: (f) => f.lineasPendientes + f.lineasContradichas > 0 },
@@ -31,6 +34,7 @@ export default function Page() {
 
 function Candidatos() {
   const { posiciones, error } = usePosiciones();
+  const { getDecision } = useDecisions();
   const parametros = useSearchParams();
   const router = useRouter();
   const ruta = usePathname();
@@ -57,156 +61,100 @@ function Candidatos() {
   }, [todas, q, trabajo, estado]);
   const filtrando = Boolean(q || trabajo || estado);
 
-  return (
-    <main className="mx-auto flex w-full max-w-6xl flex-col gap-6 px-6 pb-14 pt-8">
-      <div className="flex flex-col gap-1.5">
-        <h1 className="text-3xl font-bold tracking-[-0.02em]">Candidates</h1>
-        <p className="text-[15px] text-muted">
-          {posiciones ? `Everyone who applied to any of your jobs: ${todas.length} ${todas.length === 1 ? "candidate" : "candidates"} across ${posiciones.length} ${posiciones.length === 1 ? "job" : "jobs"}. Filter by job or by status.` : "Everyone who applied to your jobs"}
-        </p>
-      </div>
+  const enTrabajo = todas.filter((f) => !trabajo || f.p.id === trabajo);
+  const PESTANAS = ["", "review", "high-risk", "ready", "unchecked"];
+  const pestanas = ESTADOS.filter((e) => PESTANAS.includes(e.id) || e.id === estado).map((e) => ({ id: e.id, texto: e.texto, n: enTrabajo.filter(e.cumple).length }));
 
-      <form role="search" onSubmit={(e) => e.preventDefault()} className="grid grid-cols-1 gap-2.5 sm:grid-cols-[1fr_auto_auto]">
-        <label className="flex flex-col gap-1">
+  return (
+    <main className={`${pagina} gap-5`}>
+      <header className="flex flex-wrap items-center justify-between gap-3">
+        <h1 className={tTitulo}>Candidates</h1>
+        <Link href="/positions" className={btn2}>
+          Add candidates
+        </Link>
+      </header>
+
+      <Pestanas etiqueta="Filter by status" opciones={pestanas} valor={estado} onCambio={(id) => poner("status", id)} />
+
+      <form role="search" onSubmit={(e) => e.preventDefault()} className="flex flex-wrap items-center gap-2">
+        <label className="w-full sm:w-64">
           <span className="sr-only">Search candidates</span>
-          <input type="search" value={q} onChange={(e) => poner("q", e.target.value)} placeholder="Search by name, role or city" className={campo} />
+          <input type="search" value={q} onChange={(e) => poner("q", e.target.value)} placeholder="Filter by name, role or city" className={`${campo} min-h-7! rounded-full! px-3! text-[13px]!`} />
         </label>
-        <label className="flex flex-col gap-1">
-          <span className="sr-only">Job</span>
-          <select value={trabajo} onChange={(e) => poner("job", e.target.value)} className={`${campo} sm:w-56`}>
-            <option value="">All jobs</option>
-            {(posiciones ?? []).map((p) => (
-              <option key={p.id} value={p.id}>
-                {p.titulo}
-              </option>
-            ))}
-          </select>
-        </label>
-        <label className="flex flex-col gap-1">
-          <span className="sr-only">Status</span>
-          <select value={estado} onChange={(e) => poner("status", e.target.value)} className={`${campo} sm:w-56`}>
-            {ESTADOS.map((e) => (
-              <option key={e.id} value={e.id}>
-                {e.texto}
-              </option>
-            ))}
-          </select>
-        </label>
+        <FiltroChip etiqueta="Job" valor={trabajo} onCambio={(id) => poner("job", id)} opciones={(posiciones ?? []).map((p) => ({ id: p.id, texto: p.titulo }))} />
+        {filtrando && (
+          <button type="button" onClick={() => router.replace(ruta, { scroll: false })} className="px-1 text-[13px] font-semibold text-accent hover:text-accent-hover">
+            Clear filters
+          </button>
+        )}
       </form>
 
       {error && <Aviso>{error}</Aviso>}
       {!posiciones && !error && <Cargando />}
 
-      {posiciones && (
-        <>
-          <p aria-live="polite" className="-mt-2 flex flex-wrap items-center gap-3 text-[13px] text-muted">
-            {filtrando ? `${filas.length} of ${todas.length} shown` : `${filas.length} shown, validate-first on top`}
-            {filtrando && (
-              <button type="button" onClick={() => router.replace(ruta, { scroll: false })} className="font-semibold text-accent hover:underline">
-                Clear filters
-              </button>
+      {posiciones &&
+        (!filas.length ? (
+          <div className="flex flex-col items-center gap-1.5 py-16 text-center">
+            <p className="text-[15px] font-semibold">{todas.length ? "No candidates match these filters" : "No candidates yet"}</p>
+            <p className="max-w-md text-[14px] text-muted">
+              {todas.length ? "Try another status or job, or clear the filters." : "Add candidates from one of your jobs and they show up here."}
+            </p>
+            {!todas.length && (
+              <Link href="/positions" className={`${btn1} mt-2`}>
+                Go to your jobs
+              </Link>
             )}
-          </p>
-
-          {!filas.length ? (
-            <div className={`${tarjeta} flex flex-col items-center gap-2 p-10 text-center`}>
-              <p className="text-lg font-semibold">{todas.length ? "No candidates match" : "No candidates yet"}</p>
-              <p className="max-w-md text-sm text-muted">
-                {todas.length ? "Try another job or status, or clear the filters." : "Add candidates from one of your jobs and they show up here."}
-              </p>
-              {!todas.length && (
-                <Link href="/positions" className="mt-1 text-sm font-semibold text-accent hover:underline">
-                  Go to your jobs
-                </Link>
-              )}
-            </div>
-          ) : (
-            <>
-              <div className="hidden overflow-hidden rounded-panel border border-rule bg-surface shadow-soft md:block">
-                <table className="w-full border-separate border-spacing-0 text-left">
-                  <thead>
-                    <tr className="text-[13px] font-semibold text-muted">
-                      <th scope="col" className="border-b border-rule px-4 py-3.5">Candidate</th>
-                      <th scope="col" className="border-b border-rule px-4 py-3.5">Job</th>
-                      <th scope="col" className="border-b border-rule px-4 py-3.5">Check</th>
-                      <th scope="col" className="border-b border-rule px-4 py-3.5">Next step</th>
-                      <th scope="col" className="border-b border-rule px-4 py-3.5 text-right">Lines pending</th>
-                      <th scope="col" className="border-b border-rule px-4 py-3.5">Applied</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {filas.map((f) => (
-                      <tr key={`${f.p.id}-${f.c.id}`} className="group align-top hover:bg-none-tint">
-                        <th scope="row" className="border-b border-rule px-4 py-3 font-normal group-last:border-0">
-                          <Link href={`/positions/${f.p.id}/candidates/${f.c.id}`} className="flex flex-col gap-0.5 hover:text-accent">
-                            <span className="flex flex-wrap items-center gap-2 text-[15px] font-semibold">
-                              {f.c.nombre}
-                            </span>
-                            {f.c.titular && <span className="line-clamp-1 text-[13px] text-muted">{[f.c.titular, f.c.ciudad].filter(Boolean).join(" · ")}</span>}
-                          </Link>
-                        </th>
-                        <td className="border-b border-rule px-4 py-3 text-sm group-last:border-0">
-                          <Link href={`/positions/${f.p.id}`} className="hover:text-accent">
-                            {f.p.titulo}
-                          </Link>
-                        </td>
-                        <td className="border-b border-rule px-4 py-3 group-last:border-0">
-                          <ChipVeredicto veredicto={f.c.resultado?.veredicto ?? null} />
-                        </td>
-                        <td className="border-b border-rule px-4 py-3 group-last:border-0">
-                          <div className="flex flex-col items-start gap-1">
-                            <ChipPrioridad nivel={f.prioridad.nivel} />
-                            <span className="line-clamp-2 text-[13px] text-muted">{f.prioridad.siguiente}</span>
-                          </div>
-                        </td>
-                        <td className="border-b border-rule px-4 py-3 text-right text-sm tabular-nums group-last:border-0">
-                          {f.c.resultado ? (
-                            <>
-                              {f.lineasPendientes}
-                              {f.lineasContradichas ? <span className="block text-[13px] font-semibold text-risk">{f.lineasContradichas} contradicted</span> : null}
-                            </>
-                          ) : (
-                            <span className="text-muted">–</span>
-                          )}
-                        </td>
-                        <td className="whitespace-nowrap border-b border-rule px-4 py-3 text-[13px] text-muted group-last:border-0">
-                          {f.c.creado ? cuando(f.c.creado) : "–"}
-                        </td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
-
-              <ul className="flex flex-col gap-2.5 md:hidden">
-                {filas.map((f) => (
-                  <li key={`${f.p.id}-${f.c.id}`}>
-                    <Link href={`/positions/${f.p.id}/candidates/${f.c.id}`} className={`${tarjeta} flex flex-col gap-2 p-4`}>
-                      <span className="flex items-start justify-between gap-3">
-                        <span className="flex flex-col">
-                          <span className="flex flex-wrap items-center gap-2 text-base font-semibold">
+          </div>
+        ) : (
+          <>
+            <div className={`${tarjeta} overflow-x-auto px-6 py-1`}>
+              <table className={`${tabla} min-w-[760px]`}>
+                <thead>
+                  <tr>
+                    <th scope="col" className={th}>Candidate</th>
+                    <th scope="col" className={th}>Current role</th>
+                    <th scope="col" className={th}>Applied for</th>
+                    <th scope="col" className={th}>Next step</th>
+                    <th scope="col" className={th}>Applied</th>
+                    <th scope="col" className={th}>
+                      <span className="sr-only">Open</span>
+                    </th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {filas.map((f) => (
+                    <tr key={`${f.p.id}-${f.c.id}`} className={filaTabla}>
+                      <th scope="row" className={`${td} whitespace-nowrap font-normal`}>
+                        <span className="flex items-center gap-2">
+                          {/* The whole row opens the candidate; the link's ::after covers it. */}
+                          <Link href={`/positions/${f.p.id}/candidates/${f.c.id}`} className="font-semibold text-ink after:absolute after:inset-0">
                             {f.c.nombre}
-                          </span>
-                          <span className="text-[13px] text-muted">{f.p.titulo}</span>
+                          </Link>
+                          <ChipVeredicto veredicto={f.c.resultado?.veredicto ?? null} />
+                          <DecisionBadge decision={getDecision(f.p.id, f.c.id)} />
                         </span>
-                        <ChipVeredicto veredicto={f.c.resultado?.veredicto ?? null} />
-                      </span>
-                      <span className="flex flex-wrap items-center gap-2">
-                        <ChipPrioridad nivel={f.prioridad.nivel} />
-                        {f.c.resultado && (
-                          <span className="text-[13px] text-muted">
-                            {f.lineasPendientes} {f.lineasPendientes === 1 ? "line" : "lines"} pending
-                          </span>
-                        )}
-                      </span>
-                    </Link>
-                  </li>
-                ))}
-              </ul>
-            </>
-          )}
-        </>
-      )}
+                      </th>
+                      <td className={`${td} max-w-[14rem] truncate text-muted`}>{[f.c.titular, f.c.ciudad].filter(Boolean).join(" · ") || "–"}</td>
+                      <td className={`${td} whitespace-nowrap`}>{f.p.titulo}</td>
+                      <td className={`${td} max-w-[18rem] text-muted`}>
+                        <span className="line-clamp-1" title={f.prioridad.siguiente}>
+                          {f.prioridad.siguiente}
+                        </span>
+                      </td>
+                      <td className={`${td} whitespace-nowrap text-muted`}>{f.c.creado ? cuando(f.c.creado) : "–"}</td>
+                      <td className={`${td} w-8 text-right text-muted group-hover:text-ink`} aria-hidden>
+                        →
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+            <p aria-live="polite" className="text-[13px] text-muted">
+              {filas.length} {filas.length === 1 ? "result" : "results"}
+            </p>
+          </>
+        ))}
     </main>
   );
 }

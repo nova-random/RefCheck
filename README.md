@@ -1,4 +1,4 @@
-# Fast check
+# RefCheck
 
 Contrasta un CV con la red profesional en segundos y di a quién preguntar.
 

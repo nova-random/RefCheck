@@ -63,7 +63,7 @@ async function documentoDeUrl(url: string): Promise<Documento> {
   let html: string;
   try {
     const r = await fetch(u, {
-      headers: { "user-agent": "Mozilla/5.0 (compatible; FastCheck/0.1)", accept: "text/html,*/*" },
+      headers: { "user-agent": "Mozilla/5.0 (compatible; RefCheck/0.1)", accept: "text/html,*/*" },
       signal: AbortSignal.timeout(12000),
       redirect: "follow",
       cache: "no-store",

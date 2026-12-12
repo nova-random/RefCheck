@@ -15,7 +15,7 @@ const DOMINIOS: Record<string, string> = {
   linkedin: "linkedin.com",
   infojobs: "infojobs.net",
   indeed: "indeed.com",
-  // What Fast check runs on (shown on the sign-in page).
+  // What RefCheck runs on (shown on the sign-in page).
   claude: "claude.ai",
   elevenlabs: "elevenlabs.io",
   supabase: "supabase.com",
@@ -32,7 +32,7 @@ export function PlatformLogo({ id, nombre, apagado, tam = 20 }: { id: string; no
       <span
         aria-hidden
         style={{ width: tam, height: tam }}
-        className={`flex shrink-0 items-center justify-center rounded bg-rule text-[11px] font-bold text-muted ${tono}`}
+        className={`flex shrink-0 items-center justify-center rounded bg-rule text-[11px] font-semibold text-muted ${tono}`}
       >
         {nombre.charAt(0)}
       </span>

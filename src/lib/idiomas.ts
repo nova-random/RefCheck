@@ -33,16 +33,16 @@ export function saludo(idioma: Idioma, testigo: string, candidato: string, empre
   const t = testigo.split(" ")[0];
   switch (idioma) {
     case "en":
-      return `Hello ${t}, I'm the Fast check assistant. It's about ${candidato}, whom you worked with at ${empresa}. Just a few questions, two or three minutes. Is now a good time?`;
+      return `Hello ${t}, I'm the RefCheck assistant. It's about ${candidato}, whom you worked with at ${empresa}. Just a few questions, two or three minutes. Is now a good time?`;
     case "fr":
-      return `Bonjour ${t}, je suis l'assistant de Fast check. Je vous contacte au sujet de ${candidato}, avec qui vous avez travaillé chez ${empresa}. Quelques questions seulement, deux ou trois minutes. C'est un bon moment ?`;
+      return `Bonjour ${t}, je suis l'assistant de RefCheck. Je vous contacte au sujet de ${candidato}, avec qui vous avez travaillé chez ${empresa}. Quelques questions seulement, deux ou trois minutes. C'est un bon moment ?`;
     case "de":
-      return `Hallo ${t}, ich bin der Assistent von Fast check. Es geht um ${candidato}, mit dem Sie bei ${empresa} zusammengearbeitet haben. Nur ein paar Fragen, zwei oder drei Minuten. Passt es gerade?`;
+      return `Hallo ${t}, ich bin der Assistent von RefCheck. Es geht um ${candidato}, mit dem Sie bei ${empresa} zusammengearbeitet haben. Nur ein paar Fragen, zwei oder drei Minuten. Passt es gerade?`;
     case "it":
-      return `Ciao ${t}, sono l'assistente di Fast check. Ti contatto per ${candidato}, con cui hai lavorato in ${empresa}. Solo qualche domanda, due o tre minuti. È un buon momento?`;
+      return `Ciao ${t}, sono l'assistente di RefCheck. Ti contatto per ${candidato}, con cui hai lavorato in ${empresa}. Solo qualche domanda, due o tre minuti. È un buon momento?`;
     case "pt":
-      return `Olá ${t}, sou o assistente da Fast check. É sobre ${candidato}, com quem trabalhou na ${empresa}. São só algumas perguntas, dois ou três minutos. Pode ser agora?`;
+      return `Olá ${t}, sou o assistente da RefCheck. É sobre ${candidato}, com quem trabalhou na ${empresa}. São só algumas perguntas, dois ou três minutos. Pode ser agora?`;
     default:
-      return `Hola ${t}, soy el asistente de Fast check. Te contacto por ${candidato}, con quien coincidiste en ${empresa}. Serán unas pocas preguntas, dos o tres minutos. ¿Te va bien ahora?`;
+      return `Hola ${t}, soy el asistente de RefCheck. Te contacto por ${candidato}, con quien coincidiste en ${empresa}. Serán unas pocas preguntas, dos o tres minutos. ¿Te va bien ahora?`;
   }
 }

@@ -53,7 +53,7 @@ function useTooltip() {
   const globo = tip && (
     <div
       role="presentation"
-      className="pointer-events-none absolute z-20 flex max-w-64 -translate-x-1/2 -translate-y-[calc(100%+12px)] flex-col gap-0.5 rounded-panel bg-ink px-3 py-2 text-white"
+      className="pointer-events-none absolute z-20 flex max-w-64 -translate-x-1/2 -translate-y-[calc(100%+12px)] flex-col gap-0.5 rounded-panel bg-ink px-3 py-2 text-paper"
       style={{ left: tip.x, top: tip.y }}
     >
       <span className="text-[13px] font-semibold tabular-nums">{tip.valor}</span>
@@ -72,7 +72,7 @@ export function Leyenda({ partes }: { partes: { texto: string; color: string; va
         <li key={p.texto} className="flex items-center gap-1.5 text-xs text-muted">
           <span
             aria-hidden
-            className={`h-2 w-2 shrink-0 rounded-[2px] ${p.color === "transparent" ? "border border-dashed border-control-border" : ""}`}
+            className={`h-2 w-2 shrink-0 rounded-full ${p.color === "transparent" ? "border border-dashed border-control-border" : ""}`}
             style={{ background: p.color }}
           />
           {p.texto}
@@ -107,7 +107,7 @@ export function BarraSegmentada({ partes, alto = 28, etiqueta }: { partes: Parte
                 style={{ width: `${ancho}%`, background: p.color }}
               >
                 {alto >= 24 && ancho >= 12 && (
-                  <span className={`text-xs font-semibold tabular-nums ${p.tinta === "oscuro" ? "text-ink" : "text-white"}`}>{pct(p.valor, total)}%</span>
+                  <span className={`text-xs font-semibold tabular-nums ${p.tinta === "oscuro" ? "text-ink" : "text-paper"}`}>{pct(p.valor, total)}%</span>
                 )}
               </div>
             );
@@ -187,10 +187,10 @@ export function BarrasOrdenadas({ barras, color = COLOR.azul }: { barras: { text
               <span className="font-semibold text-ink">{b.valor}</span>
             </span>
           </div>
-          <div className="h-1.5 rounded-[1px] bg-none-tint">
+          <div className="h-1.5 rounded-full bg-none-tint">
             <div
               {...marca(String(b.valor), b.nota ? `${b.texto} · ${b.nota}` : b.texto)}
-              className={`h-full rounded-[1px] transition-[filter] duration-150 hover:brightness-110 ${foco}`}
+              className={`h-full rounded-full transition-[filter] duration-150 hover:brightness-110 ${foco}`}
               style={{ width: `${(b.valor / max) * 100}%`, background: color }}
             />
           </div>
@@ -224,11 +224,11 @@ export function Embudo({ pasos }: { pasos: { texto: string; valor: number }[] })
                 <span className="font-semibold text-ink">{p.valor}</span>
                 {i > 0 && <span className="ml-1.5 text-xs text-muted">{pct(p.valor, base)}%</span>}
               </span>
-              <div className="col-span-2 h-2.5 rounded-[1px] bg-none-tint">
+              <div className="col-span-2 h-2.5 rounded-full bg-none-tint">
                 {p.valor > 0 && (
                   <div
                     {...marca(`${p.valor} · ${pct(p.valor, base)}% of CVs`, p.texto)}
-                    className={`h-full rounded-[1px] transition-[filter] duration-150 hover:brightness-110 ${foco}`}
+                    className={`h-full rounded-full transition-[filter] duration-150 hover:brightness-110 ${foco}`}
                     style={{ width: `${(p.valor / base) * 100}%`, background: i === 0 ? COLOR.azulOscuro : COLOR.azulMedio }}
                   />
                 )}
@@ -307,8 +307,8 @@ export function MatrizLineas({
 
 export function Medidor({ valor, de, color = COLOR.azul }: { valor: number; de: number; color?: string }) {
   return (
-    <div aria-hidden className="h-1 w-full overflow-hidden rounded-[1px] bg-none-tint">
-      <div className="h-full rounded-[1px]" style={{ width: `${de ? Math.min(100, (valor / de) * 100) : 0}%`, background: color }} />
+    <div aria-hidden className="h-1 w-full overflow-hidden rounded-full bg-none-tint">
+      <div className="h-full rounded-full" style={{ width: `${de ? Math.min(100, (valor / de) * 100) : 0}%`, background: color }} />
     </div>
   );
 }

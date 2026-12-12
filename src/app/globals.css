@@ -1,34 +1,39 @@
 @import "tailwindcss";
 
-/* Design tokens from DESIGN.md §14. Use these utilities, never raw Tailwind palette colours. */
+/* Design tokens. Use these utilities, never raw Tailwind palette colours. */
 @theme {
-  /* The palette agreed in DESIGN.md §4: paper, ink, one teal accent, and the three state colours. */
-  --color-paper: #FAF9F6;
+  /* A soft, product-page palette: pale grey canvas, white rounded panels with no outline, near-black ink.
+     Black is the action colour, blue is for links, and states are said in words with their own hue. */
+  --color-paper: #F5F5F7;
   --color-surface: #FFFFFF;
-  --color-ink: #111316;
-  --color-muted: #5D6168;
-  --color-rule: #E4E2DC;
-  --color-control-border: #8A8D93;
-  --color-accent: #0F4C5C;
-  --color-accent-hover: #0B3A47;
-  --color-accent-tint: #E6EFF1;
-  --color-risk: #B42318;
-  --color-risk-tint: #FBEAE8;
-  --color-review: #B54708;
-  --color-review-tint: #FDF1E4;
-  --color-ok: #1E7A46;
-  --color-ok-tint: #E8F3EC;
-  --color-none: #5D6168;
-  --color-none-tint: #F3F2EE;
+  --color-side: #EDEDF0;
+  --color-ink: #1D1D1F;
+  --color-muted: #6E6E73;
+  --color-rule: #E6E6EA;
+  --color-control-border: #D2D2D7;
+  --color-accent: #0066CC;
+  --color-accent-hover: #004C99;
+  --color-accent-tint: #E6F0FB;
+  --color-risk: #C4291C;
+  --color-risk-tint: #FDECEA;
+  --color-review: #9A5B00;
+  --color-review-tint: #FFF3D6;
+  --color-ok: #1A7F37;
+  --color-ok-tint: #E4F5E8;
+  --color-none: #6E6E73;
+  --color-none-tint: #EDEDF0;
 
-  --font-sans: var(--font-figtree), system-ui, sans-serif;
-  /* Figures use the same face with tabular numerals (see .font-mono below), not a typewriter face. */
-  --font-mono: var(--font-figtree), system-ui, sans-serif;
+  --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", var(--font-ui), system-ui, sans-serif;
+  /* Numbers are set in the text face with tabular figures; a real monospace is only for code (.font-code). */
+  --font-mono: -apple-system, BlinkMacSystemFont, "SF Pro Text", var(--font-ui), system-ui, sans-serif;
+  --font-code: var(--font-ui-mono), ui-monospace, monospace;
 
   --radius-control: 10px;
   --radius-panel: 18px;
 
-  --shadow-soft: 0 1px 2px rgb(17 19 22 / 0.04), 0 8px 24px -12px rgb(17 19 22 / 0.12);
+  --shadow-soft: 0 0 #0000;
+  --shadow-btn: 0 0 0 1px var(--color-control-border);
+  --shadow-pop: 0 24px 60px -16px rgb(0 0 0 / 0.28), 0 0 0 1px rgb(0 0 0 / 0.06);
 }
 
 @layer base {
@@ -45,6 +50,24 @@
 
   .font-mono {
     font-variant-numeric: tabular-nums;
+  }
+
+  .font-code,
+  pre,
+  code,
+  kbd,
+  samp {
+    font-family: var(--font-code);
+  }
+
+  h1,
+  h2,
+  h3 {
+    text-wrap: balance;
+  }
+
+  ::selection {
+    background: var(--color-accent-tint);
   }
 
   button:not(:disabled),
@@ -74,6 +97,22 @@
   }
 }
 
+/* The sign-in page's line of logos: two copies of the list side by side, moved left by exactly one copy. */
+@keyframes fc-cinta {
+  to {
+    transform: translateX(calc(-50% - 1.5rem));
+  }
+}
+.fc-cinta {
+  animation: fc-cinta 45s linear infinite;
+}
+.fc-cinta-marco:hover .fc-cinta {
+  animation-play-state: paused;
+}
+.fc-cinta-marco {
+  mask-image: linear-gradient(to right, transparent, #000 8%, #000 92%, transparent);
+}
+
 /* Printing a page that carries a verification report (candidate-profile/Informe.tsx): only the report,
    on A4, with its colours, and no claim or question split across two pages. */
 @media print {
@@ -90,6 +129,25 @@
     display: none !important;
   }
   .informe {
+    /* The printed report is ink on white paper, whatever the screen looks like. */
+    --color-paper: #fff;
+    --color-surface: #fff;
+    --color-side: #f4f4f2;
+    --color-ink: #111;
+    --color-muted: #5c5c5a;
+    --color-rule: #dcdcd8;
+    --color-control-border: #c4c4c0;
+    --color-accent: #1f3f8f;
+    --color-accent-tint: #e8eefc;
+    --color-risk: #a8261c;
+    --color-risk-tint: #fbe9e7;
+    --color-review: #8a5a00;
+    --color-review-tint: #fbf0d6;
+    --color-ok: #17683a;
+    --color-ok-tint: #e2f4e8;
+    --color-none: #55554f;
+    --color-none-tint: #efefec;
+    color: var(--color-ink);
     -webkit-print-color-adjust: exact;
     print-color-adjust: exact;
   }

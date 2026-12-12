@@ -286,7 +286,7 @@ export function prepararContactos(c: CandidatoPos, perfil: Perfil, empresaClient
   }
 
   // The message never says which company is hiring, for which position, nor that a CV is being checked:
-  // the referee must not learn where the candidate is applying. It is signed by Fast check, on behalf of
+  // the referee must not learn where the candidate is applying. It is signed by RefCheck, on behalf of
   // "a company" of the network. `empresaCliente` is kept in the signature for callers, on purpose unused here.
   void empresaCliente;
   for (const ct of porPersona.values())
@@ -294,12 +294,12 @@ export function prepararContactos(c: CandidatoPos, perfil: Perfil, empresaClient
       `Hi ${nombreCorto(ct.referente.nombre)},`,
       "",
       // No questions in the message: the assistant behind the link asks them (the email only invites).
-      `I'm writing from Fast check on behalf of the hiring team of a company in our network. I understand you worked with ${candidato} at ${ct.empresa} (${ct.referente.coincidencia}), and a couple of minutes of your memory would really help.`,
+      `I'm writing from RefCheck on behalf of the hiring team of a company in our network. I understand you worked with ${candidato} at ${ct.empresa} (${ct.referente.coincidencia}), and a couple of minutes of your memory would really help.`,
       "",
       "Our assistant will ask you a few short questions about that time. You can talk or type, whichever you prefer, and stop whenever you like.",
       "",
       "Thanks a lot,",
-      "The Fast check team",
+      "The RefCheck team",
     ].join("\n");
   return [...porPersona.values()];
 }

@@ -1,5 +1,5 @@
 "use client";
-// The page an AI assistant sends the recruiter to when it connects to Fast check (OAuth). Signed in already
+// The page an AI assistant sends the recruiter to when it connects to RefCheck (OAuth). Signed in already
 // (the proxy sends anyone else through /login and back here), they see which assistant is asking and what
 // it gets, and allow it with one click. The assistant then reads their company's data through the MCP server.
 import { Suspense, useEffect, useState } from "react";
@@ -62,7 +62,7 @@ function Autorizar() {
       <section aria-labelledby="titulo" className={`${tarjeta} flex w-full max-w-md flex-col gap-6 p-7`}>
         <div className="flex items-center gap-3 text-ink">
           <LogoMcp size={28} grosor={13} />
-          <span className="text-[17px] font-bold tracking-[-0.02em]">Fast check</span>
+          <span className="text-[17px] font-semibold tracking-[-0.02em]">RefCheck</span>
         </div>
 
         {hecho && info ? (
@@ -75,13 +75,13 @@ function Autorizar() {
               </span>
             ) : null}
             <div className="flex flex-col gap-2" role="status">
-              <h1 id="titulo" className="text-[22px] font-bold leading-tight tracking-[-0.02em]">
+              <h1 id="titulo" className="text-[22px] font-semibold leading-tight tracking-[-0.02em]">
                 {hecho.aprobado ? `${info.nombre} is connected` : "Connection cancelled"}
               </h1>
               <p className="text-sm leading-relaxed text-muted">
                 {hecho.aprobado
                   ? `Go back to ${info.nombre} and ask it about your jobs and candidates. You can close this tab.`
-                  : `${info.nombre} won't see your Fast check data. You can close this tab.`}
+                  : `${info.nombre} won't see your RefCheck data. You can close this tab.`}
               </p>
             </div>
             {hecho.aprobado && (
@@ -99,7 +99,7 @@ function Autorizar() {
           </div>
         ) : error ? (
           <div className="flex flex-col gap-2">
-            <h1 id="titulo" className="text-lg font-bold">
+            <h1 id="titulo" className="text-lg font-semibold">
               Couldn&apos;t connect
             </h1>
             <p className="text-sm text-risk">{error}</p>
@@ -111,8 +111,8 @@ function Autorizar() {
         ) : (
           <>
             <div className="flex flex-col gap-2">
-              <h1 id="titulo" className="text-[22px] font-bold leading-tight tracking-[-0.02em]">
-                Connect {info.nombre} to Fast check
+              <h1 id="titulo" className="text-[22px] font-semibold leading-tight tracking-[-0.02em]">
+                Connect {info.nombre} to RefCheck
               </h1>
               <p className="text-sm text-muted">
                 {info.persona ? `Signed in as ${info.persona}` : "Signed in"}
@@ -124,7 +124,7 @@ function Autorizar() {
               <ul className="flex flex-col gap-2">
                 {PUEDE.map((x) => (
                   <li key={x} className="flex items-start gap-2.5 text-sm">
-                    <span aria-hidden className="mt-[6px] h-[9px] w-[9px] shrink-0 rounded-[1px] bg-ok" />
+                    <span aria-hidden className="mt-[6px] h-[9px] w-[9px] shrink-0 rounded-full bg-ok" />
                     {x}
                   </li>
                 ))}

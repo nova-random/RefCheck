@@ -1,4 +1,4 @@
-// The company using Fast check and the platforms it works with (ATS and job boards), in store/company.json.
+// The company using RefCheck and the platforms it works with (ATS and job boards), in store/company.json.
 // Platforms it doesn't use are shown disabled. Importing postings from a platform adds it.
 import { guardarJson, leerJson } from "./kv";
 

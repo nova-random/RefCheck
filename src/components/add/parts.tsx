@@ -15,7 +15,7 @@ export function FilaEnvio({ e, posId, requisitos }: { e: Envio; posId: string; r
     <li className="flex items-start gap-3 border-t border-rule py-3">
       <span
         aria-hidden
-        className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-panel text-sm font-bold ${
+        className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-panel text-sm font-semibold ${
           e.estado === "error" ? "bg-risk-tint text-risk" : e.estado === "listo" ? "bg-ok-tint text-ok" : "bg-none-tint text-muted"
         }`}
       >

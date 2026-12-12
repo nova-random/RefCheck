@@ -1,4 +1,4 @@
-// GET /api/company: the company using Fast check and the platforms it chose when signing up.
+// GET /api/company: the company using RefCheck and the platforms it chose when signing up.
 import { empresa } from "@/lib/company";
 import { respuestaError } from "@/lib/server";
 

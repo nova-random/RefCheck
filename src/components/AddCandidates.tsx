@@ -32,20 +32,20 @@ export function AnadirCandidatos() {
     <main className="mx-auto flex w-full max-w-6xl flex-col gap-5 px-4 pb-14 pt-5 sm:px-6">
       <div className="flex flex-col gap-2">
         <Miga pasos={[{ href: "/positions", texto: "Jobs" }, { href: `/positions/${id}`, texto: posicion.titulo }, { texto: "Add candidates" }]} />
-        <h1 className="text-3xl font-bold tracking-[-0.02em]">Add candidates</h1>
+        <h1 className="text-[40px] max-sm:text-[30px] font-semibold tracking-[-0.022em] leading-[1.08]">Add candidates</h1>
         <p className="text-[15px] text-muted">Each CV is checked automatically as soon as it arrives, in a few seconds.</p>
       </div>
 
       <div className="grid grid-cols-1 items-start gap-5 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
         <div className="flex min-w-0 flex-col gap-5">
           <section aria-labelledby="subir" className={`${tarjeta} flex flex-col gap-4 p-4 sm:p-5`}>
-            <h2 id="subir" className="text-lg font-bold">
+            <h2 id="subir" className="text-lg font-semibold">
               Upload or write a CV
             </h2>
             {input}
             <div
               {...soltar.props}
-              className={`flex flex-col items-center gap-2 rounded-panel border-2 border-dashed px-4 py-6 text-center ${
+              className={`flex flex-col items-center gap-2 rounded-control border border-dashed bg-paper px-4 py-6 text-center ${
                 soltar.encima ? "border-accent bg-accent-tint" : "border-control-border bg-paper"
               }`}
             >
@@ -73,7 +73,7 @@ export function AnadirCandidatos() {
 
         <section aria-labelledby="bandeja" className={`${tarjeta} flex min-w-0 flex-col gap-4 p-4 sm:p-5`}>
           <div className="flex flex-col gap-1">
-            <h2 id="bandeja" className="text-lg font-bold">
+            <h2 id="bandeja" className="text-lg font-semibold">
               Applicants waiting on your platforms
             </h2>
             <p className="text-sm text-muted">Bring them in from your ATS or job boards, all at once.</p>
