@@ -29,6 +29,8 @@ import {
   rutaPdf,
   VEREDICTO,
 } from "./informe-texto";
+import { estadoCandidato, estadoPuesto } from "./estado-mcp";
+import { MIME_VISTA, URI_VISTA, VISTA_HTML } from "./mcp-vista";
 import { posicionSimulada } from "./positions";
 import { listar } from "./store";
 import type { CandidatoPos, FuentePosicion, OfertaAgrupada, OfertaLeida, Posicion } from "./positions";
@@ -64,6 +66,7 @@ export function crearServidor({ origen }: { origen: string }) {
           "Fast check verifies candidates' CVs line by line against a professional network: which jobs the records confirm, which they contradict, and who could confirm the rest.",
           "",
           "Questions about hiring: start with get_overview or list_candidates; use get_candidate for one person's detail.",
+          "How validation is going for every candidate of a job: get_job_status (in chats that support it, it also draws the status as a view).",
           "How a candidate's validation is going (what the records say, what the verification agent found, which referees were emailed, whether the email went out, and what each one answered): get_candidate.",
           "When the user wants the report as a document or a PDF to share: get_report_pdf.",
           "",
@@ -86,6 +89,15 @@ export function crearServidor({ origen }: { origen: string }) {
   );
   const enlace = (ruta: string) => `${origen}${ruta}`;
   const leer = { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false } as const;
+  // Chats that support MCP Apps draw the tool's result with this view; ChatGPT reads the same template key.
+  const conVista = { ui: { resourceUri: URI_VISTA }, "openai/outputTemplate": URI_VISTA } as const;
+
+  server.registerResource(
+    "status-view",
+    URI_VISTA,
+    { title: "Validation status", description: "Draws a job's or a candidate's validation status in the chat.", mimeType: MIME_VISTA },
+    async (uri) => ({ contents: [{ uri: uri.href, mimeType: MIME_VISTA, text: VISTA_HTML, _meta: { ui: { prefersBorder: true } } }] }),
+  );
 
   server.registerTool(
     "get_overview",
@@ -198,19 +210,64 @@ export function crearServidor({ origen }: { origen: string }) {
         candidate_id: z.string().describe("candidate_id from list_candidates."),
       },
       annotations: leer,
+      _meta: conVista,
     },
     async ({ job_id, candidate_id }) => {
       const { filas } = await filasOrdenadas();
       const f = filas.find((x) => x.p.id === job_id && x.c.id === candidate_id);
       if (!f) return error("No candidate with those ids. Call list_candidates to get them.");
-      return texto(
-        [
-          informeTexto(informeCandidato(f)),
-          "",
-          `Open in Fast check: ${enlace(`/positions/${f.p.id}/candidates/${f.c.id}`)}`,
-          `Report as PDF: ${enlace(rutaPdf(f))}`,
-        ].join("\n"),
-      );
+      return {
+        ...texto(
+          [
+            informeTexto(informeCandidato(f)),
+            "",
+            `Open in Fast check: ${enlace(`/positions/${f.p.id}/candidates/${f.c.id}`)}`,
+            `Report as PDF: ${enlace(rutaPdf(f))}`,
+          ].join("\n"),
+        ),
+        structuredContent: { ...estadoCandidato(f, enlace, rutaPdf(f)) },
+      };
+    },
+  );
+
+  server.registerTool(
+    "get_job_status",
+    {
+      title: "Job validation status",
+      description:
+        "How validation is going for every candidate of one job: priority, verdict, CV lines confirmed / to confirm / contradicted, requirements backed, the verification agent's progress, referees asked and answered, and each one's next step. Chats that support it draw this as a view.",
+      inputSchema: { job_id: z.string().describe("job_id from list_jobs.") },
+      annotations: leer,
+      _meta: conVista,
+    },
+    async ({ job_id }) => {
+      const { posiciones, filas } = await filasOrdenadas();
+      const p = posiciones.find((x) => x.id === job_id);
+      if (!p) return error("No job with that id. Call list_jobs to get it.");
+      const fs = filas.filter((f) => f.p.id === p.id);
+      if (!fs.length) return texto(`${p.titulo} has no candidates yet. Add them in Fast check: ${enlace(`/positions/${p.id}`)}`);
+      const e = estadoPuesto(fs, enlace);
+      const n = e.cifras.porNivel;
+      return {
+        ...texto(
+          [
+            `${p.titulo} (job_id ${p.id}): ${fs.length} candidates, ${e.cifras.comprobados} checked · ${n.alta} to validate first, ${n.media} to validate, ${n.baja} ready, ${n.sin_comprobar} not checked.`,
+            "",
+            ...e.candidatos.map((x) => {
+              const r = x.referencias;
+              return [
+                `- ${x.nombre} (candidate_id ${x.candidate_id}) · ${x.prioridad.texto}${x.simulado ? " · simulated" : ""}`,
+                `  ${x.veredicto ? `Verdict: ${x.veredicto.texto} (${x.veredicto.puntuacion}/100) · CV lines: ${x.lineas.confirmadas} confirmed, ${x.lineas.porConfirmar} to confirm, ${x.lineas.contradichas} contradicted` : x.comprobacion}${x.requisitos.total ? ` · requirements confirmed: ${x.requisitos.confirmados}/${x.requisitos.total}` : ""}`,
+                `  ${x.agente ? `${x.agente.texto} · ` : ""}Referees: ${r.pedidas ? `${r.respondidas} of ${r.pedidas} answered${r.contradicen ? `, ${r.contradicen} answers contradict the CV` : ""}` : "none asked"}`,
+                `  Next: ${x.siguiente}`,
+              ].join("\n");
+            }),
+            "",
+            `Open the job: ${e.puesto.enlace}`,
+          ].join("\n"),
+        ),
+        structuredContent: { ...e },
+      };
     },
   );
 
