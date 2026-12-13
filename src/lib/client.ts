@@ -1,7 +1,7 @@
 "use client";
 // Browser side of the positions API: small fetch helpers and hooks that keep a position fresh.
 import { useCallback, useEffect, useState } from "react";
-import { conGuardados, guardarCandidatos, olvidar } from "./copy";
+import { conGuardados, guardarCandidatos, olvidar, podar } from "./copy";
 import type { CandidatoPos, Posicion } from "./positions";
 
 export async function api<T>(url: string, init?: RequestInit & { json?: unknown }): Promise<T> {
@@ -44,15 +44,28 @@ function recordar(ps: Posicion[]) {
   for (const p of ps) vistas.set(p.id, p);
 }
 
+/**
+ * A position's candidates as every page should show them. When the server's storage is shared (always,
+ * except files on Vercel) its list is the truth, and copies of candidates it no longer has are forgotten;
+ * otherwise the ones only this browser kept are added (copy.ts). The same rule everywhere, so the jobs,
+ * the candidates and a position's page count the same people.
+ */
+function conCopia(p: Posicion, compartido: boolean | undefined): Posicion {
+  if (compartido === false) return { ...p, candidatos: conGuardados(p.id, p.candidatos) };
+  podar(p.id, p.candidatos);
+  return p;
+}
+
 export function usePosiciones() {
   const [posiciones, setPosiciones] = useState<Posicion[] | null>(() => (enNavegador ? todasVistas : null));
   const [error, setError] = useState<string | null>(null);
   const recargar = useCallback(
     () =>
-      api<{ posiciones: Posicion[] }>("/api/positions")
+      api<{ posiciones: Posicion[]; compartido?: boolean }>("/api/positions")
         .then((d) => {
-          if (enNavegador) recordar(d.posiciones);
-          setPosiciones(d.posiciones);
+          const ps = d.posiciones.map((p) => conCopia(p, d.compartido));
+          if (enNavegador) recordar(ps);
+          setPosiciones(ps);
           setError(null);
         })
         .catch((e: Error) => setError(e.message)),
@@ -71,16 +84,16 @@ export function usePosiciones() {
 
 export function usePosicion(id: string) {
   const [posicion, setPosicion] = useState<Posicion | null>(() => {
-    const p = enNavegador ? vistas.get(id) : undefined;
-    return p ? { ...p, candidatos: conGuardados(id, p.candidatos) } : null;
+    return (enNavegador && vistas.get(id)) || null;
   });
   const [error, setError] = useState<string | null>(null);
   const recargar = useCallback(
     () =>
-      api<{ posicion: Posicion }>(`/api/positions/${id}`)
+      api<{ posicion: Posicion; compartido?: boolean }>(`/api/positions/${id}`)
         .then((d) => {
-          if (enNavegador) vistas.set(id, d.posicion);
-          setPosicion({ ...d.posicion, candidatos: conGuardados(id, d.posicion.candidatos) });
+          const p = conCopia(d.posicion, d.compartido);
+          if (enNavegador) vistas.set(id, p);
+          setPosicion(p);
           setError(null);
         })
         .catch((e: Error) => setError(e.message)),

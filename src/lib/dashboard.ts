@@ -174,7 +174,7 @@ export function notificaciones(posiciones: Posicion[], filas: FilaCandidato[], m
         id: `k-${p.id}-${c.id}`,
         en: c.comprobado,
         tipo: "comprobado",
-        texto: `${c.nombre}'s CV checked: ${c.resultado.veredicto === "Alto riesgo" ? "high risk" : c.resultado.veredicto === "Revisar" ? "needs review" : "consistent"}`,
+        texto: `${c.nombre}'s CV checked: ${c.resultado.veredicto === "Alto riesgo" ? "high risk" : c.resultado.veredicto === "Revisar" ? "needs review" : "clear"}`,
         href: perfil(f),
       });
     for (const r of c.referentes ?? []) {

@@ -88,7 +88,7 @@ const CANDIDATOS: Candidato[] = [
       respuesta: "She joined in 2015, a few months after me. Not 2014.",
       tono: "revisar",
     },
-    veredicto: { tono: "revisar", texto: "Review" },
+    veredicto: { tono: "revisar", texto: "Needs review" },
   },
   {
     nombre: "Daniel R.",
@@ -120,7 +120,7 @@ const CANDIDATOS: Candidato[] = [
         tono: "ninguno",
       },
     ],
-    veredicto: { tono: "ok", texto: "Consistent" },
+    veredicto: { tono: "ok", texto: "Clear" },
   },
   {
     nombre: "Irene S.",

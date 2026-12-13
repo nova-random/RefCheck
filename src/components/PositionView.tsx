@@ -49,8 +49,8 @@ type Referencias = "sin" | "esperando" | "respondidas";
 const FILTROS: { id: EstadoFila | "todos"; texto: string }[] = [
   { id: "todos", texto: "All" },
   { id: "alto", texto: "High risk" },
-  { id: "revisar", texto: "Review" },
-  { id: "consistente", texto: "Consistent" },
+  { id: "revisar", texto: "Needs review" },
+  { id: "consistente", texto: "Clear" },
   { id: "sin_comprobar", texto: "Not checked" },
 ];
 

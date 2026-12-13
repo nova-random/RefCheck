@@ -6,16 +6,18 @@ import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { Suspense, useMemo } from "react";
 import { DecisionBadge } from "@/components/DecisionControl";
 import { Aviso, btn1, btn2, Cargando, ChipVeredicto, campo, filaTabla, FiltroChip, pagina, Pestanas, tabla, tarjeta, td, th, tTitulo } from "@/components/ui";
+import { EnCursoFila, faseDe } from "@/components/fc/FlujoVerificacion";
 import { usePosiciones } from "@/lib/client";
 import { cuando, filasCandidatos, type FilaCandidato } from "@/lib/dashboard";
 import { useDecisions } from "@/lib/decisions";
 
 const ESTADOS: { id: string; texto: string; cumple: (f: FilaCandidato) => boolean }[] = [
   { id: "", texto: "All", cumple: () => true },
-  { id: "review", texto: "Needs review", cumple: (f) => f.prioridad.nivel !== "baja" },
+  // The states every page uses (DESIGN.md §4), from the verdict the chip shows.
+  { id: "review", texto: "Needs review", cumple: (f) => f.c.resultado?.veredicto === "Revisar" },
   { id: "first", texto: "Validate first", cumple: (f) => f.prioridad.nivel === "alta" },
   { id: "validate", texto: "To validate", cumple: (f) => f.prioridad.nivel === "media" },
-  { id: "ready", texto: "Clear", cumple: (f) => f.prioridad.nivel === "baja" },
+  { id: "ready", texto: "Clear", cumple: (f) => f.c.resultado?.veredicto === "Consistente" },
   { id: "unchecked", texto: "Not checked", cumple: (f) => f.prioridad.nivel === "sin_comprobar" },
   { id: "high-risk", texto: "High risk", cumple: (f) => f.c.resultado?.veredicto === "Alto riesgo" },
   { id: "pending-lines", texto: "With CV lines pending", cumple: (f) => f.lineasPendientes + f.lineasContradichas > 0 },
@@ -137,9 +139,14 @@ function Candidatos() {
                       <td className={`${td} max-w-[14rem] truncate text-muted`}>{[f.c.titular, f.c.ciudad].filter(Boolean).join(" · ") || "–"}</td>
                       <td className={`${td} whitespace-nowrap`}>{f.p.titulo}</td>
                       <td className={`${td} max-w-[18rem] text-muted`}>
-                        <span className="line-clamp-1" title={f.prioridad.siguiente}>
-                          {f.prioridad.siguiente}
-                        </span>
+                        {/* A check still running says so, as in a position's list. */}
+                        {f.c.estado === "listo" && faseDe(f.c) ? (
+                          <EnCursoFila fase={faseDe(f.c)!} />
+                        ) : (
+                          <span className="line-clamp-1" title={f.prioridad.siguiente}>
+                            {f.prioridad.siguiente}
+                          </span>
+                        )}
                       </td>
                       <td className={`${td} whitespace-nowrap text-muted`}>{f.c.creado ? cuando(f.c.creado) : "–"}</td>
                       <td className={`${td} w-8 text-right text-muted group-hover:text-ink`} aria-hidden>

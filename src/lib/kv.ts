@@ -14,6 +14,12 @@ const URL_KV = process.env.KV_REST_API_URL ?? process.env.UPSTASH_REDIS_REST_URL
 const TOKEN_KV = process.env.KV_REST_API_TOKEN ?? process.env.UPSTASH_REDIS_REST_TOKEN;
 const PREFIJO = "fast-check:";
 
+/**
+ * Whether every request sees the same data: a database, Redis, or local files on one server. Only files on
+ * Vercel (/tmp per machine) aren't, and that's the one case the browser's own copy (copy.ts) is for.
+ */
+export const almacenCompartido = haySupabase || Boolean(URL_KV && TOKEN_KV) || !process.env.VERCEL;
+
 const CARPETA = process.env.VERCEL ? path.join("/tmp", "fast-check") : path.join(process.cwd(), "store");
 
 async function redis(cmd: string[]): Promise<unknown> {

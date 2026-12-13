@@ -20,7 +20,8 @@ export default function Inicio() {
     );
     return {
       todas,
-      listos: todas.filter((f) => f.prioridad.nivel === "baja").length,
+      // The same count as the "Clear" chips and the Candidates tab: the verdict, not the queue's priority.
+      listos: todas.filter((f) => f.c.resultado?.veredicto === "Consistente").length,
       comprobados: todas.filter((f) => f.c.estado === "listo" && f.c.resultado).length,
       riesgo: todas.filter((f) => f.c.resultado?.veredicto === "Alto riesgo").length,
       trabajos: veredictosPorTrabajo(posiciones),
@@ -92,9 +93,9 @@ export default function Inicio() {
                   <BarraVeredictos ok={n.Consistente} revisar={n.Revisar} riesgo={n["Alto riesgo"]} sin={n.sin} />
                   <div className="flex min-h-5 flex-wrap gap-x-4 gap-y-1">
                     {n["Alto riesgo"] > 0 && <Estado tono="riesgo">{n["Alto riesgo"]} high risk</Estado>}
-                    {n.Revisar > 0 && <Estado tono="revisar">{n.Revisar} to review</Estado>}
+                    {n.Revisar > 0 && <Estado tono="revisar">{n.Revisar} need review</Estado>}
                     {n.sin > 0 && <Estado tono="ninguno">{n.sin} not checked</Estado>}
-                    {total > 0 && !n["Alto riesgo"] && !n.Revisar && !n.sin && <Estado tono="ok">{plural(total, "CV")} consistent</Estado>}
+                    {total > 0 && !n["Alto riesgo"] && !n.Revisar && !n.sin && <Estado tono="ok">{plural(total, "CV")} clear</Estado>}
                     {total === 0 && <span className="text-[13px] text-muted">No applicants yet</span>}
                   </div>
                 </li>

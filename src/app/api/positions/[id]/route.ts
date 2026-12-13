@@ -1,6 +1,7 @@
 // GET    /api/positions/:id
 // PATCH  /api/positions/:id — { titulo?, departamento?, ubicacion?, requisitos? }
 // DELETE /api/positions/:id
+import { almacenCompartido } from "@/lib/kv";
 import { modificar, obtener } from "@/lib/store";
 import { nuevoId, type Requisito } from "@/lib/positions";
 import { buscar, ErrorUsuario, respuestaError } from "@/lib/server";
@@ -10,7 +11,7 @@ export async function GET(_req: Request, ctx: RouteContext<"/api/positions/[id]"
   const { id } = await ctx.params;
   const p = await obtener(id);
   if (!p) return Response.json({ error: "That position doesn't exist." }, { status: 404 });
-  return Response.json({ posicion: posicionConAntecedentes(p) });
+  return Response.json({ posicion: posicionConAntecedentes(p), compartido: almacenCompartido });
 }
 
 export async function PATCH(request: Request, ctx: RouteContext<"/api/positions/[id]">) {

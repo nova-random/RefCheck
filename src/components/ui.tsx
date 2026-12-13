@@ -101,10 +101,10 @@ export const TONO_VEREDICTO: Record<ResultadoCheck["veredicto"], Tono> = {
   "Alto riesgo": "riesgo",
 };
 
-/** The verdict values are stored data (Spanish); this is how they read in the UI. */
+/** The verdict values are stored data (Spanish); this is how they read in the UI (DESIGN.md §4 states). */
 export const NOMBRE_VEREDICTO: Record<ResultadoCheck["veredicto"], string> = {
-  Consistente: "Consistent",
-  Revisar: "Review",
+  Consistente: "Clear",
+  Revisar: "Needs review",
   "Alto riesgo": "High risk",
 };
 
@@ -194,12 +194,12 @@ export function Avatar({ nombre, tono, lado = 36 }: { nombre: string; tono?: Ton
   );
 }
 
-/** How a job's applicants split by verdict, as one thin bar: consistent, review, high risk, not checked. */
+/** How a job's applicants split by verdict, as one thin bar: clear, needs review, high risk, not checked. */
 export function BarraVeredictos({ ok, revisar, riesgo, sin, className = "" }: { ok: number; revisar: number; riesgo: number; sin: number; className?: string }) {
   const total = ok + revisar + riesgo + sin;
   const partes = [
-    { n: ok, color: "bg-ok", texto: "consistent" },
-    { n: revisar, color: "bg-review", texto: "to review" },
+    { n: ok, color: "bg-ok", texto: "clear" },
+    { n: revisar, color: "bg-review", texto: "need review" },
     { n: riesgo, color: "bg-risk", texto: "high risk" },
     { n: sin, color: "bg-control-border", texto: "not checked" },
   ].filter((x) => x.n > 0);

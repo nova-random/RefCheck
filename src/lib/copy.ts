@@ -33,6 +33,20 @@ export function candidatoGuardado(posId: string, cid: string): CandidatoPos | nu
   return leer()[posId]?.[cid] ?? null;
 }
 
+/** Forgets the copies of a position's candidates the server no longer has (deleted, or reset). */
+export function podar(posId: string, enServidor: CandidatoPos[]) {
+  if (typeof window === "undefined") return;
+  const copia = leer();
+  if (!copia[posId]) return;
+  const ids = new Set(enServidor.map((c) => c.id));
+  copia[posId] = Object.fromEntries(Object.entries(copia[posId]).filter(([id]) => ids.has(id)));
+  try {
+    localStorage.setItem(CLAVE, JSON.stringify(copia));
+  } catch {
+    // Same as above: without the copy, nothing breaks.
+  }
+}
+
 /** The server's candidates plus the ones only this browser has. */
 export function conGuardados(posId: string, servidor: CandidatoPos[]): CandidatoPos[] {
   const ids = new Set(servidor.map((c) => c.id));

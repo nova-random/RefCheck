@@ -1,12 +1,14 @@
 // GET  /api/positions — every position with its candidates.
 // POST /api/positions — create positions: { posiciones: [{ titulo, departamento, ubicacion, descripcion, url, requisitos? }], fuente }
 import { anadirPlataformas } from "@/lib/company";
+import { almacenCompartido } from "@/lib/kv";
 import { listar, modificar } from "@/lib/store";
 import { nuevoId, type FuentePosicion, type Posicion, type Publicacion, type Requisito } from "@/lib/positions";
 import { ErrorUsuario, respuestaError } from "@/lib/server";
 
 export async function GET() {
-  return Response.json({ posiciones: await listar() });
+  // `compartido`: whether the browser should trust this list alone or add its own copy (copy.ts).
+  return Response.json({ posiciones: await listar(), compartido: almacenCompartido });
 }
 
 interface Entrada {

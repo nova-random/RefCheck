@@ -135,8 +135,9 @@ function Pendiente({ p, r }: { p: Posicion; r: ReturnType<typeof resumen> }) {
         <Spinner /> Reading the posting
       </span>,
     );
-  if (r.primero) chips.push(<Chip key="a" tono="riesgo">{r.primero} to validate first</Chip>);
-  if (r.validar) chips.push(<Chip key="m" tono="revisar">{r.validar} to validate</Chip>);
+  // The same states as everywhere else (DESIGN.md §4): high risk and needs review wait on the recruiter.
+  if (r.altoRiesgo) chips.push(<Chip key="a" tono="riesgo">{r.altoRiesgo} high risk</Chip>);
+  if (r.revisar) chips.push(<Chip key="m" tono="revisar">{r.revisar} {r.revisar === 1 ? "needs" : "need"} review</Chip>);
   if (r.sinComprobar) chips.push(<Chip key="s" tono="ninguno">{r.sinComprobar} not checked</Chip>);
   if (!r.total)
     return (

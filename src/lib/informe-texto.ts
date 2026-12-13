@@ -13,7 +13,7 @@ export const PRIORIDAD: Record<Prioridad["nivel"], string> = {
   baja: "Ready",
   sin_comprobar: "Not checked",
 };
-export const VEREDICTO: Record<ResultadoCheck["veredicto"], string> = { Consistente: "Consistent", Revisar: "Review", "Alto riesgo": "High risk" };
+export const VEREDICTO: Record<ResultadoCheck["veredicto"], string> = { Consistente: "Clear", Revisar: "Needs review", "Alto riesgo": "High risk" };
 export const LINEA: Record<EtapaResultado["estado"], string> = {
   confirmada: "Confirmed by the network",
   corroborable: "Not in the records, but someone can confirm it",
