@@ -168,6 +168,8 @@ export function colegasComoReferentes(c: CandidatoPos): Referente[] {
     if (!etapa?.fin) continue;
     if (normalizar(x.nombre) === yo) continue;
     if (x.empresa_actual && actuales.has(normalizar(x.empresa_actual))) continue;
+    // Still at that company, and it is the candidate's current one (an earlier stage there): not contacted either.
+    if (!x.hasta && actuales.has(normalizar(etapa.empresa))) continue;
     const desde = Math.max(aMeses(etapa.inicio) ?? -Infinity, aMeses(x.desde) ?? -Infinity);
     const hasta = Math.min(aMeses(etapa.fin) ?? hoy, aMeses(x.hasta) ?? hoy);
     if (!Number.isFinite(desde)) continue;
@@ -242,7 +244,7 @@ function preguntaPara(o: Objetivo, candidato: string, empresa: string): string {
   const n = nombreCorto(candidato);
   switch (o.tipo) {
     case "co":
-      return `How did you come to know ${n} at ${empresa}, and what did they do there?`;
+      return `What do you remember of ${n}'s time at ${empresa}, and what did they do there?`;
     case "role":
       return `What was ${n}'s role at ${empresa}, and who did they report to?`;
     case "dates":

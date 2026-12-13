@@ -5,6 +5,7 @@ import { test } from "node:test";
 import { verificar } from "./checks";
 import { historialPorPersona, normalizar } from "./data";
 import type { CandidatoPos, Posicion } from "./positions";
+import { perfilCompleto } from "./perfil-verificado";
 import { clasificarDeterminista } from "./referentes";
 import { aprobarReferentes, preguntarReferentes, responderReferente } from "./referentes-servidor";
 
@@ -54,6 +55,15 @@ test("caps, past stages only, and nobody at the current company", async () => {
     }
     assert.ok(claims.size <= 3);
     for (const n of claims.values()) assert.ok(n <= 2);
+  }
+});
+
+test("referees are only asked about claims the records left open, never one already verified", async () => {
+  for (const id of ["demo-veraz", "demo-adornado", "demo-falso"]) {
+    const { c, pos } = candidato(id);
+    const perfil = (await perfilCompleto(c, pos, "Acme"))!;
+    const cts = (await preguntarReferentes(c, pos, "Acme")).referentes!;
+    for (const p of cts.flatMap((ct) => ct.preguntas)) assert.notEqual(perfil.checks[p.checkId].status, "verified", `${id} asks about ${p.checkId}`);
   }
 });
 
