@@ -6,7 +6,7 @@ Every text, figure and logo on stage is copied from it, except the three changes
 | Source slide | Scene · beats | Kept | Changed |
 | --- | --- | --- | --- |
 | 1 Title | 01 OPEN · 1.2, 1.3 | headline, subtitle, "Hackathon · 12.12.2026" | 1.1 is a new standby screen (the mark only) |
-| 2 Problem | 02 PROBLEM · 2.1 to 2.5 | headline, Then, Now, 11,000 figure, footnote | the figure counts up when reached going forward |
+| 2 Problem | 02 PROBLEM · 2.1 to 2.4 | headline, Now, 11,000 figure, footnote, why the check waits (Then cut on 13.12) | 2.3 floods CVs while the figure counts up; 2.4 a CV copies the ad and the check slides to the final round; both play when reached going forward |
 | 3 Solution | 04 SOLUTION · 4.1 to 4.6 | headline, In, three layers, Out, footnotes | layers arrive one per click |
 | 4 Tech stack | 05 DEMO · 5.1, 5.2 | headline, both logo rows | none |
 | 5 Business | 06 BUSINESS · 6.1 to 6.6 | headline, price ladder, first customers, market, footnote | the Network step turns black on its own beat |
