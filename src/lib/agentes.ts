@@ -5,7 +5,7 @@
 export const DESCRIPCION =
   "RefCheck verifies candidates' CVs line by line against a professional network: which jobs the records confirm, which they contradict, and who could confirm the rest.";
 
-export const MCP = { nombre: "fast-check", titulo: "RefCheck", version: "1.0.0", ruta: "/api/mcp" } as const;
+export const MCP = { nombre: "refcheck", titulo: "RefCheck", version: "1.0.0", ruta: "/api/mcp" } as const;
 
 /** The site's public address: the production domain on Vercel, else the local dev server. */
 export const SITIO = process.env.VERCEL_PROJECT_PRODUCTION_URL

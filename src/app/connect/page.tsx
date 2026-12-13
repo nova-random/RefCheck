@@ -28,8 +28,8 @@ const PREGUNTAS = [
 // —— one-click links ——
 
 const enlaceCursor = (url: string) =>
-  `cursor://anysphere.cursor-deeplink/mcp/install?name=fast-check&config=${encodeURIComponent(btoa(JSON.stringify({ url })))}`;
-const enlaceVsCode = (url: string) => `vscode:mcp/install?${encodeURIComponent(JSON.stringify({ name: "fast-check", type: "http", url }))}`;
+  `cursor://anysphere.cursor-deeplink/mcp/install?name=refcheck&config=${encodeURIComponent(btoa(JSON.stringify({ url })))}`;
+const enlaceVsCode = (url: string) => `vscode:mcp/install?${encodeURIComponent(JSON.stringify({ name: "refcheck", type: "http", url }))}`;
 
 function BotonCopiar({ valor, texto = "Copy address", principal }: { valor: string; texto?: string; principal?: boolean }) {
   const [copiado, setCopiado] = useState(false);
@@ -69,20 +69,20 @@ const CON_CLAVE: { id: string; nombre: string; donde: string; config: (url: stri
     id: "claude-code",
     nombre: "Claude Code",
     donde: "Run this in a terminal",
-    config: (url, clave) => `claude mcp add --transport http fast-check ${url} --header "Authorization: Bearer ${clave}"`,
+    config: (url, clave) => `claude mcp add --transport http refcheck ${url} --header "Authorization: Bearer ${clave}"`,
   },
-  { id: "cursor", nombre: "Cursor", donde: "Add to ~/.cursor/mcp.json", config: (url, clave) => json({ mcpServers: { "fast-check": { url, headers: cabecera(clave) } } }) },
+  { id: "cursor", nombre: "Cursor", donde: "Add to ~/.cursor/mcp.json", config: (url, clave) => json({ mcpServers: { refcheck: { url, headers: cabecera(clave) } } }) },
   {
     id: "vscode",
     nombre: "VS Code",
     donde: "Add to .vscode/mcp.json",
-    config: (url, clave) => json({ servers: { "fast-check": { type: "http", url, headers: cabecera(clave) } } }),
+    config: (url, clave) => json({ servers: { refcheck: { type: "http", url, headers: cabecera(clave) } } }),
   },
   {
     id: "gemini",
     nombre: "Gemini CLI",
     donde: "Add to ~/.gemini/settings.json",
-    config: (url, clave) => json({ mcpServers: { "fast-check": { httpUrl: url, headers: cabecera(clave) } } }),
+    config: (url, clave) => json({ mcpServers: { refcheck: { httpUrl: url, headers: cabecera(clave) } } }),
   },
   {
     id: "stdio",
@@ -91,7 +91,7 @@ const CON_CLAVE: { id: string; nombre: string; donde: string; config: (url: stri
     config: (url, clave) =>
       json({
         mcpServers: {
-          "fast-check": { command: "npx", args: ["-y", "mcp-remote", url, "--header", "Authorization:${AUTH_HEADER}"], env: { AUTH_HEADER: `Bearer ${clave}` } },
+          refcheck: { command: "npx", args: ["-y", "mcp-remote", url, "--header", "Authorization:${AUTH_HEADER}"], env: { AUTH_HEADER: `Bearer ${clave}` } },
         },
       }),
   },
@@ -241,7 +241,7 @@ export default function Connect() {
             <BotonCopiar valor={url} />
           </Asistente>
           <Asistente nombre="Claude Code" paso="Run the command in a terminal, then type /mcp in Claude Code to sign in.">
-            <BotonCopiar valor={`claude mcp add --transport http fast-check ${url}`} texto="Copy command" />
+            <BotonCopiar valor={`claude mcp add --transport http refcheck ${url}`} texto="Copy command" />
           </Asistente>
           <Asistente nombre="Any other assistant" paso="Add an MCP server with this address. It asks you to sign in.">
             <BotonCopiar valor={url} />

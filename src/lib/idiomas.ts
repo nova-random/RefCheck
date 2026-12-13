@@ -28,21 +28,25 @@ export function idiomaDe(valor: string | null | undefined): Idioma | null {
   return porNombre[v] ?? IDIOMAS.find((i) => v === i.id || v.startsWith(`${i.id}-`))?.id ?? null;
 }
 
-/** The assistant's first words, in the language of the call. */
-export function saludo(idioma: Idioma, testigo: string, candidato: string, empresa: string): string {
+/**
+ * The assistant's first words: only a greeting with the referee's name. Their reply shows which language they
+ * speak, and the assistant introduces itself in that one (scripts/elevenlabs-agente.ts), so nobody hears a long
+ * explanation in a language they don't understand. The candidate and the company come in that introduction.
+ */
+export function saludo(idioma: Idioma, testigo: string): string {
   const t = testigo.split(" ")[0];
   switch (idioma) {
     case "en":
-      return `Hello ${t}, I'm the RefCheck assistant. It's about ${candidato}, whom you worked with at ${empresa}. Just a few questions, two or three minutes. Is now a good time?`;
+      return `Hi, is this ${t}?`;
     case "fr":
-      return `Bonjour ${t}, je suis l'assistant de RefCheck. Je vous contacte au sujet de ${candidato}, avec qui vous avez travaillé chez ${empresa}. Quelques questions seulement, deux ou trois minutes. C'est un bon moment ?`;
+      return `Bonjour, c'est bien ${t} ?`;
     case "de":
-      return `Hallo ${t}, ich bin der Assistent von RefCheck. Es geht um ${candidato}, mit dem Sie bei ${empresa} zusammengearbeitet haben. Nur ein paar Fragen, zwei oder drei Minuten. Passt es gerade?`;
+      return `Hallo, spreche ich mit ${t}?`;
     case "it":
-      return `Ciao ${t}, sono l'assistente di RefCheck. Ti contatto per ${candidato}, con cui hai lavorato in ${empresa}. Solo qualche domanda, due o tre minuti. È un buon momento?`;
+      return `Ciao, parlo con ${t}?`;
     case "pt":
-      return `Olá ${t}, sou o assistente da RefCheck. É sobre ${candidato}, com quem trabalhou na ${empresa}. São só algumas perguntas, dois ou três minutos. Pode ser agora?`;
+      return `Olá, falo com ${t}?`;
     default:
-      return `Hola ${t}, soy el asistente de RefCheck. Te contacto por ${candidato}, con quien coincidiste en ${empresa}. Serán unas pocas preguntas, dos o tres minutos. ¿Te va bien ahora?`;
+      return `Hola, ¿hablo con ${t}?`;
   }
 }
