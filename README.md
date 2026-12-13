@@ -1,52 +1,52 @@
 # RefCheck
 
-Contrasta un CV con la red profesional en segundos y di a quién preguntar.
+Check a CV against the professional network in seconds and know who to ask.
 
-1. **Claude lee el CV** (PDF o texto) y extrae lo que afirma: empresas, puestos, fechas y años de experiencia (`src/lib/claude.ts`).
-2. **Un chequeo determinista lo cruza con los datos de Nova** (`src/lib/checks.ts`), sin IA, y cada hallazgo cita la fila que lo respalda:
-   - ¿la empresa existe en el registro?
-   - si el candidato está en la red: ¿coinciden puesto y fechas con su historial y los años con los que declaró?
-   - la trayectoria en sí: solapamientos, huecos, fechas imposibles y ascensos demasiado rápidos;
-   - **quién puede confirmarlo**: personas que trabajaron en esa empresa a la vez, y si el candidato las conoce directamente o a dos saltos.
-3. **Claude redacta el informe**: resumen, riesgos, preguntas para la entrevista y un mensaje corto para pedir confirmación al referente más cercano.
+1. **Claude reads the CV** (PDF or text) and extracts what it claims: companies, roles, dates and years of experience (`src/lib/claude.ts`).
+2. **A deterministic check cross-references it with Nova's data** (`src/lib/checks.ts`), with no AI, and every finding cites the row that backs it:
+   - does the company exist in the registry?
+   - if the candidate is in the network: do the role and dates match their history, and the years match what they declared?
+   - the career path itself: overlaps, gaps, impossible dates and promotions that came too fast;
+   - **who can confirm it**: people who worked at that company at the same time, and whether the candidate knows them directly or at two hops.
+3. **Claude writes the report**: summary, risks, interview questions and a short message asking the closest referee for confirmation.
 
-## Vídeo
+## Video
 
-[![Vídeo promocional de RefCheck](docs/pitch/refcheck-promo-poster.jpg)](docs/pitch/refcheck-promo-draft.mp4)
+[![RefCheck promo video](docs/pitch/refcheck-promo-poster.jpg)](docs/pitch/refcheck-promo-draft.mp4)
 
-[Ver el vídeo promocional](docs/pitch/refcheck-promo-draft.mp4) (92 s, en inglés): el problema, cómo se añaden puestos, las fuentes con las que contrasta cada línea del CV, el detalle de una línea, muchos CVs comprobándose a la vez y Claude respondiendo "How are the CV checks going?" con el MCP de RefCheck.
+[Watch the promo video](docs/pitch/refcheck-promo-draft.mp4) (92 s): the problem, how jobs are added, the sources each CV line is checked against, the detail of one line, many CVs being checked at once, and Claude answering "How are the CV checks going?" with the RefCheck MCP.
 
-## Arrancar
+## Getting started
 
 ```bash
 npm install
-cp .env.example .env.local   # y pon tu ANTHROPIC_API_KEY
+cp .env.example .env.local   # and set your ANTHROPIC_API_KEY
 npm run dev
 ```
 
-Con clave, la lectura del CV tarda unos 5-6 s (texto o PDF) y el informe unos 8 s más, que se carga después de mostrar el chequeo. Las dos llamadas usan Claude Opus 5.5 con esfuerzo `low`: con `medium` el informe tardaba 18 s sin mejorar.
+With a key, reading the CV takes about 5-6 s (text or PDF) and the report about 8 s more; it loads after the check is shown. Both calls use Claude Opus 5.5 with `low` effort: with `medium` the report took 18 s with no improvement.
 
-Sin clave funcionan los CV de ejemplo (se generan a partir del dataset, con o sin mentiras inyectadas), pero no hay lectura de PDF ni informe de Claude.
+Without a key, the sample CVs work (they are generated from the dataset, with or without injected lies), but there is no PDF reading and no Claude report.
 
-## Evaluación sin IA
+## Evaluation without AI
 
-`npm run eval` genera, para las 192 personas del dataset con 2 o más etapas, su CV honesto y otro con 4 mentiras (puesto inflado, fechas estiradas 18 meses, empresa inventada y 4 años de más), y pasa el chequeo a los dos. Mide el chequeo determinista sobre los datos ya estructurados, no la lectura del CV por Claude.
+`npm run eval` generates, for the 192 people in the dataset with 2 or more jobs, their honest CV and another one with 4 lies (inflated role, dates stretched by 18 months, made-up company and 4 extra years), and runs the check on both. It measures the deterministic check on already-structured data, not Claude's reading of the CV.
 
-| | Candidato de la red | Candidato externo |
+| | Network candidate | External candidate |
 |---|---|---|
-| CV honestos con veredicto «Consistente» | 192 de 192 | 192 de 192 |
-| CV con mentiras con veredicto «Alto riesgo» | 192 de 192 | 0 de 192 (16 «Revisar») |
-| Puesto inflado detectado | 190 de 190 | 0 de 190 |
-| Fechas estiradas detectadas | 184 de 184 | 5 de 184 |
-| Empresa inventada detectada | 192 de 192 | 192 de 192 |
-| Años inflados detectados | 192 de 192 | 16 de 192 |
+| Honest CVs with a "Consistent" verdict | 192 of 192 | 192 of 192 |
+| CVs with lies with a "High risk" verdict | 192 of 192 | 0 of 192 (16 "Review") |
+| Inflated role detected | 190 of 190 | 0 of 190 |
+| Stretched dates detected | 184 of 184 | 5 of 184 |
+| Made-up company detected | 192 of 192 | 192 of 192 |
+| Inflated years detected | 192 of 192 | 16 of 192 |
 
-Lectura: con miembros de la red el chequeo es fuerte, pero es circular (las mentiras se miden contra el mismo historial del que salen). Con externos solo pilla la empresa inventada: ahí el valor es la lista de personas que pueden confirmar cada etapa.
+Takeaway: with network members the check is strong, but it is circular (the lies are measured against the same history they come from). With external candidates it only catches the made-up company: there, the value is the list of people who can confirm each job.
 
-## Datos
+## Data
 
-`data/` es el dataset sintético del hackathon (Nova): 200 personas, 788 etapas laborales, 655 empresas inventadas y 415 relaciones. No hay datos personales reales.
+`data/` is the hackathon's synthetic dataset (Nova): 200 people, 788 jobs, 655 made-up companies and 415 relationships. There is no real personal data.
 
-## Licencia
+## License
 
-Propietaria, todos los derechos reservados. Ver [LICENSE](LICENSE).
+Proprietary, all rights reserved. See [LICENSE](LICENSE).
