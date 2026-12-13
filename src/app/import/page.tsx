@@ -1,5 +1,5 @@
 "use client";
-// Bring positions in, one tab per way: from a public job board (no key), from a posting read by Claude, or by
+// Bring positions in, one tab per way: from a posting read by Claude (the first tab), from a public job board (no key), or by
 // hand with a rich text description. Imported postings get their requirements read right after, in the background.
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -56,13 +56,13 @@ type Leida = { oferta: OfertaLeida; documento: string; url: string | null; descr
 
 type Via = "plataforma" | "oferta" | "mano";
 const VIAS: { id: Via; texto: string; ayuda: string }[] = [
-  { id: "plataforma", texto: "From a platform", ayuda: "The jobs on your job board or ATS" },
   { id: "oferta", texto: "Upload a posting", ayuda: "One posting, as a PDF, a link or its text" },
+  { id: "plataforma", texto: "From a platform", ayuda: "The jobs on your job board or ATS" },
   { id: "mano", texto: "Write it yourself", ayuda: "A job that is not published yet" },
 ];
 
 export default function Importar() {
-  const [via, setVia] = useState<Via>("plataforma");
+  const [via, setVia] = useState<Via>("oferta");
   // A posting Claude has read takes the whole page while the recruiter reviews it.
   const [leida, setLeida] = useState<Leida | null>(null);
   const botones = useRef<(HTMLButtonElement | null)[]>([]);
@@ -119,11 +119,11 @@ export default function Importar() {
             })}
           </div>
           {/* All three stay mounted, so switching tabs keeps what was typed. */}
-          <div role="tabpanel" id="panel-plataforma" aria-labelledby="tab-plataforma" hidden={via !== "plataforma"}>
-            <DesdePlataforma />
-          </div>
           <div role="tabpanel" id="panel-oferta" aria-labelledby="tab-oferta" hidden={via !== "oferta"}>
             <DesdeOferta onLeida={setLeida} />
+          </div>
+          <div role="tabpanel" id="panel-plataforma" aria-labelledby="tab-plataforma" hidden={via !== "plataforma"}>
+            <DesdePlataforma />
           </div>
           <div role="tabpanel" id="panel-mano" aria-labelledby="tab-mano" hidden={via !== "mano"}>
             <AMano />
