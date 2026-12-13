@@ -167,6 +167,3 @@ export async function enviarPendientes(c: CandidatoPos, opciones?: { cfg?: Confi
   const referentes = await Promise.all(c.referentes.map((ct) => enviarContacto(ct, c.id, opciones)));
   return { ...c, referentes };
 }
-
-/** Messages that didn't go out: the outbox. */
-export const enBandeja = (cts: ContactoRef[] | null | undefined) => (cts ?? []).filter((ct) => ct.envio?.estado === "en_bandeja");

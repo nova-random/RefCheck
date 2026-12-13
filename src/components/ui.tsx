@@ -69,32 +69,6 @@ export function Etiqueta({ fuerte, children }: { fuerte?: boolean; children: Rea
   return <span className={`text-[13px] ${fuerte ? "font-semibold text-ink" : "text-muted"}`}>{children}</span>;
 }
 
-/** Marks made-up data: sample positions and CVs, simulated postings and applicants. `motivo` explains why. */
-export function MarcaSimulado({ motivo }: { motivo: string }) {
-  return (
-    <span
-      title={motivo}
-      className="inline-flex shrink-0 items-center whitespace-nowrap rounded-[3px] border border-dashed border-control-border bg-surface px-1.5 py-0.5 text-[12px] font-semibold text-muted"
-    >
-      Simulated
-      <span className="sr-only">: {motivo}</span>
-    </span>
-  );
-}
-
-/** A strip over a page whose whole subject is made up (a sample CV, a simulated applicant). */
-export function FranjaSimulado({ motivo }: { motivo: string | null }) {
-  if (!motivo) return null;
-  return (
-    <div className="border-b border-dashed border-control-border bg-none-tint">
-      <p className="mx-auto flex max-w-6xl flex-wrap items-center gap-2 px-4 py-2 text-[13px] text-ink sm:px-7">
-        <MarcaSimulado motivo={motivo} />
-        {motivo}
-      </p>
-    </div>
-  );
-}
-
 export const TONO_VEREDICTO: Record<ResultadoCheck["veredicto"], Tono> = {
   Consistente: "ok",
   Revisar: "revisar",

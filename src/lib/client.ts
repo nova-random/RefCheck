@@ -118,15 +118,3 @@ export function usePosicion(id: string) {
   }, []);
   return { posicion, setPosicion, error, recargar, ponerCandidato };
 }
-
-/** Message the recruiter sends the candidate to ask for consent before contacting their references. */
-export function mensajeAutorizacion(nombre: string, puesto: string) {
-  const pila = nombre.split(" ")[0];
-  return `Hi ${pila},
-
-Thanks for applying for ${puesto}. Before the next stage, may we confirm your work history with someone who worked with you at a previous company? We would only ask about dates and role, nothing else.
-
-If that's fine with you, just reply "yes" to this message. And if there's anyone you'd rather we didn't contact, let us know.
-
-Best regards`;
-}

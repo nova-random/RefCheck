@@ -223,19 +223,6 @@ function DesdePlataforma({ alCrear }: { alCrear: (ruta: string) => void }) {
     setCuentas({ [id]: "" });
   }
 
-  function alternarPlataforma(id: FuentePosicion) {
-    setCuentas((c) => {
-      const n = { ...c };
-      if (id in n) delete n[id];
-      else {
-        // The company name usually repeats across platforms: offer the last one typed.
-        const ultima = Object.values(n).reverse().find((x) => x?.trim() && !x.includes("/") && !x.includes("."));
-        n[id] = ultima ?? "";
-      }
-      return n;
-    });
-  }
-
   async function buscar(e?: React.FormEvent, releer = false) {
     e?.preventDefault();
     setBuscando(true);

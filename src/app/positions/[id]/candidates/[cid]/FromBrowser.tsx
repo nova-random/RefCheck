@@ -5,7 +5,6 @@ import { useEffect, useState } from "react";
 import type { Perfil } from "@/app/candidate-profile/data";
 import { Aviso, Cargando, enlace } from "@/components/ui";
 import { candidatoGuardado } from "@/lib/copy";
-import { candidatoSimulado } from "@/lib/positions";
 import type { CandidatoPos } from "@/lib/positions";
 import { Ficha } from "./Ficha";
 

@@ -71,14 +71,6 @@ export const IconoLlamada = (p: P) => (
   </Icono>
 );
 
-/** The finished report. */
-export const IconoInforme = (p: P) => (
-  <Icono {...p}>
-    <path d="M5 3h14v18H5z" />
-    <path d="m8 8.5 1.5 1.5L12.5 7M8 15.5l1.5 1.5 3-3M15 9h1M15 16h1" />
-  </Icono>
-);
-
 /** Settled by a witness over chat. */
 export const IconoChat = (p: P) => (
   <Icono {...p}>

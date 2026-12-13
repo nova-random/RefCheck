@@ -4,10 +4,6 @@
 import type { ReactNode } from "react";
 import { btn1, btn2, campo, Marca as MarcaEstado, type Tono } from "@/components/ui";
 
-export const AZUL = "var(--color-accent)";
-export const TINTA = "var(--color-ink)";
-export const GRIS = "var(--color-muted)";
-
 // ---------- the four outcomes of a CV line ----------
 export type Estado = "verificada" | "matizada" | "desmentida" | "pendiente";
 const TONO: Record<Estado, Tono> = { verificada: "ok", matizada: "revisar", desmentida: "riesgo", pendiente: "ninguno" };

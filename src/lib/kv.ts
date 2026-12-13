@@ -64,6 +64,3 @@ export async function guardarJson(nombre: string, valor: unknown): Promise<void>
   await writeFile(tmp, texto);
   await rename(tmp, fichero); // atomic: a crash never leaves half a file
 }
-
-/** Which backend is in use, for logs and the reset endpoint. */
-export const almacen = haySupabase ? "supabase" : URL_KV && TOKEN_KV ? "redis" : process.env.VERCEL ? "tmp" : "ficheros";

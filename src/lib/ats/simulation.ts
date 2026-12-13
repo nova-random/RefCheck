@@ -75,9 +75,3 @@ export function aspirantes(pos: Posicion, plataforma: string, cuantos = 5): Aspi
     ];
   });
 }
-
-/** Splits "Nombre A." style names into first and last name fields, as every ATS stores them. */
-export function partes(nombreCompleto: string) {
-  const [nombre, ...resto] = nombreCompleto.split(" ");
-  return { nombre, apellidos: resto.join(" ") };
-}

@@ -4,7 +4,6 @@ import { Suspense } from "react";
 import { Aviso, Cargando, enlace } from "@/components/ui";
 import { empresa } from "@/lib/company";
 import { perfilCompleto } from "@/lib/perfil-verificado";
-import { candidatoSimulado } from "@/lib/positions";
 import { obtener } from "@/lib/store";
 import { Ficha as FichaReferentes } from "./Ficha";
 import { FromBrowser } from "./FromBrowser";
