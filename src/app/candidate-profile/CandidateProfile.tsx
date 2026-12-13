@@ -820,6 +820,34 @@ function Legend() {
 
 /* side panel */
 
+/**
+ * How sure we are of the verdict itself, in words first: a level, the figure, a bar, and what it rests on.
+ * It is about the verdict ("Verified", "False"…), not about the candidate.
+ */
+function Seguridad({ check }: { check: Check }) {
+  const c = check.confidence;
+  const nivel = c >= 85 ? "High" : c >= 60 ? "Medium" : "Low";
+  const tipos = [...new Set(check.sources.map((s) => s.kind.toLowerCase()))];
+  const base = tipos.length ? `It rests on ${tipos.length === 1 ? `one kind of source: ${tipos[0]}` : `${tipos.length} kinds of source: ${tipos.join(", ")}`}.` : "No source backs it directly.";
+  const veredicto = STATUS[check.status].label.toLowerCase();
+  return (
+    <div className="rounded-control bg-none-tint px-3.5 py-3">
+      <div className="flex items-baseline justify-between gap-3">
+        <span className="font-semibold text-ink">How sure we are of this verdict</span>
+        <span className="shrink-0 font-semibold text-ink">
+          {nivel} <span className={`${num} font-normal text-muted`}>· {c}%</span>
+        </span>
+      </div>
+      <div role="img" aria-label={`${c} out of 100`} className="mt-2 h-1.5 overflow-hidden rounded-full bg-rule">
+        <div className="h-full rounded-full bg-ink" style={{ width: `${c}%` }} />
+      </div>
+      <p className="mt-2 text-[13px] text-muted">
+        {nivel === "High" ? `We are confident it is ${veredicto}.` : nivel === "Medium" ? `It is probably ${veredicto}, but worth a question in the interview.` : `The evidence is thin: treat “${veredicto}” as a first guess.`} {base}
+      </p>
+    </div>
+  );
+}
+
 function HowWeChecked({ check }: { check: Check }) {
   return (
     <div className="space-y-4 text-sm">
@@ -839,15 +867,9 @@ function HowWeChecked({ check }: { check: Check }) {
           <div className={STATUS[check.status].text}>{check.found ?? "No evidence either way."}</div>
         </div>
       </div>
+      {check.confidence > 0 && <Seguridad check={check} />}
       <div>
-        <div className={`mb-1 flex items-center justify-between ${etiquetaSeccion}`}>
-          <span>How we checked</span>
-          {check.confidence > 0 && (
-            <span className="font-normal">
-              confidence <span className={num}>{check.confidence}%</span>
-            </span>
-          )}
-        </div>
+        <div className={`mb-1 ${etiquetaSeccion}`}>How we checked</div>
         <ol className="space-y-1.5">
           {check.method.map((m, i) => (
             <li key={i} className="flex gap-2">
