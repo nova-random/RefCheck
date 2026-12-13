@@ -1,3 +1,6 @@
+> **To just watch the deck:** open `RefCheck-pitch.html` with a double click. No install. Click or → to advance.
+> To edit it: `npm install && npm run dev`. After editing, `npm run single` rebuilds that file.
+
 # RefCheck
 
 RefCheck team · built with [beatdeck](https://github.com/borjaperfra/beatdeck).
