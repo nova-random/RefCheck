@@ -17,7 +17,7 @@ export function variablesTestigo(c: Conversacion, pedido?: string | null): { idi
     idioma,
     variables: {
       idioma_nombre: IDIOMAS.find((i) => i.id === idioma)!.enIngles,
-      saludo: saludo(idioma, c.testigo, c.candidato, c.empresa),
+      saludo: saludo(idioma, c.testigo),
       testigo: c.testigo,
       candidato: c.candidato,
       empresa: c.empresa,

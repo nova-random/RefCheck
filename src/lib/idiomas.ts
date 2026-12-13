@@ -28,22 +28,25 @@ export function idiomaDe(valor: string | null | undefined): Idioma | null {
   return porNombre[v] ?? IDIOMAS.find((i) => v === i.id || v.startsWith(`${i.id}-`))?.id ?? null;
 }
 
-/** The assistant's first words, in the language of the call. */
-export function saludo(idioma: Idioma, testigo: string, candidato: string, empresa: string): string {
+/**
+ * The assistant's first words: only a greeting with the referee's name. Their reply shows which language they
+ * speak, and the assistant introduces itself in that one (scripts/elevenlabs-agente.ts), so nobody hears a long
+ * explanation in a language they don't understand. The candidate and the company come in that introduction.
+ */
+export function saludo(idioma: Idioma, testigo: string): string {
   const t = testigo.split(" ")[0];
-  // Who is calling and what for, before any question: the name, what RefCheck does, why them, how long.
   switch (idioma) {
     case "en":
-      return `Hello ${t}, I'm the virtual assistant of RefCheck. We help confirm people's work history by talking to those who worked with them. I'm getting in touch because you worked with ${candidato} at ${empresa}, and I'd like to ask you a few short questions, two or three minutes. Is now a good time?`;
+      return `Hi, is this ${t}?`;
     case "fr":
-      return `Bonjour ${t}, je suis l'assistant virtuel de RefCheck. Nous aidons à confirmer le parcours professionnel d'une personne en parlant avec ceux qui ont travaillé avec elle. Je vous contacte parce que vous avez travaillé avec ${candidato} chez ${empresa}, et j'aimerais vous poser quelques questions courtes, deux ou trois minutes. C'est un bon moment ?`;
+      return `Bonjour, c'est bien ${t} ?`;
     case "de":
-      return `Hallo ${t}, ich bin der virtuelle Assistent von RefCheck. Wir helfen dabei, den beruflichen Werdegang einer Person zu bestätigen, indem wir mit früheren Kolleginnen und Kollegen sprechen. Ich melde mich, weil Sie mit ${candidato} bei ${empresa} zusammengearbeitet haben, und würde Ihnen gern ein paar kurze Fragen stellen, zwei oder drei Minuten. Passt es gerade?`;
+      return `Hallo, spreche ich mit ${t}?`;
     case "it":
-      return `Ciao ${t}, sono l'assistente virtuale di RefCheck. Aiutiamo a confermare il percorso professionale di una persona parlando con chi ha lavorato con lei. Ti contatto perché hai lavorato con ${candidato} in ${empresa}, e vorrei farti qualche domanda breve, due o tre minuti. È un buon momento?`;
+      return `Ciao, parlo con ${t}?`;
     case "pt":
-      return `Olá ${t}, sou o assistente virtual da RefCheck. Ajudamos a confirmar o percurso profissional de uma pessoa falando com quem trabalhou com ela. Estou a contactá-lo porque trabalhou com ${candidato} na ${empresa}, e gostava de lhe fazer algumas perguntas curtas, dois ou três minutos. Pode ser agora?`;
+      return `Olá, falo com ${t}?`;
     default:
-      return `Hola ${t}, soy el asistente virtual de RefCheck. Ayudamos a confirmar la trayectoria profesional de una persona hablando con quienes trabajaron con ella. Te contacto porque coincidiste con ${candidato} en ${empresa}, y me gustaría hacerte unas pocas preguntas cortas, dos o tres minutos. ¿Te va bien ahora?`;
+      return `Hola, ¿hablo con ${t}?`;
   }
 }
