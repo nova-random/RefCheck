@@ -9,7 +9,7 @@ import { Miga } from "@/components/ui";
 import { api } from "@/lib/client";
 import type { Posicion } from "@/lib/positions";
 
-const CADA_MS = 1500;
+const CADA_MS = 700;
 
 export function Leyendo({ posId, cid, titulo, nombre }: { posId: string; cid: string; titulo: string; nombre: string }) {
   const router = useRouter();

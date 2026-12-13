@@ -97,9 +97,9 @@ export async function bandeja(pos: Posicion, id: string): Promise<Bandeja> {
 }
 
 /** Builds the candidate for one applicant and checks their CV. */
-export async function traer(i: Inscrito, plataforma: Conector, simulado: boolean): Promise<CandidatoPos> {
-  const env = entorno(plataforma);
-  const c: CandidatoPos = {
+/** The applicant as a candidate, saved before their CV is read (`leerDeAts`). */
+export function nuevoDeAts(i: Inscrito, plataforma: Conector, simulado: boolean): CandidatoPos {
+  return {
     id: nuevoId(),
     nombre: i.nombre,
     titular: i.titular,
@@ -116,7 +116,14 @@ export async function traer(i: Inscrito, plataforma: Conector, simulado: boolean
     mentiras: null,
     autorizacion: "no",
     creado: new Date().toISOString(),
+    // Known before reading for a network example, so the same person isn't brought in twice.
+    ...(i.cv && "personaId" in i.cv ? { personaId: i.cv.personaId } : {}),
   };
+}
+
+/** Fetches and reads the applicant's CV into `c`; a CV that can't be had or read leaves `c` with the error. */
+export async function leerDeAts(c: CandidatoPos, i: Inscrito, plataforma: Conector): Promise<void> {
+  const env = entorno(plataforma);
   try {
     if (i.cv && "personaId" in i.cv) {
       const demo = construirCv(i.cv.personaId, i.cv.mentiras);
@@ -147,5 +154,4 @@ export async function traer(i: Inscrito, plataforma: Conector, simulado: boolean
     c.estado = "error";
     c.error = e instanceof Error ? e.message : "Couldn't check this CV.";
   }
-  return c;
 }
