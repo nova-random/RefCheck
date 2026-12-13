@@ -380,7 +380,10 @@ const TEXTO: Record<Clasificacion, string> = {
   no_sabe: "doesn't know",
 };
 
-/** Lays the referees' answers over the profile's checks: confirmed if one confirms and nobody contradicts. */
+/**
+ * Lays the referees' answers over the profile's checks: confirmed if one confirms and nobody contradicts.
+ * A claim that was already false keeps that verdict unless a referee confirms it.
+ */
 export function aplicarReferentes(checks: Record<string, Check>, contactos: ContactoRef[] | null | undefined) {
   if (!contactos?.length) return;
   const porCheck = new Map<string, { ct: ContactoRef; p: PreguntaRef }[]>();
@@ -411,6 +414,12 @@ export function aplicarReferentes(checks: Record<string, Check>, contactos: Cont
       continue;
     }
     const clas = gana.p.respuesta!.clasificacion as Exclude<Clasificacion, "no_sabe">;
+    // What the records already contradict stays contradicted when a referee only qualifies it: their words
+    // go in as one more source, they don't soften it.
+    if (prev.status === "false" && clas === "matiza") {
+      checks[id] = { ...prev, method: [...prev.method, ...metodo], sources: [...fuentes, ...prev.sources] };
+      continue;
+    }
     const cita = gana.p.respuesta!.cita;
     checks[id] = {
       ...prev,

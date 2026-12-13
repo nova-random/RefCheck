@@ -5,8 +5,11 @@
 // to pick up the replies referees gave through their own link (lib/testigo.ts), { accion: "reintentar", contactoId } to try a
 // failed or outboxed message again, { accion: "email", contactoId, direccion } for an address the recruiter typed, or
 // { accion: "llamar", contactoId } to call a referee again. Referees whose number is in our database are called on
-// their own, on top of the e-mail (lib/llamada.ts), and every action picks up calls that ended meanwhile. Optional { candidato }: the browser's copy,
-// for when this server never saw the candidate (see lib/copy.ts). Returns { candidato, perfil }.
+// their own, on top of the e-mail (lib/llamada.ts), and every action picks up calls that ended meanwhile. Referees whose
+// message never reached them (the demo: redirected or outboxed) answer by themselves, one per request and a while apart
+// (lib/auto-replies.ts). Optional { candidato }: the browser's copy, for when this server never saw the candidate (see
+// lib/copy.ts). Returns { candidato, perfil }.
+import { respuestaPendiente } from "@/lib/auto-replies";
 import { empresa } from "@/lib/company";
 import { enviarPendientes, ponerEmail, reintentar } from "@/lib/correo";
 import { llamarPendientes, seguirLlamadas } from "@/lib/llamada";
@@ -69,6 +72,15 @@ export async function POST(request: Request, ctx: RouteContext<"/api/positions/[
     // Referees we have a number for get a call too; one that ended is read like an answer from the witness page.
     c = await llamarPendientes(c, conversacionDeContacto, { otraVez: body.accion === "llamar" ? body.contactoId : undefined });
     c = await seguirLlamadas(c, (x, contactoId, texto) => responderReferente(x, contactoId, texto, { origen: "testigo" }));
+    // Nobody real got the others' messages: their replies come from the records, one at a time.
+    const leToca = respuestaPendiente(c);
+    if (leToca) {
+      try {
+        c = await responderReferente(c, leToca.id);
+      } catch (error) {
+        console.error("Couldn't write a referee's reply; trying again on the next round:", error);
+      }
+    }
 
     // Referees' answers move the overall verdict too (list, dashboard, MCP).
     const perfil = (await recalcularResultado(c, pos, nombreEmpresa)) ?? (await perfilCompleto(c, pos, nombreEmpresa));

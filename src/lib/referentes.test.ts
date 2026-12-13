@@ -6,7 +6,8 @@ import { verificar } from "./checks";
 import { historialPorPersona, normalizar } from "./data";
 import type { CandidatoPos, Posicion } from "./positions";
 import { perfilCompleto } from "./perfil-verificado";
-import { clasificarDeterminista } from "./referentes";
+import type { Check } from "@/app/candidate-profile/data";
+import { aplicarReferentes, clasificarDeterminista, type Clasificacion, type ContactoRef } from "./referentes";
 import { aprobarReferentes, preguntarReferentes, responderReferente } from "./referentes-servidor";
 
 const verdad = JSON.parse(readFileSync(path.join(process.cwd(), "data", "cvs", "verdad.json"), "utf8")) as {
@@ -83,4 +84,29 @@ test("typed replies without a key: simple rules and the first sentence as quote"
   });
   assert.equal(clasificarDeterminista("Yes, that's correct.").clasificacion, "confirma");
   assert.equal(clasificarDeterminista("I don't remember, sorry.").clasificacion, "no_sabe");
+});
+
+test("a referee who only qualifies a title doesn't soften what the records already contradict", () => {
+  const base = { label: "Title", claimed: "Directora de hotel", found: "Official title: Subdirectora de hotel", confidence: 90, method: [], sources: [] };
+  const con = (clasificacion: Clasificacion) =>
+    [
+      {
+        id: "ref-R186", referente: { nombre: "Agustina S.", rol_actual: "Recruiter" }, empresa: "Marenta Hoteles", estado: "respondido",
+        preguntas: [{ checkId: "e2-role", tipo: "role", etapa: 2, afirmacion: "Directora de hotel", texto: "", respuesta: { clasificacion, cita: "She was Subdirectora de hotel." } }],
+      },
+    ] as unknown as ContactoRef[];
+  const tras = (status: Check["status"], clasificacion: Clasificacion) => {
+    const checks = { "e2-role": { ...base, status } as unknown as Check };
+    aplicarReferentes(checks, con(clasificacion));
+    return checks["e2-role"];
+  };
+
+  const falsa = tras("false", "matiza");
+  assert.equal(falsa.status, "false");
+  assert.equal(falsa.found, base.found);
+  assert.match(falsa.sources[0].detail, /Qualifies: “She was Subdirectora de hotel.”/);
+  // Anything else still follows the referee: a doubtful claim they qualify, or a false one they confirm.
+  assert.equal(tras("unverified", "matiza").status, "partial");
+  assert.equal(tras("false", "confirma").status, "verified");
+  assert.equal(tras("partial", "contradice").status, "false");
 });
