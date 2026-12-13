@@ -368,7 +368,7 @@ export function crearServidor({ origen }: { origen: string }) {
         if (file_name?.trim()) form.set("nombre", file_name.trim());
       }
       // The same handler as the app's upload, so the candidate is stored, checked and followed up identically.
-      const res = await subirCandidato(new Request(enlace(`/api/positions/${job_id}/candidates`), { method: "POST", body: form }), {
+      const res = await subirCandidato(new Request(enlace(`/api/positions/${job_id}/candidates?esperar=1`), { method: "POST", body: form }), {
         params: Promise.resolve({ id: job_id }),
       });
       const d = (await res.json()) as { candidato?: CandidatoPos; duplicado?: boolean; error?: string };

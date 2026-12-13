@@ -8,6 +8,7 @@ import { candidatoSimulado } from "@/lib/positions";
 import { obtener } from "@/lib/store";
 import { Ficha as FichaReferentes } from "./Ficha";
 import { FromBrowser } from "./FromBrowser";
+import { Leyendo } from "./Leyendo";
 
 // A candidate's profile within a position: the teammate's profile screen, fed with this CV's check.
 export default function Page({ params }: PageProps<"/positions/[id]/candidates/[cid]">) {
@@ -23,6 +24,8 @@ async function Ficha({ params }: Pick<PageProps<"/positions/[id]/candidates/[cid
   const { id, cid } = await params;
   const pos = await obtener(id);
   const c = pos?.candidatos.find((x) => x.id === cid);
+  // Just uploaded and still being read: the flow at its first step, until the claims are in.
+  if (pos && c?.estado === "comprobando") return <Leyendo posId={pos.id} cid={c.id} titulo={pos.titulo} nombre={c.nombre || "New candidate"} />;
   const perfil = pos && c ? await perfilCompleto(c, pos, (await empresa()).nombre, { sinEsperar: true }) : null;
 
   // Unknown here but maybe kept by the browser (Vercel without shared storage).

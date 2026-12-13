@@ -1,6 +1,6 @@
 "use client";
 // What every "add candidates" layout shares: sending CVs (files, text, a network example, ATS applicants)
-// and following each one until its check is done. One CV goes on to its profile as soon as it's read (the
+// and following each one until its check is done. One CV goes on to its profile at once, where it's read (the
 // agent keeps checking there); several go on to the position's list at once, and are checked there.
 import { useCallback, useState } from "react";
 import { api, marcarEnVuelo } from "@/lib/client";

@@ -398,6 +398,48 @@ export function FlujoVerificacion({ perfil, agente, sinAgente, contactos, pendie
   );
 }
 
+/**
+ * The same flow while the CV is still being read (just uploaded): the first step at work, the rest waiting.
+ * Nothing is known yet, so no counts; the profile takes its place as soon as the claims are in.
+ */
+export function FlujoLeyendo() {
+  const espera = <Pie>Waiting for the CV</Pie>;
+  return (
+    <div
+      className="overflow-x-auto rounded-panel border border-rule bg-paper p-5"
+      style={{ backgroundImage: "radial-gradient(var(--color-rule) 1px, transparent 1px)", backgroundSize: "16px 16px" }}
+    >
+      <ol className="grid min-w-[860px] grid-cols-[1fr_56px_1fr_56px_1.55fr_56px_1fr] items-stretch">
+        <li className="flex min-h-[260px]">
+          <Tarjeta titulo="CV read" iconos={[IconoPdf]} estado="corriendo">
+            <span className="text-[13px] text-muted">Picking out each claim: jobs, titles, dates, degrees, certificates.</span>
+            <Pie>A few seconds</Pie>
+          </Tarjeta>
+        </li>
+        <Arista n={null} texto="Claims on their way to our records" colores={Array(6).fill("var(--color-accent)")} retraso={0} bucle primera={false} />
+        <li className="flex">
+          <Tarjeta titulo="Our records" iconos={[IconoCodigo]} estado="esperando">
+            {espera}
+          </Tarjeta>
+        </li>
+        <Arista n={null} texto="Nothing sent to the agent yet" colores={[]} retraso={0} bucle={false} primera={false} />
+        <li className="flex">
+          <Tarjeta titulo="Verification agent" iconos={[IconoWeb, IconoRed]} estado="esperando">
+            <Logos usadas={[]} vivo={false} />
+            {espera}
+          </Tarjeta>
+        </li>
+        <Arista n={null} texto="No result yet" colores={[]} retraso={0} bucle={false} primera={false} />
+        <li className="flex">
+          <Tarjeta titulo="Result" iconos={[]} estado="esperando">
+            {espera}
+          </Tarjeta>
+        </li>
+      </ol>
+    </div>
+  );
+}
+
 /* —— cards and connections —— */
 
 function Tarjeta({
@@ -485,15 +527,17 @@ function usePrimeraVez(clave: string | null): boolean {
   return primera;
 }
 
-function Arista({ n, texto, colores, retraso, bucle, primera }: { n: number; texto: string; colores: string[]; retraso: number; bucle: boolean; primera: boolean }) {
+function Arista({ n, texto, colores, retraso, bucle, primera }: { n: number | null; texto: string; colores: string[]; retraso: number; bucle: boolean; primera: boolean }) {
   return (
     <li className="relative flex items-center" title={texto}>
-      <span className={`h-0.5 w-full ${n ? (bucle ? "bg-accent" : "bg-control-border") : "border-t-2 border-dashed border-rule"}`} />
-      <span aria-hidden className={`absolute right-0 h-2.5 w-2.5 rotate-45 border-t-2 border-r-2 ${n ? (bucle ? "border-accent" : "border-control-border") : "border-rule"}`} />
-      <span className={`absolute left-1/2 -translate-x-1/2 -translate-y-5 rounded-full border border-rule bg-surface px-2 text-[12px] ${num} ${n ? "text-ink" : "text-muted"}`}>
-        <span className="sr-only">{texto}</span>
-        <span aria-hidden>{n}</span>
-      </span>
+      <span className={`h-0.5 w-full ${n !== 0 ? (bucle ? "bg-accent" : "bg-control-border") : "border-t-2 border-dashed border-rule"}`} />
+      <span aria-hidden className={`absolute right-0 h-2.5 w-2.5 rotate-45 border-t-2 border-r-2 ${n !== 0 ? (bucle ? "border-accent" : "border-control-border") : "border-rule"}`} />
+      {n !== null && (
+        <span className={`absolute left-1/2 -translate-x-1/2 -translate-y-5 rounded-full border border-rule bg-surface px-2 text-[12px] ${num} ${n ? "text-ink" : "text-muted"}`}>
+          <span className="sr-only">{texto}</span>
+          <span aria-hidden>{n}</span>
+        </span>
+      )}
       {/* One bead per claim (up to 24), one after another: once, the first time; always into a step at work. */}
       {(bucle || primera ? colores.slice(0, 24) : []).map((c, i) => (
         <span
@@ -848,11 +892,12 @@ function reloj(desde: string, ahora: number): string {
 }
 
 /** The phase the check is in, for the live line and the list of applicants. */
-export type Fase = "arranque" | "cola" | "agente" | "emails" | "escribiendo" | "esperando";
+export type Fase = "leyendo" | "arranque" | "cola" | "agente" | "emails" | "escribiendo" | "esperando";
 
 // What the live line says in each phase. They take turns every few seconds, the way a terminal says it's
 // still thinking: plain first, then with a little humour. Never about the candidate, never a guess at the outcome.
 const FRASES: Record<Fase, string[]> = {
+  leyendo: ["Reading the CV", "Picking out every claim", "Untangling the dates", "Reading between the lines"],
   arranque: ["Starting the verification agent", "Waking up the verification agent", "Pouring the agent a coffee", "Sharpening the pencils"],
   cola: ["Queued behind other CVs; it starts on its own", "Waiting our turn, politely", "Other CVs got here first"],
   agente: ["Checking what our records couldn't settle", "Following the paper trail", "Cross-checking dates", "Asking Nova nicely", "Squinting at job titles", "Comparing notes with the web"],
