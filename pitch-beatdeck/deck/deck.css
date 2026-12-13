@@ -339,3 +339,6 @@ sup.src { font-size: .55em; color: var(--muted); font-weight: 400; vertical-alig
 /* 7 · four rows: pay as you go, then the three plans */
 .s-business .ptable:not(.pl) .prow { grid-template-columns: 1.5fr .9fr 1.1fr .9fr 1.8fr; height: 70px; }
 .s-business .ptable:not(.pl) .prow.phead { height: 46px; }
+
+.pnote + .pnote { margin-top: 8px; }
+.s-business .pnote { font-size: 20px; }

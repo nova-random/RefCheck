@@ -68,3 +68,5 @@ Outside figure (3.4): Resume Builder, survey of 2,000 U.S. residents who had app
 
 - **Pay as you go added under the plans** (asked on 13.12): €9 a CV with no commitment, next to the three plans. Proposal by Claude, not an agreed figure; €9 was the list price of the earlier per-CV ladder. "A plan pays off from 11 CVs a month" = €99 ÷ €9.
 - Pay as you go moved from a note to the first row of the plans table (asked on 13.12): four rows, pay as you go then Starter, Team and Scale.
+
+- **Prices now follow one rule** (asked on 13.12: "everything must come out of calculations"). List price per CV = 40% of the hand cost: 0.40 × €24.99 = €10 (pay as you go; was €9, a round number). Plans = list price with a volume discount: Starter 15 × €10 × (1 − 1/3) = €100; Team 50 × €10 × 0.5 = €250; Scale 150 × €10 × 0.4 = €600; shown as €99, €249, €599. Plan sizes = staff of a typical firm in the tier (150, 600, 2,000) × 15.6% hires a year (the business model's example, 70 of 450) × 5 CVs per hire ÷ 12 = 10, 39, 130 CVs a month, rounded up to 15, 50, 150. Chosen parameters, not measured: one hour per check by hand, 5 CVs per hire, the 40% share, the three discounts.

@@ -6,7 +6,7 @@ import { Step, Top } from '../parts';
  * Per-CV prices are plan price ÷ CVs included. Market = firms × the plan that fits them × 12 (team analysis).
  */
 const PLANS = [
-  { name: 'Pay as you go', cvs: 'Any', price: '—', per: '€9.00', who: 'No commitment' },
+  { name: 'Pay as you go', cvs: 'Any', price: '—', per: '€10.00', who: 'No commitment' },
   { name: 'Starter', cvs: '15', price: '€99', per: '€6.60', who: '50 to 249 staff' },
   { name: 'Team', cvs: '50', price: '€249', per: '€4.98', who: '250 to 999 staff', hot: true },
   { name: 'Scale', cvs: '150', price: '€599', per: '€3.99', who: '1,000+ staff and agencies' },
@@ -42,8 +42,11 @@ function Business_() {
               </div>
             ))}
           </Step>
+          <Step on={here} delay={460} as="p" className="pnote">
+            <strong>How the prices are built:</strong> €10 is 40% of the €25 a check costs by hand<sup className="src">1</sup>. The plans take a third, a half and 60% off that: €100, €250 and €600 a month, less one euro.
+          </Step>
           <Step on={here} delay={520} as="p" className="pnote">
-            <strong>30% off any plan</strong> for employers that share their staff records. Shared records settle more lines by code, so each check costs us less and is more accurate.
+            <strong>30% off any plan</strong> for employers that share their staff records.
           </Step>
         </div>
 
