@@ -335,4 +335,7 @@ sup.src { font-size: .55em; color: var(--muted); font-weight: 400; vertical-alig
 /* 3 · Voices: the words the talk leans on, in the risk red */
 .quote blockquote em { font-style: normal; color: var(--risk); }
 
-.pnote + .pnote { margin-top: 10px; }
+
+/* 7 · four rows: pay as you go, then the three plans */
+.s-business .ptable:not(.pl) .prow { grid-template-columns: 1.5fr .9fr 1.1fr .9fr 1.8fr; height: 70px; }
+.s-business .ptable:not(.pl) .prow.phead { height: 46px; }

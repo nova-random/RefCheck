@@ -2,10 +2,11 @@ import { Scene, useScene } from 'beatdeck';
 import { Step, Top } from '../parts';
 
 /**
- * Subscription plans and why they cost what they cost. Plans are a proposal of 13.12 (not in the source deck).
+ * Pay as you go and three subscription plans, and why they cost what they cost. Plans are a proposal of 13.12 (not in the source deck).
  * Per-CV prices are plan price ÷ CVs included. Market = firms × the plan that fits them × 12 (team analysis).
  */
 const PLANS = [
+  { name: 'Pay as you go', cvs: 'Any', price: '—', per: '€9.00', who: 'No commitment' },
   { name: 'Starter', cvs: '15', price: '€99', per: '€6.60', who: '50 to 249 staff' },
   { name: 'Team', cvs: '50', price: '€249', per: '€4.98', who: '250 to 999 staff', hot: true },
   { name: 'Scale', cvs: '150', price: '€599', per: '€3.99', who: '1,000+ staff and agencies' },
@@ -40,9 +41,6 @@ function Business_() {
                 <span className="pn">{p.name}</span><span>{p.cvs}</span><span className="pp">{p.price}</span><span>{p.per}</span><span className="pw">{p.who}</span>
               </div>
             ))}
-          </Step>
-          <Step on={here} delay={460} as="p" className="pnote">
-            <strong>Or pay as you go: €9 a CV</strong>, no commitment. A plan pays off from 11 CVs a month.
           </Step>
           <Step on={here} delay={520} as="p" className="pnote">
             <strong>30% off any plan</strong> for employers that share their staff records. Shared records settle more lines by code, so each check costs us less and is more accurate.

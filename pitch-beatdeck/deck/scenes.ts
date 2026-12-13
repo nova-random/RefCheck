@@ -57,7 +57,7 @@ export const SCENES: SceneDef[] = [
   {
     id: '07', title: 'BUSINESS',
     beats: [
-      { name: 'three monthly plans', ref: 'new · proposal of 13.12', source: 'Starter €99, 15 CVs a month; Team €249, 50; Scale €599, 150. 30% off for employers that share staff records. Replaces the per-scan ladder of the source (€39 to €3.90).' },
+      { name: 'pay as you go and three monthly plans', ref: 'new · proposal of 13.12', source: 'Pay as you go €9 a CV, no commitment. Starter €99, 15 CVs a month; Team €249, 50; Scale €599, 150. 30% off for employers that share staff records. Replaces the per-scan ladder of the source (€39 to €3.90).' },
       { name: 'why this price: P&L of one CV', ref: 'new · team analysis', source: 'Revenue €249 ÷ 50 = €4.98. Claude Opus 5.5 at $4 / $20 per million: 15k in + 5k out = $0.16. Agent on half the CVs: $0.80 × 0.5 = $0.40. ElevenLabs Agents $0.08 a minute × 5 minutes × one CV in five = $0.08. Allowance €0.10. Margin €4.24 = 85%. USD 1:1; volumes are assumptions. €25 = one hour at €24.99 (INE, Q2 2025). €4–7 per CV = plan price ÷ CVs included. Cost per CV €0.74 on average, built on scene 08.' },
       { name: 'market', ref: 'new · team analysis', source: 'Spain: 24,000 firms of 50–249 × €1,188 + 3,300 of 250–999 × €2,988 + 1,000 of 1,000+ × €7,188 + 3,000 agencies × €7,188 = €67M. EU = Spain × 10 by employment: 220.6M employed in the EU (Eurostat, Q3 2025) ÷ 22.39M in Spain (INE EPA, Q3 2025) = 9.9. World: employment screening services USD 7.19B in 2025, +7.3% a year to 2034 (Fortune Business Insights, page updated 23.11.2026). Serviceable (without 1,000+) €60M; target 5% = €3M. Firm counts are estimates.' },
     ],
