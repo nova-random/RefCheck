@@ -60,14 +60,15 @@ function Business_() {
       </div>
 
       <Step on={here && b >= 2} className="mstrip">
-        <p className="label">Market<sup className="src">4</sup></p>
-        <p><strong>€67M</strong> a year in Spain</p>
-        <p><strong>€0.67B</strong> in the EU</p>
-        <p><strong>€3M</strong> yearly revenue target, year 3</p>
+        <p className="label">Market</p>
+        <p><strong>$7.2B</strong> spent on employment screening worldwide<sup className="src">4</sup></p>
+        <p><strong>€0.67B</strong> in the EU<sup className="src">5</sup></p>
+        <p><strong>€67M</strong> in Spain<sup className="src">5</sup></p>
+        <p><strong>€3M</strong> target, year 3</p>
       </Step>
 
       <Step on={here} delay={300} as="p" className="sources">
-        Source: team analysis; volumes are assumptions. 1 · One hour at €24.99 (INE, Q2 2025) &nbsp; 2 · Claude Opus 5.5, $4 and $20 per million tokens &nbsp; 3 · ElevenLabs Agents, 2026 &nbsp; 4 · Firms of 50+ and agencies × their plan; target = 5% of €60M
+        Source: team analysis; volumes are assumptions. 1 · One hour at €24.99 (INE, Q2 2025) &nbsp; 2 · Claude Opus 5.5 price list &nbsp; 3 · ElevenLabs Agents, 2026 &nbsp; 4 · Fortune Business Insights, 2025 value, +7.3% a year &nbsp; 5 · Firms of 50+ and agencies × their plan; EU = Spain × 10 by employment (Eurostat, INE, Q3 2025); target = 5% of €60M
       </Step>
     </section>
   );

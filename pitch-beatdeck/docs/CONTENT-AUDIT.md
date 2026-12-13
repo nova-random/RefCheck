@@ -6,7 +6,7 @@ Every text, figure and logo on stage is copied from it, except the three changes
 | Source slide | Scene · beats | Kept | Changed |
 | --- | --- | --- | --- |
 | 1 Title | 01 OPEN · 1.2, 1.3 | headline, subtitle, "Hackathon · 12.12.2026" | 1.1 is a new standby screen (the mark only) |
-| 2 Problem | 02 PROBLEM · 2.1 to 2.4 | headline, Now, 11,000 figure, footnote, why the check waits (Then cut on 13.12) | 2.3 floods CVs while the figure counts up; 2.4 a CV copies the ad and the check slides to the final round; both play when reached going forward |
+| 2 Problem | 02 PROBLEM · 2.1 to 2.5 | headline, Then, Now, 11,000 figure, footnote | the figure counts up when reached going forward |
 | 3 Solution | 04 SOLUTION · 4.1 to 4.6 | headline, In, three layers, Out, footnotes | layers arrive one per click |
 | 4 Tech stack | 05 DEMO · 5.1, 5.2 | headline, both logo rows | none |
 | 5 Business | 06 BUSINESS · 6.1 to 6.6 | headline, price ladder, first customers, market, footnote | the Network step turns black on its own beat |
@@ -61,3 +61,7 @@ Outside figure (3.4): Resume Builder, survey of 2,000 U.S. residents who had app
 - Order of the deck marked top right on every screen: 1 · Problem (02, 03), 2 · Solution (04, 05), 3 · Business case (06 cost, 07 plans, 08 unit P&L, 09 next).
 
 - Scene 08 UNIT removed again (asked on 13.12): its P&L of one CV now sits in "Why this price" on scene 07, with the same figures and assumptions. The deck is back to 8 scenes.
+
+- **Market shown as a funnel** (asked on 13.12: make the size bigger, the way consulting cases do it). Method: three lenses (top-down, bottom-up, cross-check), as in the Umbrex market sizing playbook. Top-down: employment screening services worldwide, USD 7.19B in 2025, CAGR 7.3% for 2026–2034 (Fortune Business Insights, page updated 23.11.2026; Mordor Intelligence gives USD 7.18B for the wider background screening market). That market includes criminal, credit and drug checks that RefCheck does not do: it is the spend category, not our addressable market. Bottom-up unchanged: Spain €67M. EU × 10 now has a source: 220.6M employed in the EU (Eurostat, Q3 2025) against 22.39M in Spain (INE EPA, Q3 2025), ratio 9.9. Not used: SEPE's 15.6M contracts signed in 2025, because turning contracts into checks needs a checks-per-hire figure we do not have.
+
+- **Scene 08 NEXT redone** (asked on 13.12): the four team placeholders are replaced by the flow animation of the app's sign-in page (`src/app/login/Escena.tsx`), ported to `deck/scenes/Flow.tsx` with the same sample data, steps and timing, laid out in three columns for the stage. The witness panel says "the agent asks someone" where the app says "you are put in touch", to match scene 04. It loops while the beat is on screen; capture mode and reduced motion show one finished CV. The scene is now one beat (was two); the deck has 23.
