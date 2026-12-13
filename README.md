@@ -10,6 +10,12 @@ Contrasta un CV con la red profesional en segundos y di a quién preguntar.
    - **quién puede confirmarlo**: personas que trabajaron en esa empresa a la vez, y si el candidato las conoce directamente o a dos saltos.
 3. **Claude redacta el informe**: resumen, riesgos, preguntas para la entrevista y un mensaje corto para pedir confirmación al referente más cercano.
 
+## Vídeo
+
+[![Vídeo promocional de RefCheck](docs/pitch/refcheck-promo-poster.jpg)](docs/pitch/refcheck-promo-draft.mp4)
+
+[Ver el vídeo promocional](docs/pitch/refcheck-promo-draft.mp4) (92 s, en inglés): el problema, cómo se añaden puestos, las fuentes con las que contrasta cada línea del CV, el detalle de una línea, muchos CVs comprobándose a la vez y Claude respondiendo "How are the CV checks going?" con el MCP de RefCheck.
+
 ## Arrancar
 
 ```bash
