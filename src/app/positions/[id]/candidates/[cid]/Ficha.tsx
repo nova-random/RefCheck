@@ -316,7 +316,8 @@ export function Ficha({
             buscandoEmails={buscandoEmails}
             escribiendo={ocupado === "preguntar"}
             onSelect={onSelect}
-            clave={`${posId}/${candidato.id}`}
+            // The beads only play for a CV that was just checked, and only the first time its profile is opened.
+            clave={reciente ? `${posId}/${candidato.id}` : undefined}
           />
         )}
         // While anything is still running (the agent, finding emails, writing to referees, or referees who
