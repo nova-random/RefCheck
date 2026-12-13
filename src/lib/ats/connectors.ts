@@ -641,7 +641,7 @@ const linkedin: Conector = {
   variables: [],
   docs: "https://learn.microsoft.com/en-us/linkedin/talent/apply-connect/receive-applications",
   comoConectar: "With Apply Connect, LinkedIn sends each application to a signed webhook. You need to be a LinkedIn Talent Solutions partner.",
-  peticion: () => ({ metodo: "POST", url: "https://fastcheck.example/webhooks/linkedin (LinkedIn calls it once per application)", auth: "X-LI-Signature: hmacsha256 of the body" }),
+  peticion: () => ({ metodo: "POST", url: "https://refcheck.example/webhooks/linkedin (LinkedIn calls it once per application)", auth: "X-LI-Signature: hmacsha256 of the body" }),
   idSimulado: (a) => `urn:li:jobApplication:${7700000000 + (a.semilla % 99999999)}`,
   simular(pos, as) {
     return {
@@ -761,7 +761,7 @@ const indeed: Conector = {
   variables: [],
   docs: "https://docs.indeed.com/indeed-apply/application-data",
   comoConectar: "With Indeed Apply, Indeed sends each application, CV included, to the URL you set on the posting. You need an agreement with Indeed.",
-  peticion: () => ({ metodo: "POST", url: "https://fastcheck.example/webhooks/indeed (Indeed calls it once per application)", auth: "X-Indeed-Signature: HMAC-SHA1 of the body" }),
+  peticion: () => ({ metodo: "POST", url: "https://refcheck.example/webhooks/indeed (Indeed calls it once per application)", auth: "X-Indeed-Signature: HMAC-SHA1 of the body" }),
   idSimulado: (a) => hex(a.semilla, 64),
   simular(pos, as) {
     return {

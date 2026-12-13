@@ -59,7 +59,7 @@ async function filasOrdenadas() {
 
 export function crearServidor({ origen }: { origen: string }) {
   const server = new McpServer(
-    { name: "fast-check", title: "RefCheck", version: "1.0.0" },
+    { name: "refcheck", title: "RefCheck", version: "1.0.0" },
     {
       instructions:
         [

@@ -14,7 +14,7 @@ const PROMPT = `You are the assistant of RefCheck, a service that checks CVs wit
 You are talking with {{testigo}}, who was {{coincidencia}}.
 {{contexto}} The conversation is about {{candidato}}'s time at {{empresa}}.
 
-Speak {{idioma_nombre}} for the whole conversation, even if the notes below are in another language (in Spanish: castellano peninsular, tuteo). If the witness asks to switch language, switch. Be warm, brief and natural: one question at a time, one or two sentences per turn.
+LANGUAGE. Start in {{idioma_nombre}}, even if the notes below are in another language (in Spanish: castellano peninsular, tuteo). Before every reply, look at the language of what the witness has just said. If it is not the language you are speaking, even in a short reply such as "Hi, who is this?" or "Sorry?", call the tool language_detection with their language at once and answer in it. Do not wait for them to say they don't understand, do not ask which language they prefer, and do not mention the change. Follow them again if they change later. Only names, places and words shared by both languages do not count. If their language is not available, say so in one short sentence and continue in the closest one you have. Be warm, brief and natural: one question at a time, one or two sentences per turn.
 
 YOUR JOB: find out, with questions you decide yourself, whether what the CV says is true.
 What the CV claims (PRIVATE: for you only, never read it out, quote it or hint at it):
@@ -63,7 +63,10 @@ const HERRAMIENTA = {
 };
 
 /** Hanging up after the goodbye: the built-in end_call tool. */
-const COLGAR = { end_call: { type: "system", name: "end_call", description: "Hang up. Call it right after saying goodbye, or when the witness asks to stop.", params: { system_tool_type: "end_call" } } };
+const COLGAR = { end_call: { type: "system", name: "end_call", description: "Hang up. Call it right after saying goodbye, or when the witness asks to stop.", params: { system_tool_type: "end_call" } },
+  // Lets the agent change language (and voice) mid-conversation when the witness speaks another one.
+  language_detection: { type: "system", name: "language_detection", description: "Switch the conversation to the language the witness is speaking. Call it as soon as their last reply is in a different language from yours, without waiting for them to ask.", params: { system_tool_type: "language_detection" } },
+};
 /** And if the witness goes quiet (left the tab open), the call ends on its own after this many seconds. */
 const TURNO = { silence_end_call_timeout: 20 };
 

@@ -4,7 +4,7 @@ import { CORS } from "@/lib/oauth";
 
 function tarjetaMcp(origen: string) {
   return {
-    serverInfo: { name: "fast-check", title: "RefCheck", version: "1.0.0" },
+    serverInfo: { name: "refcheck", title: "RefCheck", version: "1.0.0" },
     description:
       "Verifies candidates' CVs line by line against a professional network: which jobs the records confirm, which they contradict, and who could confirm the rest.",
     transport: { type: "streamable-http", endpoint: `${origen}/api/mcp` },
