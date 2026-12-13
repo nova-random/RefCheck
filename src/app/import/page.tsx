@@ -350,7 +350,7 @@ function DesdePlataforma() {
               {resultados.map((r) => (
                 <li key={r.plataforma} className={r.error ? "text-risk" : "text-muted"}>
                   <span className="font-semibold">{NOMBRE[r.plataforma]}</span>:{" "}
-                  {r.error ?? `${r.encontradas} ${r.encontradas === 1 ? "posting" : "postings"}${r.modo === "simulado" ? " (simulated)" : ""}`}
+                  {r.error ?? `${r.encontradas} ${r.encontradas === 1 ? "posting" : "postings"}`}
                   {r.guardada && !r.error ? `, read ${hace(r.guardada)}` : ""}
                 </li>
               ))}

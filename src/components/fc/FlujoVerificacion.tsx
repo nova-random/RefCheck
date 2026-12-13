@@ -207,7 +207,7 @@ export function FlujoVerificacion({ perfil, agente, sinAgente, contactos, pendie
       : agente?.estado === "en_cola"
         ? "Queued"
         : agente?.estado === "corriendo"
-          ? `${agente.simulado ? "Simulated · " : ""}${hechas} of ${alAgente.length} done`
+          ? `${hechas} of ${alAgente.length} done`
           : agente?.estado === "error"
             ? "Failed"
             : `${verificadasAgente} verified · ${abiertasAgente} open`;
@@ -788,7 +788,6 @@ function DetalleAgente({
   return (
     <>
       <CabeceraGrande titulo="Verification agent" iconos={[IconoWeb, IconoRed]} texto={resumen} />
-      {agente?.simulado && <p className="mt-3 text-[13px] text-muted">Simulated run: the real agent couldn&apos;t start here, so its steps are played to show how it works. Nothing is searched and no claim changes.</p>}
       {!agente && sinAgente && <p className="mt-3 text-[13px] text-muted">The agent isn&apos;t set up here, so the profile shows what our records found.</p>}
       {agente?.error && <p className="mt-3 text-[13px] text-risk">It failed: {agente.error}.</p>}
 
@@ -978,7 +977,6 @@ export function EnCurso({
   const meta = dada
     ? detalle
     : [
-        agente?.simulado ? "simulated" : null,
         fase === "agente" ? ultimo?.texto : null,
         agente?.estado === "corriendo" && ids.length ? `${hechas} of ${ids.length} claims` : null,
         agente && ahora ? reloj(agente.creado, ahora) : null,
