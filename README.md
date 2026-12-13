@@ -40,3 +40,7 @@ Lectura: con miembros de la red el chequeo es fuerte, pero es circular (las ment
 ## Datos
 
 `data/` es el dataset sintético del hackathon (Nova): 200 personas, 788 etapas laborales, 655 empresas inventadas y 415 relaciones. No hay datos personales reales.
+
+## Licencia
+
+Propietaria, todos los derechos reservados. Ver [LICENSE](LICENSE).
