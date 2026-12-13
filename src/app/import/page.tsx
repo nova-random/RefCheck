@@ -3,7 +3,7 @@
 // hand with a rich text description. Imported postings get their requirements read right after, in the background.
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { startTransition, useEffect, useMemo, useRef, useState } from "react";
 import { PlatformLogo } from "@/components/PlatformLogo";
 import { RichText } from "@/components/RichText";
 import { Aviso, btn1, btn2, campo, enlace, Miga, Spinner, tarjeta } from "@/components/ui";
@@ -99,6 +99,19 @@ export default function Importar() {
   // A posting Claude has read takes the whole page while the recruiter reviews it.
   const [leida, setLeida] = useState<Leida | null>(null);
   const botones = useRef<(HTMLButtonElement | null)[]>([]);
+  const router = useRouter();
+  // Next keeps this page's state when you leave it (cacheComponents), so after a job is created it has to
+  // be cleared by hand: otherwise coming back shows the job just added, still saving.
+  const [vuelta, setVuelta] = useState(0);
+  /** Opens the job that was just created and leaves this page clean, both in the same transition so the empty form never shows on the way out. */
+  function alCrear(ruta: string) {
+    startTransition(() => {
+      setLeida(null);
+      setVia("oferta");
+      setVuelta((v) => v + 1);
+      router.push(ruta);
+    });
+  }
 
   /** Arrow keys move between tabs, as in any tab list. */
   function teclas(e: React.KeyboardEvent, i: number) {
@@ -122,9 +135,9 @@ export default function Importar() {
         </p>
       </div>
       {leida ? (
-        <Revision leida={leida} setLeida={setLeida} />
+        <Revision leida={leida} setLeida={setLeida} alCrear={alCrear} />
       ) : (
-        <div className="flex flex-col gap-5">
+        <div key={vuelta} className="flex flex-col gap-5">
           <div role="tablist" aria-label="How to add the job" className="grid grid-cols-1 border-b border-rule sm:grid-cols-3">
             {VIAS.map((v, i) => {
               const activa = via === v.id;
@@ -156,10 +169,10 @@ export default function Importar() {
             <DesdeOferta onLeida={setLeida} />
           </div>
           <div role="tabpanel" id="panel-plataforma" aria-labelledby="tab-plataforma" hidden={via !== "plataforma"}>
-            <DesdePlataforma />
+            <DesdePlataforma alCrear={alCrear} />
           </div>
           <div role="tabpanel" id="panel-mano" aria-labelledby="tab-mano" hidden={via !== "mano"}>
-            <AMano />
+            <AMano alCrear={alCrear} />
           </div>
         </div>
       )}
@@ -167,8 +180,7 @@ export default function Importar() {
   );
 }
 
-function DesdePlataforma() {
-  const router = useRouter();
+function DesdePlataforma({ alCrear }: { alCrear: (ruta: string) => void }) {
   const [cuentas, setCuentas] = useState<Partial<Record<FuentePosicion, string>>>({});
   const [buscando, setBuscando] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -256,7 +268,7 @@ function DesdePlataforma() {
         json: { posiciones: (ofertas ?? []).filter((o) => elegidas.has(o.externalId)) },
       });
       leerRequisitos(d.posiciones);
-      router.push("/positions");
+      alCrear("/positions");
     } catch (e) {
       setError((e as Error).message);
       setImportando(false);
@@ -534,8 +546,7 @@ function DesdeOferta({ onLeida }: { onLeida: (l: Leida) => void }) {
 }
 
 /** The posting as Claude read it, for the recruiter to correct before it becomes a position. */
-function Revision({ leida, setLeida }: { leida: Leida; setLeida: (l: Leida | null) => void }) {
-  const router = useRouter();
+function Revision({ leida, setLeida, alCrear }: { leida: Leida; setLeida: (l: Leida | null) => void; alCrear: (ruta: string) => void }) {
   const [guardando, setGuardando] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const { oferta } = leida;
@@ -566,7 +577,7 @@ function Revision({ leida, setLeida }: { leida: Leida; setLeida: (l: Leida | nul
           ],
         },
       });
-      router.push(`/positions/${d.posiciones[0].id}`);
+      alCrear(`/positions/${d.posiciones[0].id}`);
     } catch (e) {
       setError((e as Error).message);
       setGuardando(false);
@@ -681,8 +692,7 @@ function Revision({ leida, setLeida }: { leida: Leida; setLeida: (l: Leida | nul
   );
 }
 
-function AMano() {
-  const router = useRouter();
+function AMano({ alCrear }: { alCrear: (ruta: string) => void }) {
   const [titulo, setTitulo] = useState("");
   const [departamento, setDepartamento] = useState("");
   const [ubicacion, setUbicacion] = useState("");
@@ -707,7 +717,7 @@ function AMano() {
               json: { fuente: "manual", posiciones: [{ titulo, departamento, ubicacion, descripcion: notas }] },
             });
             leerRequisitos(d.posiciones);
-            router.push(`/positions/${d.posiciones[0].id}`);
+            alCrear(`/positions/${d.posiciones[0].id}`);
           } catch (err) {
             setError((err as Error).message);
             setGuardando(false);
