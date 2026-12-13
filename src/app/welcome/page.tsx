@@ -8,7 +8,7 @@ import { PaginaPublica, anchoPublico } from "@/components/Publica";
 import { btn1, btn2 } from "@/components/ui";
 import { DESCRIPCION, MCP, SITIO } from "@/lib/agentes";
 import { LOGOS } from "@/lib/logos";
-import { EscenaViva } from "./EscenaViva";
+import { Flujo } from "./flujo/Flujo";
 
 const TITULO = "RefCheck: know which CV lines hold up, and who can confirm the rest";
 const RESUMEN =
@@ -90,8 +90,8 @@ export default function Bienvenida() {
             Connect your AI assistant
           </Link>
         </div>
-        <div className="mt-12 rounded-panel bg-surface p-4 sm:p-8">
-          <EscenaViva />
+        <div className="mt-12 rounded-panel bg-surface p-3 sm:p-5">
+          <Flujo />
         </div>
       </section>
 
