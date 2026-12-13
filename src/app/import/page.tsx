@@ -199,8 +199,11 @@ function DesdePlataforma({ alCrear }: { alCrear: (ruta: string) => void }) {
       .then(({ empresa: e }) => {
         if (!vivo) return;
         setEmpresa(e);
-        // One platform at a time: the first of the company's (or of all, if it chose none) starts selected.
-        const primera = PLATAFORMAS.find((p) => e.plataformas.includes(p.id)) ?? PLATAFORMAS[0];
+        // One platform at a time. LinkedIn starts selected when the company has it (or chose none, so all are
+        // offered); otherwise, the first of the company's.
+        const suyas = PLATAFORMAS.filter((p) => e.plataformas.includes(p.id));
+        const ofrecidas = suyas.length ? suyas : PLATAFORMAS;
+        const primera = ofrecidas.find((p) => p.id === "linkedin") ?? ofrecidas[0];
         setCuentas({ [primera.id]: primera.ejemplo.includes("/") || primera.ejemplo.includes(".") ? "" : e.nombre });
       })
       .catch(() => vivo && setEmpresa({ nombre: "", plataformas: [] }));
