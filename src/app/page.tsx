@@ -45,6 +45,15 @@ export default function Inicio() {
         </section>
       )}
 
+      {d && d.todas.length === 0 && d.trabajos.length > 0 && (
+        <section aria-labelledby="t-hoy" className="flex flex-col gap-5">
+          <h1 id="t-hoy" className="max-w-4xl text-[48px] font-semibold leading-[1.07] tracking-[-0.025em] max-lg:text-[40px] max-sm:text-[30px]">
+            No applicants yet.{" "}
+            <span className="text-muted">Add CVs to a job and every claim in them is checked.</span>
+          </h1>
+        </section>
+      )}
+
       {d && d.todas.length > 0 && (
         <section aria-labelledby="t-hoy" className="flex flex-col gap-5">
           <h1 id="t-hoy" className="max-w-4xl text-[48px] font-semibold leading-[1.07] tracking-[-0.025em] max-lg:text-[40px] max-sm:text-[30px]">

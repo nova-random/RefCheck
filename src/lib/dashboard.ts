@@ -224,8 +224,8 @@ export type Veredicto = "Consistente" | "Revisar" | "Alto riesgo" | "sin";
 
 /** Each job's candidates by verdict. */
 export function veredictosPorTrabajo(posiciones: Posicion[]): { p: Posicion; n: Record<Veredicto, number> }[] {
+  // Jobs with no applicants yet are kept: their widget says so, and Home must not look empty.
   return posiciones
-    .filter((p) => p.candidatos.length)
     .map((p) => {
       const n: Record<Veredicto, number> = { Consistente: 0, Revisar: 0, "Alto riesgo": 0, sin: 0 };
       for (const c of p.candidatos) n[c.resultado?.veredicto ?? "sin"]++;
