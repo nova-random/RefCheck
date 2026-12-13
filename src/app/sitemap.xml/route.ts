@@ -1,5 +1,5 @@
 // /sitemap.xml — the pages anyone can open without an account. The rest of RefCheck is behind sign-in.
-const PAGINAS = ["/login", "/llms.txt"];
+const PAGINAS = ["/", "/docs", "/about", "/contact", "/privacy", "/terms", "/login", "/llms.txt"];
 // Bump on each release that changes these pages.
 const PUBLICADO = "2026-12-13";
 

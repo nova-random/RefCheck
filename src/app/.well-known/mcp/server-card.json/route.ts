@@ -1,13 +1,14 @@
 // /.well-known/mcp/server-card.json — lets an agent find the MCP server (/api/mcp) without anyone pasting its URL.
 // /.well-known/mcp.json answers the same card.
+import { DESCRIPCION, MCP } from "@/lib/agentes";
 import { CORS } from "@/lib/oauth";
 
 function tarjetaMcp(origen: string) {
   return {
-    serverInfo: { name: "fast-check", title: "RefCheck", version: "1.0.0" },
-    description:
-      "Verifies candidates' CVs line by line against a professional network: which jobs the records confirm, which they contradict, and who could confirm the rest.",
-    transport: { type: "streamable-http", endpoint: `${origen}/api/mcp` },
+    serverInfo: { name: MCP.nombre, title: MCP.titulo, version: MCP.version },
+    description: DESCRIPCION,
+    documentationUrl: `${origen}/docs`,
+    transport: { type: "streamable-http", endpoint: `${origen}${MCP.ruta}` },
     capabilities: { tools: {}, resources: {} },
     authentication: {
       type: "oauth2",

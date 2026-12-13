@@ -11,6 +11,7 @@ import { useEffect, useRef, useState, type FocusEvent, type FormEvent } from "re
 import { btn1 } from "@/components/ui";
 import { Sello } from "@/components/Sidebar";
 import { PlatformLogo } from "@/components/PlatformLogo";
+import { LOGOS } from "@/lib/logos";
 import { Escena } from "./Escena";
 import { useMovimiento } from "./movimiento";
 
@@ -19,32 +20,6 @@ const campo =
 const enlace =
   "inline-flex min-h-11 items-center font-semibold text-accent underline decoration-accent/40 underline-offset-4 hover:decoration-accent disabled:cursor-not-allowed disabled:opacity-40";
 
-// The footer's logos: what RefCheck runs on, and where its postings and CVs come from.
-const LOGOS = [
-  {
-    titulo: "Runs on",
-    logos: [
-      { id: "claude", nombre: "Claude" },
-      { id: "elevenlabs", nombre: "ElevenLabs" },
-      { id: "supabase", nombre: "Supabase" },
-      { id: "nova", nombre: "Nova" },
-      { id: "nextjs", nombre: "Next.js" },
-    ],
-  },
-  {
-    titulo: "Postings and CVs from",
-    logos: [
-      { id: "linkedin", nombre: "LinkedIn" },
-      { id: "infojobs", nombre: "InfoJobs" },
-      { id: "indeed", nombre: "Indeed" },
-      { id: "greenhouse", nombre: "Greenhouse" },
-      { id: "lever", nombre: "Lever" },
-      { id: "ashby", nombre: "Ashby" },
-      { id: "personio", nombre: "Personio" },
-      { id: "workable", nombre: "Workable" },
-    ],
-  },
-];
 
 /** Where to go once signed in: the page that sent you here, else the start page of your role. */
 function destino(inicio?: string) {

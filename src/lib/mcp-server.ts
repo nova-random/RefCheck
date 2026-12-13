@@ -12,6 +12,7 @@ import { POST as leerOfertaApi } from "@/app/api/posting/route";
 import { POST as subirCandidato } from "@/app/api/positions/[id]/candidates/route";
 import { POST as leerRequisitosApi } from "@/app/api/positions/[id]/requirements/route";
 import { POST as crearPosiciones } from "@/app/api/positions/route";
+import { MCP } from "./agentes";
 import { PLATAFORMAS } from "./job-boards";
 import { verificar } from "./checks";
 import { extraerClaims, hayClave } from "./claude";
@@ -59,7 +60,7 @@ async function filasOrdenadas() {
 
 export function crearServidor({ origen }: { origen: string }) {
   const server = new McpServer(
-    { name: "fast-check", title: "RefCheck", version: "1.0.0" },
+    { name: MCP.nombre, title: MCP.titulo, version: MCP.version },
     {
       instructions:
         [

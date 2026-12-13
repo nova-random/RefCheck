@@ -10,6 +10,20 @@ const nextConfig: NextConfig = {
     "/**": ["./data/registros_empresas/*.json"],
   },
   partialPrefetching: true,
+  // The home tells agents where the API catalog, the API description and a Markdown version of the site are.
+  async headers() {
+    return [
+      {
+        source: "/",
+        headers: [
+          {
+            key: "Link",
+            value: '</.well-known/api-catalog>; rel="api-catalog", </openapi.json>; rel="service-desc", </llms.txt>; rel="alternate"; type="text/markdown"',
+          },
+        ],
+      },
+    ];
+  },
   turbopack: {
     rules: {
       "*.css": {

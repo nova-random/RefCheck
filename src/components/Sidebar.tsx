@@ -159,9 +159,9 @@ function Extras({ rol }: { rol: Rol }) {
 }
 export { Extras as MenuExtras };
 
-/** Pages with a layout of their own: sign-in, the candidate's area, the witness conversation and the OAuth consent. */
+/** Pages with a layout of their own: sign-in, the candidate's area, the witness conversation, the OAuth consent and the public pages. */
 function sinMenu(ruta: string) {
-  return ["/login", "/me", "/witness", "/oauth"].some((b) => ruta === b || ruta.startsWith(`${b}/`));
+  return ["/login", "/me", "/witness", "/oauth", "/welcome", "/docs", "/about", "/contact", "/privacy", "/terms"].some((b) => ruta === b || ruta.startsWith(`${b}/`));
 }
 
 /** The product mark (public/logo.svg): three lines of a CV and the tick that checks them, on the accent tile. */

@@ -38,7 +38,7 @@ export function metadatosServidor(origen: string) {
     code_challenge_methods_supported: ["S256"],
     token_endpoint_auth_methods_supported: ["none"],
     scopes_supported: ["fastcheck"],
-    service_documentation: `${origen}/connect`,
+    service_documentation: `${origen}/docs`,
   };
 }
 

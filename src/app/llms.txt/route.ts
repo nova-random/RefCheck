@@ -1,28 +1,32 @@
-// /llms.txt — a short map of RefCheck for agents: what it does and how to connect to its MCP server.
+// /llms.txt — a short map of RefCheck for agents: what it does, how to connect to its MCP server, and its pages.
+import { DESCRIPCION, HERRAMIENTAS, MCP } from "@/lib/agentes";
+
 export function GET(request: Request) {
   const o = new URL(request.url).origin;
+  const tools = HERRAMIENTAS.flatMap((g) => g.tools.map((t) => `- ${t.nombre}: ${t.que}`)).join("\n");
   const texto = `# RefCheck
 
-> RefCheck verifies candidates' CVs line by line against a professional network: which jobs the records confirm, which they contradict, and who could confirm the rest.
+> ${DESCRIPCION}
 
 ## Use RefCheck from an AI assistant
 
-- [MCP server](${o}/api/mcp): Streamable HTTP. Sign in with OAuth, or send a personal key from Connect AI as \`Authorization: Bearer fc_…\`
+- [Docs](${o}/docs): endpoint, authentication, tools and example requests
+- [MCP server](${o}${MCP.ruta}): Streamable HTTP. Sign in with OAuth, or send a personal key from Connect AI as \`Authorization: Bearer fc_…\`
 - [MCP server card](${o}/.well-known/mcp/server-card.json): name, transport and endpoint of the MCP server
+- [OpenAPI](${o}/openapi.json): the MCP endpoint described as an HTTP API
 - [OAuth protected resource metadata](${o}/.well-known/oauth-protected-resource): how an MCP client signs the recruiter in
-- [Connect AI](${o}/connect): create and revoke personal keys (requires an account)
 
 ## MCP tools
 
-- get_overview, list_candidates, get_candidate: what is validated across the company's candidates, and one person's detail
-- list_jobs, create_job, import_jobs: the jobs candidates are validated against
-- add_candidate, check_cv: verify a CV (saved to a job, or one-off)
-- get_job_status: validation status of every candidate in a job
-- get_report_pdf: a candidate's report as a PDF
+${tools}
 
-## App
+## About
 
-- [Sign in](${o}/login): the recruiter app
+- [Home](${o}/): what RefCheck does and how
+- [About](${o}/about): what it checks and how it decides
+- [Privacy](${o}/privacy): what data it handles and who processes it
+- [Terms](${o}/terms)
+- [Contact](${o}/contact)
 `;
   return new Response(texto, { headers: { "Content-Type": "text/markdown; charset=utf-8" } });
 }
