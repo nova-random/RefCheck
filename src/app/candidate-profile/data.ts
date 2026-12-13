@@ -413,7 +413,7 @@ export interface Perfil {
 
 export const STATUS: Record<Status, { label: string; short: string; icon: string; text: string; bg: string; ring: string; mark: string; bar: string }> = {
   verified: { label: "Verified", short: "Verified", icon: "✓", text: "text-ok", bg: "bg-ok-tint", ring: "ring-ok", mark: "decoration-ok", bar: "bg-ok" },
-  partial: { label: "Doubtful", short: "Doubtful", icon: "≈", text: "text-review", bg: "bg-review-tint", ring: "ring-review", mark: "decoration-review", bar: "bg-review" },
+  partial: { label: "Doubtful", short: "Doubtful", icon: "≈", text: "text-review", bg: "bg-review-tint", ring: "ring-review", mark: "decoration-[#E3A700] bg-[#FFF3B8]", bar: "bg-review" },
   unverified: { label: "Not verified", short: "Not verified", icon: "?", text: "text-none", bg: "bg-none-tint", ring: "ring-none", mark: "decoration-none decoration-dashed", bar: "bg-none" },
   false: { label: "False", short: "False", icon: "✕", text: "text-risk", bg: "bg-risk-tint", ring: "ring-risk", mark: "decoration-risk decoration-wavy", bar: "bg-risk" },
 };
