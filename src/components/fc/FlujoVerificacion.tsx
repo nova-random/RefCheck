@@ -1,32 +1,22 @@
 "use client";
-// How a candidate's CV was checked, drawn as a flow of steps (like a workflow canvas): the CV read into
-// claims, our own records, the verification agent on the web and Nova, the referees, and the result.
-// Each step shows how many claims reached it and what it settled; clicking one lists those claims, and
-// each claim opens the same "how we checked" sheet as the CV. Also the one-line live status shown under
-// the application's pipeline while the check runs (EnCurso).
-import { useEffect, useState, type ComponentType } from "react";
-import { STATUS, statusOrder, type Perfil, type Status } from "@/app/candidate-profile/data";
-import { IconoChat, IconoCodigo, IconoPdf, IconoRed, IconoWeb } from "@/app/login/iconos";
-import { Estado, etiquetaSeccion, Marca, num, type Tono } from "@/components/ui";
-import type { EstadoAgente } from "@/lib/agente";
+// How a candidate's CV was checked, drawn as a flow of cards (like a workflow canvas): the CV read into
+// claims, our own records, the verification agent with the referees it asked, and the result. Beads run
+// along the connections, one per claim. Our records and the agent open in place: the card grows over the
+// canvas and lists, line by line, where each claim was checked and what settled it; each line opens the
+// same "how we checked" sheet as the CV. Also the one-line live status shown while the check runs (EnCurso).
+import { useEffect, useLayoutEffect, useRef, useState, type ComponentType, type ReactNode } from "react";
+import { STATUS, type Check, type Perfil, type Source, type Status } from "@/app/candidate-profile/data";
+import { IconoCodigo, IconoLlamada, IconoLupa, IconoPdf, IconoRed, IconoWeb } from "@/app/login/iconos";
+import { Estado, Marca, num, type Tono } from "@/components/ui";
+import type { EstadoAgente, ResultadoLinea } from "@/lib/agente";
 import type { ContactoRef } from "@/lib/referentes";
-import { AgentClaims } from "./AgentPanel";
 
 const TONO: Record<Status, Tono> = { verified: "ok", partial: "revisar", false: "riesgo", unverified: "ninguno" };
+const COLOR: Record<Status, string> = { verified: "var(--color-ok)", partial: "var(--color-review)", false: "var(--color-risk)", unverified: "var(--color-none)" };
 
-type Paso = "cv" | "registros" | "agente" | "referentes" | "resultado";
 type EstadoPaso = "hecho" | "corriendo" | "esperando" | "omitido" | "fallo";
 type Icono = ComponentType<{ className?: string }>;
-
-interface Nodo {
-  id: Paso;
-  titulo: string;
-  iconos: Icono[];
-  cifra: number | null;
-  unidad: string;
-  estado: EstadoPaso;
-  nota: string;
-}
+type Abierta = "registros" | "agente";
 
 export interface DatosFlujo {
   perfil: Perfil;
@@ -40,287 +30,796 @@ export interface DatosFlujo {
   /** The invitations to referees are being written right now. */
   escribiendo?: boolean;
   onSelect: (id: string) => void;
+  /** Who this is (job/candidate), so the beads run through the flow only the first time it is opened. */
+  clave?: string;
 }
 
-const TONO_ESTADO: Record<EstadoPaso, Tono> = { hecho: "ok", corriendo: "pendiente", esperando: "ninguno", omitido: "ninguno", fallo: "riesgo" };
+/* —— where a claim can be checked, cheapest first —— */
 
-export function FlujoVerificacion({ perfil, agente, sinAgente, contactos, pendiente, buscandoEmails, escribiendo, onSelect }: DatosFlujo) {
-  const { checks, checkOrder, revision } = perfil;
+type Fuente = "nova" | "linkedin" | "osint" | "oficial" | "cert";
+const ORDEN: Fuente[] = ["nova", "linkedin", "osint", "oficial", "cert"];
+
+const IconoEdificio = ({ className = "h-6 w-6" }: { className?: string }) => (
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.5} strokeLinecap="square" aria-hidden className={`shrink-0 ${className}`}>
+    <path d="M3 10l9-6 9 6M5 10v8M9.5 10v8M14.5 10v8M19 10v8M3 20h18" />
+  </svg>
+);
+const IconoSello = ({ className = "h-6 w-6" }: { className?: string }) => (
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.5} strokeLinecap="square" aria-hidden className={`shrink-0 ${className}`}>
+    <circle cx="12" cy="9" r="5" />
+    <path d="M9 13.5L8 21l4-2 4 2-1-7.5" />
+  </svg>
+);
+const IconoSobre = ({ className = "h-6 w-6" }: { className?: string }) => (
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.5} strokeLinecap="square" aria-hidden className={`shrink-0 ${className}`}>
+    <rect x="3" y="5" width="18" height="14" />
+    <path d="M3 7l9 6 9-6" />
+  </svg>
+);
+
+const FUENTES: Record<Fuente, { nombre: string; logo?: string; Icono?: Icono }> = {
+  nova: { nombre: "Nova Recruiter", logo: "/platforms/nova.png" },
+  linkedin: { nombre: "LinkedIn", logo: "/platforms/linkedin.png" },
+  osint: { nombre: "OSINT", Icono: IconoLupa },
+  oficial: { nombre: "Official records", Icono: IconoEdificio },
+  cert: { nombre: "Certification", Icono: IconoSello },
+};
+
+/** What kind of line a claim is, to know which sources can settle it. */
+function tipoDe(ch: Check): "cert" | "titulo" | "empresa" | "puesto" {
+  const t = `${ch.label} ${ch.claimed}`.toLowerCase();
+  if (/certif|pmp|scrum|aws|credly|itil|prince2|ielts|toefl|cambridge/.test(t)) return "cert";
+  if (/degree|msc|bsc|m[aá]ster|grado|licenci|universi|phd|mba|t[ií]tulo|ingenier[ií]a/.test(t)) return "titulo";
+  if (/founder|fundador|co-?owner|administrador|propietari/.test(t)) return "empresa";
+  return "puesto";
+}
+const ESCALERA: Record<ReturnType<typeof tipoDe>, Fuente[]> = {
+  cert: ["nova", "linkedin", "cert"],
+  titulo: ["nova", "linkedin", "oficial"],
+  empresa: ["nova", "osint", "oficial"],
+  puesto: ["nova", "linkedin", "osint"],
+};
+
+/** The source a piece of evidence came from, or null for what a person said. */
+function fuenteDe(s: Source): Fuente | null {
+  const t = `${s.kind} ${s.name}`.toLowerCase();
+  if (/reference|referee|self-reported|cv only/.test(t)) return null;
+  if (/certif|pmi|credly|scrum|cambridge|ielts|toefl/.test(t)) return "cert";
+  if (/linkedin/.test(t)) return "linkedin";
+  if (/nova|network|colleague/.test(t)) return "nova";
+  if (/registry|registro|borme|ministerio|titulados|official/.test(t)) return "oficial";
+  return "osint";
+}
+
+interface Paso {
+  fuente: Fuente | "referentes";
+  estado: "fallo" | "acierto" | "espera";
+  tono: Tono;
+}
+
+/** The sources tried for one line, in order, stopping at the one that settled it; then the referees, if asked. */
+function rutaDe(ch: Check, r: ResultadoLinea | undefined, preguntada: boolean, respondida: boolean): Paso[] {
+  const escalera = ESCALERA[tipoDe(ch)];
+  const status = r?.status ?? ch.status;
+  const acierto = status !== "unverified" ? ((r?.sources ?? ch.sources).map(fuenteDe).find(Boolean) ?? null) : null;
+  const lista = acierto && !escalera.includes(acierto) ? [...escalera, acierto].sort((a, b) => ORDEN.indexOf(a) - ORDEN.indexOf(b)) : escalera;
+  const pasos: Paso[] = [];
+  for (const f of lista) {
+    if (f === acierto) {
+      pasos.push({ fuente: f, estado: "acierto", tono: TONO[status] });
+      break;
+    }
+    pasos.push({ fuente: f, estado: "fallo", tono: "ninguno" });
+  }
+  if (preguntada) pasos.push({ fuente: "referentes", estado: respondida ? "acierto" : "espera", tono: respondida ? TONO[ch.status] : "revisar" });
+  return pasos;
+}
+
+/* —— how each referee was reached —— */
+
+interface Canal {
+  tipo: "email" | "llamada";
+  texto: string;
+  tono: Tono;
+  vivo?: boolean;
+}
+
+function canalesDe(c: ContactoRef): Canal[] {
+  if (c.estado === "borrador") return [{ tipo: "email", texto: "Draft, waiting for you", tono: "ninguno" }];
+  const envio = c.envio?.estado;
+  const email: Canal =
+    envio === "esperando_email"
+      ? { tipo: "email", texto: "Finding their email", tono: "pendiente", vivo: true }
+      : envio === "fallido"
+        ? { tipo: "email", texto: "Email failed", tono: "riesgo" }
+        : envio === "en_bandeja"
+          ? { tipo: "email", texto: "Email in outbox", tono: "revisar" }
+          : { tipo: "email", texto: "Email sent", tono: "revisar" };
+  const ll = c.llamada;
+  const llamada: Canal | null = !ll
+    ? null
+    : ll.estado === "llamando"
+      ? { tipo: "llamada", texto: "Calling…", tono: "pendiente", vivo: true }
+      : ll.estado === "terminada"
+        ? { tipo: "llamada", texto: ll.segundos ? `Called · ${Math.max(1, Math.round(ll.segundos / 60))} min` : "Called", tono: "ok" }
+        : ll.estado === "sin_respuesta"
+          ? { tipo: "llamada", texto: "No answer", tono: "revisar" }
+          : { tipo: "llamada", texto: "Call failed", tono: "riesgo" };
+  return llamada ? [email, llamada] : [email];
+}
+
+const iniciales = (nombre: string) =>
+  nombre
+    .split(/\s+/)
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((w) => w[0]?.toUpperCase())
+    .join("");
+
+const TEXTO_TONO: Record<Tono, string> = { ok: "text-ok", revisar: "text-review", riesgo: "text-risk", ninguno: "text-muted", pendiente: "text-accent" };
+const FONDO_TONO: Record<Tono, string> = { ok: "bg-ok-tint", revisar: "bg-review-tint", riesgo: "bg-risk-tint", ninguno: "bg-none-tint", pendiente: "bg-accent-tint" };
+
+/* —— the flow —— */
+
+export function FlujoVerificacion({ perfil, agente, sinAgente, contactos, pendiente, buscandoEmails, escribiendo, onSelect, clave }: DatosFlujo) {
+  const { checks, checkOrder } = perfil;
   const total = checkOrder.length;
-  const alAgente = agente?.lineas ?? [];
+  const alAgente = (agente?.lineas ?? []).filter((id) => checks[id]);
   const setAgente = new Set(alAgente);
   const enviados = contactos.filter((c) => c.estado !== "borrador");
   const preguntadas = [...new Set(enviados.flatMap((c) => c.preguntas.map((p) => p.checkId)))].filter((id) => checks[id]);
-  const porReferente = new Set(checkOrder.filter((id) => checks[id].sources.some((s) => s.kind === "Reference")));
+  const respondidas = new Set(enviados.filter((c) => c.estado === "respondido").flatMap((c) => c.preguntas.map((p) => p.checkId)));
   const enRegistros = checkOrder.filter((id) => !setAgente.has(id) && !preguntadas.includes(id));
   const criticas = checkOrder.filter((id) => checks[id].critical).length;
   // "Settled" means an answer either way (confirmed or contradicted); doubtful and unverified claims stay open.
   const cerrada = (id: string) => checks[id].status === "verified" || checks[id].status === "false";
-  const cerradasRegistros = enRegistros.filter(cerrada).length;
-  const abiertasRegistros = enRegistros.length - cerradasRegistros;
-  const abiertas = checkOrder.filter((id) => !cerrada(id)).length;
-  const falsas = checkOrder.filter((id) => checks[id].status === "false").length;
-  // The result's colour is the worst thing found, not "the step ran".
-  const tonoResultado: Tono = falsas ? "riesgo" : abiertas ? "revisar" : "ok";
+  const cerradasRegistros = enRegistros.filter(cerrada);
+  const abiertasRegistros = enRegistros.filter((id) => !cerrada(id));
   const resultados = agente?.resultados ?? [];
-  const conEvidencia = resultados.filter((r) => r.status !== "unverified" && r.sources.length).length;
-  const hechas = alAgente.filter((id) => resultados.some((r) => r.id === id) || agente?.progreso?.lineas[id]?.estado === "hecha").length;
-
-  const donde = (id: string) =>
-    porReferente.has(id) ? "Referee" : setAgente.has(id) && resultados.some((r) => r.id === id && r.sources.length) ? "Agent" : "Our records";
-
-  // The agent step.
-  const ag: Pick<Nodo, "estado" | "nota"> = !agente
-    ? sinAgente
-      ? { estado: "omitido", nota: "Not set up here" }
-      : { estado: "esperando", nota: "Starting" }
-    : agente.estado === "en_cola"
-      ? { estado: "esperando", nota: "Queued" }
-      : agente.estado === "corriendo"
-        ? { estado: "corriendo", nota: `${agente.simulado ? "Simulated · " : ""}${hechas} of ${alAgente.length} done` }
-        : agente.estado === "error"
-          ? { estado: "fallo", nota: "Failed" }
-          : alAgente.length
-            ? { estado: "hecho", nota: agente.simulado ? "Simulated · no evidence" : `Evidence for ${conEvidencia}` }
-            : { estado: "omitido", nota: "Nothing left to check" };
-
-  // The referees step.
+  const resultadoDe = (id: string) => resultados.find((r) => r.id === id);
+  const hechas = alAgente.filter((id) => resultadoDe(id) || agente?.progreso?.lineas[id]?.estado === "hecha").length;
+  const lineasAgente = [...alAgente, ...preguntadas.filter((id) => !setAgente.has(id))];
+  const rutas = Object.fromEntries(lineasAgente.map((id) => [id, rutaDe(checks[id], resultadoDe(id), preguntadas.includes(id), respondidas.has(id))]));
+  const usadas = ORDEN.filter((f) => lineasAgente.some((id) => rutas[id].some((p) => p.fuente === f)));
+  const verificadasAgente = alAgente.filter((id) => checks[id].status === "verified").length;
+  const abiertasAgente = alAgente.filter((id) => !cerrada(id) && !preguntadas.includes(id)).length;
   const respondidos = enviados.filter((c) => c.estado === "respondido").length;
-  const plan = perfil.referentes;
-  const ref: Pick<Nodo, "estado" | "nota"> = escribiendo
-    ? { estado: "corriendo", nota: "Writing to them" }
+
+  // The agent's own state, and the referees', merged into one card.
+  const estadoAgente: EstadoPaso = !agente
+    ? sinAgente
+      ? "omitido"
+      : "esperando"
+    : agente.estado === "en_cola"
+      ? "esperando"
+      : agente.estado === "corriendo"
+        ? "corriendo"
+        : agente.estado === "error"
+          ? "fallo"
+          : alAgente.length
+            ? "hecho"
+            : "omitido";
+  const refCorriendo = escribiendo || buscandoEmails || (enviados.length > 0 && respondidos < enviados.length);
+  const estado: EstadoPaso = estadoAgente === "corriendo" || refCorriendo ? "corriendo" : estadoAgente === "omitido" && enviados.length ? "hecho" : estadoAgente;
+  const notaAgente =
+    estadoAgente === "omitido" && !agente
+      ? "Not set up here"
+      : agente?.estado === "en_cola"
+        ? "Queued"
+        : agente?.estado === "corriendo"
+          ? `${agente.simulado ? "Simulated · " : ""}${hechas} of ${alAgente.length} done`
+          : agente?.estado === "error"
+            ? "Failed"
+            : `${verificadasAgente} verified · ${abiertasAgente} open`;
+  const notaReferentes = escribiendo
+    ? "Writing to them"
     : buscandoEmails
-    ? { estado: "corriendo", nota: "Finding their emails" }
-    : enviados.length
-      ? respondidos === enviados.length
-        ? { estado: "hecho", nota: `${respondidos} answered` }
-        : { estado: "corriendo", nota: `${respondidos} of ${enviados.length} answered` }
-      : pendiente
-        ? { estado: "esperando", nota: "Waits for the agent" }
-        : !plan?.aPreguntar
-          ? { estado: "omitido", nota: "Nobody to ask" }
-          : { estado: "esperando", nota: "Not asked yet" };
+      ? "Finding their emails"
+      : enviados.length
+        ? `${respondidos} of ${enviados.length} answered`
+        : pendiente
+          ? "After the agent"
+          : perfil.referentes?.aPreguntar
+            ? "Not asked yet"
+            : "Nobody to ask";
 
-  const abierto = ag.estado === "corriendo" || ag.estado === "esperando" || ref.estado === "corriendo" || (pendiente && ref.estado === "esperando");
-  const nodos: Nodo[] = [
-    { id: "cv", titulo: "CV read", iconos: [IconoPdf], cifra: total, unidad: total === 1 ? "claim" : "claims", estado: "hecho", nota: criticas ? `${criticas} critical` : "Claims extracted" },
-    { id: "registros", titulo: "Our records", iconos: [IconoCodigo], cifra: cerradasRegistros, unidad: "settled", estado: "hecho", nota: abiertasRegistros ? `${abiertasRegistros} left open` : "By code" },
-    { id: "agente", titulo: "Verification agent", iconos: [IconoWeb, IconoRed], cifra: alAgente.length, unidad: "checked", ...ag },
-    { id: "referentes", titulo: "Referees", iconos: [IconoChat], cifra: preguntadas.length, unidad: "asked about", ...ref },
-    { id: "resultado", titulo: "Result", iconos: [], cifra: null, unidad: "", estado: abierto ? "esperando" : "hecho", nota: abierto ? "Provisional" : abiertas ? `${abiertas} still need confirming` : "Final" },
-  ];
-  // What flows along each edge: claims into the step on its right.
-  const aristas = [
-    { n: total, texto: `${total} claims read from the CV` },
-    { n: alAgente.length, texto: `${alAgente.length} claims our records couldn't settle, sent to the agent` },
-    { n: preguntadas.length, texto: `${preguntadas.length} critical claims still open, sent to referees` },
-    { n: total, texto: `${total} claims in the result` },
-  ];
-
-  const porDefecto: Paso = nodos.find((n) => n.estado === "corriendo")?.id ?? "resultado";
-  const [sel, setSel] = useState<Paso | null>(null);
-  const activo = sel ?? porDefecto;
+  const abierto = estado === "corriendo" || estado === "esperando" || pendiente;
+  const falsas = checkOrder.filter((id) => checks[id].status === "false").length;
+  const abiertas = checkOrder.filter((id) => !cerrada(id)).length;
+  const tonoResultado: Tono = falsas ? "riesgo" : abiertas ? "revisar" : "ok";
   const n = (s: Status) => checkOrder.filter((id) => checks[id].status === s).length;
 
-  return (
-    <div className="flex flex-col gap-4">
-      {/* The canvas: steps left to right, with how many claims travel along each connection. */}
-      <div
-        className="overflow-x-auto rounded-panel border border-rule bg-paper p-5"
-        style={{ backgroundImage: "radial-gradient(var(--color-rule) 1px, transparent 1px)", backgroundSize: "16px 16px" }}
-      >
-        {/* Five equal columns for the steps, a fixed one for each connection between them. */}
-        <ol className="grid min-w-[660px] grid-cols-[1fr_40px_1fr_40px_1fr_40px_1fr_40px_1fr] items-stretch">
-          {nodos.map((nodo, k) => (
-            <li key={nodo.id} className={`flex items-stretch ${k > 0 ? "col-span-2" : ""}`}>
-              {k > 0 && <Arista n={aristas[k - 1].n} texto={aristas[k - 1].texto} vivo={nodo.estado === "corriendo"} />}
-              <button
-                type="button"
-                onClick={() => setSel(nodo.id)}
-                aria-pressed={activo === nodo.id}
-                className={`flex h-full min-w-0 flex-1 flex-col gap-2 rounded-panel border bg-surface p-3 text-left shadow-soft transition-colors duration-[120ms] hover:bg-none-tint ${
-                  activo === nodo.id ? "border-accent ring-2 ring-accent" : nodo.estado === "omitido" ? "border-dashed border-control-border" : "border-rule"
-                }`}
-              >
-                <span className="flex items-center justify-between">
-                  <span className={`flex h-8 items-center gap-1 rounded-control px-1.5 ${nodo.estado === "omitido" ? "bg-none-tint text-muted" : "bg-accent-tint text-accent"}`}>
-                    {nodo.iconos.length ? nodo.iconos.map((I, i) => <I key={i} className="h-5 w-5" />) : <Marca tono={nodo.estado === "hecho" ? tonoResultado : "ninguno"} className="mx-1 h-2.5 w-2.5" />}
-                  </span>
-                  {nodo.estado === "corriendo" ? (
-                    <Destello />
-                  ) : nodo.id === "resultado" ? (
-                    <Marca tono={nodo.estado === "hecho" ? tonoResultado : "ninguno"} className="h-2 w-2" />
-                  ) : nodo.estado === "hecho" ? (
-                    // A step that ran gets a plain tick: green is kept for claims that were confirmed.
-                    <svg aria-label="Done" role="img" width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="text-muted">
-                      <path d="M4 8.4l2.6 2.6L12 5.3" />
-                    </svg>
-                  ) : (
-                    <Marca tono={TONO_ESTADO[nodo.estado]} className="h-2 w-2" />
-                  )}
-                </span>
-                <span className="text-[13px] font-semibold text-ink">{nodo.titulo}</span>
-                {nodo.id === "resultado" ? (
-                  <span className="flex flex-col gap-0.5 text-[12px]">
-                    {(["verified", "partial", "unverified", "false"] as const).map((s) => (
-                      <span key={s} className="flex items-center gap-1.5">
-                        <Marca tono={TONO[s]} className="h-2 w-2" />
-                        <span className={`${num} text-ink`}>{n(s)}</span>
-                        <span className="text-muted">{STATUS[s].label.toLowerCase()}</span>
-                      </span>
-                    ))}
-                  </span>
-                ) : (
-                  <span className="flex items-baseline gap-1.5">
-                    <span className={`${num} text-[22px] font-semibold leading-none ${nodo.estado === "omitido" ? "text-muted" : "text-ink"}`}>{nodo.cifra}</span>
-                    <span className="text-[12px] text-muted">{nodo.unidad}</span>
-                  </span>
-                )}
-                <span className={`mt-auto text-[12px] ${nodo.estado === "fallo" ? "text-risk" : "text-muted"}`}>{nodo.nota}</span>
-              </button>
-            </li>
-          ))}
-        </ol>
-      </div>
+  // The card grown over the canvas.
+  const [abierta, setAbierta] = useState<Abierta | null>(null);
+  const [cerrando, setCerrando] = useState(false);
+  const lienzo = useRef<HTMLDivElement>(null);
+  const grande = useRef<HTMLDivElement>(null);
+  const tarjetas = useRef<Partial<Record<Abierta, HTMLElement | null>>>({});
 
-      {/* The selected step: what it does, and the claims it handled. */}
-      <section className="flex flex-col gap-3" aria-live="polite">
-        {activo === "cv" && (
-          <>
-            <Cabecera titulo="CV read" texto={`Claude read the CV into ${total} claims, one per checkable fact. ${criticas ? `${criticas} are marked critical for this role, from what the position asks for.` : ""}`} />
-            {revision && (
-              <div className="flex flex-col gap-1 text-[13px]">
-                <p className={etiquetaSeccion}>Embellishment risk: {revision.riesgo}</p>
-                {revision.motivos.length > 0 && (
-                  <ul className="list-disc pl-5 text-muted">
-                    {revision.motivos.map((m, i) => (
-                      <li key={i}>{m}</li>
-                    ))}
-                  </ul>
-                )}
+  const desde = (g: HTMLElement, c: HTMLElement) => {
+    const gr = g.getBoundingClientRect();
+    const cr = c.getBoundingClientRect();
+    return `translate(${cr.left - gr.left}px, ${cr.top - gr.top}px) scale(${cr.width / gr.width}, ${cr.height / gr.height})`;
+  };
+  // Grows from where the card sits: start drawn over the card, then let it go to its full size.
+  useLayoutEffect(() => {
+    const g = grande.current;
+    const c = abierta && tarjetas.current[abierta];
+    const l = lienzo.current;
+    if (!g || !c || !l || cerrando) return;
+    l.style.minHeight = `${g.offsetHeight}px`;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    g.style.transition = "none";
+    g.style.transform = desde(g, c);
+    g.getBoundingClientRect();
+    g.style.transition = "transform 420ms cubic-bezier(.2,.8,.2,1)";
+    g.style.transform = "none";
+  }, [abierta, cerrando]);
+
+  const cerrar = () => {
+    const g = grande.current;
+    const c = abierta && tarjetas.current[abierta];
+    if (!g || !c || window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      setAbierta(null);
+      if (lienzo.current) lienzo.current.style.minHeight = "";
+      return;
+    }
+    setCerrando(true);
+    g.style.transform = desde(g, c);
+    setTimeout(() => {
+      setAbierta(null);
+      setCerrando(false);
+      if (lienzo.current) lienzo.current.style.minHeight = "";
+    }, 420);
+  };
+  useEffect(() => {
+    if (!abierta) return;
+    const tecla = (e: KeyboardEvent) => e.key === "Escape" && cerrar();
+    window.addEventListener("keydown", tecla);
+    return () => window.removeEventListener("keydown", tecla);
+  });
+
+  // The beads run through the whole flow once: the first time this profile's flow is opened in this browser.
+  const primera = usePrimeraVez(clave ? `fc-flujo-visto:${clave}` : null);
+
+  // What flows along each connection, one bead per claim. Into a step still at work they keep coming.
+  const azul = (k: number) => Array(k).fill("var(--color-accent)");
+  const aristas = [
+    { n: total, texto: `${total} claims read from the CV`, colores: azul(total), retraso: 0.2, bucle: false },
+    { n: alAgente.length, texto: `${alAgente.length} claims our records couldn't settle, sent to the agent`, colores: azul(alAgente.length), retraso: 1.6, bucle: estadoAgente === "corriendo" },
+    { n: total, texto: `${total} claims in the result`, colores: checkOrder.map((id) => COLOR[checks[id].status]), retraso: 2.4, bucle: false },
+  ];
+
+  return (
+    <div
+      className="overflow-x-auto rounded-panel border border-rule bg-paper p-5"
+      style={{ backgroundImage: "radial-gradient(var(--color-rule) 1px, transparent 1px)", backgroundSize: "16px 16px" }}
+    >
+      <div ref={lienzo} className="relative min-w-[860px] transition-[min-height] duration-300">
+        <ol className={`grid grid-cols-[1fr_56px_1fr_56px_1.55fr_56px_1fr] items-stretch transition-opacity duration-300 ${abierta ? "opacity-25" : ""}`}>
+          <li className="flex">
+            <Tarjeta titulo="CV read" iconos={[IconoPdf]} estado="hecho">
+              <Cifra n={total} unidad={total === 1 ? "claim" : "claims"} />
+              <Pie>{criticas ? `${criticas} critical` : "Claims extracted"}</Pie>
+            </Tarjeta>
+          </li>
+          <Arista {...aristas[0]} primera={primera} />
+          <li className="flex">
+            <Tarjeta titulo="Our records" iconos={[IconoCodigo]} estado="hecho" onAbrir={() => setAbierta("registros")} refTarjeta={(el) => (tarjetas.current.registros = el)}>
+              <Cifra n={cerradasRegistros.length} unidad="settled" />
+              <Pie>
+                {alAgente.length} to the agent
+                <br />
+                {abiertasRegistros.length} left open
+                <span className="mt-2 block font-medium text-accent">Open ⤢</span>
+              </Pie>
+            </Tarjeta>
+          </li>
+          <Arista {...aristas[1]} primera={primera} />
+          <li className="flex">
+            <Tarjeta titulo="Verification agent" iconos={[IconoWeb, IconoRed]} estado={estado} onAbrir={() => setAbierta("agente")} refTarjeta={(el) => (tarjetas.current.agente = el)}>
+              <Cifra n={alAgente.length} unidad="checked" apagada={estadoAgente === "omitido"} />
+              <div className="mt-1 flex flex-col gap-1.5 border-t border-rule pt-2">
+                <span className="flex justify-between text-[12px] text-muted">
+                  <span>Sources</span>
+                  <span className={estadoAgente === "fallo" ? "text-risk" : ""}>{notaAgente}</span>
+                </span>
+                <Logos usadas={usadas} vivo={estadoAgente === "corriendo"} />
               </div>
-            )}
-            <Claims ids={checkOrder.filter((id) => checks[id].critical)} perfil={perfil} onSelect={onSelect} vacio="No claim is critical for this role." />
-          </>
-        )}
-        {activo === "registros" && (
-          <>
-            <Cabecera
-              titulo="Our records"
-              texto={`Every claim is first checked by code against the employers' records, public registries and who worked with whom, and against checks we already made. ${cerradasRegistros} were settled here${abiertasRegistros ? `, ${abiertasRegistros} stayed open with no evidence either way` : ""}; ${alAgente.length} went on to the agent.`}
-            />
-            <Claims ids={enRegistros} perfil={perfil} onSelect={onSelect} vacio="None: every claim needed more than our records." />
-          </>
-        )}
-        {activo === "agente" && (
-          <>
-            <Cabecera
-              titulo="Verification agent"
-              texto={
-                ag.estado === "omitido" && !agente
-                  ? "The agent isn't set up here, so the profile shows what our records found."
-                  : `${agente?.simulado ? "Simulated run: the real agent couldn't start here, so these steps are played to show how it works. Nothing is searched and no claim changes. " : ""}An agent searches the web and the Nova network for the claims our records couldn't settle, and keeps every source it used.${agente?.progreso ? ` ${agente.progreso.llamadas} lookups so far.` : ""}${agente?.error ? ` It failed: ${agente.error}.` : ""}`
-              }
-            />
-            {agente && alAgente.length > 0 ? (
-              <div className="rounded-panel border border-rule bg-surface px-4 py-1">
-                <AgentClaims agente={agente} perfil={perfil} sinAgente={sinAgente} />
-              </div>
-            ) : (
-              agente && <p className="text-[13px] text-muted">Nothing was left for it: our records settled every claim.</p>
-            )}
-          </>
-        )}
-        {activo === "referentes" && (
-          <>
-            <Cabecera
-              titulo="Referees"
-              texto="Critical claims that are still open after the agent go to people who worked with the candidate, never at their current company. They answer by chat or voice, and their answer settles the claim."
-            />
-            {enviados.length > 0 && (
-              <ul className="flex flex-col gap-1 text-[13px]">
-                {enviados.map((c) => (
-                  <li key={c.id} className="flex items-center gap-2">
-                    <Marca tono={c.estado === "respondido" ? "ok" : "pendiente"} className="h-2 w-2" />
-                    <span className="font-medium text-ink">{c.referente.nombre}</span>
-                    <span className="text-muted">
-                      · {c.empresa} · {c.estado === "respondido" ? "answered" : "waiting"}
-                    </span>
-                  </li>
+              <div className="flex flex-col gap-1.5 border-t border-rule pt-2">
+                <span className="flex justify-between text-[12px] text-muted">
+                  <span>Referees</span>
+                  <span>{notaReferentes}</span>
+                </span>
+                {contactos.slice(0, 3).map((c) => (
+                  <FilaReferente key={c.id} contacto={c} />
                 ))}
-              </ul>
-            )}
-            <Claims ids={preguntadas} perfil={perfil} onSelect={onSelect} vacio={ref.nota === "Waits for the agent" ? "Nobody asked yet: it waits until the agent is done." : "No claim went to referees."} />
-          </>
+                {contactos.length > 3 && <span className="text-[12px] text-muted">+{contactos.length - 3} more</span>}
+              </div>
+              <Pie>
+                <span className="font-medium text-accent">Open: where each line was checked ⤢</span>
+              </Pie>
+            </Tarjeta>
+          </li>
+          <Arista {...aristas[2]} primera={primera} />
+          <li className="flex">
+            <Tarjeta titulo="Result" iconos={[]} marca={abierto ? "ninguno" : tonoResultado} estado={abierto ? "esperando" : "hecho"}>
+              <span className="flex flex-col gap-1 text-[13px]">
+                {(["verified", "partial", "unverified", "false"] as const).map((s) => (
+                  <span key={s} className="flex items-center gap-1.5">
+                    <Marca tono={TONO[s]} className="h-2 w-2" />
+                    <span className={`${num} text-ink`}>{n(s)}</span>
+                    <span className="text-muted">{STATUS[s].label.toLowerCase()}</span>
+                  </span>
+                ))}
+              </span>
+              <Pie>{abierto ? "Provisional" : abiertas ? `${abiertas} still need confirming` : "Final"}</Pie>
+            </Tarjeta>
+          </li>
+        </ol>
+
+        {abierta && (
+          <div
+            ref={grande}
+            role="dialog"
+            aria-label={abierta === "registros" ? "Our records" : "Verification agent"}
+            className="absolute inset-x-0 top-0 z-10 rounded-panel border-2 border-accent bg-surface shadow-pop"
+            style={{ transformOrigin: "top left" }}
+          >
+            <button
+              type="button"
+              onClick={cerrar}
+              aria-label="Close"
+              className="absolute top-3 right-3 z-10 flex h-8 w-8 items-center justify-center rounded-full border border-rule bg-surface text-lg text-muted hover:text-ink"
+            >
+              ×
+            </button>
+            <div className={`px-6 pt-5 pb-3 transition-opacity duration-200 ${cerrando ? "opacity-0" : "fc-detalle"}`}>
+              {abierta === "registros" ? (
+                <DetalleRegistros perfil={perfil} cerradas={cerradasRegistros} abiertas={abiertasRegistros} alAgente={alAgente} onSelect={onSelect} />
+              ) : (
+                <DetalleAgente
+                  perfil={perfil}
+                  agente={agente}
+                  sinAgente={sinAgente}
+                  lineas={lineasAgente}
+                  rutas={rutas}
+                  usadas={usadas}
+                  contactos={contactos}
+                  resultadoDe={resultadoDe}
+                  onSelect={onSelect}
+                />
+              )}
+            </div>
+          </div>
         )}
-        {activo === "resultado" && (
-          <>
-            <Cabecera
-              titulo="Result"
-              texto={`${n("verified")} of ${total} claims verified.${abierto ? " Still provisional: some steps haven't finished." : ""} Ordered by risk, with the step that settled each one.`}
-            />
-            <Claims
-              ids={[...checkOrder].sort((a, b) => statusOrder.indexOf(checks[a].status) - statusOrder.indexOf(checks[b].status))}
-              perfil={perfil}
-              onSelect={onSelect}
-              donde={donde}
-              vacio="No claims."
-            />
-          </>
-        )}
-      </section>
+      </div>
     </div>
   );
 }
 
-function Arista({ n, texto, vivo }: { n: number; texto: string; vivo: boolean }) {
+/* —— cards and connections —— */
+
+function Tarjeta({
+  titulo,
+  iconos,
+  estado,
+  marca,
+  onAbrir,
+  refTarjeta,
+  children,
+}: {
+  titulo: string;
+  iconos: Icono[];
+  estado: EstadoPaso;
+  marca?: Tono;
+  onAbrir?: () => void;
+  refTarjeta?: (el: HTMLElement | null) => void;
+  children: ReactNode;
+}) {
+  const clase = `flex w-full min-w-0 flex-col gap-2 rounded-panel bg-surface p-4 text-left transition-colors duration-[120ms] ${
+    estado === "corriendo" ? "border-2 border-accent ring-4 ring-accent-tint" : estado === "omitido" ? "border border-dashed border-control-border" : "border border-rule"
+  } ${onAbrir ? "cursor-pointer hover:border-control-border" : ""}`;
+  const cuerpo = (
+    <>
+      <span className="flex items-center justify-between">
+        <span className={`flex h-10 items-center gap-1.5 rounded-control px-2.5 ${estado === "omitido" || !iconos.length ? "bg-none-tint text-muted" : "bg-accent-tint text-accent"}`}>
+          {iconos.length ? iconos.map((I, i) => <I key={i} className="h-5 w-5" />) : <Marca tono={marca ?? "ninguno"} className="mx-0.5 h-2.5 w-2.5" />}
+        </span>
+        {estado === "corriendo" ? (
+          <Destello />
+        ) : marca ? (
+          <Marca tono={marca} className="h-2 w-2" />
+        ) : estado === "hecho" ? (
+          // A step that ran gets a plain tick: green is kept for claims that were confirmed.
+          <svg aria-label="Done" role="img" width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="text-muted">
+            <path d="M4 8.4l2.6 2.6L12 5.3" />
+          </svg>
+        ) : (
+          <Marca tono={estado === "fallo" ? "riesgo" : "ninguno"} className="h-2 w-2" />
+        )}
+      </span>
+      <span className="mt-1 text-[15px] font-semibold text-ink">{titulo}</span>
+      {children}
+    </>
+  );
+  return onAbrir ? (
+    <button type="button" ref={refTarjeta} onClick={onAbrir} aria-haspopup="dialog" className={clase}>
+      {cuerpo}
+    </button>
+  ) : (
+    <div className={clase}>{cuerpo}</div>
+  );
+}
+
+function Cifra({ n, unidad, apagada }: { n: number; unidad: string; apagada?: boolean }) {
   return (
-    <span className="relative flex w-10 shrink-0 items-center" title={texto}>
-      <span className={`h-0.5 w-full ${n ? (vivo ? "bg-accent" : "bg-control-border") : "border-t-2 border-dashed border-rule"}`} />
-      <span aria-hidden className={`absolute right-0 h-2 w-2 translate-x-px rotate-45 border-t-2 border-r-2 ${n ? (vivo ? "border-accent" : "border-control-border") : "border-rule"}`} />
-      <span className={`absolute left-1/2 -translate-x-1/2 -translate-y-3.5 rounded-full border border-rule bg-surface px-1.5 text-[11px] ${num} ${n ? "text-ink" : "text-muted"}`}>
+    <span className="flex items-baseline gap-1.5">
+      <span className={`${num} text-[28px] font-semibold leading-none ${apagada ? "text-muted" : "text-ink"}`}>{n}</span>
+      <span className="text-[13px] text-muted">{unidad}</span>
+    </span>
+  );
+}
+
+function Pie({ children }: { children: ReactNode }) {
+  return <span className="mt-auto pt-2 text-[13px] text-muted">{children}</span>;
+}
+
+/** True only the first time `clave` is seen in this browser (decided after mounting, so server and browser agree). */
+function usePrimeraVez(clave: string | null): boolean {
+  const [primera, setPrimera] = useState(false);
+  useEffect(() => {
+    if (!clave) return;
+    // Noted and shown on the next tick, so a mount that is undone at once (React's strict mode) doesn't use it up.
+    const t = setTimeout(() => {
+      try {
+        if (localStorage.getItem(clave)) return;
+        localStorage.setItem(clave, "1");
+      } catch {
+        return;
+      }
+      setPrimera(true);
+    }, 0);
+    return () => clearTimeout(t);
+  }, [clave]);
+  return primera;
+}
+
+function Arista({ n, texto, colores, retraso, bucle, primera }: { n: number; texto: string; colores: string[]; retraso: number; bucle: boolean; primera: boolean }) {
+  return (
+    <li className="relative flex items-center" title={texto}>
+      <span className={`h-0.5 w-full ${n ? (bucle ? "bg-accent" : "bg-control-border") : "border-t-2 border-dashed border-rule"}`} />
+      <span aria-hidden className={`absolute right-0 h-2.5 w-2.5 rotate-45 border-t-2 border-r-2 ${n ? (bucle ? "border-accent" : "border-control-border") : "border-rule"}`} />
+      <span className={`absolute left-1/2 -translate-x-1/2 -translate-y-5 rounded-full border border-rule bg-surface px-2 text-[12px] ${num} ${n ? "text-ink" : "text-muted"}`}>
         <span className="sr-only">{texto}</span>
         <span aria-hidden>{n}</span>
+      </span>
+      {/* One bead per claim (up to 24), one after another: once, the first time; always into a step at work. */}
+      {(bucle || primera ? colores.slice(0, 24) : []).map((c, i) => (
+        <span
+          key={i}
+          aria-hidden
+          className={`fc-cuenta pointer-events-none absolute top-1/2 -mt-[5px] h-2.5 w-2.5 rounded-full border-2 border-surface ${bucle ? "fc-cuenta-bucle" : ""}`}
+          style={{ background: c, animationDelay: `${bucle ? i * 0.45 : retraso + i * 0.09}s` }}
+        />
+      ))}
+    </li>
+  );
+}
+
+/** The sources the agent can use, lit when it used them; while it works, the light goes round them. */
+function Logos({ usadas, vivo }: { usadas: Fuente[]; vivo: boolean }) {
+  const [k, setK] = useState(0);
+  useEffect(() => {
+    if (!vivo || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const t = setInterval(() => setK((x) => (x + 1) % ORDEN.length), 900);
+    return () => clearInterval(t);
+  }, [vivo]);
+  return (
+    <span className="flex gap-1">
+      {ORDEN.map((f, i) => (
+        <LogoFuente key={f} fuente={f} encendida={usadas.includes(f) || (vivo && i <= k)} activa={vivo && i === k} />
+      ))}
+    </span>
+  );
+}
+
+function LogoFuente({ fuente, encendida, activa }: { fuente: Fuente; encendida: boolean; activa?: boolean }) {
+  const { nombre, logo, Icono: I } = FUENTES[fuente];
+  return (
+    <span
+      title={nombre}
+      className={`flex h-7 w-7 items-center justify-center rounded-[7px] border bg-surface transition-[opacity,transform] duration-300 ${encendida ? "opacity-100" : "opacity-30"} ${
+        activa ? "-translate-y-0.5 border-accent ring-2 ring-accent-tint" : "border-rule"
+      }`}
+    >
+      {/* eslint-disable-next-line @next/next/no-img-element -- a 16px logo, no need for the image pipeline */}
+      {logo ? <img src={logo} alt={nombre} className="h-4 w-4 object-contain" /> : I && <I className="h-3.5 w-3.5 text-muted" />}
+    </span>
+  );
+}
+
+function FilaReferente({ contacto }: { contacto: ContactoRef }) {
+  const canales = canalesDe(contacto);
+  const respondido = contacto.estado === "respondido";
+  return (
+    <span className="flex min-w-0 items-center gap-2 text-[12px]">
+      <span className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-[10px] font-semibold ${respondido ? "bg-ok-tint text-ok" : "bg-review-tint text-review"}`}>
+        {iniciales(contacto.referente.nombre)}
+      </span>
+      <span className="truncate font-medium text-ink">{contacto.referente.nombre}</span>
+      <span className="ml-auto flex shrink-0 items-center gap-2">
+        {respondido ? (
+          <span className="text-ok">Answered</span>
+        ) : (
+          canales.map((c) => (
+            <span key={c.tipo} className={`flex items-center gap-1 ${TEXTO_TONO[c.tono]}`} title={c.texto}>
+              {c.tipo === "email" ? <IconoSobre className={`h-3.5 w-3.5 ${c.vivo ? "fc-vuela" : ""}`} /> : <IconoLlamada className={`h-3.5 w-3.5 ${c.vivo ? "fc-suena" : ""}`} />}
+              <span className="hidden xl:inline">{c.texto}</span>
+            </span>
+          ))
+        )}
       </span>
     </span>
   );
 }
 
-function Cabecera({ titulo, texto }: { titulo: string; texto: string }) {
+/* —— the cards opened —— */
+
+function CabeceraGrande({ titulo, texto, iconos }: { titulo: string; texto: string; iconos: Icono[] }) {
   return (
-    <div className="flex flex-col gap-1">
-      <h3 className="text-base font-semibold text-ink">{titulo}</h3>
-      <p className="max-w-2xl text-sm text-muted">{texto}</p>
+    <div className="flex items-center gap-3 pr-10">
+      <span className="flex h-10 items-center gap-1.5 rounded-control bg-accent-tint px-2.5 text-accent">
+        {iconos.map((I, i) => (
+          <I key={i} className="h-5 w-5" />
+        ))}
+      </span>
+      <div>
+        <h3 className="text-[20px] font-semibold text-ink">{titulo}</h3>
+        <p className="text-[13px] text-muted">{texto}</p>
+      </div>
     </div>
   );
 }
 
-function Claims({ ids, perfil, onSelect, donde, vacio }: { ids: string[]; perfil: Perfil; onSelect: (id: string) => void; donde?: (id: string) => string; vacio: string }) {
+function Seccion({ titulo, cuenta, children }: { titulo: string; cuenta?: number; children: ReactNode }) {
+  return (
+    <section className="mt-5">
+      <h4 className="mb-2 flex items-center gap-2 text-[13px] font-semibold text-muted">
+        {titulo}
+        {cuenta !== undefined && <span className={`${num} text-ink`}>{cuenta}</span>}
+      </h4>
+      {children}
+    </section>
+  );
+}
+
+function ChipFuente({ fuente, texto, paso }: { fuente: Fuente | "registros" | "referentes"; texto?: string; paso?: Paso }) {
+  const meta =
+    fuente === "registros"
+      ? { nombre: "Internal records", Icono: IconoCodigo as Icono, logo: undefined }
+      : fuente === "referentes"
+        ? { nombre: "Referees", Icono: IconoRed as Icono, logo: undefined }
+        : FUENTES[fuente];
+  const estilo = !paso
+    ? "border border-rule bg-paper text-ink"
+    : paso.estado === "fallo"
+      ? "border border-rule bg-paper text-muted"
+      : `${FONDO_TONO[paso.tono]} ${TEXTO_TONO[paso.tono]} font-medium`;
+  return (
+    <span className={`inline-flex items-center gap-1.5 rounded-full py-0.5 pr-2.5 pl-1 text-[12px] ${estilo}`}>
+      <span className="flex h-[18px] w-[18px] items-center justify-center rounded-[5px] bg-surface">
+        {/* eslint-disable-next-line @next/next/no-img-element -- a small logo */}
+        {meta.logo ? <img src={meta.logo} alt="" className="h-3.5 w-3.5 object-contain" /> : meta.Icono && <meta.Icono className="h-3 w-3 text-muted" />}
+      </span>
+      <span className={paso?.estado === "fallo" ? "line-through decoration-control-border" : ""}>{meta.nombre}</span>
+      {paso?.estado === "acierto" && <span aria-hidden>✓</span>}
+      {paso?.estado === "espera" && <span aria-hidden>✻</span>}
+      {texto && <span className="text-muted">{texto}</span>}
+    </span>
+  );
+}
+
+/** One line of the CV in an opened card: what it claims, how it was checked, and its status. Opens the claim. */
+function FilaLinea({ perfil, id, onSelect, ruta, nota }: { perfil: Perfil; id: string; onSelect: (id: string) => void; ruta: ReactNode; nota: string | null }) {
+  const ch = perfil.checks[id];
+  const item = perfil.itemLabel[perfil.checkItem[id]];
+  return (
+    <li className="border-t border-rule">
+      <button type="button" onClick={() => onSelect(id)} className="grid w-full grid-cols-[minmax(0,260px)_1fr_auto] items-start gap-4 py-3 text-left transition-colors duration-[120ms] hover:bg-none-tint">
+        <span className="min-w-0">
+          <span className="block text-[14px] font-semibold text-ink">{ch.label}</span>
+          <span className="text-[12px] text-muted">
+            {item}
+            {ch.critical && <span className="ml-1 font-semibold text-review">· Critical</span>}
+          </span>
+        </span>
+        <span className="flex min-w-0 flex-wrap items-center gap-1.5">
+          {ruta}
+          {nota && <span className="basis-full text-[12px] text-muted">{nota}</span>}
+        </span>
+        <Estado tono={TONO[ch.status]}>{STATUS[ch.status].label}</Estado>
+      </button>
+    </li>
+  );
+}
+
+const notaDe = (ch: Check) => ch.found ?? (ch.sources[0] ? `${ch.sources[0].name}: ${ch.sources[0].detail}` : null);
+
+function DetalleRegistros({ perfil, cerradas, abiertas, alAgente, onSelect }: { perfil: Perfil; cerradas: string[]; abiertas: string[]; alAgente: string[]; onSelect: (id: string) => void }) {
+  const { checks } = perfil;
+  const falsas = cerradas.filter((id) => checks[id].status === "false");
+  const verificadas = cerradas.filter((id) => checks[id].status === "verified");
+  const chip = (id: string) => <ChipFuente fuente="registros" paso={{ fuente: "nova", estado: "acierto", tono: TONO[checks[id].status] }} />;
+  return (
+    <>
+      <CabeceraGrande
+        titulo="Our records"
+        iconos={[IconoCodigo]}
+        texto={`${perfil.checkOrder.length} lines read · ${cerradas.length} settled without asking anyone · ${alAgente.length} to the agent · ${abiertas.length} left open`}
+      />
+      <Seccion titulo="What it checks against">
+        <ChipFuente fuente="registros" />
+      </Seccion>
+      {falsas.length > 0 && (
+        <Seccion titulo="False" cuenta={falsas.length}>
+          <ul>
+            {falsas.map((id) => (
+              <FilaLinea key={id} perfil={perfil} id={id} onSelect={onSelect} ruta={chip(id)} nota={notaDe(checks[id])} />
+            ))}
+          </ul>
+        </Seccion>
+      )}
+      {verificadas.length > 0 && (
+        <Seccion titulo="Verified" cuenta={verificadas.length}>
+          <ul>
+            {verificadas.map((id) => (
+              <FilaLinea key={id} perfil={perfil} id={id} onSelect={onSelect} ruta={chip(id)} nota={null} />
+            ))}
+          </ul>
+        </Seccion>
+      )}
+      <div className="grid grid-cols-2 gap-x-8">
+        <Seccion titulo="Sent to the agent" cuenta={alAgente.length}>
+          <ListaCorta perfil={perfil} ids={alAgente} onSelect={onSelect} vacio="None: our records settled everything that mattered." />
+        </Seccion>
+        <Seccion titulo="Left open" cuenta={abiertas.length}>
+          <ListaCorta perfil={perfil} ids={abiertas} onSelect={onSelect} vacio="None." />
+        </Seccion>
+      </div>
+      <p className="mt-4 border-t border-rule py-3 text-[12px] text-muted">Lines settled here never reach the agent: it only takes what our records couldn&apos;t settle.</p>
+    </>
+  );
+}
+
+function ListaCorta({ perfil, ids, onSelect, vacio }: { perfil: Perfil; ids: string[]; onSelect: (id: string) => void; vacio: string }) {
   if (!ids.length) return <p className="text-[13px] text-muted">{vacio}</p>;
   return (
-    <ul className="flex flex-col rounded-panel border border-rule bg-surface">
-      {ids.map((id) => {
-        const ch = perfil.checks[id];
-        const item = perfil.itemLabel[perfil.checkItem[id]];
-        return (
-          <li key={id} className="border-t border-rule first:border-t-0">
-            <button
-              type="button"
-              onClick={() => onSelect(id)}
-              className="flex min-h-11 w-full flex-wrap items-center gap-x-3 gap-y-1 px-4 py-2 text-left transition-colors duration-[120ms] hover:bg-none-tint"
-            >
-              <span className="min-w-0 flex-1 text-sm text-ink">
-                {ch.label}
-                {item && <span className="text-muted"> · {item}</span>}
-                {ch.critical && <span className="ml-2 text-[12px] font-semibold text-review">Critical</span>}
-              </span>
-              {donde && <span className="text-[12px] text-muted">{donde(id)}</span>}
-              <Estado tono={TONO[ch.status]}>{STATUS[ch.status].label}</Estado>
-            </button>
-          </li>
-        );
-      })}
+    <ul>
+      {ids.map((id) => (
+        <li key={id} className="border-t border-rule">
+          <button type="button" onClick={() => onSelect(id)} className="flex w-full items-center gap-2 py-2 text-left text-[13px] transition-colors duration-[120ms] hover:bg-none-tint">
+            <span className="min-w-0 flex-1 truncate text-ink">{perfil.checks[id].label}</span>
+            {perfil.checks[id].critical && <span className="text-[12px] font-semibold text-review">Critical</span>}
+          </button>
+        </li>
+      ))}
     </ul>
+  );
+}
+
+function DetalleAgente({
+  perfil,
+  agente,
+  sinAgente,
+  lineas,
+  rutas,
+  usadas,
+  contactos,
+  resultadoDe,
+  onSelect,
+}: {
+  perfil: Perfil;
+  agente: EstadoAgente | null | undefined;
+  sinAgente: boolean;
+  lineas: string[];
+  rutas: Record<string, Paso[]>;
+  usadas: Fuente[];
+  contactos: ContactoRef[];
+  resultadoDe: (id: string) => ResultadoLinea | undefined;
+  onSelect: (id: string) => void;
+}) {
+  const { checks } = perfil;
+  const consultas = agente?.progreso?.llamadas;
+  const enviados = contactos.filter((c) => c.estado !== "borrador");
+  const resumen = [
+    `${agente?.lineas.length ?? 0} lines our records couldn't settle`,
+    consultas ? `${consultas} lookups` : null,
+    enviados.length ? `${enviados.length} referee${enviados.length === 1 ? "" : "s"} asked` : null,
+    "cheapest source first",
+  ]
+    .filter(Boolean)
+    .join(" · ");
+  const veces = (f: Fuente) => lineas.filter((id) => rutas[id].some((p) => p.fuente === f)).length;
+  return (
+    <>
+      <CabeceraGrande titulo="Verification agent" iconos={[IconoWeb, IconoRed]} texto={resumen} />
+      {agente?.simulado && <p className="mt-3 text-[13px] text-muted">Simulated run: the real agent couldn&apos;t start here, so its steps are played to show how it works. Nothing is searched and no claim changes.</p>}
+      {!agente && sinAgente && <p className="mt-3 text-[13px] text-muted">The agent isn&apos;t set up here, so the profile shows what our records found.</p>}
+      {agente?.error && <p className="mt-3 text-[13px] text-risk">It failed: {agente.error}.</p>}
+
+      {usadas.length > 0 && (
+        <Seccion titulo="Sources it used">
+          <span className="flex flex-wrap gap-1.5">
+            {usadas.map((f) => (
+              <ChipFuente key={f} fuente={f} texto={`${veces(f)} line${veces(f) === 1 ? "" : "s"}`} />
+            ))}
+          </span>
+        </Seccion>
+      )}
+
+      {contactos.length > 0 && (
+        <Seccion titulo="Referees">
+          <div className="grid grid-cols-2 gap-2.5">
+            {contactos.map((c) => (
+              <TarjetaReferente key={c.id} contacto={c} perfil={perfil} />
+            ))}
+          </div>
+        </Seccion>
+      )}
+
+      <Seccion titulo="Where each line was checked">
+        {lineas.length ? (
+          <ul>
+            {lineas.map((id) => (
+              <FilaLinea
+                key={id}
+                perfil={perfil}
+                id={id}
+                onSelect={onSelect}
+                nota={resultadoDe(id)?.found ?? notaDe(checks[id])}
+                ruta={rutas[id].map((p, i) => (
+                  <span key={i} className="inline-flex items-center gap-1.5">
+                    {i > 0 && <span aria-hidden className="text-[11px] text-control-border">→</span>}
+                    <ChipFuente fuente={p.fuente} paso={p} />
+                  </span>
+                ))}
+              />
+            ))}
+          </ul>
+        ) : (
+          <p className="text-[13px] text-muted">Nothing was left for it: our records settled every claim.</p>
+        )}
+      </Seccion>
+    </>
+  );
+}
+
+function TarjetaReferente({ contacto: c, perfil }: { contacto: ContactoRef; perfil: Perfil }) {
+  const respondido = c.estado === "respondido";
+  const sobre = c.preguntas.map((p) => perfil.checks[p.checkId]?.label).filter(Boolean);
+  return (
+    <div className="grid grid-cols-[36px_1fr_auto] items-center gap-x-3 gap-y-0.5 rounded-[14px] border border-rule p-3">
+      <span className={`row-span-2 flex h-9 w-9 items-center justify-center rounded-full text-[12px] font-semibold ${respondido ? "bg-ok-tint text-ok" : "bg-review-tint text-review"}`}>
+        {iniciales(c.referente.nombre)}
+      </span>
+      <span className="truncate text-[14px] font-semibold text-ink">{c.referente.nombre}</span>
+      <Estado tono={respondido ? "ok" : c.estado === "borrador" ? "ninguno" : "revisar"}>{respondido ? "Answered" : c.estado === "borrador" ? "Draft" : "Waiting"}</Estado>
+      <span className="col-span-2 truncate text-[12px] text-muted">
+        {c.referente.rol_actual ? `${c.referente.rol_actual} · ` : ""}overlapped at {c.empresa}
+      </span>
+      <div className="col-span-3 mt-2 flex flex-col gap-1 border-t border-rule pt-2 text-[12px]">
+        {canalesDe(c).map((k) => (
+          <span key={k.tipo} className="flex items-center gap-2 text-muted">
+            {k.tipo === "email" ? <IconoSobre className={`h-4 w-4 ${TEXTO_TONO[k.tono]} ${k.vivo ? "fc-vuela" : ""}`} /> : <IconoLlamada className={`h-4 w-4 ${TEXTO_TONO[k.tono]} ${k.vivo ? "fc-suena" : ""}`} />}
+            <span className="font-medium text-ink">{k.tipo === "email" ? "Email" : "Voice call"}</span>
+            <span>{k.texto}</span>
+          </span>
+        ))}
+        {sobre.length > 0 && <span className="text-muted">Asked about: {sobre.join(", ")}</span>}
+        {respondido && c.respuesta?.texto && <span className="line-clamp-2 text-ink">“{c.respuesta.texto}”</span>}
+      </div>
+    </div>
   );
 }
 

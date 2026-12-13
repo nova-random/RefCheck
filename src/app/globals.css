@@ -168,6 +168,46 @@
   animation: fc-aparece 200ms ease-out 400ms both;
 }
 
+/* The checking flow (components/fc/FlujoVerificacion.tsx): one bead per claim travelling along a
+   connection; the opened card's detail fading in once it has grown; an email on its way, a phone ringing. */
+@keyframes fc-cuenta {
+  from { left: 0; opacity: 0; }
+  15% { opacity: 1; }
+  85% { opacity: 1; }
+  to { left: calc(100% - 10px); opacity: 0; }
+}
+.fc-cuenta {
+  left: 0;
+  opacity: 0;
+  animation: fc-cuenta 1.3s ease-in-out both;
+}
+.fc-cuenta-bucle {
+  animation-iteration-count: infinite;
+}
+.fc-detalle {
+  animation: fc-aparece 250ms ease-out 250ms both;
+}
+@keyframes fc-vuela {
+  0%, 100% { transform: translateX(0); opacity: 1; }
+  55% { transform: translateX(4px); opacity: 0.2; }
+  56% { transform: translateX(-3px); opacity: 0.2; }
+}
+.fc-vuela {
+  animation: fc-vuela 0.9s ease-in-out infinite;
+}
+@keyframes fc-suena {
+  0%, 100% { transform: rotate(0); }
+  25% { transform: rotate(-14deg); }
+  75% { transform: rotate(14deg); }
+}
+.fc-suena {
+  animation: fc-suena 0.5s ease-in-out infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .fc-cuenta { display: none; }
+  .fc-vuela, .fc-suena, .fc-detalle { animation: none; }
+}
+
 /* Every dropdown draws the same single chevron, with room around it, instead of the browser's arrow.
    Outside the layers on purpose: a padding utility on the element must not put text under the chevron. */
 select {

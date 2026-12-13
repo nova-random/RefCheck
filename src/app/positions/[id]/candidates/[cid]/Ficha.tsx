@@ -316,6 +316,7 @@ export function Ficha({
             buscandoEmails={buscandoEmails}
             escribiendo={ocupado === "preguntar"}
             onSelect={onSelect}
+            clave={`${posId}/${candidato.id}`}
           />
         )}
         // While anything is still running (the agent, finding emails, writing to referees, or referees who
