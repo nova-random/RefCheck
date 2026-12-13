@@ -4,7 +4,7 @@
 // Candidates (/me) and witnesses (/witness) have pages of their own, without the menu.
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { Suspense, useEffect, useState, type ReactNode } from "react";
+import { Suspense, useEffect, useState, useSyncExternalStore, type ReactNode } from "react";
 import type { Rol } from "@/lib/auth";
 import { usePosiciones } from "@/lib/client";
 import { LogoMcp } from "./LogoMcp";
@@ -66,7 +66,9 @@ const fila = (activa: boolean) =>
 /** The recruiter's jobs, under "Jobs": the applicants live inside each one. */
 function TrabajosDelMenu({ ruta }: { ruta: string }) {
   const { posiciones } = usePosiciones();
-  if (!posiciones?.length) return null;
+  // The jobs may already be in the browser's cache when the server knew none: wait for the browser, so both draw the same first.
+  const montado = useSyncExternalStore(() => () => {}, () => true, () => false);
+  if (!montado || !posiciones?.length) return null;
   const TOPE = 7;
   return (
     <div className="flex flex-col gap-0.5 md:hidden">
@@ -195,7 +197,7 @@ function BarraLateral({ menu, cuenta, extras }: { menu: ReactNode; cuenta: React
     <header className="sticky top-0 z-20 hidden h-12 shrink-0 items-center gap-6 bg-paper/80 px-8 backdrop-blur-xl md:flex">
       {menu}
       <div className="ml-auto flex items-center gap-5">
-        {reclutador && (
+        {reclutador && ruta !== "/candidates" && (
           <form
             role="search"
             className="relative hidden lg:block"

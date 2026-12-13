@@ -382,9 +382,8 @@ function Profile({
         </aside>
       </main>
 
-      {/* The interview guide floats in the bottom-right corner: a bubble with how many questions are in it,
-          which opens the guide above itself. */}
-      <div ref={guiaRef} className="fixed right-5 bottom-5 z-30 flex flex-col items-end gap-3 print:hidden">
+      {/* The interview questions: opened from the button in the header, over the page. */}
+      <div ref={guiaRef} className="print:hidden">
         {guiaAbierta && (
           <div className="fixed inset-0 z-40 flex items-center justify-center bg-ink/35 p-4" onClick={(e) => e.target === e.currentTarget && setGuiaAbierta(false)}>
           <section
@@ -496,15 +495,6 @@ function Profile({
           </section>
           </div>
         )}
-        <button
-          type="button"
-          onClick={() => setGuiaAbierta((x) => !x)}
-          aria-expanded={guiaAbierta}
-          aria-controls="guia-entrevista"
-          className={`${btn1} shadow-pop`}
-        >
-          Interview questions <span className={`${num} font-medium`}>{nPreguntas}</span>
-        </button>
       </div>
 
       {/* One claim, over the page: what the CV says, what we found, how it was checked and what to ask. */}
