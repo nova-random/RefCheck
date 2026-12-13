@@ -12,9 +12,9 @@ Check a CV against the professional network in seconds and know who to ask.
 
 ## Video
 
-[![RefCheck promo video](docs/pitch/refcheck-promo-poster.jpg)](docs/pitch/refcheck-promo-draft.mp4)
+[![RefCheck promo video](docs/pitch/refcheck-promo-poster.jpg)](docs/pitch/refcheck-video.mp4)
 
-[Watch the promo video](docs/pitch/refcheck-promo-draft.mp4) (92 s): the problem, how jobs are added, the sources each CV line is checked against, the detail of one line, many CVs being checked at once, and Claude answering "How are the CV checks going?" with the RefCheck MCP.
+[Watch the promo video](docs/pitch/refcheck-video.mp4) (92 s): the problem, how jobs are added, the sources each CV line is checked against, the detail of one line, many CVs being checked at once, and Claude answering "How are the CV checks going?" with the RefCheck MCP.
 
 ## Getting started
 
