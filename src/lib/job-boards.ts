@@ -481,9 +481,10 @@ interface EmpleoLinkedin {
   seniorityLevel?: string;
 }
 
-// Each run costs credit, so a company's postings are kept for a while (per server instance).
+// Each run costs credit, so a company's postings are kept in memory for six hours (per server instance).
+// Across instances and restarts, cache-importaciones.ts keeps what each account returned.
 const ultimas = new Map<string, { en: number; ofertas: OfertaImportada[] }>();
-const VIGENCIA = 30 * 60 * 1000;
+const VIGENCIA = 6 * 60 * 60 * 1000;
 async function recordadas(clave: string, traer: () => Promise<OfertaImportada[]>): Promise<OfertaImportada[]> {
   const guardadas = ultimas.get(clave);
   if (guardadas && Date.now() - guardadas.en < VIGENCIA) return guardadas.ofertas;
