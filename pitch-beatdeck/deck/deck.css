@@ -331,3 +331,6 @@ sup.src { font-size: .55em; color: var(--muted); font-weight: 400; vertical-alig
 .fchat .q { align-self: flex-end; background: #EDEDF0; }
 .fchat .a { align-self: flex-start; border: 1px solid var(--rule); }
 .ffly { position: absolute; left: 0; top: 0; width: 56px; height: 68px; display: grid; place-items: center; border-radius: 10px; background: var(--surface); box-shadow: 0 6px 18px -6px rgb(0 0 0 / .35); pointer-events: none; }
+
+/* 3 · Voices: the words the talk leans on, in the risk red */
+.quote blockquote em { font-style: normal; color: var(--risk); }

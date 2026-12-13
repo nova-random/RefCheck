@@ -8,14 +8,14 @@ import { Step, Top } from '../parts';
  */
 const CANDIDATES = [
   { q: 'I asked AI to turn my medical CV into a corporate one. It made up things I have never done, like “project leadership”.', who: 'Family doctor, Madrid' },
-  { q: 'It inflated my CV so much I was embarrassed to send it.', who: 'QA automation engineer, Bilbao' },
+  { q: <>It <em>inflated</em> my CV so much I was embarrassed to send it.</>, who: 'QA automation engineer, Bilbao' },
 ];
 const RECRUITERS = [
   { q: 'Out of every ten cover letters I get, eight are from ChatGPT.', who: 'Talent acquisition manager, Valencia' },
-  { q: 'Posting the job: lots of CVs, little quality.', who: 'CTO, Madrid' },
+  { q: <>Posting the job: <em>lots of CVs, little quality</em>.</>, who: 'CTO, Madrid' },
 ];
 
-const Quote = ({ q, who }: { q: string; who: string }) => (
+const Quote = ({ q, who }: { q: React.ReactNode; who: string }) => (
   <figure className="panel quote">
     <blockquote>“{q}”</blockquote>
     <figcaption>{who}</figcaption>
