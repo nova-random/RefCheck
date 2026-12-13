@@ -157,9 +157,11 @@ function Candidatos() {
                 </tbody>
               </table>
             </div>
-            <p aria-live="polite" className="text-[13px] text-muted">
-              {filas.length} {filas.length === 1 ? "result" : "results"}
-            </p>
+            {filas.length !== todas.length && (
+              <p aria-live="polite" className="text-[13px] text-muted">
+                {filas.length} of {todas.length} shown
+              </p>
+            )}
           </>
         ))}
     </main>

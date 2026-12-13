@@ -54,6 +54,14 @@ export function FlujoVerificacion({ perfil, agente, sinAgente, contactos, pendie
   const porReferente = new Set(checkOrder.filter((id) => checks[id].sources.some((s) => s.kind === "Reference")));
   const enRegistros = checkOrder.filter((id) => !setAgente.has(id) && !preguntadas.includes(id));
   const criticas = checkOrder.filter((id) => checks[id].critical).length;
+  // "Settled" means an answer either way (confirmed or contradicted); doubtful and unverified claims stay open.
+  const cerrada = (id: string) => checks[id].status === "verified" || checks[id].status === "false";
+  const cerradasRegistros = enRegistros.filter(cerrada).length;
+  const abiertasRegistros = enRegistros.length - cerradasRegistros;
+  const abiertas = checkOrder.filter((id) => !cerrada(id)).length;
+  const falsas = checkOrder.filter((id) => checks[id].status === "false").length;
+  // The result's colour is the worst thing found, not "the step ran".
+  const tonoResultado: Tono = falsas ? "riesgo" : abiertas ? "revisar" : "ok";
   const resultados = agente?.resultados ?? [];
   const conEvidencia = resultados.filter((r) => r.status !== "unverified" && r.sources.length).length;
   const hechas = alAgente.filter((id) => resultados.some((r) => r.id === id) || agente?.progreso?.lineas[id]?.estado === "hecha").length;
@@ -96,10 +104,10 @@ export function FlujoVerificacion({ perfil, agente, sinAgente, contactos, pendie
   const abierto = ag.estado === "corriendo" || ag.estado === "esperando" || ref.estado === "corriendo" || (pendiente && ref.estado === "esperando");
   const nodos: Nodo[] = [
     { id: "cv", titulo: "CV read", iconos: [IconoPdf], cifra: total, unidad: total === 1 ? "claim" : "claims", estado: "hecho", nota: criticas ? `${criticas} critical` : "Claims extracted" },
-    { id: "registros", titulo: "Our records", iconos: [IconoCodigo], cifra: enRegistros.length, unidad: "settled", estado: "hecho", nota: "By code" },
+    { id: "registros", titulo: "Our records", iconos: [IconoCodigo], cifra: cerradasRegistros, unidad: "settled", estado: "hecho", nota: abiertasRegistros ? `${abiertasRegistros} left open` : "By code" },
     { id: "agente", titulo: "Verification agent", iconos: [IconoWeb, IconoRed], cifra: alAgente.length, unidad: "checked", ...ag },
     { id: "referentes", titulo: "Referees", iconos: [IconoChat], cifra: preguntadas.length, unidad: "asked about", ...ref },
-    { id: "resultado", titulo: "Result", iconos: [], cifra: null, unidad: "", estado: abierto ? "esperando" : "hecho", nota: abierto ? "Provisional" : "Final" },
+    { id: "resultado", titulo: "Result", iconos: [], cifra: null, unidad: "", estado: abierto ? "esperando" : "hecho", nota: abierto ? "Provisional" : abiertas ? `${abiertas} still need confirming` : "Final" },
   ];
   // What flows along each edge: claims into the step on its right.
   const aristas = [
@@ -136,9 +144,20 @@ export function FlujoVerificacion({ perfil, agente, sinAgente, contactos, pendie
               >
                 <span className="flex items-center justify-between">
                   <span className={`flex h-8 items-center gap-1 rounded-control px-1.5 ${nodo.estado === "omitido" ? "bg-none-tint text-muted" : "bg-accent-tint text-accent"}`}>
-                    {nodo.iconos.length ? nodo.iconos.map((I, i) => <I key={i} className="h-5 w-5" />) : <Marca tono={nodo.estado === "hecho" ? "ok" : "ninguno"} className="mx-1 h-2.5 w-2.5" />}
+                    {nodo.iconos.length ? nodo.iconos.map((I, i) => <I key={i} className="h-5 w-5" />) : <Marca tono={nodo.estado === "hecho" ? tonoResultado : "ninguno"} className="mx-1 h-2.5 w-2.5" />}
                   </span>
-                  {nodo.estado === "corriendo" ? <Destello /> : <Marca tono={TONO_ESTADO[nodo.estado]} className="h-2 w-2" />}
+                  {nodo.estado === "corriendo" ? (
+                    <Destello />
+                  ) : nodo.id === "resultado" ? (
+                    <Marca tono={nodo.estado === "hecho" ? tonoResultado : "ninguno"} className="h-2 w-2" />
+                  ) : nodo.estado === "hecho" ? (
+                    // A step that ran gets a plain tick: green is kept for claims that were confirmed.
+                    <svg aria-label="Done" role="img" width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="text-muted">
+                      <path d="M4 8.4l2.6 2.6L12 5.3" />
+                    </svg>
+                  ) : (
+                    <Marca tono={TONO_ESTADO[nodo.estado]} className="h-2 w-2" />
+                  )}
                 </span>
                 <span className="text-[13px] font-semibold text-ink">{nodo.titulo}</span>
                 {nodo.id === "resultado" ? (
@@ -188,7 +207,7 @@ export function FlujoVerificacion({ perfil, agente, sinAgente, contactos, pendie
           <>
             <Cabecera
               titulo="Our records"
-              texto={`Every claim is first checked by code against the employers' records, public registries and who worked with whom, and against checks we already made. ${enRegistros.length} were settled here; ${alAgente.length} went on to the agent.`}
+              texto={`Every claim is first checked by code against the employers' records, public registries and who worked with whom, and against checks we already made. ${cerradasRegistros} were settled here${abiertasRegistros ? `, ${abiertasRegistros} stayed open with no evidence either way` : ""}; ${alAgente.length} went on to the agent.`}
             />
             <Claims ids={enRegistros} perfil={perfil} onSelect={onSelect} vacio="None: every claim needed more than our records." />
           </>

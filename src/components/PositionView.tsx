@@ -281,9 +281,11 @@ export function VistaPosicion() {
                     </tbody>
                   </table>
                 </div>
-                <p className="text-[13px] text-muted">
-                  {visibles.length} {visibles.length === 1 ? "result" : "results"}
-                </p>
+                {visibles.length !== filas.length && (
+                  <p className="text-[13px] text-muted">
+                    {visibles.length} of {filas.length} shown
+                  </p>
+                )}
                 {abierto && (
                   <Cajon titulo={`Applicant for ${posicion.titulo}`} onCerrar={() => setSelectedId(null)}>
                     <InspectorCandidato

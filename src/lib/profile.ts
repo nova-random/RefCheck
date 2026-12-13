@@ -100,6 +100,9 @@ const historialNova = (e: Etapa): Source => ({
   detail: `${e.puesto}, ${rango(e.inicio, e.fin || null)}.`,
 });
 
+/** The most confidence a verdict gets when its only sources are self-reported. */
+export const TOPE_AUTODECLARADO = 60;
+
 export function perfilDe(
   c: CandidatoPos,
   pos: Posicion,
@@ -692,6 +695,12 @@ export function perfilDe(
     .slice(0, 3);
 
   const nombre = claims.nombre || c.nombre;
+  // A verdict that rests only on what the candidate declared (their CV or their profile answers) is never
+  // more than a medium bet: no third party stands behind it.
+  for (const ch of Object.values(checks)) {
+    if (ch.sources.length && ch.sources.every((x) => x.kind === "Self-reported")) ch.confidence = Math.min(ch.confidence, TOPE_AUTODECLARADO);
+  }
+
   return {
     job: {
       company: empresa,

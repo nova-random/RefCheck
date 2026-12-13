@@ -1,5 +1,5 @@
 "use client";
-// A platform's logo, from its site's icon. Falls back to its initial if the icon can't load (offline).
+// A platform's logo, its site's icon. Falls back to its initial if the icon can't load (offline).
 import { useState } from "react";
 
 const DOMINIOS: Record<string, string> = {
@@ -23,11 +23,15 @@ const DOMINIOS: Record<string, string> = {
   nextjs: "nextjs.org",
 };
 
+// The icons are served by the app itself (public/platforms/<id>.png, saved once from each site's icon):
+// they show at once and never depend on another site answering.
+const url = (id: string) => `/platforms/${id}.png`;
+
 export function PlatformLogo({ id, nombre, apagado, tam = 20 }: { id: string; nombre: string; apagado?: boolean; tam?: number }) {
-  const [fallo, setFallo] = useState(false);
+  const [fallo, setFallo] = useState<string | null>(null);
   const dominio = DOMINIOS[id];
   const tono = apagado ? "opacity-40 grayscale" : "";
-  if (!dominio || fallo)
+  if (!dominio || fallo === id)
     return (
       <span
         aria-hidden
@@ -40,15 +44,16 @@ export function PlatformLogo({ id, nombre, apagado, tam = 20 }: { id: string; no
   return (
     // eslint-disable-next-line @next/next/no-img-element -- a 20px icon from another site; next/image adds nothing here
     <img
-      src={`https://www.google.com/s2/favicons?domain=${dominio}&sz=64`}
+      // A new element per platform: the old logo never lingers while the new one loads.
+      key={id}
+      src={url(id)}
       alt=""
       width={tam}
       height={tam}
-      loading="lazy"
-      onError={() => setFallo(true)}
+      onError={() => setFallo(id)}
       // The image may have failed before React attached onError (server-rendered page, offline).
       ref={(el) => {
-        if (el?.complete && el.naturalWidth === 0) setFallo(true);
+        if (el?.complete && el.naturalWidth === 0) setFallo(id);
       }}
       style={{ width: tam, height: tam }}
       className={`shrink-0 rounded ${tono}`}

@@ -262,7 +262,7 @@ function DesdePlataforma() {
             <select
               value={marcadas[0]?.id ?? ""}
               onChange={(e) => elegirPlataforma(e.target.value as FuentePosicion)}
-              className={`${campo} max-w-xs appearance-auto`}
+              className={`${campo} max-w-xs`}
             >
               {mostradas.map((p) => (
                 <option key={p.id} value={p.id}>

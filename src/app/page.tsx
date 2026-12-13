@@ -53,12 +53,10 @@ export default function Inicio() {
               {d.comprobados} of {d.todas.length} CVs checked.
             </span>
           </h1>
+          {/* Only what the headline doesn't already say. */}
           <p className="flex flex-wrap gap-x-6 gap-y-1 text-[17px]">
             {d.riesgo > 0 && <Cifra href="/candidates?status=high-risk">{d.riesgo} high risk</Cifra>}
-            <Cifra href="/candidates?status=ready">{d.listos} clear to interview</Cifra>
-            <Cifra href="/candidates">
-              {d.comprobados} of {d.todas.length} CVs checked
-            </Cifra>
+            <Cifra href="/candidates">See all candidates</Cifra>
           </p>
         </section>
       )}

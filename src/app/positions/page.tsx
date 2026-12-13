@@ -2,7 +2,7 @@
 // Jobs: the open positions and what is pending for the recruiter in each one, highest-priority validations first.
 import Link from "next/link";
 import { useMemo } from "react";
-import { Aviso, BarraVeredictos, btn1, btn2, Cargando, Chip, filaTabla, pagina, Spinner, tabla, tarjeta, td, th, tTitulo } from "@/components/ui";
+import { Aviso, BarraVeredictos, btn1, Cargando, Chip, filaTabla, pagina, Spinner, tabla, tarjeta, td, th, tTitulo } from "@/components/ui";
 import { api, usePosiciones } from "@/lib/client";
 import { dondePublicada, type Posicion } from "@/lib/positions";
 import { prioridad } from "@/lib/priority";
@@ -45,14 +45,6 @@ export default function Posiciones() {
     <main className={`${pagina} gap-5`}>
       <header className="flex flex-wrap items-center justify-between gap-3">
         <h1 className={tTitulo}>Jobs</h1>
-        <div className="flex flex-wrap gap-2">
-          <Link href="/import#mano" className={btn2}>
-            Create manually
-          </Link>
-          <Link href="/import" className={btn1}>
-            <span aria-hidden className="text-[15px] leading-none">+</span> Add job
-          </Link>
-        </div>
       </header>
 
       {error && <Aviso>{error}</Aviso>}
