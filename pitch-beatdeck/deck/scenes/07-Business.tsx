@@ -1,0 +1,77 @@
+import { Scene, useScene } from 'beatdeck';
+import { Step, Top } from '../parts';
+
+/**
+ * Subscription plans and why they cost what they cost. Plans are a proposal of 13.12 (not in the source deck).
+ * Per-CV prices are plan price ÷ CVs included. Market = firms × the plan that fits them × 12 (team analysis).
+ */
+const PLANS = [
+  { name: 'Starter', cvs: '15', price: '€99', per: '€6.60', who: '50 to 249 staff' },
+  { name: 'Team', cvs: '50', price: '€249', per: '€4.98', who: '250 to 999 staff', hot: true },
+  { name: 'Scale', cvs: '150', price: '€599', per: '€3.99', who: '1,000+ staff and agencies' },
+];
+
+/** Unit P&L of one CV on the Team plan: vendors' list prices, our volume assumptions (not measured), USD 1:1. */
+const PL = [
+  { name: 'Revenue', how: '€249 ÷ 50 CVs', v: '€4.98', cls: 'rev' },
+  { name: 'Claude reads the CV', how: '15k tokens in, 5k out', v: '−€0.16', src: 2 },
+  { name: 'RefCheck agent', how: 'Half the CVs · 150k in, 10k out', v: '−€0.40', src: 2 },
+  { name: 'Voice call to a referee', how: 'One in five · 5 min at $0.08', v: '−€0.08', src: 3 },
+  { name: 'Email, hosting, database', how: 'Allowance', v: '−€0.10' },
+  { name: 'Gross margin', how: '85% of revenue', v: '€4.24', cls: 'tot' },
+];
+
+function Business_() {
+  const { here, b } = useScene();
+  return (
+    <section className="slide s-business">
+      <Top right="3 · Business case" />
+      <h2>
+        <Step on={here} as="span" style={{ display: 'block' }}>A monthly plan, priced below the cost of checking by hand.</Step>
+        <Step on={here && b >= 1} as="span" className="second">€4 to €7 a CV, against €25 of recruiter time<sup className="src">1</sup>.</Step>
+      </h2>
+
+      <div className="cost-grid">
+        <div className="chart">
+          <Step on={here} delay={300} className="ptable">
+            <div className="prow phead"><span>Plan</span><span>CVs a month</span><span>Price a month</span><span>Per CV</span><span>Built for</span></div>
+            {PLANS.map((p) => (
+              <div key={p.name} className={`prow${p.hot ? ' is-hot' : ''}`}>
+                <span className="pn">{p.name}</span><span>{p.cvs}</span><span className="pp">{p.price}</span><span>{p.per}</span><span className="pw">{p.who}</span>
+              </div>
+            ))}
+          </Step>
+          <Step on={here} delay={460} as="p" className="pnote">
+            <strong>30% off any plan</strong> for employers that share their staff records. Shared records settle more lines by code, so each check costs us less and is more accurate.
+          </Step>
+        </div>
+
+        <Step on={here && b >= 1} className="callout">
+          <p className="label">Why this price: one CV on Team</p>
+          <div className="mini">
+            {PL.map((l) => (
+              <div key={l.name} className={`mrow ${l.cls ?? ''}`}>
+                <span className="mn">{l.name}<small>{l.how}{l.src && <sup className="src">{l.src}</sup>}</small></span>
+                <span className="mv">{l.v}</span>
+              </div>
+            ))}
+          </div>
+        </Step>
+      </div>
+
+      <Step on={here && b >= 2} className="mstrip">
+        <p className="label">Market<sup className="src">4</sup></p>
+        <p><strong>€67M</strong> a year in Spain</p>
+        <p><strong>€0.67B</strong> in the EU</p>
+        <p><strong>€3M</strong> yearly revenue target, year 3</p>
+      </Step>
+
+      <Step on={here} delay={300} as="p" className="sources">
+        Source: team analysis; volumes are assumptions. 1 · One hour at €24.99 (INE, Q2 2025) &nbsp; 2 · Claude Opus 5.5, $4 and $20 per million tokens &nbsp; 3 · ElevenLabs Agents, 2026 &nbsp; 4 · Firms of 50+ and agencies × their plan; target = 5% of €60M
+      </Step>
+    </section>
+  );
+}
+
+/** 07 BUSINESS: the plans, why they cost that, the market. */
+export const Business = () => <Scene index={6}><Business_ /></Scene>;

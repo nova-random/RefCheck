@@ -1,0 +1,24 @@
+/*
+ * RefCheck theme: the app's own tokens (DESIGN.md §14) on the beatdeck stage.
+ * Pale grey canvas, white rounded panels with no outline, near-black ink, the system face (Inter bundled as fallback).
+ */
+:root {
+  --bg: #F5F5F7;
+  --surface: #FFFFFF;
+  --side: #EDEDF0;
+  --ink: #1D1D1F;
+  --ink-2: #6E6E73;
+  --ink-3: #A1A1A6;
+  --muted: #6E6E73;
+  --rule: #E6E6EA;
+  --hair: #E6E6EA;
+  --hair-strong: #D2D2D7;
+  --accent: #0066CC;
+  --accent-strong: #004C99;
+  --risk: #C4291C;
+  --ok: #1A7F37;
+  --none: #6E6E73;
+  --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Inter Variable", system-ui, sans-serif;
+  --op-accent: #7ea4ff;
+  --op-accent-strong: #3d6fe8;
+}
