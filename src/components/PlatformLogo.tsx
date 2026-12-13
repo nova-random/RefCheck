@@ -1,6 +1,6 @@
 "use client";
-// A platform's logo, from its site's icon. Falls back to its initial if the icon can't load (offline).
-import { useEffect, useState } from "react";
+// A platform's logo, its site's icon. Falls back to its initial if the icon can't load (offline).
+import { useState } from "react";
 
 const DOMINIOS: Record<string, string> = {
   greenhouse: "greenhouse.com",
@@ -23,20 +23,12 @@ const DOMINIOS: Record<string, string> = {
   nextjs: "nextjs.org",
 };
 
-const url = (dominio: string) => `https://www.google.com/s2/favicons?domain=${dominio}&sz=64`;
-
-// The first logo on a page fetches them all, once, so picking another platform shows its logo at once
-// instead of the previous one until the network answers.
-let precargados = false;
-function precargar() {
-  if (precargados || typeof window === "undefined") return;
-  precargados = true;
-  for (const d of Object.values(DOMINIOS)) new Image().src = url(d);
-}
+// The icons are served by the app itself (public/platforms/<id>.png, saved once from each site's icon):
+// they show at once and never depend on another site answering.
+const url = (id: string) => `/platforms/${id}.png`;
 
 export function PlatformLogo({ id, nombre, apagado, tam = 20 }: { id: string; nombre: string; apagado?: boolean; tam?: number }) {
   const [fallo, setFallo] = useState<string | null>(null);
-  useEffect(precargar, []);
   const dominio = DOMINIOS[id];
   const tono = apagado ? "opacity-40 grayscale" : "";
   if (!dominio || fallo === id)
@@ -54,7 +46,7 @@ export function PlatformLogo({ id, nombre, apagado, tam = 20 }: { id: string; no
     <img
       // A new element per platform: the old logo never lingers while the new one loads.
       key={id}
-      src={url(dominio)}
+      src={url(id)}
       alt=""
       width={tam}
       height={tam}
