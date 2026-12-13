@@ -276,7 +276,7 @@ export function VistaPosicion() {
                     </thead>
                     <tbody>
                       {visibles.map(({ c, pr }) => (
-                        <FilaTriage key={c.id} c={c} pr={pr} selected={abierto?.c.id === c.id} decision={getDecision(id, c.id)} onSelect={() => setSelectedId(c.id)} onComprobar={(t) => comprobar(c, t)} />
+                        <FilaTriage key={c.id} posId={id} c={c} pr={pr} selected={abierto?.c.id === c.id} decision={getDecision(id, c.id)} onSelect={() => setSelectedId(c.id)} onComprobar={(t) => comprobar(c, t)} />
                       ))}
                     </tbody>
                   </table>
@@ -351,6 +351,7 @@ export function VistaPosicion() {
 
 
 function FilaTriage({
+  posId,
   c,
   pr,
   selected,
@@ -358,6 +359,7 @@ function FilaTriage({
   onSelect,
   onComprobar,
 }: {
+  posId: string;
   c: CandidatoPos;
   pr: Prioridad;
   selected: boolean;
@@ -377,9 +379,16 @@ function FilaTriage({
       <tr className={`${filaTabla} cursor-pointer ${selected ? "bg-side" : ""}`} onClick={onSelect}>
         <th scope="row" className={`${td} whitespace-nowrap font-normal`}>
           <span className="flex items-center gap-2">
-            <button type="button" onClick={onSelect} className="font-semibold text-ink">
-              {c.nombre}
-            </button>
+            {/* The name goes straight to the full report; the rest of the row opens the summary beside the table. */}
+            {c.resultado ? (
+              <Link href={`/positions/${posId}/candidates/${c.id}`} onClick={(e) => e.stopPropagation()} className="font-semibold text-ink hover:text-accent">
+                {c.nombre}
+              </Link>
+            ) : (
+              <button type="button" onClick={onSelect} className="font-semibold text-ink">
+                {c.nombre}
+              </button>
+            )}
             {c.estado === "comprobando" ? (
               <span className="inline-flex items-center gap-1.5 text-[13px] text-muted">
                 <Spinner /> Checking
