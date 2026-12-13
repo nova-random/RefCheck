@@ -7,7 +7,8 @@ import { COOKIE_ACCESO, COOKIE_REFRESCO, INICIO, cookiesDeSesion, hayCuentas, le
 // The witness arrives from an e-mail link and has no account.
 // /api/mcp checks its own key (Authorization: Bearer fc_…) instead of the session cookie; the OAuth
 // metadata, registration and token endpoints are for MCP clients, which have no session either.
-const PUBLICAS = ["/login", "/api/auth/", "/witness/", "/api/witness/", "/api/mcp", "/.well-known/", "/api/oauth/register", "/api/oauth/token"];
+// robots.txt, sitemap.xml, llms.txt and the rest of /.well-known/ are for crawlers and agents.
+const PUBLICAS = ["/login", "/robots.txt", "/sitemap.xml", "/llms.txt", "/api/auth/", "/witness/", "/api/witness/", "/api/mcp", "/.well-known/", "/api/oauth/register", "/api/oauth/token"];
 
 export async function proxy(request: NextRequest) {
   if (!hayCuentas) return NextResponse.next();
