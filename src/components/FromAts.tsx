@@ -64,7 +64,8 @@ export function FromAts({
       const d = await api<Bandeja>(`/api/positions/${posicion.id}/ats?plataforma=${id}`);
       if (ultimo.current !== id) return;
       setB(d);
-      setElegidos(new Set(d.inscritos.map((i) => i.externalId)));
+      // Nobody is picked to begin with: the recruiter chooses, or takes them all with "Select all".
+      setElegidos(new Set());
     } catch (e) {
       if (ultimo.current === id) setError((e as Error).message);
     } finally {
@@ -151,7 +152,7 @@ export function FromAts({
       <label className={`flex items-center gap-2.5 md:hidden ${columna ? "lg:flex" : ""}`}>
         {actual && <PlatformLogo id={actual.id} nombre={actual.nombre} apagado={!actual.usada} />}
         <span className="sr-only">Platform</span>
-        <select value={sel ?? ""} onChange={(e) => abrir(e.target.value)} className="min-h-10 min-w-0 flex-1 rounded-full border border-rule bg-surface px-3.5 text-sm font-semibold text-ink">
+        <select value={sel ?? ""} onChange={(e) => abrir(e.target.value)} className="min-h-10 max-w-full rounded-full border border-rule bg-surface pl-3.5 text-sm font-semibold text-ink">
           <optgroup label="Your platforms">
             {todas.filter((c) => c.usada).map((c) => (
               <option key={c.id} value={c.id}>
@@ -210,6 +211,18 @@ export function FromAts({
             <p className="py-3 text-sm text-muted">No new applicants on {b.plataforma.nombre}.</p>
           ) : (
             <>
+              <div className="flex items-center justify-between gap-3 text-[13px] text-muted">
+                <span aria-live="polite">
+                  {elegidos.size} of {b.inscritos.length} selected
+                </span>
+                <button
+                  type="button"
+                  onClick={() => setElegidos(elegidos.size === b.inscritos.length ? new Set() : new Set(b.inscritos.map((i) => i.externalId)))}
+                  className="min-h-9 font-semibold text-accent hover:underline"
+                >
+                  {elegidos.size === b.inscritos.length ? "Clear selection" : "Select all"}
+                </button>
+              </div>
               <ul>
                 {b.inscritos.map((i) => (
                   <li key={i.externalId}>
@@ -232,7 +245,7 @@ export function FromAts({
                 ))}
               </ul>
               <button onClick={traer} disabled={!elegidos.size || trayendo} className={`${btn1} self-start`}>
-                {trayendo && <Spinner />} Bring in {elegidos.size} and check
+                {trayendo && <Spinner />} {elegidos.size ? `Bring in ${elegidos.size} and check` : "Select applicants to bring in"}
               </button>
             </>
           )}
@@ -255,7 +268,7 @@ export function FromAts({
   return (
     <div className={`flex flex-col gap-4 md:flex-row ${columna ? "lg:flex-col" : ""}`}>
       <div className={`flex shrink-0 flex-col gap-1.5 md:w-52 ${columna ? "lg:w-auto" : ""}`}>
-        <div className={`rounded-panel bg-none-tint p-1.5 md:p-2 ${columna ? "lg:p-1.5" : ""}`}>{selector}</div>
+        <div className={`md:rounded-panel md:bg-none-tint md:p-2 ${columna ? "lg:rounded-none lg:bg-transparent lg:p-0" : ""}`}>{selector}</div>
         {sinUsar.length > 0 && <p className={`px-1 text-xs text-muted ${verSinUsar ? "" : `hidden md:block ${columna ? "lg:hidden" : ""}`}`}>Greyed out: the ones {empresa} doesn’t use yet.</p>}
       </div>
       {contenido}

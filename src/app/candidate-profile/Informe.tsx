@@ -41,14 +41,46 @@ function useTituloAlImprimir(titulo: string) {
   }, [titulo]);
 }
 
-export function Informe({ perfil, guia }: { perfil: Perfil; guia: string[] }) {
+/** `propias`: questions the recruiter wrote. `soloPreguntas`: print just the interview questions, on their own page. */
+export function Informe({ perfil, guia, propias = [], soloPreguntas = false }: { perfil: Perfil; guia: string[]; propias?: string[]; soloPreguntas?: boolean }) {
   const montado = useMontado();
-  useTituloAlImprimir(`Verification report: ${perfil.candidate.name}, ${perfil.job.role}`);
+  useTituloAlImprimir(`${soloPreguntas ? "Interview questions" : "Verification report"}: ${perfil.candidate.name}, ${perfil.job.role}`);
   if (!montado) return null;
-  return createPortal(<Documento perfil={perfil} guia={guia} />, document.body);
+  return createPortal(soloPreguntas ? <HojaPreguntas perfil={perfil} guia={guia} propias={propias} /> : <Documento perfil={perfil} guia={guia} propias={propias} />, document.body);
 }
 
-function Documento({ perfil, guia }: { perfil: Perfil; guia: string[] }) {
+/** The interview questions alone: the ones picked and the recruiter's own, with room to write under each. */
+function HojaPreguntas({ perfil, guia, propias }: { perfil: Perfil; guia: string[]; propias: string[] }) {
+  const { candidate, job, checks } = perfil;
+  const { enGuia } = guiaInforme(perfil, guia);
+  const preguntas = [...enGuia.map((id) => ({ texto: checks[id].question ?? "", sobre: checks[id].label })), ...propias.map((texto) => ({ texto, sobre: null as string | null }))];
+  return (
+    <div className="informe hidden bg-surface font-sans text-[11pt] leading-snug text-ink print:block">
+      <header className="border-b-2 border-ink pb-3">
+        <p className="text-[9pt] font-semibold text-muted">Interview questions</p>
+        <h1 className="mt-1 text-[20pt] leading-tight font-semibold">{candidate.name}</h1>
+        <p className="mt-1 text-[10pt] text-muted">
+          {job.role} at {job.company}
+        </p>
+      </header>
+      <ol className="mt-5 space-y-5">
+        {preguntas.map((p, i) => (
+          <li key={i} className="evitar-corte flex gap-3">
+            <span className="w-6 shrink-0 text-right font-semibold text-muted">{i + 1}.</span>
+            <span className="flex-1">
+              <span className="font-semibold">{p.texto}</span>
+              {p.sobre && <span className="block text-[8.5pt] text-muted">About: {p.sobre}</span>}
+              <span className="mt-7 block border-b border-control-border" />
+              <span className="mt-7 block border-b border-control-border" />
+            </span>
+          </li>
+        ))}
+      </ol>
+    </div>
+  );
+}
+
+function Documento({ perfil, guia, propias }: { perfil: Perfil; guia: string[]; propias: string[] }) {
   const { candidate, job, checks, checkOrder, revision } = perfil;
   const c = counts(perfil);
   const grupos = agruparPorApartado(perfil);
@@ -128,6 +160,16 @@ function Documento({ perfil, guia }: { perfil: Perfil; guia: string[] }) {
           <>
             <h3 className="evitar-corte-despues mt-2 text-[10pt] font-semibold text-muted">Questions in the guide</h3>
             <Preguntas ids={enGuia} perfil={perfil} />
+          </>
+        )}
+        {propias.length > 0 && (
+          <>
+            <h3 className="evitar-corte-despues mt-3 text-[10pt] font-semibold text-muted">Your own questions</h3>
+            <ol className="mt-1 list-disc space-y-1 pl-9 text-[10pt]">
+              {propias.map((q) => (
+                <li key={q}>{q}</li>
+              ))}
+            </ol>
           </>
         )}
         {resto.length > 0 && (

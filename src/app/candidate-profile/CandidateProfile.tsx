@@ -32,7 +32,11 @@ type Mode = "all" | "issues" | "off";
 function useGuide(initial: string[]) {
   const [picked, setPicked] = useState<string[]>(initial);
   const toggle = (id: string) => setPicked((p) => (p.includes(id) ? p.filter((x) => x !== id) : [...p, id]));
-  return { picked, toggle, has: (id: string) => picked.includes(id) };
+  // Questions the recruiter writes themselves, on top of the suggested ones.
+  const [propias, setPropias] = useState<string[]>([]);
+  const add = (texto: string) => setPropias((p) => (texto.trim() && !p.includes(texto.trim()) ? [...p, texto.trim()] : p));
+  const quitar = (texto: string) => setPropias((p) => p.filter((x) => x !== texto));
+  return { picked, toggle, has: (id: string) => picked.includes(id), propias, add, quitar };
 }
 type Guide = ReturnType<typeof useGuide>;
 
@@ -163,8 +167,23 @@ function Profile({
   const inGuide = withQuestion(perfil).filter(guide.has);
   const restQuestions = withQuestion(perfil).filter((id) => !guide.has(id));
 
+  const nPreguntas = inGuide.length + guide.propias.length;
+  const [nueva, setNueva] = useState("");
+  // Printing only the questions: the report switches to that page, prints, and goes back.
+  const [soloPreguntas, setSoloPreguntas] = useState(false);
+  useEffect(() => {
+    if (!soloPreguntas) return;
+    const fin = () => setSoloPreguntas(false);
+    window.addEventListener("afterprint", fin);
+    const t = setTimeout(() => window.print(), 60);
+    return () => {
+      clearTimeout(t);
+      window.removeEventListener("afterprint", fin);
+    };
+  }, [soloPreguntas]);
+
   async function copyGuide() {
-    const body = [`Interview guide: ${candidate.name}, ${perfil.job.role}`, "", ...inGuide.map((id, i) => `${i + 1}. ${checks[id].question}`)].join("\n");
+    const body = [`Interview questions: ${candidate.name}, ${perfil.job.role}`, "", ...[...inGuide.map((id) => checks[id].question), ...guide.propias].map((q, i) => `${i + 1}. ${q}`)].join("\n");
     await navigator.clipboard.writeText(body);
     setCopied(true);
     setTimeout(() => setCopied(false), 2000);
@@ -191,6 +210,8 @@ function Profile({
         onFlujo={flujo ? alternarFlujo : undefined}
         flujoAbierto={flujoAbierto}
         flujo={flujo && flujoAbierto ? flujo(select) : null}
+        nPreguntas={nPreguntas}
+        onGuia={() => setTimeout(() => setGuiaAbierta(true))}
       />
 
       <main className="mx-auto grid max-w-[1360px] grid-cols-1 gap-8 px-4 pt-8 sm:px-8 lg:grid-cols-[minmax(0,1fr)_360px] lg:items-start">
@@ -365,22 +386,23 @@ function Profile({
           which opens the guide above itself. */}
       <div ref={guiaRef} className="fixed right-5 bottom-5 z-30 flex flex-col items-end gap-3 print:hidden">
         {guiaAbierta && (
+          <div className="fixed inset-0 z-40 flex items-center justify-center bg-ink/35 p-4" onClick={(e) => e.target === e.currentTarget && setGuiaAbierta(false)}>
           <section
             id="guia-entrevista"
-            aria-label="Interview guide"
-            className={`${tarjeta} flex max-h-[min(70vh,560px)] w-[min(420px,calc(100vw-2.5rem))] flex-col gap-3 overflow-y-auto p-5 shadow-pop`}
+            role="dialog"
+            aria-modal="true"
+            aria-label="Interview questions"
+            className={`${tarjeta} flex max-h-[min(86vh,760px)] w-full max-w-2xl flex-col gap-5 overflow-y-auto p-6 shadow-pop sm:p-8`}
           >
-            <div className="flex items-center justify-between gap-2">
+            <div className="flex items-start justify-between gap-4">
               <div>
-                <h2 className="text-[19px] font-semibold tracking-[-0.015em] text-ink">Interview guide</h2>
-                <p className="text-[13px] text-muted">
-                  <span className={num}>{inGuide.length}</span> selected · <span className={num}>{restQuestions.length}</span> suggested
+                <h2 className="text-[26px] font-semibold tracking-[-0.02em] text-ink">Interview questions</h2>
+                <p className="mt-1 text-[14px] text-muted">The questions to take into the interview with {candidate.name.split(" ")[0]}. Write your own, add the suggested ones, then print or copy the list.</p>
+                <p className="mt-1 text-[13px] text-muted">
+                  <span className={num}>{nPreguntas}</span> in your list · <span className={num}>{restQuestions.length}</span> more suggested
                 </p>
               </div>
               <div className="flex items-center gap-1">
-                <button type="button" onClick={copyGuide} disabled={inGuide.length === 0} className={`${btn2} min-h-8! px-3! text-[13px]!`}>
-                  {copied ? "Copied" : "Copy"}
-                </button>
                 <button
                   type="button"
                   onClick={() => setGuiaAbierta(false)}
@@ -392,18 +414,50 @@ function Profile({
               </div>
             </div>
 
-              {inGuide.length === 0 ? (
-                <p className="text-[13px] text-muted">Open a claim and add its question, or pick from the suggestions below.</p>
+              {/* Writing a question of one's own comes first: it is what the list is for. */}
+              <form
+                onSubmit={(e) => {
+                  e.preventDefault();
+                  guide.add(nueva);
+                  setNueva("");
+                }}
+                className="flex items-center gap-2"
+              >
+                <input
+                  value={nueva}
+                  onChange={(e) => setNueva(e.target.value)}
+                  placeholder="Write your own question"
+                  aria-label="Write your own question"
+                  className="min-h-12 min-w-0 flex-1 rounded-control border border-control-border bg-surface px-4 text-[15px] text-ink"
+                />
+                <button type="submit" disabled={!nueva.trim()} className={`${btn1} min-h-12! px-5!`}>
+                  + Add question
+                </button>
+              </form>
+
+              {nPreguntas === 0 ? (
+                <p className="rounded-control bg-none-tint px-4 py-3 text-[14px] text-muted">Your list is empty. Write a question above, add one of the suggested ones below, or open any marked phrase of the CV and press “+ Add”.</p>
               ) : (
-                <ol className="divide-y divide-rule border-y border-rule text-[13px]">
+                <ol className="divide-y divide-rule rounded-control border border-rule text-[15px]">
                   {inGuide.map((id, i) => (
-                    <li key={id} className="flex items-start gap-2 py-2">
-                      <span className={`${num} pt-0.5 text-muted`}>{i + 1}.</span>
+                    <li key={id} className="flex items-center gap-3 px-4 py-3">
+                      <span className={`${num} text-muted`}>{i + 1}.</span>
                       <button type="button" onClick={() => select(id)} className="flex-1 text-left text-ink hover:underline">
                         {checks[id].question}
                       </button>
-                      <button type="button" onClick={() => guide.toggle(id)} aria-label="Remove from guide" className="rounded-full px-1.5 py-0.5 text-muted hover:bg-side hover:text-ink">
-                        ×
+                      <button type="button" onClick={() => guide.toggle(id)} className="shrink-0 rounded-full border border-control-border px-3 py-1 text-[13px] font-medium text-ink hover:bg-none-tint">
+                        Remove
+                      </button>
+                    </li>
+                  ))}
+                  {guide.propias.map((q, i) => (
+                    <li key={q} className="flex items-center gap-3 px-4 py-3">
+                      <span className={`${num} text-muted`}>{inGuide.length + i + 1}.</span>
+                      <span className="flex-1 text-ink">
+                        {q} <span className="text-muted">· yours</span>
+                      </span>
+                      <button type="button" onClick={() => guide.quitar(q)} className="shrink-0 rounded-full border border-control-border px-3 py-1 text-[13px] font-medium text-ink hover:bg-none-tint">
+                        Remove
                       </button>
                     </li>
                   ))}
@@ -411,26 +465,36 @@ function Profile({
               )}
 
               {restQuestions.length > 0 && (
-                <details className="text-[13px]">
-                  <summary className="cursor-pointer text-accent hover:underline">
-                    Show {restQuestions.length} suggested question{restQuestions.length === 1 ? "" : "s"}
-                  </summary>
-                  <ul className="mt-2 divide-y divide-rule border-t border-rule">
+                <div>
+                  <h3 className="mb-2 text-[15px] font-semibold text-ink">
+                    Suggested from the CV check <span className="font-normal text-muted">{restQuestions.length}</span>
+                  </h3>
+                  <ul className="divide-y divide-rule rounded-control border border-rule text-[15px]">
                     {restQuestions.map((id) => (
-                      <li key={id} className="flex items-start gap-2 py-2">
-                        <Marca tono={TONO[checks[id].status]} className="mt-1.5 h-2 w-2" />
+                      <li key={id} className="flex items-center gap-3 px-4 py-3">
+                        <Marca tono={TONO[checks[id].status]} className="h-2 w-2" />
                         <button type="button" onClick={() => select(id)} className="flex-1 text-left text-muted hover:text-ink">
                           {checks[id].question}
                         </button>
-                        <button type="button" onClick={() => guide.toggle(id)} className="shrink-0 rounded-full px-2.5 py-0.5 text-[12px] font-medium text-ink shadow-btn hover:bg-side">
+                        <button type="button" onClick={() => guide.toggle(id)} className="shrink-0 rounded-full bg-ink px-3.5 py-1.5 text-[13px] font-semibold text-paper hover:bg-accent-hover">
                           + Add
                         </button>
                       </li>
                     ))}
                   </ul>
-                </details>
+                </div>
               )}
+
+              <div className="sticky -bottom-6 -mb-6 flex flex-wrap items-center justify-end gap-2 border-t border-rule bg-surface py-4 sm:-bottom-8 sm:-mb-8">
+                <button type="button" onClick={copyGuide} disabled={nPreguntas === 0} className={btn2}>
+                  {copied ? "Copied" : "Copy the list"}
+                </button>
+                <button type="button" onClick={() => setSoloPreguntas(true)} disabled={nPreguntas === 0} title="Print only the questions, or save them as PDF" className={btn1}>
+                  Print the questions
+                </button>
+              </div>
           </section>
+          </div>
         )}
         <button
           type="button"
@@ -439,7 +503,7 @@ function Profile({
           aria-controls="guia-entrevista"
           className={`${btn1} shadow-pop`}
         >
-          Interview guide <span className={`${num} font-medium`}>{inGuide.length}</span>
+          Interview questions <span className={`${num} font-medium`}>{nPreguntas}</span>
         </button>
       </div>
 
@@ -460,7 +524,7 @@ function Profile({
         </Cajon>
       )}
 
-      <Informe perfil={perfil} guia={guide.picked} />
+      <Informe perfil={perfil} guia={guide.picked} propias={guide.propias} soloPreguntas={soloPreguntas} />
     </div>
   );
 }
@@ -526,7 +590,12 @@ function AppHeader({
   onFlujo,
   flujoAbierto,
   flujo,
+  nPreguntas,
+  onGuia,
 }: {
+  /** The interview questions picked so far, and how to open them. */
+  nPreguntas: number;
+  onGuia: () => void;
   migas?: Miga[];
   decision: ReturnType<ReturnType<typeof useDecisions>["getDecision"]>;
   onDecision?: (next: ReturnType<ReturnType<typeof useDecisions>["getDecision"]>) => void;
@@ -564,9 +633,14 @@ function AppHeader({
             {job.company} › {job.role} › {candidate.name}
           </p>
         )}
-        <button type="button" onClick={() => window.print()} title="Print the verification report, or save it as PDF" className={btn2}>
-          Export PDF
-        </button>
+        <span className="flex flex-wrap items-center gap-2">
+          <button type="button" onClick={onGuia} title="Pick, write and print the questions for the interview" className={btn2}>
+            Interview questions <span className={`${num} text-muted`}>{nPreguntas}</span>
+          </button>
+          <button type="button" onClick={() => window.print()} title="Print the verification report, or save it as PDF" className={btn2}>
+            Export PDF
+          </button>
+        </span>
       </div>
 
       <div className="flex flex-wrap items-end justify-between gap-x-10 gap-y-5">
@@ -829,11 +903,11 @@ function AskRow({ id, guide }: { id: string; guide: Guide }) {
       <button
         onClick={() => guide.toggle(id)}
         aria-pressed={on}
-        aria-label={on ? "Remove from interview guide" : "Add to interview guide"}
+        aria-label={on ? "Remove from the interview questions" : "Add to the interview questions"}
         title={on ? "In your interview guide. Click to remove" : "Add to interview guide"}
         className={`inline-flex h-9 shrink-0 items-center justify-center rounded-control px-3 text-[12.5px] font-semibold transition-colors duration-[120ms] ${on ? "bg-ink text-paper hover:bg-accent-hover" : "border border-control-border text-ink hover:bg-side"}`}
       >
-        {on ? "✓ In guide" : "+ Add"}
+        {on ? "✓ In your questions" : "+ Add to interview"}
       </button>
     </div>
   );
