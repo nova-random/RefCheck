@@ -334,3 +334,5 @@ sup.src { font-size: .55em; color: var(--muted); font-weight: 400; vertical-alig
 
 /* 3 · Voices: the words the talk leans on, in the risk red */
 .quote blockquote em { font-style: normal; color: var(--risk); }
+
+.pnote + .pnote { margin-top: 10px; }

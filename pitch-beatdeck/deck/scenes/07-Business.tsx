@@ -42,6 +42,9 @@ function Business_() {
             ))}
           </Step>
           <Step on={here} delay={460} as="p" className="pnote">
+            <strong>Or pay as you go: €9 a CV</strong>, no commitment. A plan pays off from 11 CVs a month.
+          </Step>
+          <Step on={here} delay={520} as="p" className="pnote">
             <strong>30% off any plan</strong> for employers that share their staff records. Shared records settle more lines by code, so each check costs us less and is more accurate.
           </Step>
         </div>
