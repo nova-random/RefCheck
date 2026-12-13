@@ -1,4 +1,4 @@
--- Fast check: positions, their candidates and the company using the app.
+-- RefCheck: positions, their candidates and the company using the app.
 -- Each row keeps the app's whole object in `datos` (so nothing is lost when the app adds fields);
 -- the other columns repeat what's useful to read and filter in the Supabase dashboard.
 -- Only the server touches these tables, with the service role key: RLS is on with no policies,

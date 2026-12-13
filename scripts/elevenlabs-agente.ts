@@ -1,5 +1,5 @@
 // Creates the ElevenLabs agent that talks to witnesses (voice or chat) and prints its id; with
-// ELEVENLABS_AGENT_ID already set, updates that agent's prompt instead.
+// ELEVENLABS_AGENT_ID already set, updates that agent's name and prompt instead.
 //   ELEVENLABS_API_KEY=... npx tsx scripts/elevenlabs-agente.ts [es|en]
 // Then set ELEVENLABS_AGENT_ID (and the key) in .env.local and in Vercel.
 // The {{variables}} are filled per conversation by /api/witness/session; the client tool
@@ -108,12 +108,16 @@ async function api<T>(ruta: string, cuerpo: unknown): Promise<T> {
   return (await res.json()) as T;
 }
 
-/** With ELEVENLABS_AGENT_ID set, updates that agent's prompt and greeting instead of creating a new one. */
+/** The agent's name in ElevenLabs. Only the team sees it; referees hear the name the prompt gives. */
+const NOMBRE = `RefCheck · witness (${idioma})`;
+
+/** With ELEVENLABS_AGENT_ID set, updates that agent's name, prompt and greeting instead of creating a new one. */
 async function actualizar(id: string) {
   const res = await fetch(`${API}/agents/${id}`, {
     method: "PATCH",
     headers: { "xi-api-key": CLAVE!, "Content-Type": "application/json" },
     body: JSON.stringify({
+      name: NOMBRE,
       platform_settings: { overrides: { conversation_config_override: { conversation: { text_only: true }, agent: { language: true } } } },
       conversation_config: { agent: { first_message: PRIMER, language: idioma, prompt: { prompt: PROMPT, temperature: TEMPERATURA, built_in_tools: COLGAR } }, turn: TURNO, vad: VAD, tts: { voice_id: VOZ.es, ...VOZ_AJUSTES }, language_presets: PRESETS },
     }),
@@ -125,7 +129,7 @@ async function actualizar(id: string) {
 async function main() {
   if (process.env.ELEVENLABS_AGENT_ID) return actualizar(process.env.ELEVENLABS_AGENT_ID);
   const agente = (extra: Record<string, unknown>) => ({
-    name: `RefCheck · witness (${idioma})`,
+    name: NOMBRE,
     // One agent for both ways of answering: a voice call, or a written chat (the page starts the session as
     // text-only). Both need a signed URL, so nobody can talk to the agent without a witness link.
     platform_settings: {

@@ -30,7 +30,7 @@ import {
   VEREDICTO,
 } from "./informe-texto";
 import { estadoCandidato, estadoPuesto } from "./estado-mcp";
-import { MIME_VISTA, URI_VISTA, VISTA_HTML } from "./mcp-vista";
+import { MIME_VISTA, URI_VISTA, URI_VISTA_ANTERIOR, VISTA_HTML } from "./mcp-vista";
 import { pdfCandidato } from "./informe-candidato";
 import { posicionSimulada } from "./positions";
 import { listar } from "./store";
@@ -93,12 +93,13 @@ export function crearServidor({ origen }: { origen: string }) {
   // Chats that support MCP Apps draw the tool's result with this view; ChatGPT reads the same template key.
   const conVista = { ui: { resourceUri: URI_VISTA }, "openai/outputTemplate": URI_VISTA } as const;
 
-  server.registerResource(
-    "status-view",
-    URI_VISTA,
-    { title: "Validation status", description: "Draws a job's or a candidate's validation status in the chat.", mimeType: MIME_VISTA },
-    async (uri) => ({ contents: [{ uri: uri.href, mimeType: MIME_VISTA, text: VISTA_HTML, _meta: { ui: { prefersBorder: true } } }] }),
-  );
+  for (const [nombre, uriVista] of [["status-view", URI_VISTA], ["status-view-fast-check", URI_VISTA_ANTERIOR]] as const)
+    server.registerResource(
+      nombre,
+      uriVista,
+      { title: "Validation status", description: "Draws a job's or a candidate's validation status in the chat.", mimeType: MIME_VISTA },
+      async (uri) => ({ contents: [{ uri: uri.href, mimeType: MIME_VISTA, text: VISTA_HTML, _meta: { ui: { prefersBorder: true } } }] }),
+    );
 
   server.registerTool(
     "get_overview",

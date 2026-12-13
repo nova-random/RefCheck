@@ -166,10 +166,10 @@ function ConClave({ url, alCrear }: { url: string; alCrear: (c: Clave) => void }
       <div className="flex flex-col gap-2">
         <div className="flex items-center justify-between gap-3">
           <span className="text-[13px] font-semibold text-muted">{cliente.donde}</span>
-          <BotonCopiar valor={cliente.config(url, nueva ?? "fc_YOUR_KEY")} texto="Copy" />
+          <BotonCopiar valor={cliente.config(url, nueva ?? "rc_YOUR_KEY")} texto="Copy" />
         </div>
         <pre className={`${num} overflow-x-auto whitespace-pre-wrap break-all rounded-control border border-rule bg-paper p-3 text-[13px] leading-relaxed text-ink`}>
-          {cliente.config(url, nueva ?? "fc_YOUR_KEY")}
+          {cliente.config(url, nueva ?? "rc_YOUR_KEY")}
         </pre>
       </div>
     </div>

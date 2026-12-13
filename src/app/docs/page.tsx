@@ -50,7 +50,7 @@ export default function Docs() {
           </li>
           <li>
             <strong className="font-semibold">A personal key, for everything else.</strong> Signed in, open <Link className={enlaceTexto} href="/connect">Connect AI</Link>{" "}
-            and create a key. It starts with <code className={c}>fc_</code> and is shown once.
+            and create a key. It starts with <code className={c}>rc_</code> and is shown once.
           </li>
         </ul>
         <p>

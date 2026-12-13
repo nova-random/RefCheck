@@ -11,7 +11,7 @@ export function GET(request: Request) {
 ## Use RefCheck from an AI assistant
 
 - [Docs](${o}/docs): endpoint, authentication, tools and example requests
-- [MCP server](${o}${MCP.ruta}): Streamable HTTP. Sign in with OAuth, or send a personal key from Connect AI as \`Authorization: Bearer fc_…\`
+- [MCP server](${o}${MCP.ruta}): Streamable HTTP. Sign in with OAuth, or send a personal key from Connect AI as \`Authorization: Bearer rc_…\`
 - [MCP server card](${o}/.well-known/mcp/server-card.json): name, transport and endpoint of the MCP server
 - [OpenAPI](${o}/openapi.json): the MCP endpoint described as an HTTP API
 - [OAuth protected resource metadata](${o}/.well-known/oauth-protected-resource): how an MCP client signs the recruiter in
