@@ -17,7 +17,7 @@ export async function POST(request: Request) {
   if (!f.code || !f.client_id || !f.redirect_uri || !f.code_verifier) return fallo("invalid_request", "code, client_id, redirect_uri and code_verifier are required.");
   try {
     const token = await canjearCodigo({ codigo: f.code, clientId: f.client_id, redirectUri: f.redirect_uri, verifier: f.code_verifier });
-    return Response.json({ access_token: token, token_type: "Bearer", scope: "fastcheck" }, { headers: { ...CORS, "Cache-Control": "no-store" } });
+    return Response.json({ access_token: token, token_type: "Bearer", scope: "refcheck" }, { headers: { ...CORS, "Cache-Control": "no-store" } });
   } catch (e) {
     if (e instanceof ErrorOAuth) return fallo(e.codigo, e.message);
     return fallo("server_error", "Couldn't issue the token. Try again.", 500);

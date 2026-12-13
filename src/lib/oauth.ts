@@ -37,7 +37,7 @@ export function metadatosServidor(origen: string) {
     grant_types_supported: ["authorization_code"],
     code_challenge_methods_supported: ["S256"],
     token_endpoint_auth_methods_supported: ["none"],
-    scopes_supported: ["fastcheck"],
+    scopes_supported: ["refcheck"],
     service_documentation: `${origen}/docs`,
   };
 }
@@ -48,7 +48,7 @@ export function metadatosRecurso(origen: string) {
     resource: `${origen}/api/mcp`,
     authorization_servers: [origen],
     bearer_methods_supported: ["header"],
-    scopes_supported: ["fastcheck"],
+    scopes_supported: ["refcheck"],
     resource_name: "RefCheck",
   };
 }

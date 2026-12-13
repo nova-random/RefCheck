@@ -1,5 +1,5 @@
 // /api/mcp — the RefCheck MCP server (Streamable HTTP, stateless: one server per request).
-// Authorization: Bearer fc_… — a personal key made in "Connect AI" (/connect). The request runs with
+// Authorization: Bearer rc_… — a personal key made in "Connect AI" (/connect). The request runs with
 // a session of the key's owner, so RLS shows it only that person's company. See lib/mcp-server.ts.
 import { WebStandardStreamableHTTPServerTransport } from "@modelcontextprotocol/sdk/server/webStandardStreamableHttp.js";
 import { conToken, hayCuentas } from "@/lib/auth";
@@ -27,7 +27,7 @@ const rechazo = (request: Request, status: number, mensaje: string) =>
 async function manejar(request: Request) {
   if (!hayCuentas) return rechazo(request, 503, "This RefCheck has no accounts configured.");
   const clave = request.headers.get("authorization")?.match(/^Bearer\s+(\S+)$/i)?.[1];
-  if (!clave) return rechazo(request, 401, "Sign in to RefCheck to connect (OAuth), or send a key from Connect AI as 'Authorization: Bearer fc_…'.");
+  if (!clave) return rechazo(request, 401, "Sign in to RefCheck to connect (OAuth), or send a key from Connect AI as 'Authorization: Bearer rc_…'.");
   let token: string | null;
   try {
     token = await sesionDeClave(clave);

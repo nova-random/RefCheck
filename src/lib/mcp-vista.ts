@@ -4,7 +4,9 @@
 // as window.openai.toolOutput. Colours mirror the tokens in app/globals.css, with a dark set for dark chats.
 // Spec: https://github.com/modelcontextprotocol/ext-apps/blob/main/specification/2026-01-26/apps.mdx
 
-export const URI_VISTA = "ui://fast-check/status-v1.html";
+export const URI_VISTA = "ui://refcheck/status-v1.html";
+/** The view's address before the rename to RefCheck: chats that listed the tools back then still ask for it. */
+export const URI_VISTA_ANTERIOR = "ui://fast-check/status-v1.html";
 export const MIME_VISTA = "text/html;profile=mcp-app";
 
 const CSS = String.raw`

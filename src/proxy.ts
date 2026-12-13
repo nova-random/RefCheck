@@ -6,7 +6,7 @@ import { NextResponse, type NextRequest } from "next/server";
 import { COOKIE_ACCESO, COOKIE_REFRESCO, INICIO, cookiesDeSesion, hayCuentas, leerToken, refrescar, rolDe, rutaPermitida } from "@/lib/auth";
 
 // The witness arrives from an e-mail link and has no account.
-// /api/mcp checks its own key (Authorization: Bearer fc_…) instead of the session cookie; the OAuth
+// /api/mcp checks its own key (Authorization: Bearer rc_…) instead of the session cookie; the OAuth
 // metadata, registration and token endpoints are for MCP clients, which have no session either.
 // robots.txt, sitemap.xml, llms.txt, openapi.json and the rest of /.well-known/ are for crawlers and agents.
 // The landing and the pages its footer links are for everyone, signed in or not, whatever the role.

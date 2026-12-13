@@ -1,4 +1,5 @@
-// Personal keys for the MCP server (/api/mcp). A key is `fc_` + 32 random bytes; only its SHA-256 is stored
+// Personal keys for the MCP server (/api/mcp). A key is `rc_` + 32 random bytes (`fc_` in keys made before the
+// rename to RefCheck, which still work); only its SHA-256 is stored
 // (table mcp_keys, migration 0005). To answer an MCP request the server looks the hash up with the service
 // role, then opens a normal Supabase session for that same user (magic link generated and verified on the
 // server, nothing is e-mailed), so every query still goes through RLS and sees only that user's company.
@@ -9,7 +10,7 @@ const URL_SB = process.env.SUPABASE_URL?.replace(/\/$/, "");
 const PUBLICA = process.env.SUPABASE_PUBLISHABLE_KEY;
 const SECRETA = process.env.SUPABASE_SERVICE_ROLE_KEY;
 
-export const nuevaClave = () => `fc_${randomBytes(32).toString("base64url")}`;
+export const nuevaClave = () => `rc_${randomBytes(32).toString("base64url")}`;
 export const hashClave = (clave: string) => createHash("sha256").update(clave).digest("hex");
 /** What the app shows to tell keys apart: the first characters, never the whole key. */
 export const prefijoClave = (clave: string) => `${clave.slice(0, 7)}…`;
@@ -52,7 +53,7 @@ const sesiones = new Map<string, { token: string; caduca: number }>();
 
 /** The access token to use for an MCP request carrying this key, or null if the key isn't valid. */
 export async function sesionDeClave(clave: string): Promise<string | null> {
-  if (!hayCuentas || !/^fc_[\w-]{20,}$/.test(clave)) return null;
+  if (!hayCuentas || !/^(?:rc|fc)_[\w-]{20,}$/.test(clave)) return null;
   const [fila] = await json<{ id: string; user_id: string; usada: string | null }[]>(
     await fetch(`${URL_SB}/rest/v1/mcp_keys?select=id,user_id,usada&hash=eq.${hashClave(clave)}`, { headers: admin(), cache: "no-store" }),
     "key",

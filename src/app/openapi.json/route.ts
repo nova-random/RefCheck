@@ -16,7 +16,7 @@ export function GET(request: Request) {
     },
     externalDocs: { description: "How to connect, with examples", url: `${o}/docs` },
     servers: [{ url: o }],
-    security: [{ oauth: ["fastcheck"] }, { key: [] }],
+    security: [{ oauth: ["refcheck"] }, { key: [] }],
     paths: {
       [MCP.ruta]: {
         post: {
@@ -44,9 +44,9 @@ export function GET(request: Request) {
         oauth: {
           type: "oauth2",
           description: "OAuth 2.1 with PKCE and dynamic client registration.",
-          flows: { authorizationCode: { authorizationUrl: `${o}/oauth/authorize`, tokenUrl: `${o}/api/oauth/token`, scopes: { fastcheck: "Read and add the company's jobs and candidates" } } },
+          flows: { authorizationCode: { authorizationUrl: `${o}/oauth/authorize`, tokenUrl: `${o}/api/oauth/token`, scopes: { refcheck: "Read and add the company's jobs and candidates" } } },
         },
-        key: { type: "http", scheme: "bearer", description: "A personal key (fc_…) created in Connect AI." },
+        key: { type: "http", scheme: "bearer", description: "A personal key (rc_…) created in Connect AI." },
       },
       schemas: {
         JsonRpcRequest: {

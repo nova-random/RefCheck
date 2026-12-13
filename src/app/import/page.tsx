@@ -40,6 +40,39 @@ interface ResultadoPlataforma {
   total: number;
   encontradas: number;
   error: string | null;
+  /** When it was read, if it comes from an earlier read of the same account. */
+  guardada?: string;
+}
+
+/** "2 hours ago", for a read that was kept. */
+function hace(iso: string): string {
+  const min = Math.max(0, Math.round((Date.now() - Date.parse(iso)) / 60_000));
+  if (min < 1) return "just now";
+  if (min < 60) return `${min} min ago`;
+  const h = Math.round(min / 60);
+  if (h < 24) return `${h} ${h === 1 ? "hour" : "hours"} ago`;
+  const d = Math.round(h / 24);
+  return `${d} ${d === 1 ? "day" : "days"} ago`;
+}
+
+interface Encontradas {
+  ofertas: OfertaAgrupada[];
+  total: number;
+  resultados: ResultadoPlataforma[];
+}
+
+/**
+ * The postings published on those accounts. A read that was kept answers at once; it still takes 3 to 4
+ * seconds, so the list does not just flash in.
+ */
+async function buscarOfertas(plataformas: { plataforma: FuentePosicion; cuenta?: string }[], releer: boolean): Promise<Encontradas> {
+  const inicio = Date.now();
+  const d = await api<Encontradas>("/api/import", { method: "POST", json: { plataformas, releer } });
+  if (d.resultados.some((r) => r.guardada)) {
+    const falta = 3000 + Math.random() * 1000 - (Date.now() - inicio);
+    if (falta > 0) await new Promise((r) => setTimeout(r, falta));
+  }
+  return d;
 }
 
 /** Reads the requirements of freshly imported positions, a few at a time, without blocking navigation. */
@@ -188,16 +221,16 @@ function DesdePlataforma() {
     });
   }
 
-  async function buscar(e: React.FormEvent) {
-    e.preventDefault();
+  async function buscar(e?: React.FormEvent, releer = false) {
+    e?.preventDefault();
     setBuscando(true);
     setError(null);
     setOfertas(null);
     try {
-      const d = await api<{ ofertas: OfertaAgrupada[]; total: number; resultados: ResultadoPlataforma[] }>("/api/import", {
-        method: "POST",
-        json: { plataformas: listas.map((p) => ({ plataforma: p.id, cuenta: cuentas[p.id] })) },
-      });
+      const d = await buscarOfertas(
+        listas.map((p) => ({ plataforma: p.id, cuenta: cuentas[p.id] })),
+        releer,
+      );
       setOfertas(d.ofertas);
       setResultados(d.resultados);
       setTotal(d.total);
@@ -318,8 +351,16 @@ function DesdePlataforma() {
                 <li key={r.plataforma} className={r.error ? "text-risk" : "text-muted"}>
                   <span className="font-semibold">{NOMBRE[r.plataforma]}</span>:{" "}
                   {r.error ?? `${r.encontradas} ${r.encontradas === 1 ? "posting" : "postings"}${r.modo === "simulado" ? " (simulated)" : ""}`}
+                  {r.guardada && !r.error ? `, read ${hace(r.guardada)}` : ""}
                 </li>
               ))}
+              {resultados.some((r) => r.guardada) && (
+                <li>
+                  <button type="button" onClick={() => buscar(undefined, true)} className={enlace}>
+                    Read again
+                  </button>
+                </li>
+              )}
             </ul>
           </div>
           {ofertas.length === 0 ? (
