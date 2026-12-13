@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 import { Scene, useScene } from 'beatdeck';
 import { Step, Top } from '../parts';
+import { Beads, useLoop, type BeadRun } from './04-Beads';
 
 /**
  * The engine drawn like the app draws it (FlujoVerificacion: a canvas of steps with the claims travelling between
@@ -28,12 +29,14 @@ function Node({ icons, title, children, note, on, delay }: { icons: ReactNode; t
   );
 }
 
-const Edge = ({ label, on, delay }: { label: string; on: boolean; delay: number }) => (
-  <Step on={on} delay={delay} className="edge"><span className="pill">{label}</span></Step>
+const Edge = ({ label, on, delay, run, t }: { label: string; on: boolean; delay: number; run: BeadRun; t: number | null }) => (
+  <Step on={on} delay={delay} className="edge"><span className="pill">{label}</span><Beads run={run} t={t} /></Step>
 );
 
 function Solution_() {
   const { here, b } = useScene();
+  // The claims flow between the steps for as long as the scene is up.
+  const t = useLoop(here);
   return (
     <section className="slide s-solution">
       <Top right="2 · Solution" />
@@ -44,18 +47,18 @@ function Solution_() {
 
       <div className="canvas">
         <Node on={here} delay={420} icons={ICON.cv} title="CV read" note="Critical ones marked">Claude reads the CV into claims, one per checkable fact.</Node>
-        <Edge on={here} delay={560} label="all" />
+        <Edge on={here} delay={560} label="all" run="all" t={t} />
         <Node on={here} delay={640} icons={ICON.code} title="Our records" note="Code, no AI">Every claim against employer records and public registries.</Node>
-        <Edge on={here} delay={780} label="unsettled" />
+        <Edge on={here} delay={780} label="unsettled" run="unsettled" t={t} />
         <Step on={here} delay={860} className="agent">
           <p className="agent-tag"><span className="dot" />RefCheck agent · works on its own</p>
           <div className="agent-row">
             <Node on={here} delay={900} icons={<>{ICON.web}{ICON.net}</>} title="Verification" note="Keeps every source">Searches the web and the Nova network for evidence.</Node>
-            <Edge on={here} delay={1040} label="still open" />
+            <Edge on={here} delay={1040} label="still open" run="open" t={t} />
             <Node on={here} delay={1120} icons={ICON.chat} title="Referees" note="Never the current employer">Finds people who worked with them and asks, by chat or voice.</Node>
           </div>
         </Step>
-        <Edge on={here} delay={1260} label="all" />
+        <Edge on={here} delay={1260} label="all" run="result" t={t} />
         <Step on={here} delay={1340} className="node result">
           <span className="chip"><span className="dot" /></span>
           <p className="t">Result</p>

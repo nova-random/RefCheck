@@ -244,6 +244,45 @@ sup.src { font-size: .55em; color: var(--muted); font-weight: 400; vertical-alig
 .mrow.tot .mv { font-weight: 600; font-size: 32px; color: var(--ok); }
 .s-business .cost-grid { margin-top: 32px; }
 
+/* 2.3 and 2.4 · the flood and why the check waits: layers in the same place under the headline */
+.problem-body { position: relative; }
+.problem-layer { position: absolute; inset: 64px 0 auto 0; }
+.why { display: grid; grid-template-columns: 1.15fr 1fr; gap: 32px; }
+.why .panel { padding: 40px 48px; height: 560px; box-sizing: border-box; display: flex; flex-direction: column; }
+.why .col-text { font-size: 28px; line-height: 1.4; }
+.mirror { display: grid; grid-template-columns: 1fr 1fr; gap: 28px; margin-top: auto; }
+.sheet { position: relative; background: var(--surface); border-radius: 14px; padding: 22px 24px; box-shadow: 0 0 0 1px var(--rule), 0 8px 24px -12px rgba(0,0,0,.18); height: 300px; box-sizing: border-box; }
+.sheet.ghost { position: absolute; inset: 0; }
+.sheet-label { font-size: 18px; color: var(--muted); }
+.sheet-title { font-size: 22px; font-weight: 600; margin: 2px 0 12px !important; letter-spacing: -0.01em; }
+.sheet-line { font-size: 21px; line-height: 1.2; height: 38px; }
+.sheet-line mark { color: var(--ink); border-radius: 4px; padding: 2px 4px; margin-left: -4px; }
+.pile { position: relative; }
+.pile-note { position: absolute; right: 0; bottom: -36px; font-size: 20px; color: var(--muted); }
+.stages { position: relative; list-style: none; margin-top: auto !important; border-top: 1px solid var(--rule); }
+.stages li { display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid var(--rule); font-size: 26px; }
+.stages .stage-name { font-weight: 600; }
+.stages .stage-state { font-size: 22px; font-weight: 400; transition: opacity 200ms ease; }
+.stages .stage-state::before { width: 10px; height: 10px; }
+.stages .check-pill { position: absolute; top: 0; right: 0; height: 64px; border: 0 !important; }
+.check-pill .state { height: 46px; padding: 0 20px; border-radius: 999px; background: var(--surface); box-shadow: 0 0 0 1px var(--hair-strong); font-size: 22px; color: var(--ink); white-space: nowrap; }
+.check-pill .state::before { width: 10px; height: 10px; }
+.check-pill .state.risk { color: var(--risk); }
+
+/* 2.3 · Now: CVs flood the stage while the figure counts up over them */
+.flood { position: relative; height: 560px; }
+.mini-cv { position: absolute; width: 95px; height: 126px; box-sizing: border-box; padding: 11px 10px; background: var(--surface); border-radius: 7px; box-shadow: 0 0 0 1px var(--rule), 0 6px 14px -8px rgba(0,0,0,.2); display: flex; flex-direction: column; gap: 7px; }
+.mini-cv i { display: block; height: 5px; border-radius: 3px; background: var(--side); }
+.mini-cv i.n { width: 58%; height: 7px; background: var(--ink); opacity: .85; }
+.mini-cv i.r { width: 36%; height: 5px; background: var(--muted); opacity: .45; margin-bottom: 3px; }
+.flood-card { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); padding: 40px 56px 44px; background: var(--surface); border-radius: 18px; box-shadow: 0 24px 60px -16px rgba(0,0,0,.28), 0 0 0 1px rgba(0,0,0,.06); }
+.flood-card .state { font-size: 26px; margin-bottom: 18px; }
+.flood-card .figure { margin-bottom: 0; }
+.flood-card .unit { max-width: none; white-space: nowrap; }
+
+/* 4 · Solution: one bead per claim travelling along a connection, as in the app's checking flow */
+:root { --review: #9A5B00; }
+.bead { position: absolute; top: 50%; width: 14px; height: 14px; margin-top: -7px; border-radius: 50%; border: 2px solid var(--surface); box-sizing: border-box; pointer-events: none; z-index: 1; }
 .mstrip { font-size: 21px; white-space: nowrap; }
 .mstrip p + p + p { padding-left: 40px; border-left: 1px solid #48484A; }
 

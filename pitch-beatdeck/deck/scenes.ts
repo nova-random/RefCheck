@@ -19,9 +19,8 @@ export const SCENES: SceneDef[] = [
     beats: [
       { name: 'every CV looks perfect', ref: 'slide 2' },
       { name: 'nobody checks', ref: 'slide 2', source: 'Nobody checks them until the last round.', note: 'Reworded on 13.12: CVs are screened early, but whether they are true is not checked until the end.' },
-      { name: 'then', ref: 'slide 2', source: 'A manageable pile; the recruiter phoned a former boss.' },
-      { name: 'now: 11,000', auto: true, ref: 'slide 2', source: '11,000 applications a minute on LinkedIn, up 45% in a year (NYT, 21.06.2025).', note: 'The figure counts up by itself. Wait for it.' },
-      { name: 'why the check waits', ref: 'slide 2', source: 'Each CV matches the job ad, word for word. The check waits for the final interviews.' },
+      { name: 'now: 11,000', auto: true, ref: 'slide 2 · problem video (13.12)', source: '11,000 applications a minute on LinkedIn, up 45% in a year (NYT, 21.06.2025).', note: 'CVs flood the stage while the figure counts up, about 3 s. Wait for it. The "then" beat was cut on 13.12.' },
+      { name: 'why the check waits', auto: true, ref: 'slide 2 · problem video (13.12)', source: 'Each CV matches the job ad, word for word. The check waits for the final interviews.', note: 'Plays by itself for about 6 s: a CV copies the ad line by line, then the reference check slides down to the final round. Let it land.' },
     ],
   },
   {
@@ -36,8 +35,8 @@ export const SCENES: SceneDef[] = [
   {
     id: '04', title: 'SOLUTION',
     beats: [
-      { name: 'the flow, as the app draws it', ref: 'slide 3 · app: FlujoVerificacion', source: 'CV read into claims; our records by code (employer records, public registries); a verification agent on the web and the Nova network for what the records could not settle, keeping every source; critical claims still open go to people who worked with the candidate, never the current company, by chat or voice; result.', note: 'Point at the blue frame: those two steps are the RefCheck agent, on its own.' },
-      { name: 'what that buys', ref: 'slide 3', source: 'A first verdict in about 15 seconds, not 2 to 5 days per finalist. A verdict for every line, the record behind it, and who can confirm it.', note: 'Nobody chases referees; every verdict carries its evidence.' },
+      { name: 'the flow, as the app draws it', auto: true, ref: 'slide 3 · app: FlujoVerificacion', source: 'CV read into claims; our records by code (employer records, public registries); a verification agent on the web and the Nova network for what the records could not settle, keeping every source; critical claims still open go to people who worked with the candidate, never the current company, by chat or voice; result.', note: 'Point at the blue frame: those two steps are the RefCheck agent, on its own. The dots are claims of one sample CV, on a loop (as on the candidate page): no need to wait for them.' },
+      { name: 'what that buys', auto: true, ref: 'slide 3', source: 'A first verdict in about 15 seconds, not 2 to 5 days per finalist. A verdict for every line, the record behind it, and who can confirm it.', note: 'Nobody chases referees; every verdict carries its evidence.' },
     ],
   },
   {
