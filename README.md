@@ -2,6 +2,8 @@
 
 Check a CV against the professional network in seconds and know who to ask.
 
+![A CV checked line by line: the RefCheck database, RefCheck agents asking official registers, and a call to a former colleague for the claim no record settles](docs/refcheck-flow.gif)
+
 1. **Claude reads the CV** (PDF or text) and extracts what it claims: companies, roles, dates and years of experience (`src/lib/claude.ts`).
 2. **A deterministic check cross-references it with Nova's data** (`src/lib/checks.ts`), with no AI, and every finding cites the row that backs it:
    - does the company exist in the registry?
@@ -11,8 +13,6 @@ Check a CV against the professional network in seconds and know who to ask.
 3. **Claude writes the report**: summary, risks, interview questions and a short message asking the closest referee for confirmation.
 
 ## Video
-
-[![RefCheck promo video](docs/pitch/refcheck-video-poster.jpg)](docs/pitch/refcheck-video.mp4)
 
 [Watch the promo video](docs/pitch/refcheck-video.mp4) (92 s): the problem, how jobs are added, the sources each CV line is checked against, the detail of one line, many CVs being checked at once, and Claude answering "How are the CV checks going?" with the RefCheck MCP.
 
