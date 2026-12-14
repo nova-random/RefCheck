@@ -1,5 +1,11 @@
 # RefCheck
 
+[![Live demo](https://img.shields.io/badge/demo-live-2ea44f)](https://random-rosy-five.vercel.app)
+[![MCP server](https://img.shields.io/badge/MCP-server-6e56cf)](#use-it-from-your-ai-assistant)
+[![Built with Claude](https://img.shields.io/badge/built%20with-Claude-d97757)](https://www.anthropic.com/claude)
+[![Next.js](https://img.shields.io/badge/Next.js-16-000000?logo=nextdotjs)](https://nextjs.org)
+[![License: proprietary](https://img.shields.io/badge/license-proprietary-lightgrey)](LICENSE)
+
 Know which CV lines hold up, and who can confirm the rest.
 
 **[Live demo](https://random-rosy-five.vercel.app)** · [Pitch video (92 s)](docs/pitch/refcheck-video.mp4)
@@ -22,7 +28,26 @@ Each line of the CV goes to the source that can settle it, cheapest first:
 4. **A reference.** What no record settles, only someone who was there can. RefCheck finds people who worked with the candidate at the same company and time, a second agent looks them up in Nova Recruiter for their email, and RefCheck drafts a short question for the recruiter to approve, emails it through Resend, and can hold the conversation by voice with an ElevenLabs agent (`src/lib/correo.ts`, `src/lib/elevenlabs.ts`).
 5. **The report.** Claude writes a summary, the risks and the questions to ask in the interview. It can be exported as a PDF.
 
-Recruiters can work from the web app or from their own AI assistant: RefCheck is also an **MCP server** (`/api/mcp`) with tools to add jobs, add CVs and ask how the checks are going.
+## Use it from your AI assistant
+
+RefCheck is also an MCP server, so recruiters can work from Claude, ChatGPT, Cursor or VS Code instead of the web app: "How are the CV checks going?", "Add this CV to the backend job", "Send me Rafael's report as a PDF".
+
+```
+https://random-rosy-five.vercel.app/api/mcp
+```
+
+- **OAuth**, for assistants that support it: the assistant registers itself, sends the recruiter to sign in and gets its token (OAuth 2.1 with PKCE and dynamic client registration).
+- **A personal key** for everything else: create one in *Connect AI* in the app. It starts with `rc_`, is shown once, and goes in `Authorization: Bearer`.
+
+Either way, requests run as that recruiter and only see their own company's jobs and candidates. Keys and connected assistants can be revoked from *Connect AI*.
+
+| | Tools |
+|---|---|
+| See where hiring stands | `get_overview`, `list_candidates`, `get_candidate`, `get_job_status`, `get_report_pdf` |
+| Add jobs | `list_jobs`, `create_job` (from a posting's text or link), `import_jobs` (from an ATS or InfoJobs) |
+| Check CVs | `add_candidate` (add a CV to a job and verify it), `check_cv` (verify once, without saving) |
+
+The full reference, with a `curl` session, is at [/docs](https://random-rosy-five.vercel.app/docs).
 
 ## Technical decisions
 
