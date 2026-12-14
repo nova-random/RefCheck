@@ -1,51 +1,88 @@
 # RefCheck
 
-Check a CV against the professional network in seconds and know who to ask.
+Know which CV lines hold up, and who can confirm the rest.
 
-![A CV checked line by line: the RefCheck database, RefCheck agents asking official registers, and a call to a former colleague for the claim no record settles](docs/refcheck-flow.gif)
+**[Live demo](https://random-rosy-five.vercel.app)** · [Pitch video (92 s)](docs/pitch/refcheck-video.mp4)
 
-1. **Claude reads the CV** (PDF or text) and extracts what it claims: companies, roles, dates and years of experience (`src/lib/claude.ts`).
-2. **A deterministic check cross-references it with Nova's data** (`src/lib/checks.ts`), with no AI, and every finding cites the row that backs it:
-   - does the company exist in the registry?
-   - if the candidate is in the network: do the role and dates match their history, and the years match what they declared?
-   - the career path itself: overlaps, gaps, impossible dates and promotions that came too fast;
-   - **who can confirm it**: people who worked at that company at the same time, and whether the candidate knows them directly or at two hops.
-3. **Claude writes the report**: summary, risks, interview questions and a short message asking the closest referee for confirmation.
+![A CV checked line by line: the RefCheck database, RefCheck agents searching the web, and a call to a former colleague for the claim no record settles](docs/refcheck-flow.gif)
 
-## Video
+## The problem
 
-[Watch the promo video](docs/pitch/refcheck-video.mp4) (92 s): the problem, how jobs are added, the sources each CV line is checked against, the detail of one line, many CVs being checked at once, and Claude answering "How are the CV checks going?" with the RefCheck MCP.
+Candidates now write their CVs with AI, and every CV matches the job ad word for word. Recruiters screen hundreds of them, and nobody checks whether what they say is true until the last round, when a reference call finally happens. By then the time is already spent.
 
-## Getting started
+RefCheck moves that check to the start: every applicant gets one before the first interview.
 
-```bash
-npm install
-cp .env.example .env.local   # and set your ANTHROPIC_API_KEY
-npm run dev
-```
+## How it works
 
-With a key, reading the CV takes about 5-6 s (text or PDF) and the report about 8 s more; it loads after the check is shown. Both calls use Claude Opus 5.5 with `low` effort: with `medium` the report took 18 s with no improvement.
+Each line of the CV goes to the source that can settle it, cheapest first:
 
-Without a key, the sample CVs work (they are generated from the dataset, with or without injected lies), but there is no PDF reading and no Claude report.
+1. **Claude reads the CV** (PDF or text) and splits it into claims: jobs, titles, dates, degrees, certificates, languages (`src/lib/claude.ts`).
+2. **The RefCheck database.** A deterministic check, with no AI, cross-references each claim with employer records and earlier checks. Every finding cites the row behind it (`src/lib/checks.ts`). It also checks the career path itself: overlaps, gaps, impossible dates and promotions that came too fast.
+3. **RefCheck agents.** What the database can't settle goes to a Claude agent (one Managed Agents session per CV). It does OSINT on the open web (company sites, press, conference talks, GitHub, publications, public registries) and reads profiles in Nova Recruiter over MCP. It is read-only, and it answers with one verdict per claim, always with its sources (`src/lib/agente.ts`).
+4. **A reference.** What no record settles, only someone who was there can. RefCheck finds people who worked with the candidate at the same company and time, a second agent looks them up in Nova Recruiter for their email, and RefCheck drafts a short question for the recruiter to approve, emails it through Resend, and can hold the conversation by voice with an ElevenLabs agent (`src/lib/correo.ts`, `src/lib/elevenlabs.ts`).
+5. **The report.** Claude writes a summary, the risks and the questions to ask in the interview. It can be exported as a PDF.
 
-## Evaluation without AI
+Recruiters can work from the web app or from their own AI assistant: RefCheck is also an **MCP server** (`/api/mcp`) with tools to add jobs, add CVs and ask how the checks are going.
 
-`npm run eval` generates, for the 192 people in the dataset with 2 or more jobs, their honest CV and another one with 4 lies (inflated role, dates stretched by 18 months, made-up company and 4 extra years), and runs the check on both. It measures the deterministic check on already-structured data, not Claude's reading of the CV.
+## Technical decisions
+
+- **The verdict is not the model's opinion.** Claude reads and writes; the database check is deterministic, and every finding points to the row or the source that backs it. Nothing is reported as a lie: the report says what the records show and who could confirm it.
+- **Cheapest source first.** A database lookup costs milliseconds, an agent costs a minute and tokens, a person costs their goodwill. Each claim only moves on when the step before couldn't settle it.
+- **Latency was measured, not guessed.** Reading a CV takes about 5–6 s and the report about 8 s more, and the report loads after the check is already on screen. Both use Claude Opus 5.5 with `low` effort: with `medium` the report took 18 s and wasn't better.
+- **The agents never send anything.** Each one gets only the Nova tools it needs: the verification agent can search and read profiles; the contacts agent can also reveal a referee's email. Sending is left to the app, after the recruiter approves the message.
+
+## Evaluation
+
+`npm run eval` takes the 192 people in the dataset with 2 or more jobs and generates two CVs for each: an honest one and one with 4 lies (an inflated title, dates stretched by 18 months, a made-up company and 4 extra years). It runs the deterministic check on both. It measures the check on already-structured data, not Claude's reading of the CV.
 
 | | Network candidate | External candidate |
 |---|---|---|
 | Honest CVs with a "Consistent" verdict | 192 of 192 | 192 of 192 |
 | CVs with lies with a "High risk" verdict | 192 of 192 | 0 of 192 (16 "Review") |
-| Inflated role detected | 190 of 190 | 0 of 190 |
+| Inflated title detected | 190 of 190 | 0 of 190 |
 | Stretched dates detected | 184 of 184 | 5 of 184 |
 | Made-up company detected | 192 of 192 | 192 of 192 |
 | Inflated years detected | 192 of 192 | 16 of 192 |
 
-Takeaway: with network members the check is strong, but it is circular (the lies are measured against the same history they come from). With external candidates it only catches the made-up company: there, the value is the list of people who can confirm each job.
+**What it means:** with network members the check is strong, but it is circular, since the lies are measured against the same history they come from. With external candidates the database only catches the made-up company. That gap is why the agents and the reference step exist.
 
-## Data
+## Stack
 
-`data/` is the hackathon's synthetic dataset (Nova): 200 people, 788 jobs, 655 made-up companies and 415 relationships. There is no real personal data.
+Next.js (App Router) on Vercel · Supabase · Resend · Claude API and Managed Agents · MCP · ElevenLabs Agents · Apify for job boards.
+
+ATS imports (Greenhouse, Lever, Ashby, Personio, Workable, SmartRecruiters, Recruitee, InfoJobs) use connectors that follow each platform's documented API, with simulated responses filled from the dataset (`src/lib/ats/`).
+
+## Getting started
+
+```bash
+npm install
+cp .env.example .env.local
+npm run dev
+```
+
+| Variable | What it turns on |
+|---|---|
+| `ANTHROPIC_API_KEY` | Reading PDFs and the report. Without it, the sample CVs still work. |
+| `NOVA_VAULT_ID`, `AGENTE_ID`, `AGENTE_CONTACTOS_ID`, `AGENTE_ENV_ID` | The real agents with access to Nova Recruiter's MCP (see below). Without them, the agents' run is simulated, marked as such, and settles nothing. |
+| `SUPABASE_URL`, `SUPABASE_PUBLISHABLE_KEY`, `SUPABASE_SERVICE_ROLE_KEY` | Accounts, and each company's jobs and candidates, with row-level security. Without it, data goes to Upstash Redis or local files. |
+| `ELEVENLABS_API_KEY`, `ELEVENLABS_AGENT_ID` | The reference conversation by voice. Without them it falls back to text. |
+| `RESEND_API_KEY` | Emailing references. Without it, messages stay in the outbox, and they only really go out to allowed addresses. |
+| `APIFY_API_KEY` | Importing postings from job boards. |
+
+To set up the agents, once and with the same Anthropic key as the deployment:
+
+```bash
+npm run nova-oauth     # sign in to Nova Recruiter's MCP; the token goes to a Managed Agents vault (NOVA_VAULT_ID)
+npm run agente-setup   # creates the verification and contacts agents and their environment, and prints their ids
+```
+
+`npm test` runs the unit tests; `npm run eval` runs the evaluation above.
+
+## Context
+
+Built over a weekend in December 2026 at the **Claude Community × Nova Hackathon — Reinventing Networking**.
+
+`data/` is the event's synthetic dataset from Nova: 200 people, 788 jobs, 655 made-up companies and 415 relationships. There is no real personal data.
 
 ## License
 
