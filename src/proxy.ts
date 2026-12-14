@@ -3,7 +3,7 @@
 // an access token about to expire is refreshed here, so the page and the database see a valid one.
 // Does nothing when accounts aren't configured (local work without Supabase).
 import { NextResponse, type NextRequest } from "next/server";
-import { COOKIE_ACCESO, COOKIE_REFRESCO, INICIO, cookiesDeSesion, hayCuentas, leerToken, refrescar, rolDe, rutaPermitida } from "@/lib/auth";
+import { COOKIE_ACCESO, COOKIE_REFRESCO, INICIO, cookiesDeSesion, hayCuentas, refrescar, rolDe, rutaPermitida, verificarToken } from "@/lib/auth";
 
 // The witness arrives from an e-mail link and has no account.
 // /api/mcp checks its own key (Authorization: Bearer rc_…) instead of the session cookie; the OAuth
@@ -25,7 +25,8 @@ export async function proxy(request: NextRequest) {
 
   const acceso = request.cookies.get(COOKIE_ACCESO)?.value;
   const refresco = request.cookies.get(COOKIE_REFRESCO)?.value;
-  const t = leerToken(acceso);
+  // Checked against Supabase's signature: a forged or expired token is no session (and gets refreshed if it can).
+  const t = await verificarToken(acceso);
   const vigente = t && t.exp * 1000 > Date.now() + 60_000;
 
   let nuevas: ReturnType<typeof cookiesDeSesion> | null = null;

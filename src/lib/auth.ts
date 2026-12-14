@@ -4,6 +4,7 @@
 // access token before it runs out and sends anyone without a session to /login.
 // Only active when Supabase is configured (SUPABASE_URL + keys); without it the app has no accounts.
 import { AsyncLocalStorage } from "node:async_hooks";
+import { createRemoteJWKSet, jwtVerify } from "jose";
 
 const URL_SB = process.env.SUPABASE_URL?.replace(/\/$/, "");
 const PUBLICA = process.env.SUPABASE_PUBLISHABLE_KEY;
@@ -109,7 +110,26 @@ export async function registrar(d: { nombre: string; empresa: string; email: str
   return entrar(d.email, d.clave);
 }
 
-/** What the JWT says about who is signed in (read only; the database is what verifies it). */
+// Supabase signs access tokens with an asymmetric key and publishes the public half. jose caches the key set
+// and fetches it again only when a token names a key it doesn't know.
+const CLAVES_SB = URL_SB ? createRemoteJWKSet(new URL(`${URL_SB}/auth/v1/.well-known/jwks.json`)) : null;
+
+/**
+ * Whether the access token is a real, unexpired session: Supabase's signature and issuer, checked here.
+ * src/proxy.ts relies on it, so a made-up cookie never counts as signed in. Any failure, including not
+ * reaching the key set, counts as no session.
+ */
+export async function verificarToken(token: string | undefined): Promise<ReturnType<typeof leerToken>> {
+  if (!token || !CLAVES_SB) return null;
+  try {
+    await jwtVerify(token, CLAVES_SB, { issuer: `${URL_SB}/auth/v1` });
+    return leerToken(token);
+  } catch {
+    return null;
+  }
+}
+
+/** What the JWT says about who is signed in, without checking it: only for a token src/proxy.ts already verified. */
 export function leerToken(token: string | undefined): { sub: string; email: string; exp: number; rol: Rol | null; persona: string | null } | null {
   if (!token) return null;
   try {
